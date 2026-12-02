@@ -6,8 +6,8 @@ const actor='11111111-1111-1111-1111-111111111111';
  const source=fs.readFileSync(__dirname+'/../tasks-control.js','utf8');
  const {showTasksControl,taskPayload}=await import(url(source.replace("new URL('./task-reference-catalogue.json',import.meta.url)","'https://example.invalid/templates'")));
  const templates=JSON.parse(fs.readFileSync(__dirname+'/../task-reference-catalogue.json','utf8'));
- assert.equal(templates.tasks.length,33);assert.equal(new Set(templates.tasks.map(t=>t.key)).size,33);
- assert.equal(new Set(templates.tasks.map(t=>[t.metric,t.cadence,t.target].join(':'))).size,33);
+ assert.equal(templates.tasks.length,38);assert.equal(new Set(templates.tasks.map(t=>t.key)).size,38);
+ assert.equal(new Set(templates.tasks.map(t=>[t.metric,t.cadence,t.target].join(':'))).size,38);
  global.fetch=async()=>({ok:true,json:async()=>templates});
  async function open(options={}){
   const dom=new JSDOM('<div id="root"></div>'),root=dom.window.document.querySelector('#root');let user=actor,current=true,writes=0;const calls=[],notices=[];
@@ -23,14 +23,14 @@ const actor='11111111-1111-1111-1111-111111111111';
   return {root,calls,notices,changeUser:()=>user='other',navigate:()=>current=false,writes:()=>writes};
  }
  let e=await open();e.root.querySelector('#taskTemplate').value='0';e.root.querySelector('#templateUse').onclick();let form=e.root.querySelector('form');form.elements.namedItem('reason').value='Create checked draft';
- let payload=taskPayload(form);assert.equal(payload.reward_value,0);assert.equal(payload.metric,'checkin');
+ let payload=taskPayload(form);assert.equal(payload.reward_value,10);assert.equal(payload.metric,'checkin');
  form.elements.namedItem('reward_value').value='1.5';assert.throws(()=>taskPayload(form));form.elements.namedItem('reward_value').value='10';
- form.elements.namedItem('metric').value='mic-minutes';assert.throws(()=>taskPayload(form));form.elements.namedItem('metric').value='checkin';
+ form.elements.namedItem('metric').value='photo-verification';assert.throws(()=>taskPayload(form));form.elements.namedItem('metric').value='checkin';
  await form.onsubmit({preventDefault(){}});assert.equal(e.writes(),1);let call=e.calls.find(x=>x.name==='owner_task_save_v1');assert.equal(call.args.p_id,null);assert.equal(call.args.p_payload.reward_value,10);assert.ok(!('state' in call.args.p_payload));
  e=await open({unknown:true});e.root.querySelector('#taskNew').onclick();form=e.root.querySelector('form');for(const [key,val] of Object.entries({task_key:'daily-check',title:'Check in',reason:'Create a draft',reward_value:'10'}))form.elements.namedItem(key).value=val;
  await form.onsubmit({preventDefault(){}});assert.equal(e.writes(),1);assert.equal(form.querySelector('[type=submit]').disabled,true);await form.onsubmit({preventDefault(){}});assert.equal(e.writes(),1);
  e=await open();e.root.querySelector('#taskNew').onclick();form=e.root.querySelector('form');for(const [key,val] of Object.entries({task_key:'daily-check',title:'Check in',reason:'Create a draft'}))form.elements.namedItem(key).value=val;e.changeUser();await form.onsubmit({preventDefault(){}});assert.equal(e.writes(),0);
  e=await open();await e.root.querySelector('#reviewTab').onclick();await new Promise(r=>setImmediate(r));assert.equal(e.root.querySelector('script'),null);assert.equal(e.root.querySelector('img'),null);e.root.querySelector('[data-note]').value='Evidence verified';await e.root.querySelector('[data-approve=true]').onclick();assert.ok(e.calls.some(x=>x.name==='owner_task_review_v1'&&x.args.p_approve===true));
  e=await open({denied:true});assert.equal(e.root.querySelector('#taskNew'),null);
- console.log('PASS: 33 unique reference templates; actual DOM draft payload, strict numeric/automatic validation, no implicit activation, uncertain write fence, account-switch denial, escaped proof content, review dispatch and founder denial. RPC responses synthetic.');
+ console.log('PASS: 38 unique reference templates; actual DOM draft payload, strict numeric/automatic validation, no implicit activation, uncertain write fence, account-switch denial, escaped proof content, review dispatch and founder denial. RPC responses synthetic.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

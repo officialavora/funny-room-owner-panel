@@ -1,5 +1,6 @@
 BEGIN;
 DO $$
+<<fixture>>
 DECLARE founder uuid;ordinary uuid;r jsonb;s jsonb;again jsonb;id uuid;rid uuid:=gen_random_uuid();rev bigint;
  payload jsonb:=jsonb_build_object('task_key','rollback-checkin-'||substr(gen_random_uuid()::text,1,8),'title','Rollback check-in','category','Daily','metric','checkin','target',1,'cadence','daily','verification','automatic','reward_kind','points','reward_value',10,'rules','One claim per Riyadh day');
  before_points bigint;after_points bigint;proof uuid;
@@ -16,7 +17,7 @@ BEGIN
  BEGIN PERFORM public.owner_task_save_v1(NULL,NULL,payload||'{"title":"Changed"}','Rollback create task',rid);RAISE EXCEPTION 'Expected conflict';EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'REQUEST_ID_CONFLICT' THEN RAISE;END IF;END;
  BEGIN PERFORM public.owner_task_save_v1(NULL,NULL,payload||jsonb_build_object('task_key','duplicate-'||substr(gen_random_uuid()::text,1,8)),'Rollback duplicate',gen_random_uuid());RAISE EXCEPTION 'Duplicate admitted';EXCEPTION WHEN unique_violation THEN NULL;END;
  BEGIN PERFORM public.owner_task_save_v1(id,999,payload,'Rollback stale write',gen_random_uuid());RAISE EXCEPTION 'Stale write admitted';EXCEPTION WHEN serialization_failure THEN NULL;END;
- BEGIN PERFORM public.owner_task_save_v1(NULL,NULL,payload||'{"task_key":"invalid-mic","metric":"mic-minutes"}','Rollback unsupported',gen_random_uuid());RAISE EXCEPTION 'Unsupported automatic admitted';EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'AUTOMATIC_METRIC_NOT_SUPPORTED' THEN RAISE;END IF;END;
+ BEGIN PERFORM public.owner_task_save_v1(NULL,NULL,payload||'{"task_key":"invalid-photo","metric":"photo-verification"}','Rollback unsupported',gen_random_uuid());RAISE EXCEPTION 'Unsupported automatic admitted';EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'AUTOMATIC_METRIC_NOT_SUPPORTED' THEN RAISE;END IF;END;
  r:=public.owner_task_save_v1(id,1,'{"operation":"active"}','Rollback activate',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
  PERFORM set_config('request.jwt.claim.sub',ordinary::text,true);PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',ordinary,'role','authenticated')::text,true);
  BEGIN PERFORM public.owner_tasks_list_v1();RAISE EXCEPTION 'Ordinary owner read admitted';EXCEPTION WHEN insufficient_privilege THEN NULL;END;
@@ -27,8 +28,11 @@ BEGIN
  IF s->>'state'<>'claimed' OR again->>'idempotent'<>'true' OR after_points-coalesce(before_points,0)<>10 THEN RAISE EXCEPTION 'Claim replay or quantity failed'; END IF;
  PERFORM set_config('request.jwt.claim.sub',founder::text,true);PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',founder,'role','authenticated')::text,true);
  r:=public.owner_task_save_v1(id,rev,'{"operation":"paused"}','Rollback pause',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
- BEGIN PERFORM public.owner_task_save_v1(id,rev,payload||'{"reward_value":999}','Rollback history protection',gen_random_uuid());RAISE EXCEPTION 'Historical terms changed';EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'TASK_HAS_HISTORY_OR_IS_ACTIVE_ARCHIVE_AND_CREATE_SUCCESSOR' THEN RAISE;END IF;END;
- r:=public.owner_task_save_v1(NULL,NULL,payload||jsonb_build_object('task_key','review-'||substr(gen_random_uuid()::text,1,8),'metric','social-approved','verification','review','cadence','weekly'),'Rollback review task',gen_random_uuid());id:=(r->'row'->>'id')::uuid;
+ r:=public.owner_task_save_v1(id,rev,payload||'{"reward_value":999}','Rollback future terms edit',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
+ IF (r->'row'->>'reward_value')::bigint<>999 THEN RAISE EXCEPTION 'Future terms not editable'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM private.task_participations_v1 WHERE task_id=fixture.id AND user_id=ordinary AND (reward_snapshot->>'value')::bigint=10) THEN RAISE EXCEPTION 'Past reward snapshot changed';END IF;
+ BEGIN PERFORM public.owner_task_save_v1(id,rev,payload||'{"reward_value":999,"task_key":"changed-identity"}','Rollback identity denial',gen_random_uuid());RAISE EXCEPTION 'Historical identity changed';EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'TASK_IDENTITY_WITH_HISTORY_CANNOT_CHANGE' THEN RAISE;END IF;END;
+ r:=public.owner_task_save_v1(NULL,NULL,payload||jsonb_build_object('task_key','review-'||substr(gen_random_uuid()::text,1,8),'metric','photo-verification','verification','review','cadence','weekly'),'Rollback review task',gen_random_uuid());id:=(r->'row'->>'id')::uuid;
  r:=public.owner_task_save_v1(id,1,'{"operation":"active"}','Rollback activate review',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
  PERFORM set_config('request.jwt.claim.sub',ordinary::text,true);PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',ordinary,'role','authenticated')::text,true);
  BEGIN PERFORM public.claim_task_reward_v1(id,rev);RAISE EXCEPTION 'Unverified claim admitted';EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'VERIFIED_APPROVAL_REQUIRED' THEN RAISE;END IF;END;
@@ -46,5 +50,5 @@ BEGIN
  IF has_function_privilege('anon','public.claim_task_reward_v1(uuid,bigint)','EXECUTE') OR has_table_privilege('authenticated','private.task_participations_v1','SELECT') THEN RAISE EXCEPTION 'ACL leak'; END IF;
  IF NOT has_function_privilege('authenticated','public.load_my_tasks_v1()','EXECUTE') THEN RAISE EXCEPTION 'Reader unavailable';END IF;
 END $$;
-SELECT 'PASS: draft, request replay/conflict, semantic duplicate, stale edit, unsupported automatic metric, founder/ordinary/anonymous checks, exact-once points, immutable historical terms, evidence duplicate, review permission, pause/resume reviewed claim and ACL checks; simulated JWT actors; all fixture writes rolled back' AS result;
+SELECT 'PASS: draft, request replay/conflict, semantic duplicate, stale edit, unsupported automatic metric, founder/ordinary/anonymous checks, exact-once points, editable future terms with preserved history, evidence duplicate, review permission, pause/resume reviewed claim and ACL checks; simulated JWT actors; all fixture writes rolled back' AS result;
 ROLLBACK;

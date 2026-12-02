@@ -1,3 +1,7 @@
+# Tasks reference checkpoint — 2026-12-03
+
+Tasks + free/earned Spin implementation is held in draft PR44 (Owner) and PR236 (app); see docs/TASKS_REFERENCE_20261203.md for exact source reconciliation, tests and remaining gates. Preserve the newer live room-background-fee controls and app changes. Local export and staging rollback checks passed; no Tasks production/OTA publication. Earlier task notes below may be superseded by this checkpoint.
+
 # Tasks reference centre · 3 December 2026 Riyadh — SOURCE + STAGING ONLY
 
 See docs/TASKS_REFERENCE_20261203.md. Owner request covers seven attached task references and complete task/admin controls. 33 deduplicated reference templates, an additive private task backend, Founder editor/review/history and matching app candidate are prepared. Local Owner regression suite and staging transaction checks passed in the stated scope; no live task, reward, Owner web deployment or OTA is claimed. Reward policy choice is pending. Server event tracking, streak schedule, invite binding/ranking, social media uploads, AI artwork and real coin/cosmetic/concurrency/device acceptance remain open. Preserve this work when composing the latest combined source; do not ship the historical default app.
