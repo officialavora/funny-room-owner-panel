@@ -1,3 +1,7 @@
+# Tasks reference centre · 3 December 2026 Riyadh — SOURCE + STAGING ONLY
+
+See docs/TASKS_REFERENCE_20261203.md. Owner request covers seven attached task references and complete task/admin controls. 33 deduplicated reference templates, an additive private task backend, Founder editor/review/history and matching app candidate are prepared. Local Owner regression suite and staging transaction checks passed in the stated scope; no live task, reward, Owner web deployment or OTA is claimed. Reward policy choice is pending. Server event tracking, streak schedule, invite binding/ranking, social media uploads, AI artwork and real coin/cosmetic/concurrency/device acceptance remain open. Preserve this work when composing the latest combined source; do not ship the historical default app.
+
 # Owner login eye and Remember me — 30 October 2026
 
 Scoped change over main2201320: same approved login page gains an accessible show/hide eye and persistent/tab-only SDK session choice, standard browser autofill, no raw password storage. Server authority/RPC/financial behaviour and native source unchanged. See docs/LOGIN_CONTROLS_20261030.md for evidence, limitations and rollback. Seven focused cases and all existing Owner source workflow suites pass locally. Remote CI/publication IDs belong in the final delivery evidence; no browser or phone PASS inferred from source tests. This web-only change requires no Expo OTA/build. Previous unrelated v151/full-app release gates remain open.

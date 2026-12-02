@@ -28,3 +28,5 @@ jobs:
       - run: node tests/dialog-lifecycle.test.cjs app.js && node tests/dialog-lifecycle-independent.test.cjs app.js
 
       - run: node --check role-applications.js && node --check application-cancel-controller.mjs && node application-cancel.test.mjs
+
+      - run: node --check tasks-control.js && node tests/tasks-control.test.cjs
