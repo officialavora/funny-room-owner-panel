@@ -1,3 +1,4 @@
+import {giftDraftFromEntry, findEntryUsingVideo, addReuseButton, addReuseNotice} from './catalogue-video-reuse.mjs';
 import {createGiftThumbnail,giftThumbnailSource} from './gift-thumbnail.js';
 import {addMediaHistory} from './catalogue-media-history.js';
 import {addSavedMediaDownloads} from './catalogue-media-download.js';
@@ -13,7 +14,7 @@ export function itemPayload(form,old=null){
 const select=(name,values,current)=>'<select name="'+name+'">'+values.map(v=>'<option '+(String(v)===String(current)?'selected ':'')+'value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select>';
 const input=(name,value='',type='text',readonly=false)=>'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+(readonly?'readonly':'')+'>';
 const label=(title,field)=>'<label>'+esc(title)+'</label>'+field;
-export async function showPropsControl({root,rpc,client,isCurrent,toast,makeThumbnail=createGiftThumbnail}){
+export async function showPropsControl({root,rpc,client,isCurrent,toast,reuseAsGift,videoDraft,makeThumbnail=createGiftThumbnail}){
  let offset=0,items=[],sets=[],busy=false,request=0,search='',kind='';
  const safe=()=>isCurrent()&&root.isConnected;
  async function load(){const token=++request;const data=await rpc('owner_load_props_v169',{p_search:search,p_kind:kind,p_offset:offset});if(!safe()||token!==request)return;items=data.items||[];sets=data.sets||[];render()}
@@ -25,12 +26,16 @@ export async function showPropsControl({root,rpc,client,isCurrent,toast,makeThum
  root.querySelector('[data-prev]').onclick=()=>{offset=Math.max(0,offset-100);load().catch(e=>safe()&&toast(e.message,true))};root.querySelector('[data-next]').onclick=()=>{offset+=100;load().catch(e=>safe()&&toast(e.message,true))};
  const controlsRoot=root.querySelector('#propVisibility');if(controlsRoot)import('./prop-visibility.js?v=20261009').then(({showPropVisibility})=>safe()&&controlsRoot.isConnected&&showPropVisibility({root:controlsRoot,rpc,isCurrent:()=>safe()&&controlsRoot.isConnected,toast,kinds:KINDS})).catch(e=>safe()&&toast(e.message,true));
  }
- function editItem(old){
+ function editItem(old,draft=null){
  if(busy||!safe())return;
- const r=old||{kind:'frame',tier:'standard',visual:{},duration_days:30,sort_order:100,price_exact:'0',active:true,purchasable:false};
+ const r=old||{kind:'frame',tier:'standard',visual:{},duration_days:30,sort_order:100,price_exact:'0',active:true,purchasable:false,...draft};
  const editor=root.querySelector('#propEditor');
  editor.innerHTML='<form class="card section" id="itemForm"><h3>'+esc(old?'Edit prop':'Add prop')+'</h3>'+label('Stable code',input('code',r.code,'text',!!old))+label('Name',input('name',r.name))+label('Kind',old?input('kind',r.kind,'text',true):select('kind',KINDS,r.kind))+label('Tier',select('tier',['standard','premium','vip','official'],r.tier))+label('Original artwork HTTPS URL',input('asset_url',r.asset_url))+mediaUploadField('artwork','Artwork / video file','image/png,image/jpeg,image/webp,image/gif,video/mp4')+'<div data-entry-poster><label>Upload entry cover (optional)</label><input name="poster_file" type="file" accept="image/png,image/jpeg,image/webp"><p role="status" data-upload-status="poster"></p><label><input name="refresh_poster" type="checkbox"> Generate cover from the saved entry video</label></div>'+label('Original sound HTTPS URL',input('sound_url',r.sound_url))+mediaUploadField('sound','Sound file','audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/x-m4a,audio/x-wav')+'<label><input name="video_embedded_sound" type="checkbox" '+(!r.sound_url&&/[.]mp4(?:[?#]|$)/i.test(r.asset_url||'')?'checked':'')+'>Use video’s own sound</label><p>Choose a file, then Save. Separate sound is optional.</p>'+label('Bundled sound key',input('sound_key',r.sound_key))+label('Visual JSON (preserve existing artwork / set metadata)','<textarea name="visual" rows="8" style="width:100%">'+esc(JSON.stringify(r.visual||{},null,2))+'</textarea>')+label('Coin price',input('price_coins',r.price_exact??r.price_coins??0,'number'))+label('Duration in days',input('duration_days',r.duration_days,'number'))+label('Order',input('sort_order',r.sort_order,'number'))+label('Available for sale',select('purchasable',['false','true'],r.purchasable))+label('Active (false archives)',select('active',['true','false'],r.active))+label('Required audit reason',input('reason'))+'<button class="primary" type="submit">Save prop</button><p>Existing code and kind are fixed to preserve purchases. To replace a kind, archive this item and create a new code.</p></form>';
  const form=editor.querySelector('form');wireMediaUploads(form);
+ if(draft)form.elements.namedItem('reason').value=draft.reason;
+ const giftDraft=reuseAsGift&&giftDraftFromEntry(old);
+ if(giftDraft)addReuseButton(form,'Use video as Gift',()=>{if(!busy&&safe())reuseAsGift(giftDraft)});
+ if(draft)addReuseNotice(form,'Review the entry price, duration and availability. Save the entry first, then archive the source gift in Gift Catalogue if you want to move it.');
  if(old?.kind==='entry'&&/^https:\/\/[^\s]+\.mp4(?:[?#].*)?$/i.test(old.asset_url||'')){
   const preview=form.ownerDocument.createElement('video');
   preview.controls=true;
@@ -40,7 +45,12 @@ export async function showPropsControl({root,rpc,client,isCurrent,toast,makeThum
   preview.style.cssText='display:block;width:100%;max-height:55vh;margin:12px 0;background:#100c1f';
   preview.setAttribute('aria-label','Preview saved entry video');
   form.insertBefore(preview,form.querySelector('h3').nextSibling);
- }addSavedMediaDownloads(form,old,[['asset_url','artwork'],['sound_url','sound']],toast);addMediaHistory(form,old,{client,toast,action:'catalog.prop_saved_v169',target:'cosmetic',id:old?.code,fields:['asset_url','sound_url','sound_key'],fileFields:['artwork_file','sound_file','poster_file']});form.onsubmit=e=>{e.preventDefault();return submit(form,()=>rpc('owner_save_prop_v169',{p_item:itemPayload(form,old),p_revision:old?.revision||null,p_reason:form.elements.reason.value.trim()}),old)};editor.scrollIntoView({block:'start'});
+ }addSavedMediaDownloads(form,old,[['asset_url','artwork'],['sound_url','sound']],toast);addMediaHistory(form,old,{client,toast,action:'catalog.prop_saved_v169',target:'cosmetic',id:old?.code,fields:['asset_url','sound_url','sound_key'],fileFields:['artwork_file','sound_file','poster_file']});form.onsubmit=e=>{e.preventDefault();return submit(form,async()=>{
+ const payload=itemPayload(form,old);
+ if(draft&&payload.kind==='entry'&&await findEntryUsingVideo(client,rpc,payload))throw Error('An entry already uses this video. Reopen Use video as Room Entry to review it.');
+ if(!safe()||!form.isConnected)return;
+ return rpc('owner_save_prop_v169',{p_item:payload,p_revision:old?.revision||null,p_reason:form.elements.reason.value.trim()});
+ },old)};editor.scrollIntoView({block:'start'});
  }
  function editSet(old){
  const r=old?.set||{category:'normal',active:false,official:false,sort_order:0};
@@ -92,4 +102,10 @@ export async function showPropsControl({root,rpc,client,isCurrent,toast,makeThum
  }
  async function submit(form,action,old=null){if(busy||!safe())return;busy=true;const unlock=lockForm(form);try{if(form.id==='itemForm'){itemPayload(form);if(!form.elements.reason.value.trim())throw Error('Audit reason required');}await prepareFormMedia(form,old);if(!safe()||!form.isConnected)return;await action();if(!safe())return;toast('Saved with audit history');await load()}catch(e){if(safe())toast(e.message,true)}finally{busy=false;if(safe()&&form.isConnected)unlock()}}
  await load();
+ if(videoDraft&&safe()){
+  const existing=await findEntryUsingVideo(client,rpc,videoDraft);
+  if(!safe())return;
+  if(existing)toast('An existing room entry already uses this video.');
+  editItem(existing,existing?null:videoDraft);
+ }
 }
