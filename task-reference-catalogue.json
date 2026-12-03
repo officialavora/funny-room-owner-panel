@@ -1,0 +1,785 @@
+{
+  "version": 1,
+  "brand": "Funny Room",
+  "default_state": "draft",
+  "reward_amounts": "User authorized exact visible reference quantities on 3 December 2026 Riyadh. Alternative app policies retained as references; no invented currency conversion.",
+  "references": [
+    "430394.mp4",
+    "430405.mp4",
+    "430407.mp4",
+    "440516.mp4",
+    "441258.mp4",
+    "457977.mp4",
+    "466576.mp4"
+  ],
+  "tasks": [
+    {
+      "key": "daily-checkin",
+      "title": "Daily check-in",
+      "category": "Daily",
+      "metric": "checkin",
+      "target": 1,
+      "cadence": "daily",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 10,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 6
+      },
+      "rules": "Check in once per Riyadh calendar day. Rewards follow the seven-day schedule; missing a day resets to Day 1.",
+      "reward_schedule": [
+        10,
+        10,
+        30,
+        10,
+        10,
+        10,
+        50
+      ]
+    },
+    {
+      "key": "new-bio",
+      "title": "Complete your bio",
+      "category": "Newcomer",
+      "metric": "bio",
+      "target": 1,
+      "cadence": "once",
+      "verification": "automatic",
+      "reward_kind": "chat_card",
+      "reward_value": 1,
+      "source": {
+        "video": "430405.mp4",
+        "seconds": 9
+      },
+      "rules": "One reward for this task per once period. Completion must be verified; self-gifts and reversed transactions do not qualify.",
+      "description": "Personal task collectible. No cash value, transfer or withdrawal. The reference quantity is preserved; no unverified chat/game/sending benefit is promised."
+    },
+    {
+      "key": "new-profile",
+      "title": "Complete your profile",
+      "category": "Newcomer",
+      "metric": "profile",
+      "target": 1,
+      "cadence": "once",
+      "verification": "automatic",
+      "reward_kind": "chat_card",
+      "reward_value": 2,
+      "source": {
+        "video": "430405.mp4",
+        "seconds": 9
+      },
+      "rules": "One reward for this task per once period. Completion must be verified; self-gifts and reversed transactions do not qualify.",
+      "description": "Personal task collectible. No cash value, transfer or withdrawal. The reference quantity is preserved; no unverified chat/game/sending benefit is promised."
+    },
+    {
+      "key": "new-email",
+      "title": "Verify your email",
+      "category": "Newcomer",
+      "metric": "email",
+      "target": 1,
+      "cadence": "once",
+      "verification": "automatic",
+      "reward_kind": "football",
+      "reward_value": 10,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 3
+      },
+      "rules": "One reward for this task per once period. Completion must be verified; self-gifts and reversed transactions do not qualify.",
+      "description": "Personal task collectible. No cash value, transfer or withdrawal. The reference quantity is preserved; no unverified chat/game/sending benefit is promised."
+    },
+    {
+      "key": "new-photos",
+      "title": "Add three profile photos",
+      "category": "Newcomer",
+      "metric": "photos",
+      "target": 3,
+      "cadence": "once",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 10,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 3
+      },
+      "rules": "One reward for this task per once period. Completion must be verified; self-gifts and reversed transactions do not qualify."
+    },
+    {
+      "key": "new-photo-verification",
+      "title": "Verify your profile photo",
+      "category": "Newcomer",
+      "metric": "photo-verification",
+      "target": 1,
+      "cadence": "once",
+      "verification": "review",
+      "reward_kind": "chat_card",
+      "reward_value": 2,
+      "source": {
+        "video": "430405.mp4",
+        "seconds": 9
+      },
+      "rules": "One reward for this task per once period. Completion must be verified; self-gifts and reversed transactions do not qualify.",
+      "description": "Personal task collectible. No cash value, transfer or withdrawal. The reference quantity is preserved; no unverified chat/game/sending benefit is promised."
+    },
+    {
+      "key": "new-room-minutes",
+      "title": "Be active in a room for three minutes",
+      "category": "Newcomer",
+      "metric": "room-minutes",
+      "target": 3,
+      "cadence": "once",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 10,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 6
+      },
+      "rules": "One reward for this task per once period. Completion must be verified; self-gifts and reversed transactions do not qualify."
+    },
+    {
+      "key": "new-mic-minutes",
+      "title": "Spend three minutes on microphone",
+      "category": "Newcomer",
+      "metric": "mic-minutes",
+      "target": 3,
+      "cadence": "once",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 10,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 6
+      },
+      "rules": "One reward for this task per once period. Completion must be verified; self-gifts and reversed transactions do not qualify."
+    },
+    {
+      "key": "new-first-gift",
+      "title": "Send your first room gift",
+      "category": "Newcomer",
+      "metric": "gift-count",
+      "target": 1,
+      "cadence": "once",
+      "verification": "automatic",
+      "reward_kind": "red_card",
+      "reward_value": 10,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 6
+      },
+      "rules": "One reward for this task per once period. Completion must be verified; self-gifts and reversed transactions do not qualify.",
+      "description": "Personal task collectible. No cash value, transfer or withdrawal. The reference quantity is preserved; no unverified chat/game/sending benefit is promised."
+    },
+    {
+      "key": "new-followers",
+      "title": "Welcome three followers",
+      "category": "Newcomer",
+      "metric": "followers",
+      "target": 3,
+      "cadence": "once",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 10,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 3
+      },
+      "rules": "One reward for this task per once period. Completion must be verified; self-gifts and reversed transactions do not qualify."
+    },
+    {
+      "key": "new-post-likes",
+      "title": "Like three different members’ moments",
+      "category": "Newcomer",
+      "metric": "moment-likes",
+      "target": 3,
+      "cadence": "once",
+      "verification": "automatic",
+      "reward_kind": "chat_card",
+      "reward_value": 1,
+      "source": {
+        "video": "430405.mp4",
+        "seconds": 9
+      },
+      "rules": "One reward for this task per once period. Completion must be verified; self-gifts and reversed transactions do not qualify.",
+      "description": "Personal task collectible. No cash value, transfer or withdrawal. The reference quantity is preserved; no unverified chat/game/sending benefit is promised."
+    },
+    {
+      "key": "daily-moment",
+      "title": "Post a moment",
+      "category": "Daily",
+      "metric": "moment",
+      "target": 1,
+      "cadence": "daily",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 100,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 0
+      },
+      "rules": "One reward for this task per daily period. Completion must be verified; self-gifts and reversed transactions do not qualify."
+    },
+    {
+      "key": "daily-room-share",
+      "title": "Share a room",
+      "category": "Daily",
+      "metric": "room-share",
+      "target": 1,
+      "cadence": "daily",
+      "verification": "review",
+      "reward_kind": "coins",
+      "reward_value": 100,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 6
+      },
+      "rules": "One reward for this task per daily period. Completion must be verified; self-gifts and reversed transactions do not qualify."
+    },
+    {
+      "key": "daily-room-messages",
+      "title": "Join conversations in ten different rooms",
+      "category": "Daily",
+      "metric": "rooms-messaged",
+      "target": 10,
+      "cadence": "daily",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 100,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 6
+      },
+      "rules": "One reward for this task per daily period. Completion must be verified; self-gifts and reversed transactions do not qualify."
+    },
+    {
+      "key": "daily-room-minutes",
+      "title": "Be active in a room for ten minutes",
+      "category": "Daily",
+      "metric": "room-minutes",
+      "target": 10,
+      "cadence": "daily",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 5,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 6
+      },
+      "rules": "One reward for this task per daily period. Completion must be verified; self-gifts and reversed transactions do not qualify."
+    },
+    {
+      "key": "daily-mic-minutes",
+      "title": "Spend ten minutes on microphone",
+      "category": "Daily",
+      "metric": "mic-minutes",
+      "target": 10,
+      "cadence": "daily",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 5,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 6
+      },
+      "rules": "One reward for this task per daily period. Completion must be verified; self-gifts and reversed transactions do not qualify."
+    },
+    {
+      "key": "daily-host-hour",
+      "title": "Host on microphone for one hour",
+      "category": "Host",
+      "metric": "mic-minutes",
+      "target": 60,
+      "cadence": "daily",
+      "verification": "review",
+      "reward_kind": "coins",
+      "reward_value": 100,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 6
+      },
+      "rules": "Both conditions are required in the same day: 60 valid microphone minutes AND 100,000 diamonds received. Evidence review until both server metrics are admitted."
+    },
+    {
+      "key": "daily-pk",
+      "title": "Complete three valid PK battles",
+      "category": "Daily",
+      "metric": "pk-completed",
+      "target": 3,
+      "cadence": "daily",
+      "verification": "review",
+      "reward_kind": "coins",
+      "reward_value": 100,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 12
+      },
+      "rules": "One reward for this task per daily period. Completion must be verified; self-gifts and reversed transactions do not qualify."
+    },
+    {
+      "key": "daily-gift-coins",
+      "title": "Send gifts worth 50,000 coins",
+      "category": "Gifts",
+      "metric": "gift-coins-sent",
+      "target": 50000,
+      "cadence": "daily",
+      "verification": "automatic",
+      "reward_kind": "football",
+      "reward_value": 10,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 9
+      },
+      "rules": "One reward for this task per daily period. Completion must be verified; self-gifts and reversed transactions do not qualify.",
+      "description": "Personal task collectible. No cash value, transfer or withdrawal. The reference quantity is preserved; no unverified chat/game/sending benefit is promised."
+    },
+    {
+      "key": "daily-gift-recipients",
+      "title": "Send gifts to three different members",
+      "category": "Gifts",
+      "metric": "gift-recipients",
+      "target": 3,
+      "cadence": "daily",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 10,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 9
+      },
+      "rules": "One reward for this task per daily period. Completion must be verified; self-gifts and reversed transactions do not qualify."
+    },
+    {
+      "key": "daily-gift-received",
+      "title": "Receive gifts worth 1,000,000 diamonds",
+      "category": "Gifts",
+      "metric": "gift-diamonds-received",
+      "target": 1000000,
+      "cadence": "daily",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 1000,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 6
+      },
+      "rules": "One reward for this task per daily period. Completion must be verified; self-gifts and reversed transactions do not qualify."
+    },
+    {
+      "key": "daily-selected-gift",
+      "title": "Receive the featured gift",
+      "category": "Gifts",
+      "metric": "selected-gift",
+      "target": 1,
+      "cadence": "daily",
+      "verification": "review",
+      "reward_kind": "coins",
+      "reward_value": 10,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 12
+      },
+      "rules": "Receive the selected gift from another member. Owner must identify the original Funny Room gift in the rules; do not copy competitor personal gift names."
+    },
+    {
+      "key": "first-recharge",
+      "title": "Complete your first verified recharge",
+      "category": "Recharge",
+      "metric": "recharge-count",
+      "target": 1,
+      "cadence": "once",
+      "verification": "automatic",
+      "reward_kind": "yellow_card",
+      "reward_value": 10,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 9
+      },
+      "rules": "One reward for this task per once period. Completion must be verified; self-gifts and reversed transactions do not qualify.",
+      "description": "Personal task collectible. No cash value, transfer or withdrawal. The reference quantity is preserved; no unverified chat/game/sending benefit is promised."
+    },
+    {
+      "key": "daily-recharge",
+      "title": "Reach a verified daily recharge milestone",
+      "category": "Recharge",
+      "metric": "recharge-coins",
+      "target": 100000,
+      "cadence": "daily",
+      "verification": "automatic",
+      "reward_kind": "red_card",
+      "reward_value": 10,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 9
+      },
+      "rules": "One reward for this task per daily period. Completion must be verified; self-gifts and reversed transactions do not qualify.",
+      "description": "Personal task collectible. No cash value, transfer or withdrawal. The reference quantity is preserved; no unverified chat/game/sending benefit is promised."
+    },
+    {
+      "key": "daily-invite-share",
+      "title": "Share your Funny Room invitation",
+      "category": "Invite",
+      "metric": "invite-share",
+      "target": 1,
+      "cadence": "daily",
+      "verification": "review",
+      "reward_kind": "football",
+      "reward_value": 1,
+      "source": {
+        "video": "457977.mp4",
+        "seconds": 9
+      },
+      "rules": "One reward for this task per daily period. Completion must be verified; self-gifts and reversed transactions do not qualify.",
+      "description": "Personal task collectible. No cash value, transfer or withdrawal. The reference quantity is preserved; no unverified chat/game/sending benefit is promised."
+    },
+    {
+      "key": "invite-verified",
+      "title": "Invite a new verified member",
+      "category": "Invite",
+      "metric": "invite-verified",
+      "target": 1,
+      "cadence": "once",
+      "verification": "automatic",
+      "reward_kind": "spin_token",
+      "reward_value": 2,
+      "source": {
+        "video": "430394.mp4",
+        "seconds": 129
+      },
+      "rules": "A direct invited member must link within 24 hours of registration and confirm email within three days. No self-invites. Two free Stars-wheel spins; no purchases or betting qualify."
+    },
+    {
+      "key": "invite-mic",
+      "title": "An invited member completes 15 continuous microphone minutes",
+      "category": "Invite",
+      "metric": "invite-mic-minutes",
+      "target": 1,
+      "cadence": "weekly",
+      "verification": "automatic",
+      "reward_kind": "spin_token",
+      "reward_value": 1,
+      "source": {
+        "video": "430394.mp4",
+        "seconds": 15
+      },
+      "rules": "A direct invite linked within 24 hours must complete 15 continuous observed mic minutes in a public unlocked room within three days of registration. One free Stars-wheel spin."
+    },
+    {
+      "key": "invite-recharge",
+      "title": "Invited members complete verified recharge",
+      "category": "Invite",
+      "metric": "invite-recharge",
+      "target": 1,
+      "cadence": "monthly",
+      "verification": "review",
+      "reward_kind": "coins",
+      "reward_value": 10000,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 135
+      },
+      "rules": "One reward for this task per monthly period. Completion must be verified; self-gifts and reversed transactions do not qualify."
+    },
+    {
+      "key": "invite-gifts",
+      "title": "Invited members send gifts",
+      "category": "Invite",
+      "metric": "invite-gift-senders",
+      "target": 1,
+      "cadence": "monthly",
+      "verification": "review",
+      "reward_kind": "points",
+      "reward_value": 0,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 126
+      },
+      "rules": "One reward for this task per monthly period. Completion must be verified; self-gifts and reversed transactions do not qualify.",
+      "configuration_note": "Reference is a spin qualification or gambling-linked policy; fixed reward is not converted by assumption. Keep inactive until the supported non-cash task policy is configured."
+    },
+    {
+      "key": "invite-active",
+      "title": "Welcome active invited members",
+      "category": "Invite",
+      "metric": "invite-active",
+      "target": 1,
+      "cadence": "monthly",
+      "verification": "review",
+      "reward_kind": "points",
+      "reward_value": 0,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 138
+      },
+      "rules": "One reward for this task per monthly period. Completion must be verified; self-gifts and reversed transactions do not qualify.",
+      "configuration_note": "Reference is a spin qualification or gambling-linked policy; fixed reward is not converted by assumption. Keep inactive until the supported non-cash task policy is configured."
+    },
+    {
+      "key": "social-share",
+      "title": "Share Funny Room and submit your post",
+      "category": "Social",
+      "metric": "social-approved",
+      "target": 1,
+      "cadence": "weekly",
+      "verification": "review",
+      "reward_kind": "coins",
+      "reward_value": 2000,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 21
+      },
+      "rules": "One approved submission per social channel per calendar week, maximum one channel reward per day. Weekly reset Monday, Asia/Riyadh. Submit public post link and screenshot for review."
+    },
+    {
+      "key": "social-quality",
+      "title": "Create an original high-quality Funny Room post",
+      "category": "Social",
+      "metric": "social-quality",
+      "target": 1,
+      "cadence": "weekly",
+      "verification": "review",
+      "reward_kind": "coins",
+      "reward_value": 5000,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 21
+      },
+      "rules": "Original post marked High Quality after review. Reference labels this an extra 3,000 coins; it is not a second automatic approval grant. Channel/week and daily caps must be enforced before activation.",
+      "description": "2,000 approval coins + 3,000 High Quality bonus, credited together once."
+    },
+    {
+      "key": "social-clicks",
+      "title": "Reach ten verified invitation visits",
+      "category": "Social",
+      "metric": "social-clicks",
+      "target": 10,
+      "cadence": "weekly",
+      "verification": "review",
+      "reward_kind": "coins",
+      "reward_value": 5000,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 21
+      },
+      "rules": "Ten independently verified, non-self, non-duplicate visits to the submitted share link. One channel reward per week and maximum one channel reward per day. Never count a client tap as a verified visit."
+    },
+    {
+      "key": "daily-gift-received-10m",
+      "title": "Receive gifts worth 10,000,000 diamonds",
+      "metric": "gift-diamonds-received",
+      "target": 10000000,
+      "category": "Gifts",
+      "cadence": "daily",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 10000,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 6
+      },
+      "rules": "Valid non-self and non-reversed received gifts. Diamond unit, not sent coin value."
+    },
+    {
+      "key": "daily-single-recharge",
+      "title": "Single verified recharge of 100,000 coins",
+      "metric": "single-recharge-coins",
+      "target": 100000,
+      "category": "Recharge",
+      "cadence": "daily",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 10,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 12
+      },
+      "rules": "One verified recharge event must reach 100,000 coins; refunded/chargeback events do not qualify. Reference also shows a one-day Recharge Star cosmetic; configure a genuine matching catalogue entitlement before promising it."
+    },
+    {
+      "key": "daily-cumulative-recharge-1m",
+      "title": "Verified daily recharge totals 1,000,000 coins",
+      "metric": "recharge-coins",
+      "target": 1000000,
+      "category": "Recharge",
+      "cadence": "daily",
+      "verification": "automatic",
+      "reward_kind": "coins",
+      "reward_value": 100,
+      "source": {
+        "video": "440516.mp4",
+        "seconds": 12
+      },
+      "rules": "Sum only verified eligible recharge events. Reference also shows a one-day Money Player cosmetic; no unverified entitlement promised."
+    },
+    {
+      "key": "daily-greet",
+      "title": "Greet two different members",
+      "metric": "greet-members",
+      "target": 2,
+      "category": "Daily",
+      "cadence": "daily",
+      "verification": "review",
+      "reward_kind": "chat_card",
+      "reward_value": 1,
+      "source": {
+        "video": "430405.mp4",
+        "seconds": 12
+      },
+      "rules": "Two genuine different members. No self-messages, duplicates or spam."
+    },
+    {
+      "key": "daily-conversation",
+      "title": "Have four reciprocal message rounds with two members",
+      "metric": "conversation-rounds",
+      "target": 2,
+      "category": "Daily",
+      "cadence": "daily",
+      "verification": "review",
+      "reward_kind": "chat_card",
+      "reward_value": 3,
+      "source": {
+        "video": "430405.mp4",
+        "seconds": 12
+      },
+      "rules": "Two different members, four reciprocal rounds with each. No self, bots, duplicate events or spam."
+    }
+  ],
+  "separate_workflows": [
+    "Invite code/link/QR binding and anti-self-invite checks",
+    "This month / last month invitation rankings",
+    "Social templates, screenshot/link submission, approval/rejection history",
+    "Reward catalogue entitlements and expiry"
+  ],
+  "excluded": [
+    "Cash-out spin wheels",
+    "Betting turnover rewards",
+    "Gambling-linked referral commissions",
+    "Competitor artwork, names, account IDs and fake winner feeds"
+  ],
+  "notes": "Identical actions across the seven references appear once per cadence. Different numeric thresholds are editable milestones, not duplicated task definitions. Review metrics must never claim automatic tracking. Drafts are not published tasks.",
+  "reference_policies": {
+    "checkin_primary": {
+      "video": "457977.mp4",
+      "seconds": 6,
+      "coins": [
+        10,
+        10,
+        30,
+        10,
+        10,
+        10,
+        50
+      ],
+      "missed_day": "reset"
+    },
+    "checkin_alternative": {
+      "video": "430405.mp4",
+      "seconds": 0,
+      "sequence": [
+        "Box",
+        1000,
+        3000,
+        "Box",
+        1000,
+        2000,
+        3000
+      ],
+      "unit": "reference feather/box system; never convert Box to a guessed coin amount"
+    },
+    "invite_recharge": {
+      "video": "440516.mp4",
+      "seconds": 135,
+      "window_days": 30,
+      "qualified_recharge_usd": 5,
+      "milestones": [
+        [
+          1,
+          10000
+        ],
+        [
+          3,
+          60000
+        ],
+        [
+          5,
+          80000
+        ],
+        [
+          10,
+          100000
+        ],
+        [
+          20,
+          300000
+        ],
+        [
+          30,
+          600000
+        ],
+        [
+          60,
+          1200000
+        ]
+      ],
+      "after_last": {
+        "per": 5,
+        "reward": 100000
+      },
+      "unit": "coins",
+      "ranking_cash_prizes": "excluded from implementation"
+    },
+    "social": {
+      "video": "440516.mp4",
+      "seconds": 21,
+      "channels": [
+        "Facebook",
+        "X",
+        "TikTok",
+        "Instagram"
+      ],
+      "approved": 2000,
+      "high_quality_extra": 3000,
+      "verified_clicks_10": 5000,
+      "unit": "coins",
+      "max_channels_per_day": 1,
+      "max_rewards_per_channel_week": 1,
+      "reset": "Monday Asia/Riyadh"
+    },
+    "invite_spin": {
+      "video": "430394.mp4",
+      "seconds": 15,
+      "new_friend_days": 3,
+      "manual_binding_hours": 24,
+      "free_qualifications": [
+        {
+          "metric": "continuous_mic_minutes",
+          "target": 15,
+          "spins": 1
+        }
+      ],
+      "paid_or_betting_qualifications": "excluded"
+    },
+    "free_virtual_spin": {
+      "source": "original Funny Room adaptation",
+      "prize_unit": "nonredeemable Stars",
+      "default_prizes": [
+        10,
+        30,
+        50,
+        100,
+        500,
+        1000,
+        5000
+      ],
+      "probabilities": "Original visible configured weights; reference does not disclose probabilities. No claim that odds match the videos."
+    }
+  },
+  "access_policy": {
+    "enabled": true,
+    "required_seconds": 3600,
+    "room_scope": "own",
+    "period": "daily",
+    "timezone": "Asia/Riyadh",
+    "per_task_gate": "Optional additional room scope/time, editable separately"
+  }
+}

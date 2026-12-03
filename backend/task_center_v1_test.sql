@@ -1,0 +1,56 @@
+BEGIN;
+-- Isolate existing reward tests from the separately qualified access policy; rollback restores the daily default.
+UPDATE private.task_access_policy_v1 SET enabled=false;
+DO $$
+<<fixture>>
+DECLARE founder uuid;ordinary uuid;r jsonb;s jsonb;again jsonb;id uuid;rid uuid:=gen_random_uuid();rev bigint;
+ payload jsonb:=jsonb_build_object('task_key','rollback-checkin-'||substr(gen_random_uuid()::text,1,8),'title','Rollback check-in','category','Daily','metric','checkin','target',1,'cadence','daily','verification','automatic','reward_kind','points','reward_value',10,'rules','One claim per Riyadh day');
+ before_points bigint;after_points bigint;proof uuid;
+BEGIN
+ founder:=gen_random_uuid();ordinary:=gen_random_uuid();
+ INSERT INTO auth.users(id,email,raw_user_meta_data) VALUES(founder,'task-founder-'||founder::text||'@example.invalid','{"display_name":"Task Test Owner"}'),(ordinary,'task-member-'||ordinary::text||'@example.invalid','{"display_name":"Task Test Member"}');
+ INSERT INTO private.admin_roles(user_id,role,protected) VALUES(founder,'owner',true);
+ PERFORM set_config('request.jwt.claim.sub',founder::text,true);
+ PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',founder,'role','authenticated')::text,true);
+ r:=public.owner_task_save_v1(NULL,NULL,payload,'Rollback create task',rid);id:=(r->'row'->>'id')::uuid;
+ IF r->'row'->>'state'<>'draft' THEN RAISE EXCEPTION 'Create must stay draft'; END IF;
+ again:=public.owner_task_save_v1(NULL,NULL,payload,'Rollback create task',rid);
+ IF r<>again THEN RAISE EXCEPTION 'Replay differs'; END IF;
+ BEGIN PERFORM public.owner_task_save_v1(NULL,NULL,payload||'{"title":"Changed"}','Rollback create task',rid);RAISE EXCEPTION 'Expected conflict';EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'REQUEST_ID_CONFLICT' THEN RAISE;END IF;END;
+ BEGIN PERFORM public.owner_task_save_v1(NULL,NULL,payload||jsonb_build_object('task_key','duplicate-'||substr(gen_random_uuid()::text,1,8)),'Rollback duplicate',gen_random_uuid());RAISE EXCEPTION 'Duplicate admitted';EXCEPTION WHEN unique_violation THEN NULL;END;
+ BEGIN PERFORM public.owner_task_save_v1(id,999,payload,'Rollback stale write',gen_random_uuid());RAISE EXCEPTION 'Stale write admitted';EXCEPTION WHEN serialization_failure THEN NULL;END;
+ BEGIN PERFORM public.owner_task_save_v1(NULL,NULL,payload||'{"task_key":"invalid-photo","metric":"photo-verification"}','Rollback unsupported',gen_random_uuid());RAISE EXCEPTION 'Unsupported automatic admitted';EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'AUTOMATIC_METRIC_NOT_SUPPORTED' THEN RAISE;END IF;END;
+ r:=public.owner_task_save_v1(id,1,'{"operation":"active"}','Rollback activate',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
+ PERFORM set_config('request.jwt.claim.sub',ordinary::text,true);PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',ordinary,'role','authenticated')::text,true);
+ BEGIN PERFORM public.owner_tasks_list_v1();RAISE EXCEPTION 'Ordinary owner read admitted';EXCEPTION WHEN insufficient_privilege THEN NULL;END;
+ BEGIN PERFORM public.owner_task_save_v1(NULL,NULL,payload,'Rollback ordinary denial',gen_random_uuid());RAISE EXCEPTION 'Ordinary owner write admitted';EXCEPTION WHEN insufficient_privilege THEN NULL;END;
+ SELECT points INTO before_points FROM public.profiles u WHERE u.id=ordinary;
+ s:=public.claim_task_reward_v1(id,rev);again:=public.claim_task_reward_v1(id,rev);
+ SELECT points INTO after_points FROM public.profiles u WHERE u.id=ordinary;
+ IF s->>'state'<>'claimed' OR again->>'idempotent'<>'true' OR after_points-coalesce(before_points,0)<>10 THEN RAISE EXCEPTION 'Claim replay or quantity failed'; END IF;
+ PERFORM set_config('request.jwt.claim.sub',founder::text,true);PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',founder,'role','authenticated')::text,true);
+ r:=public.owner_task_save_v1(id,rev,'{"operation":"paused"}','Rollback pause',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
+ r:=public.owner_task_save_v1(id,rev,payload||'{"reward_value":999}','Rollback future terms edit',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
+ IF (r->'row'->>'reward_value')::bigint<>999 THEN RAISE EXCEPTION 'Future terms not editable'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM private.task_participations_v1 WHERE task_id=fixture.id AND user_id=ordinary AND (reward_snapshot->>'value')::bigint=10) THEN RAISE EXCEPTION 'Past reward snapshot changed';END IF;
+ BEGIN PERFORM public.owner_task_save_v1(id,rev,payload||'{"reward_value":999,"task_key":"changed-identity"}','Rollback identity denial',gen_random_uuid());RAISE EXCEPTION 'Historical identity changed';EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'TASK_IDENTITY_WITH_HISTORY_CANNOT_CHANGE' THEN RAISE;END IF;END;
+ r:=public.owner_task_save_v1(NULL,NULL,payload||jsonb_build_object('task_key','review-'||substr(gen_random_uuid()::text,1,8),'metric','photo-verification','verification','review','cadence','weekly'),'Rollback review task',gen_random_uuid());id:=(r->'row'->>'id')::uuid;
+ r:=public.owner_task_save_v1(id,1,'{"operation":"active"}','Rollback activate review',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
+ PERFORM set_config('request.jwt.claim.sub',ordinary::text,true);PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',ordinary,'role','authenticated')::text,true);
+ BEGIN PERFORM public.claim_task_reward_v1(id,rev);RAISE EXCEPTION 'Unverified claim admitted';EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'VERIFIED_APPROVAL_REQUIRED' THEN RAISE;END IF;END;
+ s:=public.submit_task_evidence_v1(id,rev,'https://example.com/rollback-proof');proof:=(s->>'id')::uuid;
+ again:=public.submit_task_evidence_v1(id,rev,'https://example.com/duplicate-proof');IF (again->>'id')::uuid<>proof THEN RAISE EXCEPTION 'Duplicate proof';END IF;
+ BEGIN PERFORM public.owner_task_review_v1(proof,true,'Forged approval');RAISE EXCEPTION 'Ordinary approval admitted';EXCEPTION WHEN insufficient_privilege THEN NULL;END;
+ PERFORM set_config('request.jwt.claim.sub',founder::text,true);PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',founder,'role','authenticated')::text,true);
+ PERFORM public.owner_task_review_v1(proof,true,'Rollback verified evidence');
+ r:=public.owner_task_save_v1(id,rev,'{"operation":"paused"}','Rollback pause approved',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
+ r:=public.owner_task_save_v1(id,rev,'{"operation":"active"}','Rollback resume approved',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
+ PERFORM set_config('request.jwt.claim.sub',ordinary::text,true);PERFORM set_config('request.jwt.claims',jsonb_build_object('sub',ordinary,'role','authenticated')::text,true);
+ s:=public.claim_task_reward_v1(id,rev);IF s->>'state'<>'claimed' THEN RAISE EXCEPTION 'Reviewed reward did not claim after resume';END IF;
+ PERFORM set_config('request.jwt.claim.sub','',true);PERFORM set_config('request.jwt.claims','{"role":"anon"}',true);
+ BEGIN PERFORM public.load_my_tasks_v1();RAISE EXCEPTION 'Anonymous admitted';EXCEPTION WHEN insufficient_privilege THEN NULL;END;
+ IF has_function_privilege('anon','public.claim_task_reward_v1(uuid,bigint)','EXECUTE') OR has_table_privilege('authenticated','private.task_participations_v1','SELECT') THEN RAISE EXCEPTION 'ACL leak'; END IF;
+ IF NOT has_function_privilege('authenticated','public.load_my_tasks_v1()','EXECUTE') THEN RAISE EXCEPTION 'Reader unavailable';END IF;
+END $$;
+SELECT 'PASS: draft, request replay/conflict, semantic duplicate, stale edit, unsupported automatic metric, founder/ordinary/anonymous checks, exact-once points, editable future terms with preserved history, evidence duplicate, review permission, pause/resume reviewed claim and ACL checks; simulated JWT actors; all fixture writes rolled back' AS result;
+ROLLBACK;
