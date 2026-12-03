@@ -14,7 +14,6 @@ export async function showGiftRankEvents({ root, rpc, isCurrent, toast }) {
   const data = await rpc('owner_gift_rank_events_v1');
   if (!isCurrent()) return;
   const { events, gifts, props } = data;
-  const now = new Date();
   let busy = false;
 
   function renderEvents() {
@@ -51,7 +50,7 @@ export async function showGiftRankEvents({ root, rpc, isCurrent, toast }) {
       <p>Status <strong>${event?.settled_at ? 'Settled' : event?.review ? 'Results locked' : enabled ? 'On' : 'Off'}</strong></p>
       <fieldset data-settings ${enabled || event?.review || event?.settled_at ? 'disabled' : ''}>
         ${field('Event title','title',event?.title ?? (sample ? 'New Year 2027 Gift Test' : ''),'text','required maxlength="100"')}
-        ${field('Starts (Riyadh time)','start',riyadhInput(event?.starts_at || now),'datetime-local','required')}
+        ${field('Starts (Riyadh time)','start',riyadhInput(event?.starts_at || new Date()),'datetime-local','required')}
         ${field('Ends (Riyadh time)','end',event ? riyadhInput(event.ends_at) : sample ? '2027-02-01T00:00' : '','datetime-local','required')}
         ${field('Minimum qualifying score in coins','minimum',event?.qualifier_coins ?? '100000000','text','required inputmode="numeric" pattern="[0-9]+"')}
         <h4>Eligible gifts</h4><p data-selected></p>
@@ -71,7 +70,7 @@ export async function showGiftRankEvents({ root, rpc, isCurrent, toast }) {
         ${event ? '<button type="button" data-action="preview">Preview ranking</button>' : ''}
         ${event && !event.review && !event.settled_at && (!ended || enabled) ? `<button type="button" data-action="${enabled?'off':'on'}">${enabled?'Switch Off':'Switch On'}</button>` : ''}
         ${ended && enabled && !event.review ? '<button type="button" data-action="freeze">Lock final results for review</button>' : ''}
-        ${event?.review?.length && !event.settled_at ? '<button type="button" data-action="settle">Approve and issue rewards</button>' : ''}
+        ${event?.review?.length && !event.settled_at ? '<button type="button" data-action="settle" disabled>Approve and issue rewards</button>' : ''}
       </div><div data-results aria-live="polite"></div></form>`;
     const form = editor.querySelector('form');
     const get = key => form.elements.namedItem(key).value;
@@ -113,8 +112,9 @@ export async function showGiftRankEvents({ root, rpc, isCurrent, toast }) {
       if (action === 'on' && !globalThis.confirm('Switch this event On? Eligible scores use the entire configured date range.')) return;
       if (action === 'settle' && !globalThis.confirm('Issue the locked coins and props to the displayed winners?')) return;
       busy=true;
-      const controls = [...form.querySelectorAll('button')];
-      controls.forEach(control => control.disabled=true);
+      const controls = [...form.querySelectorAll('button')].map(button => [button,button.disabled]);
+      controls.forEach(([button]) => button.disabled=true);
+      let reviewed=false;
       try {
         const response = await rpc('owner_save_gift_rank_event_v1',{
           p_id:event?.id ?? null, p_revision:event?.revision ?? null, p_action:action,
@@ -123,6 +123,7 @@ export async function showGiftRankEvents({ root, rpc, isCurrent, toast }) {
         if (!isCurrent()) return;
         if (action === 'preview') {
           const rows = response.rows;
+          reviewed = Boolean(event?.review && rows.length);
           results.innerHTML = rows.length ? '<table><thead><tr><th>Rank</th><th>Player</th><th>Eligible coins</th><th>Reward coins</th><th>Props</th></tr></thead><tbody>'
             + rows.map(row => `<tr><td>${row.rank}</td><td>${escapeHtml(row.name)} · ${escapeHtml(row.public_id)}</td>
               <td>${fmt(row.score)}</td><td>${fmt(row.reward_coins)}</td><td>${escapeHtml([row.frame,row.entry].filter(Boolean).map(code=>props.find(p=>p.code===code)?.name || code).join(', '))}</td></tr>`).join('')
@@ -141,7 +142,7 @@ export async function showGiftRankEvents({ root, rpc, isCurrent, toast }) {
         if (isCurrent()) results.textContent=error?.message || 'Could not complete the event action.';
       } finally {
         busy=false;
-        for (const control of controls) control.disabled=false;
+        for (const [button,wasDisabled] of controls) button.disabled=wasDisabled && !(reviewed && button.dataset.action==='settle');
       }
     }
     form.onsubmit = event => { event.preventDefault(); void act('save'); };
