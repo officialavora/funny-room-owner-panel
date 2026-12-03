@@ -9,6 +9,7 @@ CREATE TABLE private.task_definitions_v1 (
  state text NOT NULL DEFAULT 'draft' CHECK(state IN ('draft','active','paused','archived')),
  reward_kind text NOT NULL DEFAULT 'points' CHECK(reward_kind IN ('points','coins','cosmetic','chat_card','red_card','yellow_card','football','spin_token')),
  reward_value bigint NOT NULL DEFAULT 0 CHECK(reward_value BETWEEN 0 AND 1000000000),
+ gate_enabled boolean NOT NULL DEFAULT false,gate_seconds integer NOT NULL DEFAULT 3600 CHECK(gate_seconds BETWEEN 60 AND 31536000 AND gate_seconds%60=0),gate_room_scope text NOT NULL DEFAULT 'own' CHECK(gate_room_scope IN ('own','other','any')),gate_period text NOT NULL DEFAULT 'daily' CHECK(gate_period IN ('daily','once')),
  reward_schedule jsonb NOT NULL DEFAULT '[]', reward_code text NOT NULL DEFAULT '', reward_days integer CHECK(reward_days BETWEEN 1 AND 3650),
  starts_at timestamptz NOT NULL DEFAULT now(), ends_at timestamptz,
  rules text NOT NULL DEFAULT '', sort_order integer NOT NULL DEFAULT 0,
@@ -104,10 +105,12 @@ BEGIN
   UPDATE private.task_definitions_v1 SET state=op,revision=revision+1,updated_at=now() WHERE id=p_id RETURNING * INTO t;
  ELSE
   FOR k IN SELECT jsonb_object_keys(p_payload) LOOP
-   IF k NOT IN ('task_key','title','description','category','metric','target','cadence','verification','reward_kind','reward_value','reward_code','reward_days','reward_schedule','starts_at','ends_at','rules','sort_order') THEN RAISE EXCEPTION 'UNKNOWN_FIELD:%',k; END IF;
+   IF k NOT IN ('task_key','title','description','category','metric','target','cadence','verification','reward_kind','reward_value','reward_code','reward_days','reward_schedule','gate_enabled','gate_seconds','gate_room_scope','gate_period','starts_at','ends_at','rules','sort_order') THEN RAISE EXCEPTION 'UNKNOWN_FIELD:%',k; END IF;
   END LOOP;
   t:=jsonb_populate_record(NULL::private.task_definitions_v1,p_payload);
   t.reward_schedule:=coalesce(t.reward_schedule,'[]');
+  t.gate_enabled:=coalesce(t.gate_enabled,false);t.gate_seconds:=coalesce(t.gate_seconds,3600);t.gate_room_scope:=coalesce(t.gate_room_scope,'own');t.gate_period:=coalesce(t.gate_period,'daily');
+  IF t.gate_seconds NOT BETWEEN 60 AND 31536000 OR t.gate_seconds%60<>0 OR t.gate_period='daily' AND t.gate_seconds>86400 OR t.gate_room_scope NOT IN ('own','other','any') OR t.gate_period NOT IN ('daily','once') THEN RAISE EXCEPTION 'TASK_GATE_INVALID';END IF;
   IF jsonb_typeof(t.reward_schedule) IS DISTINCT FROM 'array' OR jsonb_array_length(t.reward_schedule) NOT IN (0,7) THEN RAISE EXCEPTION 'CHECKIN_SCHEDULE_INVALID'; END IF;
   IF jsonb_array_length(t.reward_schedule)=7 THEN
    IF t.metric<>'checkin' OR t.cadence<>'daily' OR t.verification<>'automatic' THEN RAISE EXCEPTION 'CHECKIN_SCHEDULE_ONLY'; END IF;
@@ -115,6 +118,7 @@ BEGIN
   END IF;
   IF t.task_key !~ '^[a-z0-9][a-z0-9-]{1,99}$' OR t.task_key IS NULL THEN RAISE EXCEPTION 'TASK_KEY_INVALID'; END IF;
   IF t.verification='automatic' AND (t.metric NOT IN ('checkin','bio','profile','email','photos','followers','moment','moment-likes','rooms-messaged','gift-count','gift-recipients','gift-coins-sent','gift-coins-received','gift-diamonds-received','recharge-count','recharge-coins','single-recharge-coins','invite-verified','room-minutes','mic-minutes','invite-mic-minutes') OR t.metric IN ('checkin','bio','profile','email') AND t.target<>1) THEN RAISE EXCEPTION 'AUTOMATIC_METRIC_NOT_SUPPORTED'; END IF;
+  IF t.metric IN ('invite-verified','invite-mic-minutes') AND (t.verification<>'automatic' OR t.target<>1 OR t.reward_kind<>'spin_token') THEN RAISE EXCEPTION 'INVITE_FREE_SPIN_RULE_REQUIRED';END IF;
   IF t.metric IN ('social-approved','social-quality','social-clicks') AND (t.cadence<>'weekly' OR t.verification<>'review') THEN RAISE EXCEPTION 'SOCIAL_WEEKLY_REVIEW_REQUIRED';END IF;
   IF t.metric IS NULL OR t.metric NOT IN ('checkin','bio','profile','email','photos','photo-verification','room-minutes','mic-minutes','gift-count','followers','moment-likes','moment','room-share','rooms-messaged','pk-completed','gift-coins-sent','gift-recipients','gift-coins-received','gift-diamonds-received','single-recharge-coins','greet-members','conversation-rounds','selected-gift','recharge-count','recharge-coins','invite-share','invite-verified','invite-mic-minutes','invite-recharge','invite-gift-senders','invite-active','social-approved','social-quality','social-clicks') THEN RAISE EXCEPTION 'METRIC_INVALID'; END IF;
   IF t.reward_kind='spin_token' AND (t.reward_value NOT BETWEEN 1 AND 20 OR t.metric NOT IN ('bio','profile','email','photos','photo-verification','room-minutes','mic-minutes','invite-verified','invite-mic-minutes')) THEN RAISE EXCEPTION 'SPINS_REQUIRE_FREE_NONPURCHASE_TASK';END IF;
@@ -123,10 +127,10 @@ BEGIN
   IF old.id IS NOT NULL AND EXISTS(SELECT 1 FROM private.task_participations_v1 WHERE task_id=old.id) AND (t.metric<>old.metric OR t.cadence<>old.cadence OR t.task_key<>old.task_key) THEN RAISE EXCEPTION 'TASK_IDENTITY_WITH_HISTORY_CANNOT_CHANGE';END IF;
   IF old.state='active' AND coalesce(t.reward_value,0)<1 THEN RAISE EXCEPTION 'PAUSE_TASK_BEFORE_REMOVING_REWARD';END IF;
   IF p_id IS NULL THEN
-   INSERT INTO private.task_definitions_v1(task_key,title,description,category,metric,target,cadence,verification,reward_kind,reward_value,reward_code,reward_days,reward_schedule,starts_at,ends_at,rules,sort_order,created_by)
-   VALUES(t.task_key,t.title,coalesce(t.description,''),t.category,t.metric,t.target,t.cadence,t.verification,t.reward_kind,coalesce(t.reward_value,0),coalesce(t.reward_code,''),t.reward_days,t.reward_schedule,coalesce(t.starts_at,now()),t.ends_at,coalesce(t.rules,''),coalesce(t.sort_order,0),a) RETURNING * INTO t;
+   INSERT INTO private.task_definitions_v1(task_key,title,description,category,metric,target,cadence,verification,reward_kind,reward_value,reward_code,reward_days,reward_schedule,gate_enabled,gate_seconds,gate_room_scope,gate_period,starts_at,ends_at,rules,sort_order,created_by)
+   VALUES(t.task_key,t.title,coalesce(t.description,''),t.category,t.metric,t.target,t.cadence,t.verification,t.reward_kind,coalesce(t.reward_value,0),coalesce(t.reward_code,''),t.reward_days,t.reward_schedule,t.gate_enabled,t.gate_seconds,t.gate_room_scope,t.gate_period,coalesce(t.starts_at,now()),t.ends_at,coalesce(t.rules,''),coalesce(t.sort_order,0),a) RETURNING * INTO t;
   ELSE
-   UPDATE private.task_definitions_v1 SET task_key=t.task_key,title=t.title,description=coalesce(t.description,''),category=t.category,metric=t.metric,target=t.target,cadence=t.cadence,verification=t.verification,reward_kind=t.reward_kind,reward_value=coalesce(t.reward_value,0),reward_code=coalesce(t.reward_code,''),reward_days=t.reward_days,reward_schedule=t.reward_schedule,starts_at=coalesce(t.starts_at,old.starts_at),ends_at=t.ends_at,rules=coalesce(t.rules,''),sort_order=coalesce(t.sort_order,0),revision=revision+1,updated_at=now() WHERE id=p_id RETURNING * INTO t;
+   UPDATE private.task_definitions_v1 SET task_key=t.task_key,title=t.title,description=coalesce(t.description,''),category=t.category,metric=t.metric,target=t.target,cadence=t.cadence,verification=t.verification,reward_kind=t.reward_kind,reward_value=coalesce(t.reward_value,0),reward_code=coalesce(t.reward_code,''),reward_days=t.reward_days,reward_schedule=t.reward_schedule,gate_enabled=t.gate_enabled,gate_seconds=t.gate_seconds,gate_room_scope=t.gate_room_scope,gate_period=t.gate_period,starts_at=coalesce(t.starts_at,old.starts_at),ends_at=t.ends_at,rules=coalesce(t.rules,''),sort_order=coalesce(t.sort_order,0),revision=revision+1,updated_at=now() WHERE id=p_id RETURNING * INTO t;
   END IF;
  END IF;
  res:=jsonb_build_object('actor_id',a,'request_id',p_request_id,'row',to_jsonb(t));
@@ -136,13 +140,15 @@ END $$;
 
 CREATE FUNCTION public.load_my_tasks_v1() RETURNS jsonb
  LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
-DECLARE a uuid:=auth.uid(); r jsonb;
+DECLARE a uuid:=auth.uid(); r jsonb;access jsonb;
 BEGIN
  IF a IS NULL OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=a AND status='active') THEN RAISE EXCEPTION USING errcode='42501',message='ACTIVE_ACCOUNT_REQUIRED'; END IF;
- SELECT coalesce(jsonb_agg(jsonb_build_object('id',t.id::text||CASE WHEN c.channel<>'' THEN ':'||c.channel ELSE '' END,'task_id',t.id,'channel',c.channel,'title',t.title||CASE WHEN c.channel<>'' THEN ' · '||c.channel ELSE '' END,'description',t.description,'category',t.category,'target',CASE WHEN p.state IN ('submitted','approved','claimed') THEN coalesce((p.reward_snapshot->'definition'->>'target')::bigint,t.target) ELSE t.target END,'cadence',t.cadence,'verification',t.verification,'rules',CASE WHEN p.state IN ('submitted','approved','claimed') THEN coalesce(p.reward_snapshot->'definition'->>'rules',t.rules) ELSE t.rules END,'ends_at',t.ends_at,'revision',t.revision,'reward_kind',CASE WHEN p.state IN ('approved','claimed') THEN coalesce(p.reward_snapshot->>'kind',t.reward_kind) ELSE t.reward_kind END,'reward_value',CASE WHEN p.state IN ('approved','claimed') THEN coalesce((p.reward_snapshot->>'value')::bigint,private.task_reward_amount_v1(t,a)) ELSE private.task_reward_amount_v1(t,a) END,'reward_schedule',t.reward_schedule,'streak_day',private.task_checkin_day_v1(t.id,a),'reward_code',t.reward_code,'reward_days',t.reward_days,'period',private.task_period_v1(t.cadence),'progress',CASE WHEN p.state IN ('approved','claimed') THEN coalesce((p.reward_snapshot->'definition'->>'target')::bigint,t.target) ELSE private.task_progress_v1(t,a) END,'state',coalesce(p.state,'available'),'review_note',coalesce(p.review_note,''),'blocking_reason',CASE WHEN c.channel<>'' AND EXISTS(SELECT 1 FROM private.task_social_claims_v1 sc WHERE sc.user_id=a AND sc.channel=c.channel AND sc.week=private.task_period_v1('weekly')) THEN 'Channel rewarded this week' WHEN c.channel<>'' AND EXISTS(SELECT 1 FROM private.task_social_claims_v1 sc WHERE sc.user_id=a AND sc.claim_day=(now() AT TIME ZONE 'Asia/Riyadh')::date) THEN 'Daily share reward already claimed' ELSE '' END) ORDER BY t.sort_order,t.task_key),'[]') INTO r
- FROM private.task_definitions_v1 t CROSS JOIN LATERAL unnest(CASE WHEN t.metric IN ('social-approved','social-quality','social-clicks') THEN ARRAY['Facebook','X','TikTok','Instagram'] ELSE ARRAY[''] END) c(channel) LEFT JOIN private.task_participations_v1 p ON p.task_id=t.id AND p.user_id=a AND p.period=private.task_period_v1(t.cadence)||CASE WHEN c.channel<>'' THEN ':'||c.channel ELSE '' END
+ access:=private.task_global_access_v1(a);IF NOT (access->>'unlocked')::boolean THEN RETURN jsonb_build_object('actor_id',a,'access',access,'rows','[]'::jsonb);END IF;
+ WITH task_gates AS MATERIALIZED (SELECT d.id,CASE WHEN d.gate_enabled THEN private.task_definition_access_v1(d,a) ELSE NULL END AS status FROM private.task_definitions_v1 d WHERE d.state='active' AND d.starts_at<=now() AND (d.ends_at IS NULL OR d.ends_at>now()))
+ SELECT coalesce(jsonb_agg(jsonb_build_object('id',t.id::text||CASE WHEN c.channel<>'' THEN ':'||c.channel ELSE '' END,'task_id',t.id,'channel',c.channel,'title',t.title||CASE WHEN c.channel<>'' THEN ' · '||c.channel ELSE '' END,'description',t.description,'category',t.category,'target',CASE WHEN p.state IN ('submitted','approved','claimed') THEN coalesce((p.reward_snapshot->'definition'->>'target')::bigint,t.target) ELSE t.target END,'cadence',t.cadence,'verification',t.verification,'rules',CASE WHEN p.state IN ('submitted','approved','claimed') THEN coalesce(p.reward_snapshot->'definition'->>'rules',t.rules) ELSE t.rules END,'ends_at',t.ends_at,'revision',t.revision,'reward_kind',CASE WHEN p.state IN ('approved','claimed') THEN coalesce(p.reward_snapshot->>'kind',t.reward_kind) ELSE t.reward_kind END,'reward_value',CASE WHEN p.state IN ('approved','claimed') THEN coalesce((p.reward_snapshot->>'value')::bigint,private.task_reward_amount_v1(t,a)) ELSE private.task_reward_amount_v1(t,a) END,'reward_schedule',t.reward_schedule,'streak_day',private.task_checkin_day_v1(t.id,a),'reward_code',t.reward_code,'reward_days',t.reward_days,'period',private.task_period_v1(t.cadence),'progress',CASE WHEN p.state IN ('approved','claimed') THEN coalesce((p.reward_snapshot->'definition'->>'target')::bigint,t.target) ELSE private.task_progress_v1(t,a) END,'state',coalesce(p.state,'available'),'review_note',coalesce(p.review_note,''),'task_access',tg.status,'blocking_reason',CASE WHEN t.gate_enabled AND NOT (tg.status->>'unlocked')::boolean THEN 'Task room-time requirement incomplete' WHEN c.channel<>'' AND EXISTS(SELECT 1 FROM private.task_social_claims_v1 sc WHERE sc.user_id=a AND sc.channel=c.channel AND sc.week=private.task_period_v1('weekly')) THEN 'Channel rewarded this week' WHEN c.channel<>'' AND EXISTS(SELECT 1 FROM private.task_social_claims_v1 sc WHERE sc.user_id=a AND sc.claim_day=(now() AT TIME ZONE 'Asia/Riyadh')::date) THEN 'Daily share reward already claimed' ELSE '' END) ORDER BY t.sort_order,t.task_key),'[]') INTO r
+ FROM private.task_definitions_v1 t JOIN task_gates tg ON tg.id=t.id CROSS JOIN LATERAL unnest(CASE WHEN t.metric IN ('social-approved','social-quality','social-clicks') THEN ARRAY['Facebook','X','TikTok','Instagram'] ELSE ARRAY[''] END) c(channel) LEFT JOIN private.task_participations_v1 p ON p.task_id=t.id AND p.user_id=a AND p.period=private.task_period_v1(t.cadence)||CASE WHEN c.channel<>'' THEN ':'||c.channel ELSE '' END
  WHERE t.metric NOT IN ('invite-verified','invite-mic-minutes') AND t.state='active' AND t.starts_at<=now() AND (t.ends_at IS NULL OR t.ends_at>now());
- RETURN jsonb_build_object('actor_id',a,'server_time',now(),'timezone','Asia/Riyadh','rows',r);
+ RETURN jsonb_build_object('actor_id',a,'access',access,'server_time',now(),'timezone','Asia/Riyadh','rows',r);
 END $$;
 
 CREATE FUNCTION public.submit_task_evidence_v1(p_task uuid,p_revision bigint,p_evidence text) RETURNS jsonb
@@ -152,13 +158,8 @@ BEGIN
  IF a IS NULL OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=a AND status='active') THEN RAISE EXCEPTION USING errcode='42501',message='ACTIVE_ACCOUNT_REQUIRED'; END IF;
  SELECT * INTO t FROM private.task_definitions_v1 WHERE id=p_task FOR SHARE;
  IF NOT FOUND OR t.state<>'active' OR t.verification<>'review' OR t.revision<>p_revision OR t.starts_at>now() OR t.ends_at<=now() THEN RAISE EXCEPTION 'TASK_UNAVAILABLE_REFRESH'; END IF;
+ PERFORM private.task_assert_access_v1(a,t);
  period_key:=private.task_period_v1(t.cadence);
- IF t.metric IN ('invite-verified','invite-mic-minutes') THEN
-  invitee:=nullif(current_setting('funnyroom.task_invitee',true),'')::uuid;
-  IF invitee IS NULL THEN RAISE EXCEPTION 'INVITEE_REQUIRED';END IF;
-  period_key:='invite:'||invitee::text;
-  PERFORM pg_advisory_xact_lock(hashtextextended('task-invite:'||a::text||invitee::text||t.metric,0));
- END IF;
  IF t.metric IN ('social-approved','social-quality','social-clicks') THEN proof:=private.task_validate_social_proof_v1(a,p_evidence);period_key:=period_key||':'||(proof->>'channel');END IF;
  IF length(btrim(coalesce(p_evidence,''))) NOT BETWEEN 5 AND 4000 THEN RAISE EXCEPTION 'EVIDENCE_REQUIRED'; END IF;
  INSERT INTO private.task_participations_v1 AS previous(task_id,user_id,period,state,evidence,task_revision,reward_snapshot)
@@ -215,6 +216,7 @@ BEGIN
  PERFORM pg_advisory_xact_lock(hashtextextended(a::text||t.id::text||period_key,0));
  SELECT * INTO p FROM private.task_participations_v1 WHERE task_id=t.id AND user_id=a AND period=period_key FOR UPDATE;
  IF p.state='claimed' THEN RETURN jsonb_build_object('id',p.id,'state','claimed','idempotent',true); END IF;
+ PERFORM private.task_assert_access_v1(a,t);
  IF t.state<>'active' OR t.revision<>p_revision OR t.starts_at>now() OR t.ends_at<=now() OR t.reward_value<1 THEN RAISE EXCEPTION 'TASK_UNAVAILABLE_REFRESH'; END IF;
  IF p.id IS NOT NULL THEN
   t.reward_value:=(p.reward_snapshot->>'value')::bigint;t.reward_kind:=p.reward_snapshot->>'kind';t.reward_code:=coalesce(p.reward_snapshot->>'code','');t.reward_days:=nullif(p.reward_snapshot->>'days','')::integer;

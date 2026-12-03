@@ -1,4 +1,6 @@
 BEGIN;
+-- Isolate existing reward tests from the separately qualified access policy; rollback restores the daily default.
+UPDATE private.task_access_policy_v1 SET enabled=false;
 DO $$
 DECLARE f uuid:=gen_random_uuid();u uuid:=gen_random_uuid();other_user uuid:=gen_random_uuid();q uuid:=gen_random_uuid();p jsonb;r jsonb;s jsonb;policy jsonb;before_wallet bigint;after_wallet bigint;
 BEGIN

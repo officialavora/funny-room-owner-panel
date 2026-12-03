@@ -1,4 +1,6 @@
 BEGIN;
+-- Isolate existing reward tests from the separately qualified access policy; rollback restores the daily default.
+UPDATE private.task_access_policy_v1 SET enabled=false;
 DO $$
 <<fixture>>
 DECLARE founder uuid:=gen_random_uuid();inviter uuid:=gen_random_uuid();friend1 uuid:=gen_random_uuid();friend2 uuid:=gen_random_uuid();outsider uuid:=gen_random_uuid();late uuid:=gen_random_uuid();task uuid;r jsonb;rev bigint;request uuid:=gen_random_uuid();coins_before bigint;stars_before bigint;

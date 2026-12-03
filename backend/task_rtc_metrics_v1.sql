@@ -1,9 +1,9 @@
 -- Existing service events only. No new heartbeats or changes to salary/session writers.
-CREATE FUNCTION private.task_rtc_seconds_v1(u uuid,p_start timestamptz,p_end timestamptz,p_mic boolean,p_continuous boolean DEFAULT false)
+CREATE FUNCTION private.task_rtc_scoped_seconds_v1(u uuid,p_start timestamptz,p_end timestamptz,p_mic boolean,p_continuous boolean,p_room_scope text,p_access_gate boolean)
  RETURNS bigint LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
  WITH recent AS MATERIALIZED (
   SELECT e.event_id,e.session_id,e.room_id,e.occurred_at,e.event_type,e.can_publish
-  FROM private.rtc_events e JOIN public.rooms r ON r.id=e.room_id AND NOT r.is_locked AND r.visibility='public'
+  FROM private.rtc_events e JOIN public.rooms r ON r.id=e.room_id AND (p_access_gate OR (NOT r.is_locked AND r.visibility='public')) AND (p_room_scope='any' OR p_room_scope='own' AND r.owner_id=u OR p_room_scope='other' AND r.owner_id<>u)
   WHERE e.user_id=u AND e.provider='agora' AND e.occurred_at>=p_start-interval '120 seconds' AND e.occurred_at<=least(now(),p_end+interval '120 seconds')
   ORDER BY e.occurred_at DESC,e.event_id DESC LIMIT 50000
  ), preceding AS (
@@ -36,4 +36,6 @@ CREATE FUNCTION private.task_rtc_seconds_v1(u uuid,p_start timestamptz,p_end tim
  ), durations AS (SELECT floor(extract(epoch FROM(upper(v)-lower(v))))::bigint AS seconds FROM merged CROSS JOIN LATERAL unnest(spans) v)
  SELECT coalesce(CASE WHEN p_continuous THEN max(seconds) ELSE sum(seconds) END,0)::bigint FROM durations
 $$;
+REVOKE ALL ON FUNCTION private.task_rtc_scoped_seconds_v1(uuid,timestamptz,timestamptz,boolean,boolean,text,boolean) FROM PUBLIC,anon,authenticated;
+CREATE OR REPLACE FUNCTION private.task_rtc_seconds_v1(u uuid,p_start timestamptz,p_end timestamptz,p_mic boolean,p_continuous boolean DEFAULT false) RETURNS bigint LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$ SELECT private.task_rtc_scoped_seconds_v1(u,p_start,p_end,p_mic,p_continuous,'any',false) $$;
 REVOKE ALL ON FUNCTION private.task_rtc_seconds_v1(uuid,timestamptz,timestamptz,boolean,boolean) FROM PUBLIC,anon,authenticated;

@@ -25,7 +25,7 @@ BEGIN
   END IF;
  WHEN 'recharge-count','recharge-coins','single-recharge-coins' THEN
   SELECT CASE t.metric WHEN 'recharge-count' THEN count(*) WHEN 'single-recharge-coins' THEN coalesce(max(o.coin_amount),0) ELSE coalesce(sum(o.coin_amount),0) END INTO n FROM private.payment_orders o
-  WHERE o.user_id=u AND o.status='paid' AND o.credited_at IS NOT NULL AND o.verified_at IS NOT NULL AND o.coin_amount>0 AND coalesce(o.purchased_at,o.credited_at) BETWEEN start_at AND stop_at;
+  WHERE o.user_id=u AND o.status IN ('paid','settled') AND o.credited_at IS NOT NULL AND o.verified_at IS NOT NULL AND o.coin_amount>0 AND coalesce(o.purchased_at,o.credited_at) BETWEEN start_at AND stop_at;
  WHEN 'room-minutes','mic-minutes' THEN n:=private.task_rtc_seconds_v1(u,start_at,stop_at,t.metric='mic-minutes',false)/60;
  WHEN 'invite-mic-minutes' THEN
   SELECT count(*) INTO n FROM public.referrals r JOIN public.profiles q ON q.id=r.invitee_id AND q.status='active' WHERE r.inviter_id=u AND r.invitee_id<>u AND r.created_at BETWEEN start_at AND stop_at AND r.created_at BETWEEN q.created_at AND q.created_at+interval '24 hours' AND private.task_rtc_seconds_v1(q.id,greatest(q.created_at,t.starts_at),least(stop_at,q.created_at+interval '3 days'),true,true)>=900;

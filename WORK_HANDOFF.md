@@ -1,3 +1,7 @@
+# Daily and per-task room-time gates — user confirmed 3 December 2026
+
+Default common gate: EVERY Riyadh day, 3,600 seconds in own room before Tasks/claims/evidence/invite awards/new Spins. Each task additionally supports On/Off, own/other/any room, minutes/hours, daily/lifetime. Server authoritative; 3,599/3,600 boundary, scope/day reset, independent gates and ACL checks PASS. Exact clean gated installer + eight rollback suites PASS; local gated Android export PASS. Both empty qualification schemas and their temporary proof policies removed after testing. Still staging/draft only, not a Tasks production/OTA release. See latest detailed checkpoint.
+
 # Tasks reference checkpoint — 2026-12-03
 
 Tasks + free/earned Spin implementation is held in draft PR44 (Owner) and PR236 (app); see docs/TASKS_REFERENCE_20261203.md for exact source reconciliation, tests and remaining gates. Preserve the newer live room-background-fee controls and app changes. Local export and staging rollback checks passed; no Tasks production/OTA publication. Earlier task notes below may be superseded by this checkpoint.

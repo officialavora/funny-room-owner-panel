@@ -24,15 +24,16 @@ ALTER TABLE private.task_spin_credits_v1 ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON private.task_spin_credits_v1 FROM PUBLIC,anon,authenticated;
 
 CREATE FUNCTION public.load_task_spin_v1() RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
-DECLARE a uuid:=auth.uid();p private.task_spin_policy_v1;used integer;credits bigint;balance bigint;history jsonb;
+DECLARE a uuid:=auth.uid();p private.task_spin_policy_v1;used integer;credits bigint;balance bigint;history jsonb;access jsonb;
 BEGIN
  IF a IS NULL OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=a AND status='active') THEN RAISE EXCEPTION USING errcode='42501',message='ACTIVE_ACCOUNT_REQUIRED';END IF;
+ access:=private.task_global_access_v1(a);
  SELECT * INTO p FROM private.task_spin_policy_v1;
  SELECT count(*) INTO used FROM private.task_spin_receipts_v1 WHERE user_id=a AND day=(now() AT TIME ZONE 'Asia/Riyadh')::date AND NOT used_credit;
  SELECT greatest(0,coalesce((SELECT sum(quantity) FROM private.task_spin_credits_v1 WHERE user_id=a),0)-(SELECT count(*) FROM private.task_spin_receipts_v1 WHERE user_id=a AND used_credit)) INTO credits;
  SELECT coalesce(sum(stars),0) INTO balance FROM private.task_spin_receipts_v1 WHERE user_id=a;
  SELECT coalesce(jsonb_agg(to_jsonb(x)),'[]') INTO history FROM (SELECT id,prize_index,prize_snapshot,stars,created_at FROM private.task_spin_receipts_v1 WHERE user_id=a ORDER BY created_at DESC,id DESC LIMIT 30) x;
- RETURN jsonb_build_object('actor_id',a,'request_id',gen_random_uuid(),'enabled',p.enabled,'title',p.title,'revision',p.revision,'prizes',p.prizes,'remaining',greatest(0,p.daily_free-used)+credits,'earned_remaining',credits,'stars_balance',balance,'history',history,'rules','Free virtual Stars. No monetary value, purchases, transfers, conversion or withdrawals. Daily allowance resets at midnight Asia/Riyadh.');
+ RETURN jsonb_build_object('actor_id',a,'request_id',gen_random_uuid(),'access',access,'enabled',p.enabled AND (access->>'unlocked')::boolean,'title',p.title,'revision',p.revision,'prizes',p.prizes,'remaining',greatest(0,p.daily_free-used)+credits,'earned_remaining',credits,'stars_balance',balance,'history',history,'rules','Free virtual Stars. No monetary value, purchases, transfers, conversion or withdrawals. Daily allowance resets at midnight Asia/Riyadh.');
 END $$;
 
 CREATE FUNCTION public.spin_task_wheel_v1(p_revision bigint,p_request_id uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
@@ -43,6 +44,7 @@ BEGIN
  PERFORM pg_advisory_xact_lock(hashtextextended('task-spin:'||a::text,0));
  SELECT * INTO r FROM private.task_spin_receipts_v1 WHERE user_id=a AND request_id=p_request_id;
  IF FOUND THEN RETURN jsonb_build_object('actor_id',a,'request_id',p_request_id,'receipt',to_jsonb(r),'idempotent',true);END IF;
+ IF NOT (private.task_global_access_v1(a)->>'unlocked')::boolean THEN RAISE EXCEPTION 'DAILY_ROOM_TIME_REQUIRED';END IF;
  SELECT * INTO p FROM private.task_spin_policy_v1 FOR SHARE;
  IF NOT p.enabled OR p.revision<>p_revision THEN RAISE EXCEPTION 'SPIN_UNAVAILABLE_REFRESH';END IF;
  SELECT count(*) INTO used FROM private.task_spin_receipts_v1 WHERE user_id=a AND day=(now() AT TIME ZONE 'Asia/Riyadh')::date AND NOT used_credit;

@@ -773,5 +773,13 @@
       ],
       "probabilities": "Original visible configured weights; reference does not disclose probabilities. No claim that odds match the videos."
     }
+  },
+  "access_policy": {
+    "enabled": true,
+    "required_seconds": 3600,
+    "room_scope": "own",
+    "period": "daily",
+    "timezone": "Asia/Riyadh",
+    "per_task_gate": "Optional additional room scope/time, editable separately"
   }
 }

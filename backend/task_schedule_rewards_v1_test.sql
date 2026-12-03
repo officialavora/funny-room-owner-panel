@@ -1,4 +1,6 @@
 BEGIN;
+-- Isolate existing reward tests from the separately qualified access policy; rollback restores the daily default.
+UPDATE private.task_access_policy_v1 SET enabled=false;
 DO $$
 DECLARE f uuid:=gen_random_uuid();u uuid:=gen_random_uuid();p jsonb;r jsonb;s jsonb;t uuid;rev bigint;before_coins bigint;after_coins bigint;today date:=(now() AT TIME ZONE 'Asia/Riyadh')::date;quantity bigint;
 BEGIN

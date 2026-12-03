@@ -22,16 +22,18 @@ END $$;
 REVOKE ALL ON FUNCTION private.task_invitee_qualified_v1(private.task_definitions_v1,uuid,uuid) FROM PUBLIC,anon,authenticated;
 CREATE FUNCTION public.load_my_invite_tasks_v1(p_offset integer DEFAULT 0) RETURNS jsonb
  LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
-DECLARE a uuid:=auth.uid();rows jsonb;
+DECLARE a uuid:=auth.uid();rows jsonb;access jsonb;
 BEGIN
  IF a IS NULL OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=a AND status='active') THEN RAISE EXCEPTION USING errcode='42501',message='ACTIVE_ACCOUNT_REQUIRED';END IF;
+ access:=private.task_global_access_v1(a);IF NOT (access->>'unlocked')::boolean THEN RETURN jsonb_build_object('actor_id',a,'access',access,'rows','[]'::jsonb);END IF;
+ WITH task_gates AS MATERIALIZED (SELECT d.id,CASE WHEN d.gate_enabled THEN private.task_definition_access_v1(d,a) ELSE NULL END AS status FROM private.task_definitions_v1 d WHERE d.state='active' AND d.metric IN ('invite-verified','invite-mic-minutes'))
  SELECT coalesce(jsonb_agg(to_jsonb(x)),'[]') INTO rows FROM (
  SELECT t.id::text||':'||q.id::text AS id,t.id AS task_id,q.id AS invitee_id,t.title||' · ID '||q.public_id::text AS title,t.description,t.category,1 AS target,t.cadence,t.verification,t.rules,t.ends_at,t.revision,
- coalesce(p.reward_snapshot->>'kind',t.reward_kind) AS reward_kind,coalesce((p.reward_snapshot->>'value')::bigint,t.reward_value) AS reward_value,t.reward_code,t.reward_days,
+ coalesce(p.reward_snapshot->>'kind',t.reward_kind) AS reward_kind,coalesce((p.reward_snapshot->>'value')::bigint,t.reward_value) AS reward_value,t.reward_code,t.reward_days,tg.status AS task_access,
  CASE WHEN w.participation_id IS NOT NULL OR private.task_invitee_qualified_v1(t,a,q.id) THEN 1 ELSE 0 END AS progress,
  CASE WHEN w.participation_id IS NOT NULL THEN 'claimed' ELSE 'available' END AS state,
- CASE WHEN w.participation_id IS NULL AND now()>q.created_at+interval '3 days' AND NOT private.task_invitee_qualified_v1(t,a,q.id) THEN 'Qualification window ended' ELSE '' END AS blocking_reason
- FROM private.task_definitions_v1 t JOIN public.referrals r ON r.inviter_id=a JOIN public.profiles q ON q.id=r.invitee_id AND q.status='active'
+ CASE WHEN t.gate_enabled AND NOT (tg.status->>'unlocked')::boolean THEN 'Task room-time requirement incomplete' WHEN w.participation_id IS NULL AND now()>q.created_at+interval '3 days' AND NOT private.task_invitee_qualified_v1(t,a,q.id) THEN 'Qualification window ended' ELSE '' END AS blocking_reason
+ FROM private.task_definitions_v1 t JOIN task_gates tg ON tg.id=t.id JOIN public.referrals r ON r.inviter_id=a JOIN public.profiles q ON q.id=r.invitee_id AND q.status='active'
  LEFT JOIN private.task_invite_awards_v1 w ON w.inviter_id=a AND w.invitee_id=q.id AND w.metric=t.metric
  LEFT JOIN private.task_participations_v1 p ON p.id=w.participation_id
  WHERE t.metric IN ('invite-verified','invite-mic-minutes') AND t.state='active' AND t.starts_at<=now() AND (t.ends_at IS NULL OR t.ends_at>now())
