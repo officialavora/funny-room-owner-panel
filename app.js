@@ -26,6 +26,8 @@ NAV.splice(NAV.findIndex(x=>x[0]==='rooms')+1,0,['roomRecommendations','◉','Re
 titles.salaryPolicy='Host & Agency Salary';
 NAV.splice(NAV.findIndex(x=>x[0]==='finance')+1,0,['salaryPolicy','◫','Host & Agency Salary']);
 titles.banners='Banners & rewards';
+titles.giftRankEvents='Gift ranking events';
+NAV.push(['giftRankEvents','✦','Gift ranking events']);
 NAV.push(['banners','▧','Banners & rewards']);
 titles.emoji='Room Emoji';
 NAV.splice(NAV.findIndex(x=>x[0]==='props')+1,0,['emoji','☺','Room Emoji']);
@@ -33,6 +35,7 @@ titles.roleApplications='Role applications';
 NAV.splice(NAV.findIndex(x=>x[0]==='hierarchy')+1,0,['roleApplications','≣','Role applications']);
 const PAGES={
  roleApplications:async(token)=>{if(!authority.is_founder)throw Error('Founder access required');const {showRoleApplications}=await import('./role-applications.js?v=20261117-review');if(token!==navigationRevision)return;await showRoleApplications({root:$('#content'),client:supabase,isFounder:authority.is_founder,isCurrent:()=>token===navigationRevision,toast});},
+ giftRankEvents:async(token)=>{if(!authority.is_founder)throw Error('Founder access required');const {showGiftRankEvents}=await import('./gift-rank-events.js?v=20261203');if(token!==navigationRevision)return;await showGiftRankEvents({root:$('#content'),rpc,isCurrent:()=>token===navigationRevision,toast});},
  banners:async(token)=>{if(!authority.is_founder)throw Error('Founder access required');const {showBannerWorkspace}=await import('./banner-workspace.js?v=20261027-2');if(token!==navigationRevision)return;await showBannerWorkspace({root:$('#content'),client:supabase,isCurrent:()=>token===navigationRevision,toast});},
  emoji:async(token)=>{const {showEmojiControl}=await import('./emoji-control.js?v=20261108-media-history');if(token!==navigationRevision)return;await showEmojiControl({root:$('#content'),client:supabase,isCurrent:()=>token===navigationRevision,toast});},
  salaryPolicy:async(token)=>{if(!authority.is_founder)throw Error('Founder access required');const {showSalaryPolicy}=await import('./salary-policy.js');if(token!==navigationRevision)return;await showSalaryPolicy({root:$('#content'),client:supabase,isCurrent:()=>token===navigationRevision,toast});},
