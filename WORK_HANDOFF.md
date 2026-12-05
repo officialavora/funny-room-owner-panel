@@ -1,3 +1,13 @@
+# 5 December 2026 — historical audit: scoped Inspect controls
+
+Product candidate: `455c5536e59c9060f13927aa1ef3d6c18c379ffb`, [PR50](https://github.com/officialavora/funny-room-owner-panel/pull/50). [CI47455874493](https://github.com/officialavora/funny-room-owner-panel/actions/runs/47455874493) SUCCESS. All16 existing root/DOM suites execute on the current candidate, including11 read-only inspection scenarios. User and Room Inspect buttons now use existing `staff_list_users_v2`/`staff_list_rooms` server scopes and exact permanent-ID matching; missing/duplicate/denied data and stale account/navigation replies cannot display another record. Read-only dialog closes on logout/navigation/replacement/account change. Existing mutations and authorization remain unchanged. Two historical dialog tests now default to the repository app.js instead of an absent fixture folder.
+
+Application counterpart is the independently published Android130 product `4a108b51a14b883404852ecc50e9a68b333960ef`; no app or server change is needed for these web-only readers. The separate app audit branch `f56617f9c00ef231e1a2fa3b7b868558ef317e4a` has CI47455083072 SUCCESS:45 current-source checks, zero inherited passes counted as current, plus28 exact-publication evidence scenarios. This does not establish phone acceptance or deployment of the audit publisher changes.
+
+Production web deployment remains unconfirmed until the merge/Pages receipt and public module readback are recorded. Seven other unresolved web action keys (`batchReset`, `editProfile`, `financeReport`, `gamePolicy`, `lifecycle`, `runtime`, `settlement`) and paused exact-permission staff login creation remain open. This entry is a bounded repair, not A–Z project completion. No native build, wallet movement, role grant, reset, notification or financial policy activation was executed.
+
+---
+
 # Owner login eye and Remember me — 30 October 2026
 
 Scoped change over main2201320: same approved login page gains an accessible show/hide eye and persistent/tab-only SDK session choice, standard browser autofill, no raw password storage. Server authority/RPC/financial behaviour and native source unchanged. See docs/LOGIN_CONTROLS_20261030.md for evidence, limitations and rollback. Seven focused cases and all existing Owner source workflow suites pass locally. Remote CI/publication IDs belong in the final delivery evidence; no browser or phone PASS inferred from source tests. This web-only change requires no Expo OTA/build. Previous unrelated v151/full-app release gates remain open.
