@@ -1,0 +1,20 @@
+import {createRequire} from 'node:module';import {pathToFileURL} from 'node:url';import path from 'node:path';import assert from 'node:assert/strict';
+const req=createRequire(process.env.FR_TEST_DEPS||'/tmp/fr-rocket-test/package.json');const {JSDOM}=req('jsdom');
+const root=process.argv[2]||process.cwd();const {showRocketRewards}=await import(pathToFileURL(path.join(root,'rocket-rewards.js')));const {validateRocketRewards}=await import(pathToFileURL(path.join(root,'rocket-reward-contract.mjs')));
+let n=0;const check=(x,m)=>{assert(x,m);n++;};const catalog=[{code:'frame_test',name:'Frame',kind:'frame'},{code:'entry_test',name:'Entry',kind:'entry'}];
+for(const choice of [{code:'missing',days:7},{code:'frame_test',days:0},{code:'frame_test',days:1.5},{code:'frame_test',days:3651}]){assert.throws(()=>validateRocketRewards(false,[null,null,choice,null,null],catalog));n++;}
+check(validateRocketRewards(true,[null,null,null,null,null],catalog).p_coins_only,'coins-only parser');
+const fixture=()=>{const d=new JSDOM('<main></main>');return d.window.document.querySelector('main');};let current=true,calls=[],writes=0,toasts=0;
+const state={contract_version:3,updated_at:'2026-12-05T00:00:00Z',policy:{test_coins_only:true},catalog};
+let saveMode='ok';const rpc=async(name,args)=>{calls.push({name,args});if(name==='owner_load_rocket_rewards')return state;if(name==='owner_set_rocket_rewards'){writes++;if(saveMode==='denied'){const e=Error('Denied');e.code='42501';throw e;}if(saveMode==='unknown')throw Error('Transport lost');return{config:{test_coins_only:args.p_coins_only,bonus_rewards:args.p_bonus_rewards.map(x=>x?{days:x.days,code:x.code}:null)},updated_at:'2026-12-05T00:01:00Z'};}throw Error('Unexpected RPC');};
+globalThis.confirm=()=>true;let el=fixture();await showRocketRewards({root:el,rpc,isCurrent:()=>current,toast:()=>toasts++});
+check(el.querySelector('input[type=checkbox]').checked,'Coins only starts ON');check(el.querySelectorAll('select').length===5,'five catalogue choices');check(el.querySelectorAll('select')[0].options.length===3,'uses real catalogue plus none');
+el.querySelectorAll('select')[2].value='frame_test';el.querySelectorAll('input[type=number]')[2].value='7';await el.querySelector('button').onclick();
+check(writes===1&&toasts===1,'one successful audited save path');check(calls.at(-1).args.p_coins_only===true,'preparing frame keeps coins-only ON');check(calls.at(-1).args.p_bonus_rewards[2].days===7,'configured duration');check(calls.at(-1).args.p_expected_updated_at===state.updated_at,'optimistic revision lease');
+current=false;await el.querySelector('button').onclick();check(writes===1,'old navigation cannot save');current=true;
+el=fixture();await showRocketRewards({root:el,rpc,isCurrent:()=>true,toast:()=>{}});globalThis.confirm=()=>false;await el.querySelector('button').onclick();check(writes===1,'cancel never writes');globalThis.confirm=()=>true;
+saveMode='unknown';await el.querySelector('button').onclick();check(el.querySelector('button').disabled&&el.textContent.includes('unconfirmed'),'ambiguous outcome locks repeats');await el.querySelector('button').onclick();check(writes===2,'no blind repeat');
+el=fixture();saveMode='denied';await showRocketRewards({root:el,rpc,isCurrent:()=>true,toast:()=>{}});await el.querySelector('button').onclick();check(el.textContent.includes('Denied')&&!el.querySelector('button').disabled,'explicit permission failure visible');
+el=fixture();await showRocketRewards({root:el,rpc:async()=>{throw Error('Backend v3 unavailable');},isCurrent:()=>true,toast:()=>{}});check(el.querySelector('button').disabled&&el.textContent.includes('Backend v3 unavailable'),'absent backend cannot pretend save');
+let resolve;el=fixture();const pending=showRocketRewards({root:el,rpc:()=>new Promise(r=>resolve=r),isCurrent:()=>current,toast:()=>{}});current=false;resolve(state);await pending;check(el.querySelector('button').disabled,'late response cannot enable old editor');
+console.log(`PASS Owner Rocket editor: ${n} assertions`);
