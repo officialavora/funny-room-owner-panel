@@ -33,7 +33,10 @@ titles.emoji='Room Emoji';
 NAV.splice(NAV.findIndex(x=>x[0]==='props')+1,0,['emoji','☺','Room Emoji']);
 titles.roleApplications='Role applications';
 NAV.splice(NAV.findIndex(x=>x[0]==='hierarchy')+1,0,['roleApplications','≣','Role applications']);
+titles.rocketRewards='Rocket rewards';
+NAV.push(['rocketRewards','◈','Rocket rewards']);
 const PAGES={
+ rocketRewards:async(token)=>{if(!authority.is_founder)throw Error('Founder access required');const {showRocketRewards}=await import('./rocket-rewards.js?v=20261205');if(token!==navigationRevision)return;await showRocketRewards({root:$('#content'),rpc,isCurrent:()=>token===navigationRevision,toast});},
  roleApplications:async(token)=>{if(!authority.is_founder)throw Error('Founder access required');const {showRoleApplications}=await import('./role-applications.js?v=20261117-review');if(token!==navigationRevision)return;await showRoleApplications({root:$('#content'),client:supabase,isFounder:authority.is_founder,isCurrent:()=>token===navigationRevision,toast});},
  giftRankEvents:async(token)=>{if(!authority.is_founder)throw Error('Founder access required');const {showGiftRankEvents}=await import('./gift-rank-events.js?v=20261203');if(token!==navigationRevision)return;await showGiftRankEvents({root:$('#content'),rpc,isCurrent:()=>token===navigationRevision,toast});},
  banners:async(token)=>{if(!authority.is_founder)throw Error('Founder access required');const {showBannerWorkspace}=await import('./banner-workspace.js?v=20261027-2');if(token!==navigationRevision)return;await showBannerWorkspace({root:$('#content'),client:supabase,isCurrent:()=>token===navigationRevision,toast});},
@@ -181,4 +184,5 @@ function openAction(key,id){if(key==='inspectUser')return openDirectoryInspectio
 $('#loginForm').onsubmit=async e=>{e.preventDefault();let b=$('#loginForm button[type=submit]');if(b.disabled)return;b.disabled=true;b.textContent='Verifying authority…';try{let response=await fetch('https://zspcgyhchaqpiyujyxqp.supabase.co/functions/v1/panel-login',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ'},body:JSON.stringify({login_id:$('#email').value.trim(),password:$('#password').value})});let result=await response.json();if(!response.ok||!result.session)throw new Error(result.message||'Login failed');let{error}=await supabase.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});if(error)throw error;$('#password').value='';hideLoginPassword();await boot()}catch(error){toast(error.message,true)}finally{b.disabled=false;b.textContent='Enter command center'}};
 $('#resetPassword').onclick=async()=>{let email=$('#email').value.trim();if(!email)return toast('Enter official email first',true);let{error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});toast(error?error.message:'Password recovery email sent',!!error)};
 $('#logout').onclick=async()=>{await supabase.auth.signOut({scope:'local'});showLogin();toast('Signed out securely')};$('#menu').onclick=()=>$('.sidebar').classList.toggle('open');supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')showLogin()});boot();
+
 
