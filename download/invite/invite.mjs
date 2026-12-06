@@ -1,0 +1,22 @@
+export const normalizeInviteCode=value=>typeof value==='string'&&/^[A-F0-9]{10}$/i.test(value)&&value.length===10?value.toUpperCase():'';
+export function inviteFromQuery(search){
+ const values=new URLSearchParams(search).getAll('ref');
+ return values.length===1?normalizeInviteCode(values[0]):'';
+}
+export function mountInvite(doc,location,clipboard){
+ const code=inviteFromQuery(location.search);
+ if(!code)return false;
+ const output=doc.getElementById('invite-code'), row=doc.getElementById('code-row');
+ const open=doc.getElementById('open-app'), status=doc.getElementById('copy-status');
+ output.textContent=code;
+ doc.getElementById('code-note').textContent='Copy this code before downloading, or open Funny Room if it is already installed.';
+ row.hidden=false;
+ open.href='funnyroom://invite?ref='+encodeURIComponent(code);
+ open.hidden=false;
+ doc.getElementById('copy-code').addEventListener('click',async()=>{
+  try{await clipboard.writeText(code);status.textContent='Invite code copied.';}
+  catch{status.textContent='Copy is unavailable here. Select and copy the invite code manually.';output.focus();}
+ });
+ return true;
+}
+if(typeof document!=='undefined')mountInvite(document,window.location,navigator.clipboard);
