@@ -25,4 +25,27 @@
       desktop: 'For Android phones and tablets · Google Play'
     }[platform];
   }
+
+  var share = document.getElementById('share-download');
+  var shareFeedback = document.getElementById('share-feedback');
+  var webShare = typeof navigator.share === 'function';
+  var clipboard = navigator.clipboard && typeof navigator.clipboard.writeText === 'function';
+  if (share && shareFeedback && (webShare || clipboard)) {
+    share.hidden = false;
+    share.addEventListener('click', async function () {
+      var canonical = document.querySelector('link[rel="canonical"]');
+      if (!canonical) return;
+      var url = canonical.href + '#download';
+      shareFeedback.textContent = '';
+      try {
+        if (webShare) await navigator.share({ title: 'Funny Room · Download the app', url: url });
+        else {
+          await navigator.clipboard.writeText(url);
+          shareFeedback.textContent = 'Download link copied.';
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') shareFeedback.textContent = 'Could not share. Use your browser’s Share option.';
+      }
+    });
+  }
 }());

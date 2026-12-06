@@ -80,3 +80,17 @@ footer>a span{margin-left:8px;color:var(--gold)}
 @media(max-width:720px){.page-shell{padding:0 24px}.site-header{height:84px}.brand{font-size:12px;letter-spacing:1.7px;gap:11px}.support-link{font-size:12px}.support-link span{margin-left:8px}.hero{grid-template-columns:1fr;gap:0;padding:39px 0 30px;min-height:0}.hero-copy{position:relative;z-index:1}.eyebrow{font-size:9px;margin-bottom:19px}h1{font-size:clamp(42px,8.8vw,62px);letter-spacing:-2px;margin-bottom:21px}h1 em{letter-spacing:-2px}.intro{font-size:14px}.hindi-intro{font-size:11px;margin-bottom:20px}.hero-link{font-size:11px}.brand-art{height:252px;transform:scale(.82);transform-origin:center center;margin:-3px auto -9px;width:min(395px,100%)}.app-tile{width:180px;height:187px;border-radius:38px}.app-tile>span{font-size:46px;padding-bottom:5px}.orbit-one{height:244px;width:244px}.orbit-two{width:330px;height:186px}.spark-one{right:23px;top:1px;font-size:35px}.spark-two{left:24px;bottom:23px}.dot-one{left:29px;top:44px}.dot-two{right:10px;bottom:30px}.art-caption{bottom:-26px;font-size:8px}.download-section{padding:26px 0 27px}.section-heading{display:block;margin-bottom:19px}.section-heading .eyebrow{font-size:8px;margin-bottom:7px}h2{font-size:26px}.device-note{max-width:none;text-align:left;font-size:10px;margin:10px 0 0}.platform-grid{grid-template-columns:1fr;gap:13px}.platform-card{padding:22px}.platform-top{margin-bottom:21px}.platform-identity{gap:10px}.platform-icon{width:30px}h3{font-size:16px}.platform-identity p{font-size:10px}.availability{font-size:8px;padding:4px 7px}.platform-footnote{font-size:11px}.download-button{font-size:13px}.ios-notice p{font-size:12px}.store-note{font-size:9px;padding:0 14px;margin-top:13px}body[data-platform="ios"] .ios-card{order:-1}footer{align-items:flex-start;padding:23px 0 28px;gap:15px;flex-wrap:wrap}.footer-brand{font-size:9px}.footer-brand span{font-size:9px}footer>a{font-size:10px;padding-top:0}}
 @media(max-width:360px){.page-shell{padding:0 18px}h1{font-size:39px}.platform-card{padding:18px}.platform-identity{gap:7px}.availability{font-size:7px;padding:4px 6px}.ios-notice{padding:10px 7px}.ios-notice p{font-size:11px}.brand-art{transform:scale(.76);margin:-14px auto -19px}.platform-identity p{font-size:9px}.support-link{font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+.policy-section{border-top:1px solid var(--line);padding:28px 0}
+.policy-section .eyebrow{margin:0 0 7px}
+.policy-links{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.policy-links a,.share-download{border:1px solid var(--line);border-radius:10px;background:#43244d;color:#f4e7f6;font:inherit;font-size:13px;text-decoration:none;min-height:44px;padding:10px 14px;display:inline-flex;align-items:center}
+.share-download[hidden]{display:none}
+.share-download{cursor:pointer}
+.policy-links a:hover,.share-download:hover,.policy-links [aria-current="page"]{background:#65416f;text-decoration:underline}
+.policy-languages{margin-top:8px}
+.policy-document{max-width:76ch;margin:30px auto;line-height:1.7;padding:12px 0;overflow-wrap:anywhere}
+.policy-document h1{font-size:clamp(30px,7vw,56px);line-height:1.17;letter-spacing:normal}
+.policy-document h2{font-size:clamp(20px,5vw,28px);line-height:1.3;letter-spacing:normal}
+.policy-document section{margin:26px 0}
+.policy-document a{color:#f2d598;text-underline-offset:3px}
