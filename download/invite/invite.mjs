@@ -3,9 +3,13 @@ export function inviteFromQuery(search){
  const values=new URLSearchParams(search).getAll('ref');
  return values.length===1?normalizeInviteCode(values[0]):'';
 }
+export function legacyInviteDestination(search){
+ const code=inviteFromQuery(search);
+ return code?'../?ref='+encodeURIComponent(code)+'#invite':'../#invite';
+}
 export function mountInvite(doc,location,clipboard){
  const code=inviteFromQuery(location.search);
- if(!code)return false;
+ if(!code||!doc.getElementById('invite-code'))return false;
  const output=doc.getElementById('invite-code'), row=doc.getElementById('code-row');
  const open=doc.getElementById('open-app'), status=doc.getElementById('copy-status');
  output.textContent=code;

@@ -16,6 +16,7 @@
   <title>Funny Room · Get the app</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
+  <script type="module" src="./invite/invite.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#download">Skip to downloads</a>
@@ -85,10 +86,28 @@
         </div>
         <p class="store-note">The Android button opens the Funny Room listing on Google Play.</p>
       </section>
+      <section class="invite-section" id="invite" aria-labelledby="invite-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">FUNNY ROOM · INVITE FRIENDS</p><h2 id="invite-title">Your invitation</h2></div>
+        </div>
+        <p id="code-note">Invited by a friend? Keep their invite code for sign-up.</p>
+        <div id="code-row" class="invite-code-row" hidden>
+          <code id="invite-code" tabindex="0" aria-label="Invite code"></code>
+          <button id="copy-code" class="share-download" type="button">Copy code</button>
+        </div>
+        <p id="copy-status" class="invite-feedback" role="status"></p>
+        <p>Enter the code when you sign up, or link your inviter in Invite Friends in the app.</p>
+        <nav class="policy-links" aria-label="Invite actions">
+          <a id="open-app" hidden>Open Funny Room</a>
+          <a href="#download">Get the app</a>
+        </nav>
+        <p class="invite-feedback">Check any active invite reward and its conditions in Funny Room.</p>
+      </section>
       <section class="policy-section" aria-labelledby="policy-title">
         <p class="eyebrow">FUNNY ROOM · AVORA DIGITAL</p>
         <h2 id="policy-title">Policies &amp; support</h2>
         <nav class="policy-links" aria-label="Policies and support">
+          <a href="#invite">Invite Friends</a>
           <a href="./policies/privacy/">Privacy Policy</a>
           <a href="./policies/terms/">Terms &amp; Conditions</a>
           <a href="./policies/community/">Community Rules</a>
