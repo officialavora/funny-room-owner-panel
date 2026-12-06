@@ -94,3 +94,13 @@ footer>a span{margin-left:8px;color:var(--gold)}
 .policy-document h2{font-size:clamp(20px,5vw,28px);line-height:1.3;letter-spacing:normal}
 .policy-document section{margin:26px 0}
 .policy-document a{color:#f2d598;text-underline-offset:3px}
+
+/* Invite is part of the download page; unaffected screens retain their styles. */
+.invite-section{border:1px solid var(--line);border-radius:16px;padding:24px;margin:0 0 30px;background:rgba(66,35,77,.55);scroll-margin-top:18px}
+.invite-section .section-heading{margin-bottom:10px}
+.invite-section>p{font-size:14px;line-height:1.65;margin:8px 0;color:var(--text)}
+.invite-section>.invite-feedback{font-size:12px;color:var(--muted)}
+.invite-code-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}
+.invite-code-row code{color:var(--gold);font-size:clamp(18px,5vw,26px);letter-spacing:1px;overflow-wrap:anywhere;user-select:all}
+.invite-code-row[hidden],.invite-section [hidden]{display:none}
+@media(max-width:420px){.invite-section{padding:18px}}
