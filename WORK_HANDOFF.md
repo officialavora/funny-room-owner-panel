@@ -328,3 +328,18 @@ The existing Owner source workflow retains every prior check and adds both lifec
 - The coordinated next step is a separate review branch and draft PR for remote source verification. No merge or deployment is requested. No remote write, rerun, backend call, live catalogue modification, or production deployment was made during local reconciliation.
 
 - Integration note: older open PR #25 also edits Gift test harnesses for its separate gift-section feature. This repair does not modify that branch. Its future integration must retain its additional assertions while loading the actual modules, rather than reintroducing string-based VM/data-URL imports.
+
+## 8 December: Official Policy Center and Owner-managed updates
+- Base: `966d69536c66a2e1a99063320bcdfad62f8d2ff2` (Download and Invite). Adds named Policy Center links and six-card index on the existing host. Official Play destination, invite/copy behavior, existing policy URLs, approved policy copy, translations, account deletion and support are unchanged. Browser address bar is not hidden.
+- Existing Owner Settings can save/revise private plain-text updates and expressly publish a reviewed revision. Published updates supplement existing policy pages; this does not replace the existing legal copy or change Google Play declarations. Version conflicts fail closed and draft edits do not overwrite a previously published version.
+- Staging server has empty reviewed tables/RPCs, Founder-only edit/publish and anonymous published-text-only read. No legal draft or update was published. Production server, Pages main and app are not changed by this source candidate.
+- Tests: plain-text rendering, allowlisted anonymous reader, route integrity, Founder/ordinary/anonymous permissions, stale edits, draft/published separation, audit. Run `node --test download/policies/updates.test.mjs` and `PGLITE=/path/to/pglite node backend/policy-updates/verify.cjs`. Remaining: authentic Staging Owner UI acceptance and official web publish, if requested after staging acceptance.
+
+### Policy Center follow-up (8 December 2026)
+- The existing Owner Settings editor previews the exact public card format before publishing. Editing is locked while a save or publish is pending so the returned revision cannot overwrite concurrent typing.
+- The staged SQL contract supports multiple independently reviewed entries. Regression fixture saves and publishes a second entry without exposing its draft or replacing the first published entry. Permanent policy URLs and official contact remain unchanged.
+- Preview and fixture validation are not authenticated deployment acceptance. No Production or Store change.
+
+### Policy Center environment-boundary follow-up (8 December 2026)
+- The public page auto-loads notices only from the Production backend on the exact official Policy Center route. Stage URLs, local previews, and the existing six direct legal pages never auto-load by this module; an explicit anonymous Staging RPC plus fixture exercises the same response handler without opening another hosted site.
+- Staging anonymous SQL role can read an empty published list; fixture verifies draft hidden, published visible, and later edits private. The official Download, Privacy, Child Safety and Account/Data Deletion routes returned HTTP 200 without a session. This is not an authenticated hosted Staging acceptance. No Stage or Production policy content was written or published.
