@@ -339,3 +339,7 @@ The existing Owner source workflow retains every prior check and adds both lifec
 - The existing Owner Settings editor previews the exact public card format before publishing. Editing is locked while a save or publish is pending so the returned revision cannot overwrite concurrent typing.
 - The staged SQL contract supports multiple independently reviewed entries. Regression fixture saves and publishes a second entry without exposing its draft or replacing the first published entry. Permanent policy URLs and official contact remain unchanged.
 - Preview and fixture validation are not authenticated deployment acceptance. No Production or Store change.
+
+### Policy Center environment-boundary follow-up (8 December 2026)
+- The public page auto-loads notices only from the Production backend on the exact official Policy Center route. Stage URLs, local previews, and the existing six direct legal pages never auto-load by this module; an explicit anonymous Staging RPC plus fixture exercises the same response handler without opening another hosted site.
+- Staging anonymous SQL role can read an empty published list; fixture verifies draft hidden, published visible, and later edits private. The official Download, Privacy, Child Safety and Account/Data Deletion routes returned HTTP 200 without a session. This is not an authenticated hosted Staging acceptance. No Stage or Production policy content was written or published.
