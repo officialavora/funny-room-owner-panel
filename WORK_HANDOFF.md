@@ -334,3 +334,8 @@ The existing Owner source workflow retains every prior check and adds both lifec
 - Existing Owner Settings can save/revise private plain-text updates and expressly publish a reviewed revision. Published updates supplement existing policy pages; this does not replace the existing legal copy or change Google Play declarations. Version conflicts fail closed and draft edits do not overwrite a previously published version.
 - Staging server has empty reviewed tables/RPCs, Founder-only edit/publish and anonymous published-text-only read. No legal draft or update was published. Production server, Pages main and app are not changed by this source candidate.
 - Tests: plain-text rendering, allowlisted anonymous reader, route integrity, Founder/ordinary/anonymous permissions, stale edits, draft/published separation, audit. Run `node --test download/policies/updates.test.mjs` and `PGLITE=/path/to/pglite node backend/policy-updates/verify.cjs`. Remaining: authentic Staging Owner UI acceptance and official web publish, if requested after staging acceptance.
+
+### Policy Center follow-up (8 December 2026)
+- The existing Owner Settings editor previews the exact public card format before publishing. Editing is locked while a save or publish is pending so the returned revision cannot overwrite concurrent typing.
+- The staged SQL contract supports multiple independently reviewed entries. Regression fixture saves and publishes a second entry without exposing its draft or replacing the first published entry. Permanent policy URLs and official contact remain unchanged.
+- Preview and fixture validation are not authenticated deployment acceptance. No Production or Store change.

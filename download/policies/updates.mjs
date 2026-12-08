@@ -1,11 +1,13 @@
+export function createPolicyUpdateCard(doc,row){
+ if(typeof row?.title!=='string'||typeof row?.body!=='string'||!row.title.trim()||!row.body.trim())return null;
+ const article=doc.createElement('article'),h=doc.createElement('h3'),p=doc.createElement('p');
+ h.textContent=row.title;p.textContent=row.body;article.append(h,p);return article;
+}
+
 export function renderPolicyUpdates(doc,rows){
  const section=doc.getElementById('policy-updates'),list=doc.getElementById('policy-update-list');
  if(!section||!list||!Array.isArray(rows))return;
- const cards=rows.slice(0,30).flatMap(row=>{
-  if(typeof row?.title!=='string'||typeof row?.body!=='string'||!row.title.trim()||!row.body.trim())return [];
-  const article=doc.createElement('article'),h=doc.createElement('h3'),p=doc.createElement('p');
-  h.textContent=row.title;p.textContent=row.body;article.append(h,p);return [article];
- });
+ const cards=rows.slice(0,30).map(row=>createPolicyUpdateCard(doc,row)).filter(Boolean);
  list.replaceChildren(...cards);section.hidden=!cards.length;
 }
 
