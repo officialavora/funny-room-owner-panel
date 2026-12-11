@@ -328,3 +328,14 @@ The existing Owner source workflow retains every prior check and adds both lifec
 - The coordinated next step is a separate review branch and draft PR for remote source verification. No merge or deployment is requested. No remote write, rerun, backend call, live catalogue modification, or production deployment was made during local reconciliation.
 
 - Integration note: older open PR #25 also edits Gift test harnesses for its separate gift-section feature. This repair does not modify that branch. Its future integration must retain its additional assertions while loading the actual modules, rather than reintroducing string-based VM/data-URL imports.
+
+
+## 11 December 2026: original roadmap 40/56, action-context and Room Control review
+
+Parent Owner Panel source: `5856f4172abae99e3973ecb267e748c07ee47701`. Canonical status remains https://chatgpt.com/space/page_975fe6d19260819180751fa93f1c279b. This review preserves existing artwork, server permissions, financial rates and deployment.
+
+Generic action dialogs now retire on page navigation and account replacement. Lost/rejected responses leave that submitted dialog disabled; the same retained callback cannot resend. Invalid input remains correctable. This is browser-side containment, not durable server idempotency: manually reopening an action after an uncertain response still requires audit reconciliation. No client-side change can prove whether an earlier server request committed. Mutation results are no longer printed to the browser console, and success wording no longer asserts a verified audit receipt.
+
+Room Control previously offered `close,reopen,freeze_chat,unfreeze_chat,remove_member`, all unsupported by both currently inspected `owner_room_action` definitions. Its commands now match the existing native Inspector/server contract: `lock,unlock,mute,unmute,drop_seat,kick,clear_chat`; `kick` is explicitly labelled as a 24-hour member block. This does not implement the separately missing close/reopen/chat-freeze contracts. Read-only Live/Stage definition MD5: `1d245cfcb1c9f780b4edbb28bdbe3703`. No room command was executed against a real room. Dropdown tampering is rejected before dispatch.
+
+The existing checkpoint166 audit was stale: it expected 22 pages although the parent already has 23 including Founder-only Greedy Lion Wallet. Update retains all prior expected pages and adds that page and its guard. Nine new actual-source VM regressions cover the repaired behavior; existing root/DOM tests remain required. Hosted workflow explicitly includes the new suite. Local regression logs and the private evidence index distinguish source, hosted CI, web deployment, APK/OTA and physical-device acceptance. This review is not a web deployment, new native build, OTA, permission grant, reset or financial transaction.
