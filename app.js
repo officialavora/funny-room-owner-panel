@@ -187,7 +187,16 @@ async function openFinanceInspection(){
   await showFinanceInspection({client:supabase,document,isCurrent:current});
  }catch(_error){if(current())toast('Finance report could not be opened.',true);}
 }
+async function openProfileEdit(id){
+ if(actionInFlight)return toast('Wait for the current action to finish.',true);
+ const navigation=navigationRevision,session=bootRevision;
+ const current=()=>navigation===navigationRevision&&session===bootRevision;
+ try{const {showProfileEdit}=await import('./profile-edit.js?v=20261212');if(!current())return;
+  await showProfileEdit({client:supabase,document,publicId:id,isCurrent:current});
+ }catch(_error){if(current())toast('Profile editor could not be opened.',true);}
+}
 function openAction(key,id){
+ if(key==='editProfile')return openProfileEdit(id);
  if(key==='financeReport')return openFinanceInspection();
  if(key==='inspectUser')return openDirectoryInspection('user',id);
  if(key==='inspectRoom')return openDirectoryInspection('room',id);
