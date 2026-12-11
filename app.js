@@ -1,7 +1,7 @@
 import{createClient}from'https://esm.sh/@supabase/supabase-js@2';import{createRememberStorage,setupLoginControls}from'./login-preferences.js?v=20261030-1';
 const loginPreferences=createRememberStorage(),hideLoginPassword=setupLoginControls(loginPreferences);const supabase=createClient('https://zspcgyhchaqpiyujyxqp.supabase.co','sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ',{auth:{storage:loginPreferences.storage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=s=>document.querySelector(s),esc=v=>String(v??'—').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),fmt=v=>{if(v==null||v==='')return '—';if(typeof v==='number'&&!Number.isSafeInteger(v))return 'Unavailable';const t=String(v);return /^-?\d+$/.test(t)?BigInt(t).toLocaleString():'Unavailable'},uuid=()=>crypto.randomUUID();
-let authority={},access={},page='overview',cache={},navigationRevision=0,bootRevision=0,dialogRevision=0,actionInFlight=false;
+let authority={},access={},page='overview',cache={},navigationRevision=0,bootRevision=0,dialogRevision=0,actionInFlight=false,activeSessionUser=null;
 function renderPage(token,html){if(token!==navigationRevision)return false;$('#content').innerHTML=html;return true}
 function exactInteger(v,label){const t=String(v).trim();if(!/^-?\d+$/.test(t)||!Number.isSafeInteger(Number(t)))throw new Error(label+' must be a supported whole number');return Number(t)}
 const NAV=[['CORE'],['overview','◈','Overview'],['hierarchy','⌘','Authority tree'],['users','◎','Users & identity'],['rooms','◉','Rooms'],['organizations','◇','Agency & family'],['CONTROL'],['moderation','⚑','Moderation'],['finance','◫','Finance & wallets'],['commerce','◆','Recharge & payments'],['premium','✦','VIP / SVIP'],['recovery','↺','Reset & restore'],['GOVERNANCE'],['audit','≣','Audit & evidence'],['settings','⚙','Policies & settings']];
@@ -15,9 +15,9 @@ const table=(cols,rows)=>`<div class="table-wrap"><table><thead><tr>${cols.map(c
 const hero=(k,t,s)=>`<div class="hero"><p class="kicker">${k}</p><h3>${t}</h3><p class="muted">${s}</p></div>`;
 const perms=()=>new Set(authority.permissions||[]),has=(...p)=>authority.is_founder||p.some(x=>perms().has(x));
 function renderNav(){ $('#nav').innerHTML=NAV.filter(x=>!['roleApplications','greedyLionWallet'].includes(x[0])||authority.is_founder).map(x=>x.length===1?`<div class="nav-group">${x[0]}</div>`:`<button class="nav-btn ${page===x[0]?'active':''}" data-page="${x[0]}"><span>${x[1]}</span>${x[2]}</button>`).join('');document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page))}
-async function boot(){const token=++bootRevision;let{data:{session}}=await supabase.auth.getSession();if(token!==bootRevision)return;if(!session)return showLogin();try{const [nextAccess,nextAuthority]=await Promise.all([rpc('current_staff_access'),rpc('current_authority_contexts')]);if(token!==bootRevision)return;access=nextAccess;authority=nextAuthority;if(!access?.is_staff)throw new Error('Protected staff role required');$('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#who').innerHTML=`<b>${esc(authority.primary_role||access.role)}</b><small style="display:block">${esc(session.user.email)}</small>`;$('#context').textContent=(authority.is_founder?'ROOT FOUNDER':String(authority.primary_role||'staff').replaceAll('_',' ').toUpperCase())+' • SCOPED AUTHORITY';renderNav();await go(page)}catch(e){if(token!==bootRevision)return;toast(e.message,true);await supabase.auth.signOut();showLogin()}}
-function showLogin(){document.querySelectorAll('[data-scoped-inspection]').forEach(dialog=>dialog.close());++bootRevision;++navigationRevision;++dialogRevision;authority={};access={};cache={};$('#content').innerHTML='';$('#who').textContent='';$('#context').textContent='';$('#actionDialog').close();$('#app').classList.add('hidden');$('#login').classList.remove('hidden')}
-async function go(next,videoDraft=null){if(!PAGES[next])return;document.querySelectorAll('[data-scoped-inspection]').forEach(dialog=>dialog.close());const token=++navigationRevision;page=next;renderNav();$('#pageTitle').textContent=titles[page];$('#content').innerHTML='<div class="empty">Loading secure data…</div>';$('.sidebar').classList.remove('open');try{await PAGES[next](token,videoDraft)}catch(e){if(token!==navigationRevision)return;renderPage(token,hero('ACCESS CHECK','Unable to load',esc(e.message)));toast(e.message,true)}}
+async function boot(){const token=++bootRevision;let{data:{session}}=await supabase.auth.getSession();if(token!==bootRevision)return;if(!session)return showLogin();activeSessionUser=session.user.id;try{const [nextAccess,nextAuthority]=await Promise.all([rpc('current_staff_access'),rpc('current_authority_contexts')]);if(token!==bootRevision)return;access=nextAccess;authority=nextAuthority;if(!access?.is_staff)throw new Error('Protected staff role required');$('#login').classList.add('hidden');$('#app').classList.remove('hidden');$('#who').innerHTML=`<b>${esc(authority.primary_role||access.role)}</b><small style="display:block">${esc(session.user.email)}</small>`;$('#context').textContent=(authority.is_founder?'ROOT FOUNDER':String(authority.primary_role||'staff').replaceAll('_',' ').toUpperCase())+' • SCOPED AUTHORITY';renderNav();await go(page)}catch(e){if(token!==bootRevision)return;toast(e.message,true);await supabase.auth.signOut();showLogin()}}
+function showLogin(){document.querySelectorAll('[data-scoped-inspection]').forEach(dialog=>dialog.close());++bootRevision;++navigationRevision;++dialogRevision;authority={};access={};cache={};activeSessionUser=null;$('#content').innerHTML='';$('#who').textContent='';$('#context').textContent='';$('#actionDialog').close();$('#app').classList.add('hidden');$('#login').classList.remove('hidden')}
+async function go(next,videoDraft=null){if(!PAGES[next])return;document.querySelectorAll('[data-scoped-inspection]').forEach(dialog=>dialog.close());++dialogRevision;$('#actionDialog').close();const token=++navigationRevision;page=next;renderNav();$('#pageTitle').textContent=titles[page];$('#content').innerHTML='<div class="empty">Loading secure data…</div>';$('.sidebar').classList.remove('open');try{await PAGES[next](token,videoDraft)}catch(e){if(token!==navigationRevision)return;renderPage(token,hero('ACCESS CHECK','Unable to load',esc(e.message)));toast(e.message,true)}}
 titles.roomRewardAppearance='Room Reward appearance';
 NAV.push(['roomRewardAppearance','◈','Room Reward appearance']);
 titles.contact='Contact Official';
@@ -79,7 +79,7 @@ const ACTIONS={
  svip:{title:'Preview SVIP operation',rpc:'owner_mutate_svip',fields:[['p_public_id','Permanent user ID','number'],['p_action','Action','select','grant,extend,set_tier,revoke,freeze,unfreeze'],['p_tier','SVIP tier 1–10','number'],['p_days','Days','number'],['p_reason','Required reason']],defaults:{p_exact_expiry:null,p_request_id:null,p_expected_version:null,p_preview:true}},
  resetPreview:{title:'Preview safe reset',rpc:'owner_prepare_safe_reset_v3_complete',fields:[['p_public_id','Permanent user ID','number'],['p_categories','Categories (comma separated)'],['p_reason','Required reason']],defaults:{p_request_id:null,p_preview_ttl_minutes:15}},
  freeze:{title:'Wallet freeze / restore',rpc:'owner_set_wallet_freeze',fields:[['p_public_id','Permanent user ID','number'],['p_active','Freeze active','select','true,false'],['p_duration_hours','Hours','number'],['p_reason','Required reason']]},
- roomAction:{title:'Room control',rpc:'owner_room_action',fields:[['p_action','Action','select','close,reopen,freeze_chat,unfreeze_chat,remove_member'],['p_target_public_id','Target user ID (optional)','number'],['p_reason','Required reason']],idKey:'p_room_public_id'},
+ roomAction:{title:'Room control',rpc:'owner_room_action',optionLabels:{lock:'Lock room',unlock:'Unlock room',mute:'Mute member',unmute:'Unmute member',drop_seat:'Remove from mic seat',kick:'Block member for 24 hours',clear_chat:'Clear room chat'},fields:[['p_action','Action','select','lock,unlock,mute,unmute,drop_seat,kick,clear_chat'],['p_target_public_id','Target user ID (required for member actions)','number'],['p_reason','Required reason']],idKey:'p_room_public_id'},
  notice:{title:'Publish system notice',rpc:'owner_publish_system_notice',fields:[['p_title','Title'],['p_body','Message'],['p_country_code','Country code (blank = global)'],['p_expires_at','Expiry ISO time']]},
  affinity:{title:'Relationship restore price',rpc:'owner_set_affinity_restore_cost',fields:[['p_coin_cost','Coin cost','number'],['p_reason','Required reason']]}
 };
@@ -179,8 +179,66 @@ async function openDirectoryInspection(kind,id){
   await showScopedInspection({kind,publicId:id,client:supabase,document,isCurrent:current});
  }catch(error){if(current())toast(error.message,true);}
 }
-function openAction(key,id){if(key==='inspectUser')return openDirectoryInspection('user',id);if(key==='inspectRoom')return openDirectoryInspection('room',id);if(key==='myAgencyHost')return openMyAgencyHost();if(key==='diamondExchange')return openDiamondExchange();if(key==='gift')return go('gifts');if(key==='cosmetic')return go('props');if(key==='createStaff')return openStaffCreation();let a=ACTIONS[key];if(!a)return toast('This advanced control opens after its safe preview contract is selected.',true);const token=++dialogRevision;$('#dialogTitle').textContent=a.title;$('#dialogFields').innerHTML=a.fields.map(([n,l,t='text',opts])=>`<label>${l}</label>${t==='select'?`<select data-field="${n}">${opts.split(',').map(x=>`<option value="${x}">${x}</option>`).join('')}</select>`:`<input data-field="${n}" type="${t}">`}`).join('');$('#dialogSubmit').onclick=async()=>{if(actionInFlight||token!==dialogRevision)return;try{let args={...(a.defaults||{})};document.querySelectorAll('[data-field]').forEach(el=>{let v=el.value;if(el.type==='number'){const optional=['p_duration_hours','p_target_public_id'].includes(el.dataset.field);if(v===''&&!optional)throw new Error('Required numeric input missing');v=v===''?null:exactInteger(v,el.dataset.field);}if(v==='true'||v==='false')v=v==='true';if(el.dataset.field==='p_categories')v=v.split(',').map(x=>x.trim()).filter(Boolean);args[el.dataset.field]=v});if(a.idKey)args[a.idKey]=id;actionInFlight=true;$('#dialogSubmit').disabled=true;let d=await rpc(a.rpc,args);if(token!==dialogRevision)return;$('#actionDialog').close();toast(a.defaults?.p_preview?'Preview prepared; no mutation executed':'Action completed and audit recorded');await go(page);console.info('Operation result',d)}catch(e){if(token===dialogRevision)toast(e.message,true)}finally{actionInFlight=false;$('#dialogSubmit').disabled=false}};$('#actionDialog').showModal()}
+async function openFinanceInspection(){
+ if(actionInFlight)return toast('Wait for the current action to finish.',true);
+ const navigation=navigationRevision,session=bootRevision;
+ const current=()=>navigation===navigationRevision&&session===bootRevision;
+ try{const {showFinanceInspection}=await import('./finance-inspection.js?v=20261212');if(!current())return;
+  await showFinanceInspection({client:supabase,document,isCurrent:current});
+ }catch(_error){if(current())toast('Finance report could not be opened.',true);}
+}
+function openAction(key,id){
+ if(key==='financeReport')return openFinanceInspection();
+ if(key==='inspectUser')return openDirectoryInspection('user',id);
+ if(key==='inspectRoom')return openDirectoryInspection('room',id);
+ if(key==='myAgencyHost')return openMyAgencyHost();
+ if(key==='diamondExchange')return openDiamondExchange();
+ if(key==='gift')return go('gifts');
+ if(key==='cosmetic')return go('props');
+ if(key==='createStaff')return openStaffCreation();
+ const a=ACTIONS[key];
+ if(!a)return toast('This advanced control opens after its safe preview contract is selected.',true);
+ const token=++dialogRevision,view=navigationRevision,session=bootRevision;
+ const current=()=>token===dialogRevision&&view===navigationRevision&&session===bootRevision;
+ let submitted=false;
+ $('#dialogSubmit').disabled=false;
+ $('#dialogTitle').textContent=a.title;
+ $('#dialogFields').innerHTML=a.fields.map(([n,l,t='text',opts])=>`<label>${l}</label>${t==='select'?`<select data-field="${n}">${opts.split(',').map(x=>`<option value="${x}">${a.optionLabels?.[x]||x}</option>`).join('')}</select>`:`<input data-field="${n}" type="${t}">`}`).join('');
+ $('#dialogSubmit').onclick=async()=>{
+  if(actionInFlight||submitted||!current())return;
+  try{
+   const args={...(a.defaults||{})};
+   document.querySelectorAll('[data-field]').forEach(el=>{
+    let v=el.value;
+    const field=a.fields.find(([name])=>name===el.dataset.field);
+    if(!field)throw new Error('Unexpected action field');
+    if(field[2]==='select'&&!field[3].split(',').includes(v))throw new Error('Unsupported action selection');
+    if(el.type==='number'){
+     const optional=['p_duration_hours','p_target_public_id'].includes(el.dataset.field);
+     if(v===''&&!optional)throw new Error('Required numeric input missing');
+     v=v===''?null:exactInteger(v,el.dataset.field);
+    }
+    if(v==='true'||v==='false')v=v==='true';
+    if(el.dataset.field==='p_categories')v=v.split(',').map(x=>x.trim()).filter(Boolean);
+    args[el.dataset.field]=v;
+   });
+   if(a.idKey)args[a.idKey]=id;
+   actionInFlight=true;submitted=true;$('#dialogSubmit').disabled=true;
+   await rpc(a.rpc,args);
+   if(!current())return;
+   $('#actionDialog').close();
+   toast(a.defaults?.p_preview?'Preview request completed; no mutation requested':'Request completed. Check audit history for the recorded result.');
+   await go(page);
+  }catch(e){
+   if(current())toast(submitted?'Action outcome not confirmed. Check audit history before submitting again.':e.message,true);
+  }finally{
+   actionInFlight=false;
+   if(current())$('#dialogSubmit').disabled=submitted;
+  }
+ };
+ $('#actionDialog').showModal();
+}
 $('#loginForm').onsubmit=async e=>{e.preventDefault();let b=$('#loginForm button[type=submit]');if(b.disabled)return;b.disabled=true;b.textContent='Verifying authority…';try{let response=await fetch('https://zspcgyhchaqpiyujyxqp.supabase.co/functions/v1/panel-login',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ'},body:JSON.stringify({login_id:$('#email').value.trim(),password:$('#password').value})});let result=await response.json();if(!response.ok||!result.session)throw new Error(result.message||'Login failed');let{error}=await supabase.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});if(error)throw error;$('#password').value='';hideLoginPassword();await boot()}catch(error){toast(error.message,true)}finally{b.disabled=false;b.textContent='Enter command center'}};
 $('#resetPassword').onclick=async()=>{let email=$('#email').value.trim();if(!email)return toast('Enter official email first',true);let{error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});toast(error?error.message:'Password recovery email sent',!!error)};
-$('#logout').onclick=async()=>{await supabase.auth.signOut({scope:'local'});showLogin();toast('Signed out securely')};$('#menu').onclick=()=>$('.sidebar').classList.toggle('open');supabase.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT')showLogin()});boot();
+$('#logout').onclick=async()=>{await supabase.auth.signOut({scope:'local'});showLogin();toast('Signed out securely')};$('#menu').onclick=()=>$('.sidebar').classList.toggle('open');supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')return showLogin();const nextUser=session?.user?.id;if(nextUser&&activeSessionUser&&nextUser!==activeSessionUser){showLogin();setTimeout(()=>void boot(),0)}});boot();
 
