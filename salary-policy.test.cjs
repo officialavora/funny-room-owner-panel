@@ -1,17 +1,37 @@
 const fs=require('fs'),assert=require('node:assert/strict');
 (async()=>{
- const src=fs.readFileSync(__dirname+'/salary-policy.js','utf8'),mod=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
- const p={id:'program-1',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2026-10-01T00:00:00Z',active:true,policy:{tiers:[{n:20,target:5000000000,host_usd:2762.5,agent_usd:487.5}]}};
- function fixture(){let current=true,actor='owner',auto=true,calls=[],hold=null;const controls=new Map(),root={isConnected:true,innerHTML:'',querySelector(sel){if(!controls.has(sel))controls.set(sel,{value:'',disabled:false,textContent:'',children:[],replaceChildren(){this.children=[];},append(x){this.children.push(x);}});return controls.get(sel);}};
-  const client={auth:{getSession:async()=>({data:{session:{user:{id:actor},access_token:'synthetic-session-'+actor}}})},rpc(name,args){return {setHeader:async(key,value)=>{assert.equal(key,'Authorization');assert(value.startsWith('Bearer synthetic-session-'));calls.push({name,args});if(hold&&args.p_enabled!==undefined)await hold;if(name==='owner_salary_auto_release_v1'){if(args.p_enabled!==undefined)auto=args.p_enabled;return {data:{enabled:auto,interval_minutes:5,completed:0,errors:0}};}return {data:name==='owner_salary_programs_v1'?[p]:{enabled:true}};}};}};
-  return{root,controls,calls,run:()=>mod.showSalaryPolicy({root,client,isCurrent:()=>current,toast(){}}),setCurrent:v=>current=v,setActor:v=>actor=v,setHold:v=>hold=v,q:id=>root.querySelector('#'+id)};
+ const src=fs.readFileSync(__dirname+'/salary-policy.js','utf8');
+ const mod=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
+ const program={id:'program-1',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2026-10-01T00:00:00Z',active:true,policy:{tiers:[{n:1,target:5000000,host_usd:2.5,agent_usd:.5}],time_requirement_enabled:false}};
+ function fixture(){
+  let connected=true,actor='owner',calls=[],bdVersions=[];
+  const controls=new Map(),root={isConnected:true,innerHTML:'',querySelector(selector){if(!controls.has(selector))controls.set(selector,{value:'',checked:false,disabled:false,textContent:'',children:[],replaceChildren(){this.children=[]},append(x){this.children.push(x)}});return controls.get(selector)}};
+  const client={auth:{getSession:async()=>({data:{session:{user:{id:actor},access_token:'synthetic-'+actor}}})},rpc(name,args={}){
+   return {setHeader:async(key,value)=>{
+    assert.equal(key,'Authorization');assert(value.startsWith('Bearer synthetic-'));calls.push({name,args});
+    if(name==='owner_salary_programs_v1'&&!args.p_policy)return {data:[program]};
+    if(name==='owner_salary_auto_release_v1')return {data:{enabled:false,interval_minutes:5,completed:0,errors:0}};
+    if(name==='owner_host_agency_salary_policy_v1')return {data:{enabled:true}};
+    if(name==='owner_bd_commission_policy_v1'){
+     if(args.p_policy){bdVersions=[{effective_month:args.p_month,version:args.p_expected_version+1,policy:args.p_policy}];return {data:{versions:bdVersions,template:{rate_percent:5,minimum_usd:300,minimum_basis:'agency_commission',commission_source:'earned_before_minimum',enabled:false}}};}
+     return {data:{versions:bdVersions,template:{rate_percent:5,minimum_usd:300,minimum_basis:'agency_commission',commission_source:'earned_before_minimum',enabled:false}}};
+    }
+    return {data:{enabled:true}};
+   }};
+  }};
+  return {root,calls,run:()=>mod.showSalaryPolicy({root,client,isCurrent:()=>connected,toast(){}}),setConnected:v=>connected=v,setActor:v=>actor=v,q:id=>root.querySelector('#'+id)};
  }
- global.document={createElement:()=>({})};let count=0;
- let h=fixture();await h.run();assert(h.root.innerHTML.includes('Normal gifts count 100%'));assert.equal(h.q('salaryAuto').textContent,'Automatic release: ON');assert.equal(h.q('salarySave').disabled,false);count++;
- await h.q('salaryAuto').onclick();assert.deepEqual(h.calls.find(x=>x.args.p_enabled!==undefined),{name:'owner_salary_auto_release_v1',args:{p_enabled:false}});assert.equal(h.q('salaryAuto').textContent,'Automatic release: OFF');count++;
- const before=h.calls.length;await h.q('salaryRemove').onclick();assert.equal(h.calls.length,before);assert(h.q('salaryStatus').textContent.includes('Only future programs'));count++;
- h=fixture();await h.run();h.setActor('other');const n=h.calls.length;await h.q('salaryAuto').onclick();assert.equal(h.calls.length,n);assert.equal(h.q('salarySave').disabled,true);count++;
- h=fixture();await h.run();let release;h.setHold(new Promise(r=>release=r));const pending=h.q('salaryAuto').onclick();await Promise.resolve();await Promise.resolve();const duplicate=h.q('salaryAuto').onclick();release();await pending;await duplicate;assert.equal(h.calls.filter(x=>x.args.p_enabled!==undefined).length,1);count++;
- h=fixture();h.setCurrent(false);await h.run();assert.equal(h.root.innerHTML,'');assert.equal(h.calls.length,0);count++;
- delete global.document;console.log(JSON.stringify({passed:count,scope:'Actual module handlers; synthetic session/RPC/DOM; toggle, readback, duplicate, actor and navigation containment. No live financial call.'}));
-})().catch(e=>{console.error(e);process.exitCode=1});
+ global.document={createElement:()=>({})};let checks=0;
+ let h=fixture();await h.run();
+ assert.equal(h.q('salaryAuto').disabled,true);assert.equal(h.q('salaryAuto').onclick,null);assert(h.q('salaryAuto').textContent.includes('OFF (locked)'));checks++;
+ h.q('salaryDate').value='2027-01-01';h.q('salaryTimeEnabled').checked=true;h.q('salaryTimeMode').value='daily_minimum';h.q('salaryMinDays').value='15';h.q('salaryMinDayMinutes').value='120';h.q('salaryMinTotalMinutes').value='0';
+ await h.q('salarySave').onclick();
+ const savedSalary=h.calls.find(x=>x.name==='owner_salary_programs_v1'&&x.args.p_policy);
+ assert(savedSalary);assert.equal(savedSalary.args.p_effective_date,'2027-01-01');assert.equal(savedSalary.args.p_policy.attendance_rule.minimum_qualifying_days,15);assert.equal(savedSalary.args.p_policy.attendance_rule.minimum_minutes_per_day,120);checks++;
+ h.q('bdMonth').value='2027-01';h.q('bdMonth').onchange();assert.equal(h.q('bdMinimum').value,'300');await h.q('bdSave').onclick();
+ const savedBd=h.calls.find(x=>x.name==='owner_bd_commission_policy_v1'&&x.args.p_policy);
+ assert(savedBd);assert.equal(savedBd.args.p_month,'2027-01-01');assert.equal(savedBd.args.p_policy.rate_percent,5);assert.equal(savedBd.args.p_policy.minimum_usd,300);assert.equal(savedBd.args.p_policy.minimum_basis,'agency_commission');assert.equal(savedBd.args.p_policy.commission_source,'earned_before_minimum');checks++;
+ h=fixture();await h.run();h.setActor('other');const before=h.calls.length;await h.q('salarySave').onclick();assert.equal(h.calls.length,before);checks++;
+ h=fixture();h.setConnected(false);await h.run();assert.equal(h.root.innerHTML,'');assert.equal(h.calls.length,0);checks++;
+ delete global.document;console.log(JSON.stringify({passed:checks,scope:'Owner salary UI mock; coin-release lock, future timing save, BD policy version save, actor and navigation containment. No live financial call.'}));
+})().catch(error=>{console.error(error);process.exitCode=1});
