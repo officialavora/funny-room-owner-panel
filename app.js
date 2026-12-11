@@ -179,7 +179,16 @@ async function openDirectoryInspection(kind,id){
   await showScopedInspection({kind,publicId:id,client:supabase,document,isCurrent:current});
  }catch(error){if(current())toast(error.message,true);}
 }
+async function openFinanceInspection(){
+ if(actionInFlight)return toast('Wait for the current action to finish.',true);
+ const navigation=navigationRevision,session=bootRevision;
+ const current=()=>navigation===navigationRevision&&session===bootRevision;
+ try{const {showFinanceInspection}=await import('./finance-inspection.js?v=20261212');if(!current())return;
+  await showFinanceInspection({client:supabase,document,isCurrent:current});
+ }catch(_error){if(current())toast('Finance report could not be opened.',true);}
+}
 function openAction(key,id){
+ if(key==='financeReport')return openFinanceInspection();
  if(key==='inspectUser')return openDirectoryInspection('user',id);
  if(key==='inspectRoom')return openDirectoryInspection('room',id);
  if(key==='myAgencyHost')return openMyAgencyHost();
