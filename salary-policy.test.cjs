@@ -4,7 +4,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
  const mod=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
  const program={id:'program-1',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2026-10-01T00:00:00Z',active:true,policy:{tiers:[{n:1,target:5000000,host_usd:2.5,agent_usd:.5}],time_requirement_enabled:false}};
  function fixture(){
-  let connected=true,actor='owner',calls=[],bdVersions=[];
+  let connected=true,actor='owner',calls=[],bdVersions=[],catalogueRevision=1,catalogueDraft={scope:'*',timezone:'Asia/Riyadh',cycle:'instant',tiers:[{target:'5000000',hostCents:'250'}],staff:[{key:'bd',rateBps:500,qualifiedBaseMinimumCents:'30000'}],agencyRateBps:2000,agencyReleaseMinimumCents:'0',normalGiftTargetBps:10000,luckyGiftTargetBps:1000};
   const controls=new Map(),root={isConnected:true,innerHTML:'',querySelector(selector){if(!controls.has(selector))controls.set(selector,{value:'',checked:false,disabled:false,textContent:'',children:[],replaceChildren(){this.children=[]},append(x){this.children.push(x)}});return controls.get(selector)}};
   const client={auth:{getSession:async()=>({data:{session:{user:{id:actor},access_token:'synthetic-'+actor}}})},rpc(name,args={}){
    return {setHeader:async(key,value)=>{
@@ -12,7 +12,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
     if(name==='owner_salary_programs_v1'&&!args.p_policy)return {data:[program]};
     if(name==='owner_salary_auto_release_v1')return {data:{enabled:false,interval_minutes:5,completed:0,errors:0}};
     if(name==='owner_host_agency_salary_policy_v1')return {data:{enabled:true}};
-    if(name==='owner_bd_commission_policy_v1'){
+    if(name==='owner_load_salary_catalogue_draft_v1')return {data:{revision:catalogueRevision,draft:catalogueDraft,payable:false,catalogue:{}}};\n    if(name==='owner_save_salary_catalogue_draft_v1'){catalogueRevision++;catalogueDraft=args.p_draft;return {data:{revision:catalogueRevision,draft:catalogueDraft,payable:false,catalogue:{}}};}\n    if(name==='owner_bd_commission_policy_v1'){
      if(args.p_policy){bdVersions=[{effective_month:args.p_month,version:args.p_expected_version+1,policy:args.p_policy}];return {data:{versions:bdVersions,template:{rate_percent:5,minimum_usd:300,minimum_basis:'agency_commission',commission_source:'earned_before_minimum',enabled:false}}};}
      return {data:{versions:bdVersions,template:{rate_percent:5,minimum_usd:300,minimum_basis:'agency_commission',commission_source:'earned_before_minimum',enabled:false}}};
     }
@@ -24,6 +24,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
  global.document={createElement:()=>({})};let checks=0;
  let h=fixture();await h.run();
  assert.equal(h.q('salaryAuto').disabled,true);assert.equal(h.q('salaryAuto').onclick,null);assert(h.q('salaryAuto').textContent.includes('OFF (locked)'));checks++;
+ assert(h.q('salaryCatalogueStatus').textContent.includes('draft-only'));assert.equal(JSON.parse(h.q('salaryCatalogueDraft').value).staff[0].key,'bd');h.q('salaryCatalogueDraft').value=JSON.stringify({...JSON.parse(h.q('salaryCatalogueDraft').value),staff:[{key:'manager',rateBps:30,qualifiedBaseMinimumCents:'1000'}]});h.q('salaryCatalogueReason').value='Prepare future manager USD rule';await h.q('salaryCatalogueSave').onclick();const savedCatalogue=h.calls.find(x=>x.name==='owner_save_salary_catalogue_draft_v1');assert(savedCatalogue);assert.equal(savedCatalogue.args.p_expected_revision,1);assert.equal(savedCatalogue.args.p_draft.staff[0].key,'manager');assert.equal(savedCatalogue.args.p_reason,'Prepare future manager USD rule');checks++;
  h.q('salaryDate').value='2027-01-01';h.q('salaryTimeEnabled').checked=true;h.q('salaryTimeMode').value='daily_minimum';h.q('salaryMinDays').value='15';h.q('salaryMinDayMinutes').value='120';h.q('salaryMinTotalMinutes').value='0';
  await h.q('salarySave').onclick();
  const savedSalary=h.calls.find(x=>x.name==='owner_salary_programs_v1'&&x.args.p_policy);
