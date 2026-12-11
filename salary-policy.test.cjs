@@ -12,7 +12,9 @@ const fs=require('fs'),assert=require('node:assert/strict');
     if(name==='owner_salary_programs_v1'&&!args.p_policy)return {data:[program]};
     if(name==='owner_salary_auto_release_v1')return {data:{enabled:false,interval_minutes:5,completed:0,errors:0}};
     if(name==='owner_host_agency_salary_policy_v1')return {data:{enabled:true}};
-    if(name==='owner_load_salary_catalogue_draft_v1')return {data:{revision:catalogueRevision,draft:catalogueDraft,payable:false,catalogue:{}}};\n    if(name==='owner_save_salary_catalogue_draft_v1'){catalogueRevision++;catalogueDraft=args.p_draft;return {data:{revision:catalogueRevision,draft:catalogueDraft,payable:false,catalogue:{}}};}\n    if(name==='owner_bd_commission_policy_v1'){
+    if(name==='owner_load_salary_catalogue_draft_v1')return {data:{revision:catalogueRevision,draft:catalogueDraft,payable:false,catalogue:{}}};
+    if(name==='owner_save_salary_catalogue_draft_v1'){catalogueRevision++;catalogueDraft=args.p_draft;return {data:{revision:catalogueRevision,draft:catalogueDraft,payable:false,catalogue:{}}};}
+    if(name==='owner_bd_commission_policy_v1'){
      if(args.p_policy){bdVersions=[{effective_month:args.p_month,version:args.p_expected_version+1,policy:args.p_policy}];return {data:{versions:bdVersions,template:{rate_percent:5,minimum_usd:300,minimum_basis:'agency_commission',commission_source:'earned_before_minimum',enabled:false}}};}
      return {data:{versions:bdVersions,template:{rate_percent:5,minimum_usd:300,minimum_basis:'agency_commission',commission_source:'earned_before_minimum',enabled:false}}};
     }
