@@ -28,7 +28,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
  await h.q('salarySave').onclick();
  const savedSalary=h.calls.find(x=>x.name==='owner_salary_programs_v1'&&x.args.p_policy);
  assert(savedSalary);assert.equal(savedSalary.args.p_effective_date,'2027-01-01');assert.equal(savedSalary.args.p_policy.attendance_rule.minimum_qualifying_days,15);assert.equal(savedSalary.args.p_policy.attendance_rule.minimum_minutes_per_day,120);checks++;
- h.q('bdMonth').value='2027-01';h.q('bdMonth').onchange();assert.equal(h.q('bdMinimum').value,'300');h.q('bdSave').onclick();
+ h.q('bdMonth').value='2027-01';h.q('bdMonth').onchange();assert.equal(h.q('bdMinimum').value,'300');await h.q('bdSave').onclick();
  const savedBd=h.calls.find(x=>x.name==='owner_bd_commission_policy_v1'&&x.args.p_policy);
  assert(savedBd);assert.equal(savedBd.args.p_month,'2027-01-01');assert.equal(savedBd.args.p_policy.rate_percent,5);assert.equal(savedBd.args.p_policy.minimum_usd,300);assert.equal(savedBd.args.p_policy.minimum_basis,'agency_commission');assert.equal(savedBd.args.p_policy.commission_source,'earned_before_minimum');checks++;
  h=fixture();await h.run();h.setActor('other');const before=h.calls.length;await h.q('salarySave').onclick();assert.equal(h.calls.length,before);checks++;
