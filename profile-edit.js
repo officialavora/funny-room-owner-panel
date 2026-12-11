@@ -1,5 +1,6 @@
 const count=value=>Array.from(value).length;
 export async function showProfileEdit({client,document,publicId,isCurrent=()=>true,deadlineMs=15000}){
+ if(typeof publicId==='number'&&!Number.isSafeInteger(publicId))throw Error('Invalid permanent ID');
  const id=String(publicId??'').trim();
  if(!/^[1-9]\d{0,18}$/.test(id)||BigInt(id)>9223372036854775807n)throw Error('Invalid permanent ID');
  if(!Number.isInteger(deadlineMs)||deadlineMs<1||deadlineMs>15000)throw Error('Invalid deadline');

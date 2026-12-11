@@ -52,3 +52,11 @@ test('HTML remains input text; no injected elements',async()=>{
 test('existing Users edit card routes to scoped module',()=>{
  const s=fs.readFileSync(path.resolve(__dirname,'../app.js'),'utf8');assert(s.includes("if(key==='editProfile')return openProfileEdit(id)"));assert(s.includes("import('./profile-edit.js?v=20261212')"));
 });
+test('a previously rounded numeric ID cannot select a different user',async()=>{
+ const {showProfileEdit}=await import(pathToFileURL(path.resolve(__dirname,'../profile-edit.js')).href);
+ await assert.rejects(showProfileEdit({publicId:9007199254740992}),/Invalid permanent ID/);
+});
+test('two rapid submits cannot dispatch overlapping profile mutations',async()=>{
+ const h=await fixture({holdSave:true});h.query('[name=display_name]').value='Changed';h.query('[name=reason]').value='Correct display name';
+ const first=h.submit();await new Promise(r=>setImmediate(r));await h.submit();assert.equal(h.calls.length,2);h.release();await first;h.close();
+});
