@@ -1,3 +1,11 @@
+## 13 December AFTER — published inventory, actual Salary defect and Stage parity
+
+PR73 headae60d094c2b03d71db8ffd4e8f506168e2aa7378 passed full required Owner CI49039290425, merged8b49f0897bb197202f56d4521a8af61ab973999f, Pages49039445111 SUCCESS. Actual authenticated Founder browser opened Server features:545 contracts,59 absent from Production,22/33 flags ON. This comparison includes Staging-only/optional modules; it is not59 production bugs. All22 existing main navigation pages were opened without top-level load failure, but nested Salary status exposed a real defect and some asynchronous nested results were not acceptance-tested.
+
+Salary root cause: no catalogue review/draft exists, so both actual servers correctly return revision0,draft=null,catalogue=null,payable=false. The web validator rejected that valid empty initial state and disabled unrelated salary controls. The follow-up accepts only this exact zero-revision empty state, displays an empty editable draft without inventing rates, and preserves failure for a nonzero revision whose saved catalogue is missing.15 salary tests including both empty cases and30 retained source checks pass locally. Authenticated post-publication verification remains required after this fix.
+
+Independent Stage server parity: report_content_for_actor_v1 now delegates the existing report_content as SECURITY INVOKER and rejects missing/mismatched actors; anonymous direct EXECUTE denied. Existing Production read-only Owner Control Center directory and ordinary-user list plus their private helper were ported to Stage;10 actual-server read/authorization/retired-Moderator/Founder-classification tests passed, no role/user writes. Their source/tests are in backend and tests. No financial rates, grants, payout gates, native source, APK/OTA or Production roles were changed.
+
 ## 13 December 2026 — complete Owner/server audit in progress
 
 Owner explicitly authorized inspecting and completing prepared Production and Staging features and enabling their server controls. Baselines: combined app148b5abc96d44a6b9ffdec3100965143a53336e8; Owner maind058c51fa8f689b1f83b4850fd5b493db402bc98. Source/main are distinct.857 combined App/lib/src files were fetched and verified against their Git blob IDs after removing exactly one transport-added final newline per file; original source bytes are preserved.
