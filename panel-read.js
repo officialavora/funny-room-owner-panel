@@ -1,6 +1,6 @@
 export const PAGE_READ_RPCS=Object.freeze(['current_staff_access','current_authority_contexts','owner_active_bans','owner_evidence_vault','owner_finance_activity_report','owner_load_payment_controls','owner_moderation_queue','owner_operation_history','owner_ops_dashboard','owner_role_summary','owner_settlement_queue','owner_withdrawal_history','panel_staff_tree','staff_dashboard_counts','staff_list_organizations','staff_list_rooms','staff_list_users_v2']);
 export async function readPanelData(client,name,args={}, {timeoutMs=15000,setTimer=setTimeout,clearTimer=clearTimeout,isCurrent=()=>true}={}){
- if(!PAGE_READ_RPCS.includes(name))throw Error('Unsupported page read');
+ if(!PAGE_READ_RPCS.includes(name)&&name!=='owner_read_backend_inventory_v1')throw Error('Unsupported page read');
  if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>15000)throw Error('Invalid read deadline');
  const controller=new AbortController();let timer;
  const retired=()=>{controller.abort();return Object.assign(Error('Page read retired'),{code:'OWNER_PAGE_READ_RETIRED'})};
