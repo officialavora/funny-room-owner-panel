@@ -66,3 +66,14 @@ jobs:
           createdb runtime_controls_contract_test
           PGDATABASE=runtime_controls_contract_test psql -X --no-psqlrc --file tests/runtime-controls-contract.sql
           PGDATABASE=runtime_controls_contract_test python3 tests/runtime-controls-concurrent.py
+
+      - name: Verify lifecycle confirmation guards in disposable PostgreSQL only
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: local-ci-only
+          PGDATABASE: profile_contract_test
+        run: |
+          createdb lifecycle_contract_test
+          PGDATABASE=lifecycle_contract_test psql -X --no-psqlrc --file tests/lifecycle-contract.sql
