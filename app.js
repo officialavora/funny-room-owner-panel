@@ -21,7 +21,7 @@ function exactInteger(v,label){const t=String(v).trim();if(!/^-?\d+$/.test(t)||!
 const NAV=[['CORE'],['overview','◈','Overview'],['hierarchy','⌘','Authority tree'],['users','◎','Users & identity'],['rooms','◉','Rooms'],['organizations','◇','Agency & family'],['CONTROL'],['moderation','⚑','Moderation'],['finance','◫','Finance & wallets'],['commerce','◆','Recharge & payments'],['premium','✦','VIP / SVIP'],['recovery','↺','Reset & restore'],['GOVERNANCE'],['audit','≣','Audit & evidence'],['settings','⚙','Policies & settings']];
 NAV.splice(NAV.findIndex(x=>x[0]==='recovery'),0,['props','◇','My Props catalogue']);
 NAV.splice(NAV.findIndex(x=>x[0]==='finance')+1,0,['greedyLionWallet','◈','Greedy Lion Wallet']);
-if(panelTarget.stage)NAV.splice(NAV.findIndex(x=>x[0]==='greedyLionWallet')+1,0,['greedyLionOne','◈','Greedy Lion 1']);
+if(taskStageEnabled())NAV.splice(NAV.findIndex(x=>x[0]==='greedyLionWallet')+1,0,['greedyLionOne','◈','Greedy Lion 1']);
 const titles=Object.assign({gifts:'Gift catalogue'},Object.fromEntries(NAV.filter(x=>x.length>1).map(x=>[x[0],x[2]])));
 const toast=(m,bad=false)=>{let t=$('#toast');t.textContent=m;t.style.borderColor=bad?'#ff5577':'#8b5cf6';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3600)};
 async function rpc(name,args={}){let{data,error}=await supabase.rpc(name,args);if(error)throw error;return data}
