@@ -90,3 +90,7 @@ jobs:
           PGDATABASE=lifecycle_prepare_contract_test psql -X --no-psqlrc --file tests/lifecycle-prepare-contract.sql
           PGDATABASE=lifecycle_prepare_contract_test python3 tests/lifecycle-prepare-concurrent.py
 
+
+      - name: Verify Entity lifecycle web flow
+        run: node --check entity-lifecycle.js && node --test tests/entity-lifecycle.test.cjs
+
