@@ -23,6 +23,14 @@ export async function showGameFunding({root,client,isCurrent,toast}){
   const save=element('button','Save wallet policy');save.type='submit';card.append(reason,save,element('p','Revision '+row.revision));
   card.onsubmit=e=>{e.preventDefault();void task(async()=>{await controller.save({game:row.game,demo:demo.checked,main:main.checked,reason:reason.value});render(await controller.load());toast?.('Wallet policy saved');});};
   list.append(card);
+  if(['ludo','carrom'].includes(row.game)){
+   const form=element('form');form.dataset.skillSettings=row.game;form.className='card';form.append(element('h3',row.game+' · match stakes'),element('p','New tables capture these rules. Online paid matches require exactly two consenting human players. Existing matches retain their captured stakes and return rate.'));
+   const fields={stake:['Default entry (0 keeps practice free)',row.skill_stake??0,0,1000000],solo:['Solo win multiplier',row.skill_solo_multiplier??2,1,10],percent:['Online winner return (% of both entries)',row.skill_return_percent??75,1,100],inactive:['Inactive match refund after seconds',row.skill_inactive_seconds??1800,300,86400]};
+   for(const [key,[label,value,min,max]] of Object.entries(fields)){const wrap=element('label',label),input=element('input');input.type='number';input.name=key;input.value=String(value);input.min=String(min);input.max=String(max);input.step='1';input.required=true;wrap.append(input);form.append(wrap);}
+   const why=element('input');why.name='reason';why.required=true;why.minLength=3;why.maxLength=500;why.placeholder='Reason for match-rule change';const submit=element('button','Save match rules');submit.type='submit';form.append(why,submit);
+   form.onsubmit=e=>{e.preventDefault();void task(async()=>{await controller.saveSettings({game:row.game,stake:Number(form.elements.stake.value),solo:Number(form.elements.solo.value),percent:Number(form.elements.percent.value),inactive:Number(form.elements.inactive.value),reason:why.value});render(await controller.load());toast?.('Match rules saved for new tables');});};list.append(form);
+  }
+
  }}
  reload.onclick=()=>task(async()=>render(await controller.load()));
  retry.onclick=()=>task(async()=>{await controller.retry();render(await controller.load());toast?.('Pending save confirmed');});

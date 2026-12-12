@@ -9,7 +9,7 @@ export function createGreedyLionOneTransport({client,storage,userId,scope,onStat
  const identity=async()=>{const {data,error}=await client.auth.getSession();if(error||data?.session?.user?.id!==userId)throw Error('ACCOUNT_CHANGED');};
  const rpc=async(name,args={})=>{await identity();if(!current())throw Error('SURFACE_RETIRED');const route=fundingMode?{gl1_state:'gl1_wallet_state',gl1_bet:'gl1_wallet_bet',gl1_history:'gl1_wallet_history',gl1_rank:'gl1_wallet_rank'}[name]:name;
   if(!route)throw Error('UNSUPPORTED_ACTION');
-  const {data,error}=await client.rpc(route,fundingMode?{...args,p_mode:fundingMode}:args);if(error)throw error;if(fundingMode&&name==='gl1_bet'&&(data?.wallet_mode!==fundingMode||data?.request_id!==args.p_request))throw Error('RECEIPT_CONTEXT_MISMATCH');if(fundingMode&&name==='gl1_state'&&data?.wallet_mode!==fundingMode)throw Error('STATE_CONTEXT_MISMATCH');return data;};
+  const {data,error}=await client.rpc(route,fundingMode?{...args,p_mode:fundingMode}:args);if(error)throw error;if(fundingMode&&name==='gl1_bet'&&data?.rejected===true){if(data.game!=='greedy_lion_1'||data.wallet_mode!==fundingMode||data.request_id!==args.p_request)throw Error('RECEIPT_CONTEXT_MISMATCH');const failure=Error(data.error||'Bet rejected');failure.confirmedRejection=true;throw failure;}if(fundingMode&&name==='gl1_bet'&&(data?.wallet_mode!==fundingMode||data?.request_id!==args.p_request))throw Error('RECEIPT_CONTEXT_MISMATCH');if(fundingMode&&name==='gl1_state'&&data?.wallet_mode!==fundingMode)throw Error('STATE_CONTEXT_MISMATCH');return data;};
  async function clearPending(request){await pendingSerial(key,async()=>{const text=await storage.getItem(key);if(text&&JSON.parse(text).p_request===request)await storage.removeItem(key);});onPending(Boolean(await storage.getItem(key)));}
  async function reload(){if(!current()||busy||reading||Date.now()<nextReadAt)return;reading=true;const own=++generation;try{if(fundingMode){await identity();const raw=await storage.getItem(key);if(raw){const saved=JSON.parse(raw);onPending(true);if(!['demo','main'].includes(saved.p_mode))throw Error('PENDING_RECORD_INVALID');if(saved.p_mode!==fundingMode){onPendingMode(saved.p_mode);return;}}else onPending(false);}
  const s=await rpc('gl1_state');readFailures=0;nextReadAt=0;if(current()&&own===generation)onState(s);}catch(e){readFailures++;nextReadAt=Date.now()+Math.min(30000,1000*2**Math.min(readFailures,5));if(current())onError(e.message||'Could not sync game');}finally{reading=false;}}
@@ -24,14 +24,14 @@ export function createGreedyLionOneTransport({client,storage,userId,scope,onStat
     let result;try{result=await rpc('gl1_bet',p);}catch(e){
      // Keep an uncertain receipt. A later reconcile replays the exact ID and payload.
      const definitive=['ROUND_LOCKED','GAME_PAUSED','INVALID_BET','SIX_HOUSE_LIMIT','ROUND_LIMIT','INSUFFICIENT_PRACTICE_COINS','REQUEST_CONFLICT'];
-     if(definitive.some(k=>String(e.message).includes(k)))await clearPending(p.p_request);
+     if(e.confirmedRejection||(!fundingMode&&definitive.some(k=>String(e.message).includes(k))))await clearPending(p.p_request);
      throw e;
     }
     await clearPending(p.p_request);if(current())onReply(id,result);
    }finally{busy=false;}await reload();
   }else if(message.type==='reconcile'){
    if(busy)throw Error('BET_IN_PROGRESS');busy=true;++generation;
-   try{const v=await resolvePending();if(current())onReply(id,v||{reconciled:true});}catch(e){if(['ROUND_LOCKED','GAME_PAUSED','INVALID_BET','SIX_HOUSE_LIMIT','ROUND_LIMIT','INSUFFICIENT_PRACTICE_COINS'].some(k=>String(e.message).includes(k))){const raw=await storage.getItem(key);if(raw)await clearPending(JSON.parse(raw).p_request);}throw e;}finally{busy=false;}await reload();
+   try{const v=await resolvePending();if(current())onReply(id,v||{reconciled:true});}catch(e){if(e.confirmedRejection||(!fundingMode&&['ROUND_LOCKED','GAME_PAUSED','INVALID_BET','SIX_HOUSE_LIMIT','ROUND_LIMIT','INSUFFICIENT_PRACTICE_COINS'].some(k=>String(e.message).includes(k)))){const raw=await storage.getItem(key);if(raw)await clearPending(JSON.parse(raw).p_request);}throw e;}finally{busy=false;}await reload();
   }else if(message.type==='history'){
    const before=message.args?.before;const data=await rpc('gl1_history',{p_before:Number.isSafeInteger(before)?before:null,p_limit:20});if(current())onReply(id,data);
   }else if(message.type==='rank'){
