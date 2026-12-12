@@ -34,7 +34,7 @@ declare actor uuid; before_row public.feature_flags%rowtype; after_row public.fe
 begin
  actor:=private.assert_web_runtime_founder_v1();
  if p_key is null or p_key not in ('room_rocket','lucky_gifts') or p_enabled is null
- or p_expected_updated_at is null or char_length(btrim(coalesce(p_reason,''))) not between 8 and 500 then
+ or p_expected_updated_at is null or not isfinite(p_expected_updated_at) or char_length(btrim(coalesce(p_reason,''))) not between 8 and 500 then
   raise exception 'INVALID_RUNTIME_CONTROL' using errcode='22023';
  end if;
  select * into before_row from public.feature_flags where key=p_key for update;

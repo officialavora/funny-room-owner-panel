@@ -86,6 +86,7 @@ select pg_temp.denied($q$select public.owner_save_web_runtime_control_v1('paymen
 select pg_temp.denied($q$select public.owner_save_web_runtime_control_v1(null,false,'2030-01-01','Valid audit reason')$q$,'22023','null key rejected');
 select pg_temp.denied($q$select public.owner_save_web_runtime_control_v1('room_rocket',null,'2030-01-01','Valid audit reason')$q$,'22023','null state rejected');
 select pg_temp.denied($q$select public.owner_save_web_runtime_control_v1('room_rocket',false,null,'Valid audit reason')$q$,'22023','missing revision rejected');
+select pg_temp.denied($q$select public.owner_save_web_runtime_control_v1('room_rocket',false,'infinity','Valid audit reason')$q$,'22023','non-finite revision rejected before any mutation');
 select pg_temp.denied($q$select public.owner_save_web_runtime_control_v1('room_rocket',false,'2030-01-01','short')$q$,'22023','missing usable audit reason rejected');
 update public.feature_flags set key='missing_rocket_fixture' where key='room_rocket';
 select pg_temp.denied($q$select public.owner_save_web_runtime_control_v1('room_rocket',false,'2030-01-01','Valid audit reason')$q$,'22023','missing switch cannot be invented by a save');
