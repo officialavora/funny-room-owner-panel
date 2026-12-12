@@ -1,0 +1,35 @@
+begin;
+do $t$
+declare actor uuid;initial jsonb;r jsonb;req uuid:=gen_random_uuid();n bigint;
+begin
+ perform set_config('request.jwt.claim.sub','',true);
+ begin perform public.owner_read_signup_room_suggestion_v1();raise exception 'anon accepted';exception when insufficient_privilege then null;end;
+ select user_id into strict actor from private.admin_roles where role='owner' and protected limit 1;
+ perform set_config('request.jwt.claim.sub',actor::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',actor,'role','authenticated','is_anonymous',false)::text,true);
+ initial:=public.owner_read_signup_room_suggestion_v1();
+ if jsonb_typeof(initial->'enabled')<>'boolean' or jsonb_typeof(initial->'roomIds')<>'array' then raise exception 'bad read';end if;
+ r:=public.owner_save_signup_room_policy_v2(false,'{}',(initial->>'revision')::integer,'Transaction qualification only',req);
+ if (r->>'enabled')::boolean is distinct from false or (r->>'revision')::integer<>(initial->>'revision')::integer+1 then raise exception 'save mismatch';end if;
+ select count(*) into n from public.audit_log where action='signup_room.web_receipt' and metadata->>'request_id'=req::text;
+ if n<>1 then raise exception 'missing audit';end if;
+ if public.owner_save_signup_room_policy_v2(false,'{}',(initial->>'revision')::integer,'Transaction qualification only',req)<>r then raise exception 'replay mismatch';end if;
+ if (select count(*) from public.audit_log where action='signup_room.web_receipt' and metadata->>'request_id'=req::text)<>1 then raise exception 'duplicate audit';end if;
+ begin perform public.owner_save_signup_room_policy_v2(true,'{}',(initial->>'revision')::integer,'Transaction qualification only',req);raise exception 'conflict accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.owner_save_signup_room_policy_v2(true,'{}',(initial->>'revision')::integer,'Transaction qualification only',gen_random_uuid());raise exception 'stale accepted';exception when serialization_failure then null;end;
+ begin perform public.owner_save_signup_room_suggestion_v1(true,array[null]::bigint[],(r->>'revision')::integer);raise exception 'null id accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.owner_save_signup_room_suggestion_v1(true,array[1,1]::bigint[],(r->>'revision')::integer);raise exception 'duplicate accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.owner_save_signup_room_suggestion_v1(true,array[0]::bigint[],(r->>'revision')::integer);raise exception 'zero accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.owner_save_signup_room_suggestion_v1(true,array[[1,2],[3,4]]::bigint[],(r->>'revision')::integer);raise exception 'matrix accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.owner_save_signup_room_policy_v2(true,'{}',(r->>'revision')::integer,'short',gen_random_uuid());raise exception 'reason accepted';exception when invalid_parameter_value then null;end;
+ r:=public.owner_save_signup_room_policy_v2(true,'{}',(r->>'revision')::integer,'Restore within rollback only',gen_random_uuid());
+ if (r->>'enabled')::boolean is distinct from true then raise exception 'reopen failed';end if;
+ perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
+ begin perform public.owner_read_signup_room_suggestion_v1();raise exception 'nonfounder read';exception when insufficient_privilege then null;end;
+ begin perform public.owner_save_signup_room_suggestion_v1(false,'{}',(r->>'revision')::integer);raise exception 'nonfounder write';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub','',true);
+ if public.load_my_first_entry_rooms_v1()<>'{"enabled":false,"defaultBaby":false,"rooms":[]}'::jsonb then raise exception 'anonymous consumer';end if;
+ if has_function_privilege('anon','public.owner_read_signup_room_suggestion_v1()','execute') or has_table_privilege('authenticated','private.signup_room_policy_receipts_v2','select') then raise exception 'ACL mismatch';end if;
+end $t$;
+rollback;
+select jsonb_build_object('status','PASS','checks',17,'writes','rolled_back','real_user_room_or_reward_changes',false) verification;

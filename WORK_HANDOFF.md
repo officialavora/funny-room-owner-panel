@@ -1,3 +1,9 @@
+## 13 December — Owner clarified server readiness versus panel state
+
+Owner requires working backend contracts in both environments while preserving each panel ON/OFF preference. Do not treat blanket flag activation as backend readiness. Reverted the earlier unintended Production Store unlock through the official Founder UI: locked=true, revision5; backend contracts retained. No other panel state was changed by this follow-up.
+
+New-ID room suggestion contracts installed in both environments; Staging existing enabled=true/revision1 preserved, Production new policy disabled/revision0. Working Founder web editor added to Settings with room validation, CAS, request receipt, audit reason, auth/navigation/deadline fencing and no automatic retry after an unknown write. 17 real SQL rollback checks each environment and12 DOM cases PASS. This is one completed parity correction in the wider historical feature/reward audit; overall acceptance remains open.
+
 ## 13 December AFTER — published inventory, actual Salary defect and Stage parity
 
 PR73 headae60d094c2b03d71db8ffd4e8f506168e2aa7378 passed full required Owner CI49039290425, merged8b49f0897bb197202f56d4521a8af61ab973999f, Pages49039445111 SUCCESS. Actual authenticated Founder browser opened Server features:545 contracts,59 absent from Production,22/33 flags ON. This comparison includes Staging-only/optional modules; it is not59 production bugs. All22 existing main navigation pages were opened without top-level load failure, but nested Salary status exposed a real defect and some asynchronous nested results were not acceptance-tested.

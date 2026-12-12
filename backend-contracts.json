@@ -1,8 +1,8 @@
 {
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
-  "panel_base": "d058c51fa8f689b1f83b4850fd5b493db402bc98",
+  "panel_base": "d23910ff740c8cca9013cd83116dd8092d1e2054",
   "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review.",
-  "parsed_files": 901,
+  "parsed_files": 902,
   "calls": [
     {
       "name": "accept_affinity_break",
@@ -2108,7 +2108,8 @@
     {
       "name": "owner_read_signup_room_suggestion_v1",
       "files": [
-        "app/src/OwnerSignupRoomSuggestion.js"
+        "app/src/OwnerSignupRoomSuggestion.js",
+        "panel/signup-room-controls.js"
       ]
     },
     {
@@ -2360,6 +2361,12 @@
       "files": [
         "app/src/SellerContactEditor.js",
         "panel/preview-full-controls.js"
+      ]
+    },
+    {
+      "name": "owner_save_signup_room_policy_v2",
+      "files": [
+        "panel/signup-room-controls.js"
       ]
     },
     {
@@ -4236,7 +4243,7 @@
     },
     {
       "file": "panel/app.js",
-      "line": 284,
+      "line": 292,
       "expression": "MemberExpression"
     },
     {
@@ -4377,6 +4384,11 @@
     {
       "file": "panel/scoped-inspection.js",
       "line": 33,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/signup-room-controls.js",
+      "line": 38,
       "expression": "Identifier"
     },
     {

@@ -58,6 +58,7 @@ jobs:
           PGDATABASE: profile_contract_test
         run: psql -X --no-psqlrc --file tests/profile-edit-contract.sql
 
+      - run: node --check signup-room-controls.js && node --test tests/signup-room-controls.test.cjs
       - run: node --check runtime-controls.js && node --check panel-read.js && node --test tests/runtime-controls.test.cjs tests/panel-read.test.cjs
       - name: Verify runtime controls and concurrent revisions in disposable PostgreSQL only
         env:
