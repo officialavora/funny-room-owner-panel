@@ -3,7 +3,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
  const src=fs.readFileSync(__dirname+'/salary-policy.js','utf8');
  const mod=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
  const program={id:'program-1',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2026-10-01T00:00:00Z',active:true,policy:{tiers:[{n:1,target:5000000,host_usd:2.5,agent_usd:.5}],time_requirement_enabled:false}};
- function fixture(){
+ function fixture({emptyCatalogue=false,emptyRevision=0}={}){
   let connected=true,actor='owner',calls=[],bdVersions=[],catalogueRevision=1,scheduleRevision=0,scheduleDrafts=[],instantGate={admitted:false,panel_enabled:false,worker:'usd-instant-host-v1',queue:{pending:0,posted:0,blocked:0}},periodGate={ready:false,panel_enabled:false,runner:'usd-period-v1',period_count:0,release_count:0},usdRoutePolicy={revision:0,enabled:false,coins_per_usd:1000000,bonus_bps:0,min_amount_minor:100,max_amount_minor:900000000000000},catalogueDraft={scope:'*',timezone:'Asia/Riyadh',cycle:'instant',tiers:[{target:'5000000',hostCents:'250'}],staff:[{key:'bd',rateBps:500,qualifiedBaseMinimumCents:'30000'}],agencyRateBps:2000,agencyReleaseMinimumCents:'0',normalGiftTargetBps:10000,luckyGiftTargetBps:1000};
   const controls=new Map(),root={isConnected:true,innerHTML:'',querySelector(selector){if(!controls.has(selector))controls.set(selector,{value:'',checked:false,disabled:false,textContent:'',children:[],replaceChildren(){this.children=[]},append(x){this.children.push(x)}});return controls.get(selector)}};
   const client={auth:{getSession:async()=>({data:{session:{user:{id:actor},access_token:'synthetic-'+actor}}})},rpc(name,args={}){
@@ -12,7 +12,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
     if(name==='owner_salary_programs_v1'&&!args.p_policy)return {data:[program]};
     if(name==='owner_salary_auto_release_v1')return {data:{enabled:false,interval_minutes:5,completed:0,errors:0}};
     if(name==='owner_host_agency_salary_policy_v1')return {data:{enabled:true,versions:[{effective_month:'2026-12-01',policy:{tiers:[{target:5000000,host_usd:2.5,agent_usd:.5}]}}]}};
-    if(name==='owner_load_salary_catalogue_draft_v1')return {data:{revision:catalogueRevision,draft:catalogueDraft,payable:false,catalogue:{}}};
+    if(name==='owner_load_salary_catalogue_draft_v1')return {data:emptyCatalogue?{revision:emptyRevision,draft:null,payable:false,catalogue:null}:{revision:catalogueRevision,draft:catalogueDraft,payable:false,catalogue:{}}};
     if(name==='owner_save_salary_catalogue_draft_v1'){catalogueRevision++;catalogueDraft=args.p_draft;return {data:{revision:catalogueRevision,draft:catalogueDraft,payable:false,catalogue:{}}};}
     if(name==='owner_read_usd_salary_schedule_drafts_v2')return {data:{scope:'staging_drafts',drafts:scheduleDrafts,activates_payroll:false}};
     if(name==='owner_usd_instant_salary_gate_v1')return {data:instantGate};
@@ -52,5 +52,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
  assert(savedBd);assert.equal(savedBd.args.p_month,'2027-01-01');assert.equal(savedBd.args.p_policy.rate_percent,5);assert.equal(savedBd.args.p_policy.minimum_usd,300);assert.equal(savedBd.args.p_policy.minimum_basis,'agency_commission');assert.equal(savedBd.args.p_policy.commission_source,'earned_before_minimum');checks++;
  h=fixture();await h.run();h.setActor('other');const before=h.calls.length;await h.q('salarySave').onclick();assert.equal(h.calls.length,before);checks++;
  h=fixture();h.setConnected(false);await h.run();assert.equal(h.root.innerHTML,'');assert.equal(h.calls.length,0);checks++;
+ h=fixture({emptyCatalogue:true});await h.run();assert(h.q('salaryCatalogueStatus').textContent.includes('No salary catalogue saved yet'));assert(!h.q('salaryStatus').textContent.includes('unavailable'));assert.equal(h.q('salaryPause').disabled,false);assert.equal(h.q('salaryAuto').disabled,true);assert.equal(h.calls.filter(x=>/^(owner_set_|owner_update_|owner_save_)/.test(x.name)).length,0);checks++;
+ h=fixture({emptyCatalogue:true,emptyRevision:2});await h.run();assert(h.q('salaryStatus').textContent.includes('unavailable'));assert.equal(h.q('salaryPause').disabled,true);checks++;
  delete global.document;console.log(JSON.stringify({passed:checks,scope:'Owner salary UI mock; instant USD gates, coin-release lock, future timing save, BD policy version save, actor and navigation containment. No live financial call.'}));
 })().catch(error=>{console.error(error);process.exitCode=1});
