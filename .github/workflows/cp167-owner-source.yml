@@ -33,7 +33,7 @@ jobs:
       - run: node prop-visibility.test.cjs
       - run: npm ci --prefix tests/media-upload --ignore-scripts --no-audit --no-fund
       - run: node --check greedy-lion-one.js && node --test tests/greedy-lion-one.test.cjs tests/greedy-lion-one-transport.test.cjs
-      - run: node --check game-funding.js && node --check game-funding-owner.mjs && node --test reviews/dual-wallet-dec12/funding-owner.test.mjs reviews/dual-wallet-dec12/funding-page.test.mjs reviews/dual-wallet-dec12/funding-settings.test.mjs
+      - run: node --check game-funding.js && node --check game-funding-owner.mjs && node --test reviews/dual-wallet-dec12/funding-owner.test.mjs reviews/dual-wallet-dec12/funding-page.test.mjs reviews/dual-wallet-dec12/funding-settings.test.mjs reviews/dual-wallet-dec12/gl1-visual.test.cjs
       - run: node gift-control.test.cjs && node gift-browser.test.cjs && node --test catalogue-video-reuse.test.mjs
       - run: node --check props-media-upload.js && node tests/media-upload.test.cjs
       - run: node --check emoji-control.js && node tests/emoji-upload.test.cjs
