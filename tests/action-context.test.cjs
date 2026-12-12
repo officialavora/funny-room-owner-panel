@@ -12,8 +12,8 @@ function harness() {
     return nodes.get(key);
   };
   const client = {rpc(name,args){calls.push({name,args});return new Promise(resolve=>pending.push(resolve))}, auth:{onAuthStateChange(fn){authChanged=fn}, getSession:async()=>({data:{session:null}})}};
-  const context = vm.createContext({createClient:()=>client, createRememberStorage:()=>({storage:{}}), setupLoginControls:()=>()=>{}, document:{querySelector:node,querySelectorAll:key=>key==='[data-field]'?fields:[]}, crypto:{randomUUID:()=> 'synthetic'}, setTimeout(){}, console:{info(...args){logs.push(args)}}, location:{origin:'https://owner.invalid',pathname:'/'}});
-  vm.runInContext(source.replace(/^import[^\n]*\n/,'').replace(/;boot\(\);\s*$/,';'),context);
+  const context = vm.createContext({AbortController,clearTimeout(){},createClient:()=>client, createRememberStorage:()=>({storage:{}}), setupLoginControls:()=>()=>{}, document:{querySelector:node,querySelectorAll:key=>key==='[data-field]'?fields:[]}, crypto:{randomUUID:()=> 'synthetic'}, setTimeout(){}, console:{info(...args){logs.push(args)}}, location:{origin:'https://owner.invalid',pathname:'/'}});
+  vm.runInContext(fs.readFileSync(__dirname+'/../panel-read.js','utf8').replace(/^export /gm,''),context);vm.runInContext(source.replace(/^import[^\n]*\n/,'').replace(/;boot\(\);\s*$/,';'),context);
   const run = code=>vm.runInContext(code,context);
   return {node,calls,pending,logs,run,auth:(...args)=>authChanged(...args), fields(amount='7'){fields=[{type:'number',value:'42',dataset:{field:'p_public_id'}},{type:'select-one',value:'coins',dataset:{field:'p_asset'}},{type:'number',value:amount,dataset:{field:'p_amount'}},{type:'text',value:'Synthetic test',dataset:{field:'p_note'}}]}, open(){run("openAction('walletAdjust')");this.fields();return node('#dialogSubmit').onclick}};
 }
