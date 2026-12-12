@@ -1,3 +1,5 @@
+> Historical foundation receipt. Current active work is recorded in the application companion reviews/dual-wallet-dec12/PROGRESS.md.
+
 # Official Owner Panel companion — dual-wallet foundation — 12 December 2026
 
 Candidate only, NOT integrated or published. Branch `review/dual-wallet-contract-dec12`, base `d44d86faef1df6289ce4e14d73387110098b4888`.
