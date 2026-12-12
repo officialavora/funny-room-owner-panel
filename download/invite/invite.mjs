@@ -9,13 +9,14 @@ export function legacyInviteDestination(search){
 }
 export function mountInvite(doc,location,clipboard){
  const code=inviteFromQuery(location.search);
+ const stage=doc.documentElement?.dataset?.stageInvite==='true';
  if(!code||!doc.getElementById('invite-code'))return false;
  const output=doc.getElementById('invite-code'), row=doc.getElementById('code-row');
  const open=doc.getElementById('open-app'), status=doc.getElementById('copy-status');
  output.textContent=code;
- doc.getElementById('code-note').textContent='Copy this code before downloading, or open Funny Room if it is already installed.';
+ doc.getElementById('code-note').textContent=stage?'Use the separate Funny Room Staging app on your test phone.':'Copy this code before downloading, or open Funny Room if it is already installed.';
  row.hidden=false;
- open.href='funnyroom://invite?ref='+encodeURIComponent(code);
+ open.href=(stage?'funnyroom-staging':'funnyroom')+'://invite?ref='+encodeURIComponent(code);
  open.hidden=false;
  doc.getElementById('copy-code').addEventListener('click',async()=>{
   try{await clipboard.writeText(code);status.textContent='Invite code copied.';}
@@ -24,3 +25,4 @@ export function mountInvite(doc,location,clipboard){
  return true;
 }
 if(typeof document!=='undefined')mountInvite(document,window.location,navigator.clipboard);
+
