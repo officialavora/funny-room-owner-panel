@@ -1,6 +1,5 @@
 // Store the auth session, never the password. Keep the existing SDK storage key.
-export function createRememberStorage(host = globalThis) {
-  const preferenceKey = 'funny-room-owner-remember';
+export function createRememberStorage(host = globalThis, preferenceKey = 'funny-room-owner-remember') {
   const memory = new Map();
   const read = (kind, key) => { try { return host[kind].getItem(key); } catch { return null; } };
   const remove = (kind, key) => { try { host[kind].removeItem(key); } catch {} };
