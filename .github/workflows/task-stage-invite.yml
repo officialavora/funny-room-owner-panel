@@ -1,0 +1,19 @@
+name: Task Stage invitation contract
+'on':
+  push:
+    branches: [review/task-stage-invite-dec12]
+    paths: ['download/staging-invite/**', 'download/invite/invite.mjs', 'tests/task-stage-invite.test.mjs', '.github/workflows/task-stage-invite.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.19.0'
+      - run: node --check download/invite/invite.mjs && node tests/task-stage-invite.test.mjs
