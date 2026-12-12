@@ -11,7 +11,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
     assert.equal(key,'Authorization');assert(value.startsWith('Bearer synthetic-'));calls.push({name,args});
     if(name==='owner_salary_programs_v1'&&!args.p_policy)return {data:[program]};
     if(name==='owner_salary_auto_release_v1')return {data:{enabled:false,interval_minutes:5,completed:0,errors:0}};
-    if(name==='owner_host_agency_salary_policy_v1')return {data:{enabled:true}};
+    if(name==='owner_host_agency_salary_policy_v1')return {data:{enabled:true,versions:[{effective_month:'2026-12-01',policy:{tiers:[{target:5000000,host_usd:2.5,agent_usd:.5}]}}]}};
     if(name==='owner_load_salary_catalogue_draft_v1')return {data:{revision:catalogueRevision,draft:catalogueDraft,payable:false,catalogue:{}}};
     if(name==='owner_save_salary_catalogue_draft_v1'){catalogueRevision++;catalogueDraft=args.p_draft;return {data:{revision:catalogueRevision,draft:catalogueDraft,payable:false,catalogue:{}}};}
     if(name==='owner_read_usd_salary_schedule_drafts_v2')return {data:{scope:'staging_drafts',drafts:scheduleDrafts,activates_payroll:false}};
@@ -30,6 +30,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
  }
  global.document={createElement:()=>({})};let checks=0;
  let h=fixture();await h.run();
+ assert(h.q('salaryCurrentPolicy').textContent.includes('5,000,000 eligible coins = Host $2.50'));
  assert.equal(h.q('usdMerchantRate').value,'1000000');assert.equal(h.q('usdMerchantEnabled').checked,false);assert.equal(h.q('usdMerchantSave').disabled,false);checks++;
  h.q('usdMerchantEnabled').checked=true;h.q('usdMerchantRate').value='1000000';h.q('usdMerchantBonus').value='10.00';h.q('usdMerchantMin').value='2.50';h.q('usdMerchantMax').value='30.00';h.q('usdMerchantReason').value='Enable reviewed USD coin route';await h.q('usdMerchantSave').onclick();
  const savedUsdRoute=h.calls.find(x=>x.name==='owner_update_usd_merchant_withdrawal_policy_v1');assert(savedUsdRoute);assert.equal(savedUsdRoute.args.p_expected_revision,0);assert.equal(savedUsdRoute.args.p_enabled,true);assert.equal(savedUsdRoute.args.p_coins_per_usd,'1000000');assert.equal(savedUsdRoute.args.p_bonus_bps,1000);assert.equal(savedUsdRoute.args.p_min_amount_minor,'250');assert.equal(savedUsdRoute.args.p_max_amount_minor,'3000');assert.equal(savedUsdRoute.args.p_reason,'Enable reviewed USD coin route');assert(h.q('usdMerchantStatus').textContent.includes('revision 1'));checks++;
