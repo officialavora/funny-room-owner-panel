@@ -95,3 +95,14 @@ jobs:
       - name: Verify Entity lifecycle web flow
         run: node --check entity-lifecycle.js && node --test tests/entity-lifecycle.test.cjs
 
+
+      - name: Verify per-task gate inherits Owner counting mode in disposable PostgreSQL only
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: local-ci-only
+          PGDATABASE: profile_contract_test
+        run: |
+          createdb task_gate_contract_test
+          PGDATABASE=task_gate_contract_test psql -X --no-psqlrc --file tests/task-definition-gate-contract.sql
