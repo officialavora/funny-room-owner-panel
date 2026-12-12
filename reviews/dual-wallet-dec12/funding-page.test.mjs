@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {createRequire} from 'node:module';
-const require=createRequire(import.meta.url),{JSDOM}=require('/tmp/gl1-checks/node_modules/jsdom');
+const require=createRequire(import.meta.url),{JSDOM}=require(process.env.FUNDING_JSDOM||'../../tests/media-upload/node_modules/jsdom');
 import {showGameFunding} from '../../game-funding.js';
 async function fixture({ready=false,fail=false,changed=false}={}){
  const dom=new JSDOM('<main></main>');globalThis.document=dom.window.document;let current=true;const calls=[];let row={game:'greedy_lion_1',revision:1,demo_enabled:true,main_enabled:false,adapter_ready:ready};
