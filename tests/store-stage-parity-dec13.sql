@@ -1,0 +1,31 @@
+begin;
+do $test$
+declare actor uuid; a jsonb; b jsonb; req uuid:=gen_random_uuid(); rev integer; cnt bigint;
+begin
+ perform set_config('request.jwt.claim.sub','',true);
+ begin perform public.load_store_purchase_policy_v1();raise exception 'anonymous accepted';exception when insufficient_privilege then null;end;
+ select a.user_id into actor from private.admin_roles a where a.role='owner' and a.protected limit 1;
+ if actor is null then raise exception 'No existing Founder';end if;
+ perform set_config('request.jwt.claim.sub',actor::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',actor,'role','authenticated','is_anonymous',false)::text,true);
+ a:=public.load_store_purchase_policy_v1();
+ if a->>'scope'<>'all_store_cosmetics' or (a->>'locked')::boolean or not (a->>'can_unlock')::boolean then raise exception 'Initial state mismatch';end if;
+ rev:=(a->>'revision')::integer;
+ select count(*) into cnt from public.audit_log where action='store.purchase_policy.changed';
+ b:=public.owner_set_store_purchase_policy_v1(true,rev,'Rollback-only Owner parity verification',req);
+ if not (b->>'locked')::boolean or (b->>'revision')::int<>rev+1 then raise exception 'Save receipt mismatch';end if;
+ if public.owner_set_store_purchase_policy_v1(true,rev,'Rollback-only Owner parity verification',req)<>b then raise exception 'Replay mismatch';end if;
+ if (select count(*) from public.audit_log where action='store.purchase_policy.changed')<>cnt+1 then raise exception 'Audit duplicate or absent';end if;
+ begin perform public.owner_set_store_purchase_policy_v1(false,rev,'Rollback-only stale revision',gen_random_uuid());raise exception 'stale accepted';exception when others then if sqlerrm not like 'Store policy changed%' then raise;end if;end;
+ begin perform public.owner_set_store_purchase_policy_v1(false,rev,'Rollback-only conflicting intent',req);raise exception 'conflict accepted';exception when others then if sqlerrm not like 'Request ID belongs%' then raise;end if;end;
+ begin perform public.purchase_cosmetic('__audit_missing__');raise exception 'locked purchase accepted';exception when insufficient_privilege then if sqlerrm<>'Store purchases are locked' then raise;end if;end;
+ begin perform public.purchase_cosmetics_v142(array['__audit_missing__'],gen_random_uuid());raise exception 'locked bulk accepted';exception when insufficient_privilege then if sqlerrm<>'Store purchases are locked' then raise;end if;end;
+ b:=public.owner_set_store_purchase_policy_v1(false,rev+1,'Rollback-only restore open',gen_random_uuid());
+ if (b->>'locked')::boolean then raise exception 'unlock mismatch';end if;
+ begin perform public.purchase_cosmetic('__audit_missing__');raise exception 'missing item accepted';exception when others then if sqlerrm<>'Item not found' then raise;end if;end;
+ perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
+ begin perform public.owner_set_store_purchase_policy_v1(true,rev+2,'Rollback-only nonowner denial',gen_random_uuid());raise exception 'nonowner accepted';exception when insufficient_privilege then null;end;
+ if has_function_privilege('anon','public.owner_set_store_purchase_policy_v1(boolean,integer,text,uuid)','execute') or has_function_privilege('authenticated','private.require_store_purchases_open_v1()','execute') then raise exception 'ACL mismatch';end if;
+end $test$;
+rollback;
+select jsonb_build_object('tests',12,'status','PASS','writes','rolled_back','purchases',0) as verification;
