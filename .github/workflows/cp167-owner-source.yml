@@ -77,3 +77,16 @@ jobs:
         run: |
           createdb lifecycle_contract_test
           PGDATABASE=lifecycle_contract_test psql -X --no-psqlrc --file tests/lifecycle-contract.sql
+
+      - name: Verify lifecycle prepare binding in disposable PostgreSQL only
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: local-ci-only
+          PGDATABASE: profile_contract_test
+        run: |
+          createdb lifecycle_prepare_contract_test
+          PGDATABASE=lifecycle_prepare_contract_test psql -X --no-psqlrc --file tests/lifecycle-prepare-contract.sql
+          PGDATABASE=lifecycle_prepare_contract_test python3 tests/lifecycle-prepare-concurrent.py
+
