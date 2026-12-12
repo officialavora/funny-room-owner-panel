@@ -1,3 +1,9 @@
+# Voice company state — 13 December 2026 (Asia/Riyadh)
+
+Source candidate only. Next selected company is displayed separately from the current server runtime provider. Contradictory provider/enabled replies disable activation and show unverified. No save or activation on entry. Local voice-company-state tests: 5/5 PASS. No panel deployment, real voice call, account, spend, new grant or signing key. Main task and matched application work are recorded in the application report reviews/voice-combined-dec13/HANDOFF-HI.md. Existing backend owner_load_voice_activation_v1 is reused unchanged; routing enabled is not proof of an active physical call. Current Staging runtime independently read as OFF/provider null/revision1, admissions0. Acceptance and native provider bindings remain open.
+
+--- Earlier history preserved ---
+
 # 5 December 2026 — historical audit: scoped Inspect controls
 
 Product candidate: `455c5536e59c9060f13927aa1ef3d6c18c379ffb`, [PR50](https://github.com/officialavora/funny-room-owner-panel/pull/50). [CI47455874493](https://github.com/officialavora/funny-room-owner-panel/actions/runs/47455874493) SUCCESS. All16 existing root/DOM suites execute on the current candidate, including11 read-only inspection scenarios. User and Room Inspect buttons now use existing `staff_list_users_v2`/`staff_list_rooms` server scopes and exact permanent-ID matching; missing/duplicate/denied data and stale account/navigation replies cannot display another record. Read-only dialog closes on logout/navigation/replacement/account change. Existing mutations and authorization remain unchanged. Two historical dialog tests now default to the repository app.js instead of an absent fixture folder.
