@@ -14,6 +14,7 @@ export async function showGameFunding({root,client,isCurrent,toast}){
  function controls(){section.querySelectorAll('input,button').forEach(e=>e.disabled=busy);if(!busy)list.querySelectorAll('[data-unready]').forEach(e=>e.disabled=true);retry.hidden=!controller.pending;}
  async function task(work){if(busy||!current())return;busy=true;controls();try{await work();if(current())status.textContent='Verified server policies loaded.';}catch(e){if(current()){status.textContent=e.message;toast?.(e.message,true);}}finally{busy=false;if(current())controls();}}
  function render(rows){list.replaceChildren();for(const row of rows){
+  if(['funny_wheel','greedy_feast','crazy_fruit','three_card_fun','lucky_777_reel'].includes(row.game))continue;
   const card=element('form');card.dataset.game=row.game;card.className='card';
   card.append(element('h3',row.game.replaceAll('_',' ')),element('p',row.adapter_ready?'Server wallet adapter verified':'Wallet adapter awaiting integration; Main remains locked'));
   const demo=element('input');demo.type='checkbox';demo.checked=row.demo_enabled;demo.name='demo';
