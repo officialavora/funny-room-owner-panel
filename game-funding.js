@@ -31,8 +31,28 @@ export async function showGameFunding({root,client,isCurrent,toast}){
    form.onsubmit=e=>{e.preventDefault();void task(async()=>{await controller.saveSettings({game:row.game,stake:Number(form.elements.stake.value),solo:Number(form.elements.solo.value),percent:Number(form.elements.percent.value),inactive:Number(form.elements.inactive.value),reason:why.value});render(await controller.load());toast?.('Match rules saved for new tables');});};list.append(form);
   }
 
+  if(['ferris_wheel','greedy_line','fruit_mix','fruit_jackpot','teen_patti_fun','fishing_rush','carrom','big_eater','monkey_greedy_wheel','fruit_jackpot_reference','lucky_777_reels','speed_racing','forest_party','fortune_gems','yummy','dragon_tiger_reference','luck_77_wheel'].includes(row.game)){
+   const form=element('form');form.dataset.canonicalSettings=row.game;form.className='card';form.append(element('h3',row.game+' · pool round rules'),element('p','Applies to new catalogue pool rounds in both wallets. Food-wheel and classic-board rules remain in their separate game controls. Existing rounds retain their captured timing and pool rate.'));
+   const fields={percent:['Winning pool distribution (%)',row.canonical_return_percent??75,75,100],open:['Betting seconds',row.canonical_open_seconds??18,5,120],draw:['Draw seconds',row.canonical_draw_seconds??4,1,30],result:['Result seconds',row.canonical_result_seconds??3,1,30]};
+   for(const [key,[label,value,min,max]]of Object.entries(fields)){const wrap=element('label',label),input=element('input');input.type='number';input.name=key;input.required=true;input.min=String(min);input.max=String(max);input.value=String(value);wrap.append(input);form.append(wrap);}
+   const sound=element('input');sound.type='checkbox';sound.checked=row.canonical_sound_enabled!==false;const label=element('label','Game sound');label.append(sound);form.append(label);
+   const why=element('input');why.required=true;why.minLength=3;why.maxLength=500;why.placeholder='Reason for round rule change';const save=element('button','Save pool round rules');save.type='submit';form.append(why,save);
+   form.onsubmit=e=>{e.preventDefault();void task(async()=>{await controller.saveCanonical({game:row.game,percent:Number(form.elements.percent.value),open:Number(form.elements.open.value),draw:Number(form.elements.draw.value),result:Number(form.elements.result.value),sound:sound.checked,reason:why.value});render(await controller.load());toast?.('New pool round rules saved');});};list.append(form);
+  }
+  if(row.game==='funny_fish'&&controller.fish){
+   const config=controller.fish,form=element('form');form.dataset.fishSettings='true';form.className='card';
+   form.append(element('h3','Funny Fish · server rules'),element('p','Both wallets use the same server capture rule. Reset changes fish only and never adds coins. Return factor is applied to each eligible capture; misses and unfinished damage reduce actual returns.'));
+   const levels=element('input');levels.name='levels';levels.value=config.settings.levels.join(',');levels.required=true;
+   const percent=element('input');percent.type='number';percent.name='percent';percent.min='1';percent.max='100';percent.value=String(config.settings.return_percent);percent.required=true;
+   const volume=element('input');volume.type='number';volume.name='volume';volume.min='0';volume.max='1';volume.step='0.05';volume.value=String(config.settings.sound_volume);volume.required=true;
+   const sound=element('input');sound.type='checkbox';sound.name='sound';sound.checked=config.settings.sound_enabled;
+   for(const [input,label]of [[levels,'Shot coin levels, comma separated'],[percent,'Capture return factor (%)'],[volume,'Sound volume (0–1)'],[sound,'Sound enabled']]){const wrap=element('label',label);wrap.append(input);form.append(wrap);}
+   const why=element('input');why.required=true;why.minLength=3;why.maxLength=500;why.placeholder='Reason for Fish rule change';const save=element('button','Save Fish rules');save.type='submit';form.append(why,save);
+   form.onsubmit=e=>{e.preventDefault();void task(async()=>{await controller.saveFish({settings:{levels:levels.value.split(',').map(n=>Number(n.trim())),return_percent:Number(percent.value),sound_enabled:sound.checked,sound_volume:Number(volume.value)},reason:why.value});render(await controller.load());toast?.('Fish rules saved');});};list.append(form);
+  }
+
  }}
- reload.onclick=()=>task(async()=>render(await controller.load()));
+ reload.onclick=()=>task(async()=>{await controller.loadFish();render(await controller.load())});
  retry.onclick=()=>task(async()=>{await controller.retry();render(await controller.load());toast?.('Pending save confirmed');});
- await task(async()=>render(await controller.load()));
+ await task(async()=>{await controller.loadFish();render(await controller.load())});
 }

@@ -3,7 +3,7 @@ const require=createRequire(import.meta.url),{JSDOM}=require('/tmp/gl1-checks/no
 import {showGameFunding} from '../../game-funding.js';
 async function fixture({ready=false,fail=false,changed=false}={}){
  const dom=new JSDOM('<main></main>');globalThis.document=dom.window.document;let current=true;const calls=[];let row={game:'greedy_lion_1',revision:1,demo_enabled:true,main_enabled:false,adapter_ready:ready};
- const client={supabaseUrl:'stage',auth:{getUser:async()=>({data:{user:{id:changed?'different':'owner'}}})},rpc:async(name,p)=>{calls.push({name,p});if(p.p_request){if(fail)throw Error('timeout');row={...row,revision:row.revision+1,demo_enabled:p.p_demo,main_enabled:p.p_main};return{data:row}}return{data:[row]}}};
+ const client={supabaseUrl:'stage',auth:{getUser:async()=>({data:{user:{id:changed?'different':'owner'}}})},rpc:async(name,p)=>{calls.push({name,p});if(name==='owner_game_fish_settings_v1')return{data:{revision:1,settings:{levels:[10,25],return_percent:75,sound_enabled:true,sound_volume:0.6}}};if(p.p_request){if(fail)throw Error('timeout');row={...row,revision:row.revision+1,demo_enabled:p.p_demo,main_enabled:p.p_main};return{data:row}}return{data:[row]}}};
  await showGameFunding({root:document.querySelector('main'),client,isCurrent:()=>current,toast(){}});
  return{dom,calls,close(){current=false;dom.window.close()}};
 }
