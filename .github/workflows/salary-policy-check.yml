@@ -1,0 +1,31 @@
+name: Owner salary policy checks
+
+on:
+  pull_request:
+    paths:
+      - "salary-policy.js"
+      - "salary-policy.test.cjs"
+      - ".github/workflows/salary-policy-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "salary-policy.js"
+      - "salary-policy.test.cjs"
+      - ".github/workflows/salary-policy-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  salary-policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check salary policy module
+        run: node --input-type=module --check < salary-policy.js
+      - name: Test Owner salary controls
+        run: node --test salary-policy.test.cjs
