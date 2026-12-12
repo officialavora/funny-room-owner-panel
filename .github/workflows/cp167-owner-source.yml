@@ -53,3 +53,16 @@ jobs:
           PGPASSWORD: local-ci-only
           PGDATABASE: profile_contract_test
         run: psql -X --no-psqlrc --file tests/profile-edit-contract.sql
+
+      - run: node --check runtime-controls.js && node --check panel-read.js && node --test tests/runtime-controls.test.cjs tests/panel-read.test.cjs
+      - name: Verify runtime controls and concurrent revisions in disposable PostgreSQL only
+        env:
+          PGHOST: localhost
+          PGPORT: '5432'
+          PGUSER: postgres
+          PGPASSWORD: local-ci-only
+          PGDATABASE: profile_contract_test
+        run: |
+          createdb runtime_controls_contract_test
+          PGDATABASE=runtime_controls_contract_test psql -X --no-psqlrc --file tests/runtime-controls-contract.sql
+          PGDATABASE=runtime_controls_contract_test python3 tests/runtime-controls-concurrent.py
