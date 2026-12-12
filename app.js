@@ -208,8 +208,8 @@ async function openRuntimeControls(){
 async function openEntityLifecycle(){
  if(actionInFlight)return toast('Wait for the current action to finish.',true);
  if(!authority?.is_founder||page!=='recovery')return toast('Founder access is required for entity lifecycle.',true);
- const navigation=navigationRevision,session=bootRevision;
- const current=()=>navigation===navigationRevision&&session===bootRevision&&page==='recovery'&&authority.is_founder;
+ const token=++dialogRevision,navigation=navigationRevision,session=bootRevision;
+ const current=()=>token===dialogRevision&&navigation===navigationRevision&&session===bootRevision&&page==='recovery'&&authority.is_founder;
  try{const {showEntityLifecycle}=await import('./entity-lifecycle.js?v=20261212');if(!current())return;
   await showEntityLifecycle({client:supabase,document,isCurrent:current});
  }catch(_error){if(current())toast('Entity lifecycle could not be opened.',true);}
