@@ -521,3 +521,14 @@ App source411e2a05bd78bb58793b20d2ac62f1471b86a0a6 / draft PR250 (latest accepte
 Stage-only migrations20261212100401 and20261212101903 installed; actual rollback/role checks pass and GL1 tables remain empty/revision1. Leader is masked when rankingOFF. Original Salad/Pizza mapping verified against445176.mp4 around45s. Numeric bonus/weight defaults are original configurable practice settings; reference contains no numeric threshold/probability/reset contract.
 
 Critical delivery discovery: accepted APK140 native allowlist blocks all four new GL1 player RPCs. A new native StageHttp extension and preservation-checked materialization overlay are saved with the app;25 new Java compile/containment and67 unchanged Task/native checks PASS. Android full export/new runtime/native binary/real JWT/concurrency/second-phone acceptance remain NOT VERIFIED. This game cannot be sent as an OTA-only update to140. No new APK/OTA/Play/Production DB/Main Wallet change. Official browser Stage login page opened; authenticated Founder preview/control actions were not tested and no password was submitted. Do not infer device/live completion from source/CI/publication.
+
+
+## 13 December 2026 — Task Center Production backend parity
+
+Continues app source 148b5abc96d44a6b9ffdec3100965143a53336e8. Production previously lacked Stage Task Center APIs. Installed the ordered 27-source schema/contract chain as 41 bounded migrations; exact applied receipts are archived in reviews/task-production-parity-dec13/applied-migrations.sql. No Stage user data copied, no task definitions seeded, no balance/claim changes. The new Production common gate uses the confirmed daily own-room 3600 unmuted seconds. Spin remains OFF. Existing Stage policy and all unrelated panel preferences retained; Production Store remains locked (revision5).
+
+Official Task editor now accepts only the two exact existing backends and retains Founder, pinned-session, navigation, revision, replay and uncertain-outcome guards. Production navigation added without changing Stage authentication isolation or native application source.
+
+Validation: 29 Task editor/environment tests PASS. Hosted Production admission checks PASS (9 RPC ACLs, anonymous read/Owner/claim denied, unmuted mode, Spin OFF, empty definitions). Hosted Founder rollback lifecycle PASS: create draft, exact replay, payload conflict, activation, stale revision rejection, archive, policy unchanged, single replay receipt. No real rewards granted. Required full CI and authenticated live web acceptance must be recorded separately; this does not establish complete Task reward/device acceptance or whole-history completion.
+
+Remaining: full positive/negative reward/evidence qualification, existing Stage spin rejection-loop bound parity, full CI publication, browser acceptance, historical-source inventory reconciliation and other unresolved feature contracts. No APK, OTA or Store release in this change.
