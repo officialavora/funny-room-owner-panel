@@ -1,0 +1,25 @@
+BEGIN;SET LOCAL lock_timeout='3s';SET LOCAL statement_timeout='15s';
+DO $test$ DECLARE a uuid;rid uuid;pid bigint;p jsonb;r jsonb;rev bigint;room_before jsonb;entry_before jsonb;count_before bigint;flag public.feature_flags;BEGIN
+ select user_id into a from private.admin_roles where role='owner' and protected limit 1;perform set_config('request.jwt.claim.sub',a::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
+ select x.id,x.public_id,to_jsonb(x) into rid,pid,room_before from public.rooms x where x.visibility in ('public','locked') and not exists(select 1 from private.founder_hidden_rooms_v1 h where h.room_id=x.id) order by x.created_at limit 1;
+ if rid is null then raise exception 'PUBLIC_ROOM_FIXTURE_MISSING';end if;
+ entry_before:=public.load_room_entry_policy(rid);
+ p:=public.owner_load_room_discovery_policy_v2(pid);rev:=(p->>'revision')::bigint;
+ if (p->>'hidden')::boolean then raise exception 'INITIAL_VISIBLE_ROOM_EXPECTED';end if;
+ select * into flag from public.feature_flags where key='popular_country_room_counts';
+ perform public.owner_save_web_runtime_control_v2(flag.key,true,flag.updated_at,'Rollback country count qualification');
+ count_before:=(public.load_popular_country_room_counts_v1()->>'total')::bigint;
+ r:=public.owner_save_room_discovery_policy_v2(pid,true,rev,'Rollback hide qualification');
+ if not (r->>'hidden')::boolean or (r->>'revision')::bigint<>rev+1 then raise exception 'HIDE_CAS_INVALID';end if;
+ if exists(select 1 from public.get_room_discovery('popular',100) where room_id=rid) or exists(select 1 from public.get_room_discovery_v2('popular',1000) where room_id=rid) or exists(select 1 from jsonb_array_elements(public.load_room_recommendations_v1()->'rooms') x where x->>'id'=rid::text) then raise exception 'HIDDEN_DISCOVERY_LEAK';end if;
+ if (public.load_popular_country_room_counts_v1()->>'total')::bigint<>count_before-1 then raise exception 'HIDDEN_COUNTRY_COUNT_LEAK';end if;
+ if (select to_jsonb(x) from public.rooms x where id=rid)<>room_before or public.load_room_entry_policy(rid)<>entry_before then raise exception 'HIDE_CHANGED_ROOM_OR_ADMISSION';end if;
+ perform public.founder_set_room_hidden_v1(rid,false);
+ r:=public.owner_load_room_discovery_policy_v2(pid);
+ if (r->>'hidden')::boolean or (r->>'revision')::bigint<>rev+2 then raise exception 'NATIVE_REVISION_NOT_TRACKED';end if;
+ begin perform public.owner_save_room_discovery_policy_v2(pid,true,rev+1,'Reject stale after native edit');raise exception 'STALE_ACCEPTED';exception when serialization_failure then null;end;
+ r:=public.owner_save_room_discovery_policy_v2(pid,false,rev+2,'No-op should retain revision');
+ if (r->>'revision')::bigint<>rev+2 then raise exception 'NOOP_CHANGED_REVISION';end if;
+ if (public.load_popular_country_room_counts_v1()->>'total')::bigint<>count_before then raise exception 'COUNT_RESTORE_FAILED';end if;
+ if has_function_privilege('anon','public.owner_save_room_discovery_policy_v2(bigint,boolean,bigint,text)','EXECUTE') or has_table_privilege('authenticated','private.room_discovery_versions_v2','SELECT') then raise exception 'DISCOVERY_ACL_INVALID';end if;
+END $test$;SELECT 'PASS: hidden listing/recommendations/count exclusion, room/admission intact, native revision fence, stale denial, no-op, count restore and private ACL; rollback only' result;ROLLBACK;
