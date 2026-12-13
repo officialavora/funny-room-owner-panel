@@ -10,6 +10,7 @@ export async function showGamePolicyControls({client,document,isCurrent=()=>true
  const field=(text,input)=>{const label=E('label',text);label.append(input);return label};
  const save=E('button','Save game policy'),reload=E('button','Reload saved policy'),close=E('button','Close');save.type='submit';reload.type=close.type='button';
  form.append(field('Games enabled',enabled),field('Demo economy enabled',demo),field('Test Coin reward policy enabled',policy),field('Test Coin wagering enabled',wagering),field('Test Coin return percent · 70–75',percent),field('Audit reason · 5–500 characters',reason),save);
+ const skillGames=E('button','Chess & Hand Cricket · server / online / wallet');skillGames.type='button';skillGames.onclick=async()=>{if(!current())return;const {showSkillGameControls}=await import('./owner-skill-games.mjs?v=20261213-skill-server-1');if(current())await showSkillGameControls({client,document,isCurrent});};shell.append(skillGames);
  shell.append(E('h3','Game runtime policy'),E('p','Control the existing Test Coin runtime policy. The current return range is 70–75 percent. Reading changes no switch; payment availability and individual game funding controls remain separate. Real-money mode remains false.'),form,reload,status,close);dialog.append(shell);document.body.append(dialog);
  let live=true,busy=false,actor=null,subscription,snapshot=null,expired=false;
  const pending=new Set(),current=()=>live&&isCurrent(),cancel=()=>{for(const stop of [...pending])stop()};
