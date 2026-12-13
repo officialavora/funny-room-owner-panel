@@ -25,10 +25,10 @@ export function taskPayload(form){
  const gate=taskGatePayload(form);Object.assign(out,{gate_enabled:gate.enabled,gate_seconds:gate.required_seconds,gate_room_scope:gate.room_scope,gate_period:gate.period});
  return out;
 }
-export const stageOwnerTaskClient=client=>client?.supabaseUrl==='https://supaxsiylqysvzutwjrw.supabase.co';
+export const ownerTaskClient=client=>['https://supaxsiylqysvzutwjrw.supabase.co','https://zspcgyhchaqpiyujyxqp.supabase.co'].includes(client?.supabaseUrl);
 function exactRevision(v){if(typeof v==='number'&&!Number.isSafeInteger(v))throw Error('Unsafe task revision');const x=String(v);if(!/^[1-9][0-9]*$/.test(x)||BigInt(x)>9223372036854775807n)throw Error('Invalid task revision');return x;}
 export async function showTasksControl({root,client,isCurrent,toast,referenceTemplates}){
- if(!stageOwnerTaskClient(client))throw Error('This Task editor is only available in the isolated Staging panel.');
+ if(!ownerTaskClient(client))throw Error('Open Tasks through the official Production or isolated Staging panel.');
  let actor=null,rows=[],submissions=[],templates=[],offset=0,tab='tasks',spinPolicy=null,accessPolicy=null,busy=false,blocked=false,epoch=0;
  const safe=()=>root.isConnected&&isCurrent();
  async function account(){let timer;let response;try{response=await Promise.race([client.auth.getSession(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Session check timed out')),12000);})]);}finally{clearTimeout(timer);}const {data,error}=response;const id=data?.session?.user?.id;if(error||!id||actor&&actor!==id)throw Error('Session changed. Reopen Tasks.');actor=id;return data.session;}
