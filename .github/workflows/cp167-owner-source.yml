@@ -43,6 +43,7 @@ jobs:
       - run: node --check login-preferences.js && node tests/login-preferences.test.cjs
       - run: node --check country-contact-controls.mjs && node --check room-event-controls.mjs && node --check owner-request-journal.mjs && node --test tests/country-contact-controls.test.cjs tests/room-event-controls.test.cjs
       - run: node --check room-discovery-controls.js && node --test tests/room-discovery-controls.test.cjs
+      - run: node --check weekly-checkin-controls.js && node --test tests/weekly-checkin-controls.test.cjs
       - run: node --check svip-daily-controls.js && node --test tests/svip-daily-controls.test.cjs
       - run: node --check svip-privacy-controls.js && node --test tests/svip-privacy-controls.test.cjs
       - run: node --check normal-ribbon-controls.js && node --test tests/normal-ribbon-controls.test.cjs
