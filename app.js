@@ -105,7 +105,6 @@ const ACTIONS={
  paymentToggle:{title:'Online coin purchase',rpc:'owner_set_online_coin_purchase',fields:[['p_enabled','Enabled','select','true,false'],['p_reason','Required reason']]},
  vip:{title:'Preview VIP operation',rpc:'owner_mutate_vip',fields:[['p_public_id','Permanent user ID','number'],['p_action','Action','select','set,add,remove,freeze,unfreeze'],['p_value','VIP value 0–100','number'],['p_reason','Required reason']],defaults:{p_request_id:null,p_expected_level:null,p_preview:true}},
  svip:{title:'Preview SVIP operation',rpc:'owner_mutate_svip',fields:[['p_public_id','Permanent user ID','number'],['p_action','Action','select','grant,extend,set_tier,revoke,freeze,unfreeze'],['p_tier','SVIP tier 1–10','number'],['p_days','Days','number'],['p_reason','Required reason']],defaults:{p_exact_expiry:null,p_request_id:null,p_expected_version:null,p_preview:true}},
- resetPreview:{title:'Preview safe reset',rpc:'owner_prepare_safe_reset_v3_complete',fields:[['p_public_id','Permanent user ID','number'],['p_categories','Categories (comma separated)'],['p_reason','Required reason']],defaults:{p_request_id:null,p_preview_ttl_minutes:15}},
  freeze:{title:'Wallet freeze / restore',rpc:'owner_set_wallet_freeze',fields:[['p_public_id','Permanent user ID','number'],['p_active','Freeze active','select','true,false'],['p_duration_hours','Hours','number'],['p_reason','Required reason']]},
  roomAction:{title:'Room control',rpc:'owner_room_action',optionLabels:{lock:'Lock room',unlock:'Unlock room',mute:'Mute member',unmute:'Unmute member',drop_seat:'Remove from mic seat',kick:'Block member for 24 hours',clear_chat:'Clear room chat'},fields:[['p_action','Action','select','lock,unlock,mute,unmute,drop_seat,kick,clear_chat'],['p_target_public_id','Target user ID (required for member actions)','number'],['p_reason','Required reason']],idKey:'p_room_public_id'},
  notice:{title:'Publish system notice',rpc:'owner_publish_system_notice',fields:[['p_title','Title'],['p_body','Message'],['p_country_code','Country code (blank = global)'],['p_expires_at','Expiry ISO time']]},
@@ -315,16 +314,16 @@ async function openFirstRechargeControls(){
 }
 async function openAdvancedWorkspace(kind){
  if(actionInFlight||!authority)return;
- const expected={settlement:'commerce',batchReset:'recovery',gamePolicy:'settings'}[kind];
+ const expected={settlement:'commerce',batchReset:'recovery',resetPreview:'recovery',gamePolicy:'settings'}[kind];
  if(page!==expected||kind!=='settlement'&&!authority.is_founder)return;
  const navigation=navigationRevision,session=bootRevision;
  const current=()=>navigation===navigationRevision&&session===bootRevision&&page===expected&&(kind==='settlement'||authority.is_founder===true);
- const modules={settlement:['./settlement-review-controls.mjs?v=20261213','showSettlementReviewControls'],batchReset:['./batch-reset-controls.mjs?v=20261213','showBatchResetControls'],gamePolicy:['./game-policy-controls.js?v=20261213','showGamePolicyControls']};
+ const modules={resetPreview:['./batch-reset-controls.mjs?v=20261213-single','showSingleResetControls'],settlement:['./settlement-review-controls.mjs?v=20261213','showSettlementReviewControls'],batchReset:['./batch-reset-controls.mjs?v=20261213-single','showBatchResetControls'],gamePolicy:['./game-policy-controls.js?v=20261213','showGamePolicyControls']};
  try{const [path,name]=modules[kind],loaded=await import(path);if(current())await loaded[name]({client:supabase,document,isCurrent:current});}
  catch{if(current())toast('Protected workspace unavailable.',true);}
 }
 function openAction(key,id){
- if(['settlement','batchReset','gamePolicy'].includes(key))return openAdvancedWorkspace(key);
+ if(['settlement','batchReset','resetPreview','gamePolicy'].includes(key))return openAdvancedWorkspace(key);
  if(key==='firstRecharge')return openFirstRechargeControls();
  if(key==='weeklyCheckin')return openWeeklyCheckinControls();
  if(key==='svipDaily')return openSvipDailyControls();
