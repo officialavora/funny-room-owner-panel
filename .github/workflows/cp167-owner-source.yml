@@ -59,6 +59,7 @@ jobs:
         run: psql -X --no-psqlrc --file tests/profile-edit-contract.sql
 
       - run: node --check mic-seat-controls.js && node --check mic-seat-media.js && node --test tests/mic-seat-controls.test.cjs
+      - run: node --check manual-set-grant.js && node --check store-grant-journal.js && node --test tests/manual-set-grant.test.cjs
       - run: node --check signup-coin-controls.js && node --test tests/signup-coin-controls.test.cjs
       - run: node --check signup-room-controls.js && node --test tests/signup-room-controls.test.cjs
       - run: node --check runtime-controls.js && node --check panel-read.js && node --test tests/runtime-controls.test.cjs tests/panel-read.test.cjs

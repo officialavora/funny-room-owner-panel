@@ -1,0 +1,35 @@
+begin;
+do $t$
+declare actor uuid;pid bigint;codes text[];setcode text:='audit_set_'||replace(gen_random_uuid()::text,'-','');req uuid:=gen_random_uuid();single_req uuid:=gen_random_uuid();r jsonb;single_result jsonb;n bigint;cnt bigint;policy jsonb;
+begin
+ perform set_config('request.jwt.claim.sub','',true);perform set_config('request.jwt.claims','{}',true);
+ begin perform public.owner_grant_store_set_v1(1000,gen_random_uuid(),'unknown',7,'Denied qualification',req);raise exception 'anon accepted';exception when insufficient_privilege then null;end;
+ select a.user_id,p.public_id into strict actor,pid from private.admin_roles a join public.profiles p on p.id=a.user_id where a.role='owner' and a.protected and p.status='active' limit 1;
+ perform set_config('request.jwt.claim.sub',actor::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',actor,'role','authenticated','is_anonymous',false)::text,true);
+ select array_agg(code) into codes from(select c.code from public.cosmetic_catalog c where c.active and c.kind in('frame','bubble') and private.cosmetic_role_eligible_v1(actor,c.code) order by c.code limit 2)x;
+ if cardinality(codes)<>2 then raise exception 'Two eligible catalogue fixtures required';end if;
+ insert into public.cosmetic_sets_v142(code,name,category,official,active,sort_order) values(setcode,'Transaction-only grant qualification','normal',false,true,0);
+ insert into public.cosmetic_set_items_v142(set_code,cosmetic_code) select setcode,unnest(codes);
+ select to_jsonb(p) into policy from private.store_purchase_policy_v1 p where singleton;
+ select count(*) into cnt from private.cosmetic_grants where user_id=actor;
+ r:=public.owner_grant_store_set_v1(pid,actor,setcode,7,'Transaction-only grant qualification',req);
+ if r->>'set'<>setcode or r->>'user_id'<>actor::text or r->>'public_id'<>pid::text or jsonb_array_length(r->'grants')<>2 then raise exception 'receipt mismatch';end if;
+ if (select count(*) from private.cosmetic_grants where user_id=actor)<>cnt+2 then raise exception 'set not atomic';end if;
+ if public.owner_grant_store_set_v1(pid,actor,setcode,7,'Transaction-only grant qualification',req)<>r then raise exception 'replay mismatch';end if;
+ if (select count(*) from private.cosmetic_grants where user_id=actor)<>cnt+2 then raise exception 'replay duplicated';end if;
+ begin perform public.owner_grant_store_set_v1(pid,actor,setcode,8,'Transaction-only grant qualification',req);raise exception 'conflict accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.owner_grant_store_set_v1(pid,gen_random_uuid(),setcode,7,'Recipient binding qualification',gen_random_uuid());raise exception 'recipient changed accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.owner_grant_store_set_v1(pid,actor,setcode,0,'Invalid duration qualification',gen_random_uuid());raise exception 'bad duration';exception when invalid_parameter_value then null;end;
+ update public.cosmetic_sets_v142 set active=false where code=setcode;
+ begin perform public.owner_grant_store_set_v1(pid,actor,setcode,7,'Archived set qualification',gen_random_uuid());raise exception 'archived accepted';exception when invalid_parameter_value then null;end;
+ if public.owner_grant_store_set_v1(pid,actor,setcode,7,'Transaction-only grant qualification',req)<>r then raise exception 'archived replay mutated';end if;
+ single_result:=public.owner_grant_store_cosmetic_v1(pid,actor,codes[1],null,'Single prop rollback qualification',single_req);
+ if public.owner_grant_store_cosmetic_v1(pid,actor,codes[1],null,'Single prop rollback qualification',single_req)<>single_result then raise exception 'single replay';end if;
+ if policy is distinct from(select to_jsonb(p) from private.store_purchase_policy_v1 p where singleton) then raise exception 'Store policy changed';end if;
+ if not exists(select 1 from public.audit_log where action='owner_manual_set_grant' and metadata->>'request_id'=req::text) then raise exception 'audit missing';end if;
+ perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
+ begin perform public.owner_grant_store_set_v1(pid,actor,setcode,7,'No grant power qualification',gen_random_uuid());raise exception 'nonoperator accepted';exception when insufficient_privilege then null;end;
+ if has_function_privilege('anon','public.owner_grant_store_set_v1(bigint,uuid,text,integer,text,uuid)','execute') or has_table_privilege('authenticated','private.owner_manual_set_receipts_v1','insert') then raise exception 'ACL exposed';end if;
+end $t$;
+rollback;
+select jsonb_build_object('status','PASS','checks',15,'grants_catalogue_and_audit_writes','rolled_back','actual_user_grants_retained',false) verification;
