@@ -2,14 +2,14 @@ const fs=require('fs'),assert=require('node:assert/strict');
 (async()=>{
  const src=fs.readFileSync(__dirname+'/salary-policy.js','utf8');
  const mod=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
- const program={id:'program-1',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2026-10-01T00:00:00Z',active:true,policy:{tiers:[{n:1,target:5000000,host_usd:2.5,agent_usd:.5}],time_requirement_enabled:false}};
+ const programs=[{id:'program-historical',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2025-10-01T00:00:00Z',active:true,policy:{tiers:[{n:1,target:5000000,host_usd:4.5,agent_usd:.5}],lucky_percent:10,time_requirement_enabled:false}},{id:'program-current',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2026-12-01T00:00:00Z',active:true,policy:{tiers:[{n:1,target:5000000,host_usd:2.5,agent_usd:.5}],lucky_percent:20,time_requirement_enabled:false}},{id:'program-future',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2099-01-01T00:00:00Z',active:true,policy:{tiers:[{n:1,target:5000000,host_usd:3,agent_usd:.6}],lucky_percent:25,time_requirement_enabled:false}}];
  function fixture({emptyCatalogue=false,emptyRevision=0}={}){
   let connected=true,actor='owner',calls=[],bdVersions=[],catalogueRevision=1,scheduleRevision=0,scheduleDrafts=[],instantGate={admitted:false,panel_enabled:false,worker:'usd-instant-host-v1',queue:{pending:0,posted:0,blocked:0}},periodGate={ready:false,panel_enabled:false,runner:'usd-period-v1',period_count:0,release_count:0},usdRoutePolicy={revision:0,enabled:false,coins_per_usd:1000000,bonus_bps:0,min_amount_minor:100,max_amount_minor:900000000000000},catalogueDraft={scope:'*',timezone:'Asia/Riyadh',cycle:'instant',tiers:[{target:'5000000',hostCents:'250'}],staff:[{key:'bd',rateBps:500,qualifiedBaseMinimumCents:'30000'}],agencyRateBps:2000,agencyReleaseMinimumCents:'0',normalGiftTargetBps:10000,luckyGiftTargetBps:1000};
   const controls=new Map(),root={isConnected:true,innerHTML:'',querySelector(selector){if(!controls.has(selector))controls.set(selector,{value:'',checked:false,disabled:false,textContent:'',children:[],replaceChildren(){this.children=[]},append(x){this.children.push(x)}});return controls.get(selector)}};
   const client={auth:{getSession:async()=>({data:{session:{user:{id:actor},access_token:'synthetic-'+actor}}})},rpc(name,args={}){
    return {setHeader:async(key,value)=>{
     assert.equal(key,'Authorization');assert(value.startsWith('Bearer synthetic-'));calls.push({name,args});
-    if(name==='owner_salary_programs_v1'&&!args.p_policy)return {data:[program]};
+    if(name==='owner_salary_programs_v1'&&!args.p_policy)return {data:programs};
     if(name==='owner_salary_auto_release_v1')return {data:{enabled:false,interval_minutes:5,completed:0,errors:0}};
     if(name==='owner_host_agency_salary_policy_v1')return {data:{enabled:true,versions:[{effective_month:'2026-12-01',policy:{tiers:[{target:5000000,host_usd:2.5,agent_usd:.5}]}}]}};
     if(name==='owner_load_salary_catalogue_draft_v1')return {data:emptyCatalogue?{revision:emptyRevision,draft:null,payable:false,catalogue:null}:{revision:catalogueRevision,draft:catalogueDraft,payable:false,catalogue:{}}};
@@ -34,6 +34,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
  }
  global.document={createElement:()=>({})};let checks=0;
  let h=fixture();await h.run();
+ assert.equal(h.q('salaryTemplate').value,'program-current');assert(h.q('salaryJson').value.includes('"host_usd": 2.5'));assert.equal(h.q('salaryLuckyPercent').value,'20');checks++;
  assert(h.q('salaryCurrentPolicy').textContent.includes('5,000,000 eligible coins = Host $2.50'));
  assert.equal(h.q('usdMerchantRate').value,'1000000');assert.equal(h.q('usdMerchantEnabled').checked,false);assert.equal(h.q('usdMerchantSave').disabled,false);checks++;
  assert.equal(h.q('usdInstantEnabled').checked,false);assert.equal(h.q('usdInstantToggle').disabled,false);assert(h.q('usdInstantStatus').textContent.includes('gate OFF'));h.q('usdInstantEnabled').checked=true;h.q('usdInstantReason').value='Enable verified USD host salary';await h.q('usdInstantToggle').onclick();const savedInstant=h.calls.find(x=>x.name==='owner_set_usd_instant_salary_gate_v1');assert(savedInstant);assert.equal(savedInstant.args.p_enabled,true);assert.equal(savedInstant.args.p_reason,'Enable verified USD host salary');assert(h.q('usdInstantStatus').textContent.includes('gate ON'));checks++;
