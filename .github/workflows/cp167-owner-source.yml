@@ -42,6 +42,7 @@ jobs:
       - run: node --check room-reward-appearance.js && node tests/room-banner-upload.test.cjs
       - run: node --check login-preferences.js && node tests/login-preferences.test.cjs
       - run: node --check country-contact-controls.mjs && node --check room-event-controls.mjs && node --check owner-request-journal.mjs && node --test tests/country-contact-controls.test.cjs tests/room-event-controls.test.cjs
+      - run: node --check room-discovery-controls.js && node --test tests/room-discovery-controls.test.cjs
       - run: node --check normal-ribbon-controls.js && node --test tests/normal-ribbon-controls.test.cjs
       - run: node --check tasks-control.mjs && node --test tests/tasks-control.test.cjs tests/task-stage-panel.test.cjs
       - run: node tests/dialog-lifecycle.test.cjs app.js && node tests/dialog-lifecycle-independent.test.cjs app.js
@@ -75,6 +76,7 @@ jobs:
         run: |
           createdb runtime_controls_contract_test
           PGDATABASE=runtime_controls_contract_test psql -X --no-psqlrc --file tests/runtime-controls-contract.sql
+          PGDATABASE=runtime_controls_contract_test psql -X --no-psqlrc --file tests/popular-country-runtime-contract.sql
           PGDATABASE=runtime_controls_contract_test python3 tests/runtime-controls-concurrent.py
 
       - name: Verify lifecycle confirmation guards in disposable PostgreSQL only

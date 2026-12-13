@@ -1,8 +1,8 @@
 {
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
-  "panel_base": "e274388f2a0a38f2b544bb75c68abed6d13f03f5",
+  "panel_base": "ad41d2a4d23c1a0394073dd0ca7c84f3ef5067bb",
   "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review.",
-  "parsed_files": 911,
+  "parsed_files": 912,
   "calls": [
     {
       "name": "accept_affinity_break",
@@ -2042,6 +2042,12 @@
       ]
     },
     {
+      "name": "owner_load_room_discovery_policy_v2",
+      "files": [
+        "panel/room-discovery-controls.js"
+      ]
+    },
+    {
       "name": "owner_load_room_events_v2",
       "files": [
         "panel/room-event-controls.mjs"
@@ -2098,7 +2104,7 @@
       ]
     },
     {
-      "name": "owner_load_web_runtime_controls_v1",
+      "name": "owner_load_web_runtime_controls_v2",
       "files": [
         "panel/runtime-controls.js"
       ]
@@ -2540,6 +2546,12 @@
       ]
     },
     {
+      "name": "owner_save_room_discovery_policy_v2",
+      "files": [
+        "panel/room-discovery-controls.js"
+      ]
+    },
+    {
       "name": "owner_save_room_event_v2",
       "files": [
         "panel/room-event-controls.mjs"
@@ -2595,7 +2607,7 @@
       ]
     },
     {
-      "name": "owner_save_web_runtime_control_v1",
+      "name": "owner_save_web_runtime_control_v2",
       "files": [
         "panel/runtime-controls.js"
       ]
@@ -4539,7 +4551,7 @@
     },
     {
       "file": "panel/app.js",
-      "line": 326,
+      "line": 334,
       "expression": "MemberExpression"
     },
     {
@@ -4685,6 +4697,11 @@
     {
       "file": "panel/prop-visibility.js",
       "line": 18,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/room-discovery-controls.js",
+      "line": 34,
       "expression": "Identifier"
     },
     {
