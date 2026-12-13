@@ -1,8 +1,8 @@
 {
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
-  "panel_base": "9582ba54a10738e6becfc6e3a5486c8b186a4f3a",
+  "panel_base": "1e2984638707e4285d2f4249d9ae8f309ff66a63",
   "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review.",
-  "parsed_files": 915,
+  "parsed_files": 916,
   "calls": [
     {
       "name": "accept_affinity_break",
@@ -1665,6 +1665,12 @@
       ]
     },
     {
+      "name": "owner_approve_first_recharge_history_v2",
+      "files": [
+        "panel/first-recharge-controls.js"
+      ]
+    },
+    {
       "name": "owner_assign_multi_role",
       "files": [
         "app/src/social.js",
@@ -1985,6 +1991,12 @@
       "name": "owner_load_daily_signin_v149",
       "files": [
         "app/src/OwnerDailySignInRewards.js"
+      ]
+    },
+    {
+      "name": "owner_load_first_recharge_workspace_v2",
+      "files": [
+        "panel/first-recharge-controls.js"
       ]
     },
     {
@@ -2502,6 +2514,12 @@
       "name": "owner_save_daily_signin_v149",
       "files": [
         "app/src/OwnerDailySignInRewards.js"
+      ]
+    },
+    {
+      "name": "owner_save_first_recharge_policy_v2",
+      "files": [
+        "panel/first-recharge-controls.js"
       ]
     },
     {
@@ -4587,7 +4605,7 @@
     },
     {
       "file": "panel/app.js",
-      "line": 358,
+      "line": 366,
       "expression": "MemberExpression"
     },
     {
@@ -4613,6 +4631,11 @@
     {
       "file": "panel/entity-lifecycle.js",
       "line": 26,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/first-recharge-controls.js",
+      "line": 36,
       "expression": "Identifier"
     },
     {
