@@ -1,0 +1,10 @@
+DO $guard$ BEGIN
+IF (SELECT md5(pg_get_functiondef(p.oid)) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='load_room_entry_policy') IS DISTINCT FROM 'ca2c924f55f6d0bc9ab317eb825a2320' THEN RAISE EXCEPTION 'INBOX_CANONICAL_DEPENDENCY_CHANGED: load_room_entry_policy';END IF;
+IF (SELECT md5(pg_get_functiondef(p.oid)) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='private' AND p.proname='is_conversation_member') IS DISTINCT FROM 'e857419a7c4828fe0f4faa6561063f56' THEN RAISE EXCEPTION 'INBOX_CANONICAL_DEPENDENCY_CHANGED: is_conversation_member';END IF;
+IF (SELECT md5(pg_get_functiondef(p.oid)) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='private' AND p.proname='notify_room_user') IS DISTINCT FROM '03b5959f808ceddbf11b123a39377522' THEN RAISE EXCEPTION 'INBOX_CANONICAL_DEPENDENCY_CHANGED: notify_room_user';END IF;
+IF (SELECT md5(pg_get_functiondef(p.oid)) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='private' AND p.proname='ensure_direct_conversation') IS DISTINCT FROM 'be55d4a188a2989dc65f15817b728c30' THEN RAISE EXCEPTION 'INBOX_CANONICAL_DEPENDENCY_CHANGED: ensure_direct_conversation';END IF;
+IF (SELECT md5(pg_get_functiondef(p.oid)) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='load_my_friends') IS DISTINCT FROM 'f442266b36d30187505d3182e2a7b877' THEN RAISE EXCEPTION 'INBOX_CANONICAL_DEPENDENCY_CHANGED: load_my_friends';END IF;
+IF (SELECT md5(pg_get_functiondef(p.oid)) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='load_my_direct_messages') IS DISTINCT FROM '3b366216cf211dab9de730da30c7dd66' THEN RAISE EXCEPTION 'INBOX_CANONICAL_DEPENDENCY_CHANGED: load_my_direct_messages';END IF;
+IF to_regclass('private.inbox_room_invites_v1') IS NOT NULL OR to_regprocedure('private.dm_pair_allowed_v1(uuid,uuid)') IS NOT NULL THEN RAISE EXCEPTION 'INBOX_PARITY_BASELINE_CHANGED';END IF;
+END $guard$;
+
