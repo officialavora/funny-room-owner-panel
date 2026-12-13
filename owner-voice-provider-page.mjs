@@ -21,13 +21,13 @@ export async function showOwnerVoiceProviderPage({root,rpc,isCurrent,environment
   typeof r.enabled==='boolean'&&typeof r.canActivate==='boolean'&&
   (r.enabled?Object.hasOwn(providerLabels,r.activeProvider):r.activeProvider===null)&&
   Object.hasOwn(messages,r.readiness)&&r.canActivate===(r.readiness==='ready_for_separate_approval');
- const checkVisible=(label,revision)=>isCurrent()&&state.model().prepareRevision===revision&&root.contains(label);
- async function renderReadiness(label,revision,button,activeCompany){
+ const checkVisible=(label,revision,desiredProvider)=>isCurrent()&&state.model().prepareRevision===revision&&state.model().desiredProvider===desiredProvider&&root.contains(label);
+ async function renderReadiness(label,revision,desiredProvider,button,activeCompany){
   button.disabled=true;button.onclick=null;
   activeCompany.textContent='Current voice company: checking…';
   try {
    const r=await rpc('owner_load_voice_activation_v1',{p_environment:environment});
-   if(!checkVisible(label,revision))return;
+   if(!checkVisible(label,revision,desiredProvider))return;
    if(!validReadiness(r,revision)){
     activeCompany.textContent='Current voice company: unverified';
     label.textContent='Release status could not be verified. Refresh before making changes.';return;
@@ -38,26 +38,26 @@ export async function showOwnerVoiceProviderPage({root,rpc,isCurrent,environment
    button.setAttribute('aria-checked',String(r.enabled));
    button.disabled=!r.enabled&&!r.canActivate;
    button.onclick=async()=>{
-    if(button.disabled||!checkVisible(label,revision))return;
+    if(button.disabled||!checkVisible(label,revision,desiredProvider))return;
     const enable=!r.enabled;
     if(confirmChange(enable?'Turn on the checked voice provider for this environment?':'Turn off voice for this environment?')!==true)return;
-    if(!checkVisible(label,revision))return;
+    if(!checkVisible(label,revision,desiredProvider))return;
     button.disabled=true;
     try{
      const changed=await rpc('owner_set_voice_activation_v1',{p_environment:environment,p_expected_prepare:revision,
         p_expected_runtime:r.runtimeRevision,p_enable:enable});
-     if(!checkVisible(label,revision))return;
+     if(!checkVisible(label,revision,desiredProvider))return;
      if(!validReadiness(changed,revision)||changed.enabled!==enable||changed.runtimeRevision!==r.runtimeRevision+1||
-        (enable?!['agora','cloudflare','tencent','zegocloud'].includes(changed.activeProvider):changed.activeProvider!==null)){
+        (enable?!Object.hasOwn(providerLabels,desiredProvider)||changed.activeProvider!==desiredProvider:changed.activeProvider!==null)){
        label.textContent='Voice switch outcome unverified. Reopen before retrying.';return;
      }
-     toast(enable?'Voice ON confirmed.':'Voice OFF confirmed.');
-     void renderReadiness(label,revision,button,activeCompany);
+     toast(enable?'Voice routing ON confirmed.':'Voice routing OFF confirmed.');
+     void renderReadiness(label,revision,desiredProvider,button,activeCompany);
     }catch{
-     if(checkVisible(label,revision))label.textContent='Voice switch outcome unverified. Reopen before retrying.';
+     if(checkVisible(label,revision,desiredProvider))label.textContent='Voice switch outcome unverified. Reopen before retrying.';
     }
    };
-  }catch{if(checkVisible(label,revision)){activeCompany.textContent='Current voice company: unverified';label.textContent='Release status unavailable; the saved company does not activate voice.';}}
+  }catch{if(checkVisible(label,revision,desiredProvider)){activeCompany.textContent='Current voice company: unverified';label.textContent='Release status unavailable; the saved company does not activate voice.';}}
  }
  const render=m=>{
   if(!isCurrent()){state.close();return;}
@@ -83,7 +83,7 @@ export async function showOwnerVoiceProviderPage({root,rpc,isCurrent,environment
   const status=el('p','Checking release status…');status.setAttribute('role','status');
   const voice=el('button','Turn voice ON');voice.type='button';voice.setAttribute('role','switch');voice.setAttribute('aria-checked','false');voice.disabled=true;voice.className='btn';
   page.append(nextCompany,activeCompany,label,list,save,voice,status);root.replaceChildren(page);
-  void renderReadiness(status,m.prepareRevision,voice,activeCompany);
+  void renderReadiness(status,m.prepareRevision,m.desiredProvider,voice,activeCompany);
  };
  render(await state.load());
 }
