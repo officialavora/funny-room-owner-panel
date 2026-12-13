@@ -1,0 +1,33 @@
+begin;
+do $t$
+declare actor uuid;initial jsonb;r jsonb;key text:='seat-'||gen_random_uuid()::text||'.png';bad text:='seat-'||gen_random_uuid()::text||'.png';n bigint;
+begin
+ perform set_config('request.jwt.claim.sub','',true);perform set_config('request.jwt.claims','{}',true);
+ begin perform public.owner_load_mic_seat_design_v1();raise exception 'anon read';exception when insufficient_privilege then null;end;
+ select user_id into strict actor from private.admin_roles where role='owner' and protected limit 1;
+ perform set_config('request.jwt.claim.sub',actor::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',actor,'role','authenticated','is_anonymous',false)::text,true);
+ initial:=public.owner_load_mic_seat_design_v1();
+ insert into storage.objects(bucket_id,name,metadata) values('room-seat-art',key,'{"mimetype":"image/png","size":128}'),('room-seat-art',bad,'{"mimetype":"image/png","size":524289}');
+ r:=public.owner_save_mic_seat_design_v1((initial->>'revision')::bigint,key);
+ if r->>'object_key'<>key or (r->>'revision')::bigint<=(initial->>'revision')::bigint then raise exception 'valid PNG rejected';end if;
+ if public.load_mic_seat_design_v1()->>'object_key'<>key then raise exception 'consumer mismatch';end if;
+ if not exists(select 1 from public.audit_log where action='mic_seat.design' and after_data->>'object_key'=key) then raise exception 'audit missing';end if;
+ if public.owner_save_mic_seat_design_v1((r->>'revision')::bigint,key)<>r then raise exception 'no-op changed';end if;
+ begin perform public.owner_save_mic_seat_design_v1((initial->>'revision')::bigint,null);raise exception 'stale accepted';exception when serialization_failure then null;end;
+ begin perform public.owner_save_mic_seat_design_v1((r->>'revision')::bigint,'https://untrusted.test/image.png');raise exception 'URL accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.owner_save_mic_seat_design_v1((r->>'revision')::bigint,bad);raise exception 'oversize accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.owner_save_mic_seat_design_v1(null,null);raise exception 'null revision accepted';exception when invalid_parameter_value then null;end;
+ r:=public.owner_save_mic_seat_design_v1((r->>'revision')::bigint,null);
+ if r->'object_key'<>'null'::jsonb or r->>'previous_key'<>key or (r->>'has_previous')::boolean is distinct from true then raise exception 'restore mismatch';end if;
+ r:=public.owner_save_mic_seat_design_v1((r->>'revision')::bigint,key);
+ if r->>'object_key'<>key then raise exception 'previous not reusable';end if;
+ perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
+ begin perform public.owner_save_mic_seat_design_v1((r->>'revision')::bigint,null);raise exception 'nonfounder accepted';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub','',true);perform set_config('request.jwt.claims','{}',true);
+ if public.load_mic_seat_design_v1()<>'{"object_key":null}'::jsonb then raise exception 'anon consumer';end if;
+ if has_function_privilege('anon','public.owner_save_mic_seat_design_v1(bigint,text)','execute') or has_table_privilege('authenticated','private.room_mic_seat_design','insert') then raise exception 'ACL';end if;
+ if not exists(select 1 from pg_policies where schemaname='storage' and policyname='seat art bucket forbids overwrite' and permissive='RESTRICTIVE') then raise exception 'overwrite fence missing';end if;
+end $t$;
+rollback;
+select jsonb_build_object('status','PASS','checks',15,'test_metadata_and_policy_writes','rolled_back','real_artwork_changed',false) verification;
