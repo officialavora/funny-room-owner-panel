@@ -1,0 +1,34 @@
+BEGIN;SET LOCAL lock_timeout='3s';SET LOCAL statement_timeout='15s';
+DO $test$
+declare a uuid;b uuid;sid uuid:=gen_random_uuid();req uuid:=gen_random_uuid();fresh uuid:=gen_random_uuid();r jsonb;op jsonb;bal bigint;entries bigint;
+begin
+ select user_id into a from private.admin_roles where role='owner' and protected limit 1;select id into b from public.profiles where id<>a and status='active' limit 1;
+ perform set_config('request.jwt.claim.sub',a::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
+ insert into public.wallets(user_id) values(b) on conflict do nothing;
+ select coin_balance into bal from public.wallets where user_id=b;select count(*) into entries from public.wallet_entries where user_id=b;
+ insert into private.settlement_requests(id,user_id,source_account,amount_units,payout_method,destination_hint,processing_route) values(sid,b,'coin_wallet',25,'bank','Rollback fixture only','company');
+ r:=public.owner_prepare_settlement_review_v2(sid,'reject',null,'Rollback recorded rejection qualification',req);op:=r->'operation';
+ if op->>'amount_units'<>'25' or op->>'state'<>'prepared' or(select coin_balance from public.wallets where user_id=b)<>bal then raise exception 'SETTLEMENT_PREVIEW_MUTATED_FUNDS';end if;
+ if public.owner_prepare_settlement_review_v2(sid,'reject',null,'Rollback recorded rejection qualification',req)<>r then raise exception 'SETTLEMENT_PREVIEW_REPLAY_CHANGED';end if;
+ begin perform public.owner_prepare_settlement_review_v2(sid,'paid','fixture-ref','Rollback conflicting request',req);raise exception 'SETTLEMENT_PAYLOAD_CONFLICT_ALLOWED';exception when invalid_parameter_value then null;end;
+ begin perform public.owner_execute_settlement_review_v2((op->>'id')::uuid,'wrong');raise exception 'SETTLEMENT_WRONG_CONFIRM_ALLOWED';exception when invalid_parameter_value then null;end;
+ update private.settlement_requests set review_note='Changed after preview' where id=sid;
+ begin perform public.owner_execute_settlement_review_v2((op->>'id')::uuid,op->>'confirmation');raise exception 'STALE_SETTLEMENT_EXECUTED';exception when serialization_failure then null;end;
+ perform public.owner_cancel_settlement_review_v2(req);
+ begin perform public.owner_execute_settlement_review_v2((op->>'id')::uuid,op->>'confirmation');raise exception 'CANCELLED_SETTLEMENT_EXECUTED';exception when object_not_in_prerequisite_state then null;end;
+ r:=public.owner_prepare_settlement_review_v2(sid,'reject',null,'Rollback fresh rejection qualification',fresh);op:=r->'operation';
+ r:=public.owner_execute_settlement_review_v2((op->>'id')::uuid,op->>'confirmation');
+ if r->'operation'->>'state'<>'executed' or r->'operation'->'result'->>'status'<>'rejected' then raise exception 'SETTLEMENT_RESULT_INVALID';end if;
+ perform public.owner_execute_settlement_review_v2((op->>'id')::uuid,op->>'confirmation');
+ if(select coin_balance from public.wallets where user_id=b)<>bal+25 or(select count(*) from public.wallet_entries where user_id=b)<>entries+1 then raise exception 'SETTLEMENT_REFUND_DUPLICATED_OR_MISSING';end if;
+ sid:=gen_random_uuid();
+ insert into private.settlement_requests(id,user_id,source_account,amount_units,payout_method,destination_hint,processing_route,usd_coins_per_dollar,usd_bonus_bps,usd_coin_credit) values(sid,b,'usd_wallet',25,'bank','Rollback USD guard fixture','company',1,0,1);
+ begin perform public.owner_review_settlement(sid,'reject',null,'Rollback USD guard');raise exception 'USD_COMPANY_REFUND_WRONG_ASSET_ALLOWED';exception when feature_not_supported then null;end;
+ if(select status from private.settlement_requests where id=sid)<>'pending' or(select coin_balance from public.wallets where user_id=b)<>bal+25 or(select count(*) from public.wallet_entries where user_id=b)<>entries+1 then raise exception 'USD_GUARD_MUTATED_SETTLEMENT_OR_FUNDS';end if;
+ perform set_config('request.jwt.claim.sub',b::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'role','authenticated')::text,true);
+ if public.owner_load_settlement_review_v2(fresh)->'operation'<>'null'::jsonb then raise exception 'OTHER_ACTOR_REVIEW_LEAK';end if;
+ begin perform public.owner_execute_settlement_review_v2((op->>'id')::uuid,op->>'confirmation');raise exception 'OTHER_ACTOR_EXECUTION_ALLOWED';exception when insufficient_privilege then null;end;
+ if has_function_privilege('anon','public.owner_execute_settlement_review_v2(uuid,text)','EXECUTE') or has_table_privilege('authenticated','private.owner_settlement_reviews_v2','SELECT') then raise exception 'SETTLEMENT_PRIVATE_ACL_INVALID';end if;
+end $test$;
+SELECT 'PASS: immutable recorded preview, exact replay/conflict, confirmation/stale/cancel guards, one canonical refund and scope/private ACL; synthetic settlement fixture rolled back, no real payment decision' result;
+ROLLBACK;

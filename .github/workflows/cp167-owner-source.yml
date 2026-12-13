@@ -123,3 +123,6 @@ jobs:
           PGDATABASE=task_gate_contract_test psql -X --no-psqlrc --file tests/task-definition-gate-contract.sql
 
 
+
+      - name: Verify settlement, batch reset and game policy workspaces
+        run: node --check scoped-owner-dialog.mjs && node --check settlement-review-controls.mjs && node --check batch-reset-controls.mjs && node --check game-policy-controls.js && node --test tests/advanced-workspaces.test.cjs
