@@ -2,6 +2,7 @@
 -- Run only after the existing isolated runtime fixture. This transaction restores that fixture.
 BEGIN;
 DO $$BEGIN IF current_database()<>'runtime_controls_contract_test' THEN RAISE EXCEPTION 'DISPOSABLE_DATABASE_REQUIRED';END IF;END$$;
+DO $$BEGIN IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role NOLOGIN;END IF;END$$;
 \ir ../backend/popular-country-runtime-v2-dec13.sql
 INSERT INTO public.feature_flags VALUES('popular_country_room_counts',false,'{"preserve":"exact"}','2030-01-01',null);
 SELECT set_config('test.actor','10000000-0000-4000-8000-000000000001',true);
