@@ -6,7 +6,7 @@ const strings=n=>!n?[]:n.type==='StringLiteral'?[n.value]:n.type==='ConditionalE
 function walk(n,file){if(!n||typeof n!=='object')return;
  if(n.type==='CallExpression'||n.type==='OptionalCallExpression'){
   const c=n.callee,p=c?.property?.name||c?.property?.value,id=c?.name,arg=n.arguments?.[0];
-  if(p==='rpc'||['rpc','pageRead','write'].includes(id)||(file==='panel/signup-room-controls.js'&&id==='run')){const names=strings(arg);for(const name of names)add(calls,name,file);if(!names.length)dynamic.push({file,line:n.loc?.start?.line,expression:arg?.type||'none'});}
+  if(p==='rpc'||['rpc','pageRead','write','dailyCoinRpc'].includes(id)||(['panel/signup-room-controls.js','panel/signup-coin-controls.js'].includes(file)&&id==='run')){const names=strings(arg);for(const name of names)add(calls,name,file);if(!names.length)dynamic.push({file,line:n.loc?.start?.line,expression:arg?.type||'none'});}
   if(p==='from')for(const name of strings(arg)){const set=tables.get(name)||new Set();set.add(file);tables.set(name,set);}
   if(p==='invoke')for(const name of strings(arg)){const set=edges.get(name)||new Set();set.add(file);edges.set(name,set);}
  }

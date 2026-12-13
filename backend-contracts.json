@@ -2,7 +2,7 @@
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
   "panel_base": "d23910ff740c8cca9013cd83116dd8092d1e2054",
   "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review.",
-  "parsed_files": 904,
+  "parsed_files": 905,
   "calls": [
     {
       "name": "accept_affinity_break",
@@ -1849,6 +1849,18 @@
       ]
     },
     {
+      "name": "owner_load_daily_coin_policy_v1",
+      "files": [
+        "app/src/OwnerDailyCoinGrantCenter.js"
+      ]
+    },
+    {
+      "name": "owner_load_daily_signin_v149",
+      "files": [
+        "app/src/OwnerDailySignInRewards.js"
+      ]
+    },
+    {
       "name": "owner_load_mic_seat_design_v1",
       "files": [
         "app/src/OwnerMicSeatDesign.js",
@@ -1907,6 +1919,12 @@
       "files": [
         "app/src/SellerContactEditor.js",
         "panel/preview-full-controls.js"
+      ]
+    },
+    {
+      "name": "owner_load_signup_coin_policy_v1",
+      "files": [
+        "panel/signup-coin-controls.js"
       ]
     },
     {
@@ -2294,6 +2312,18 @@
       ]
     },
     {
+      "name": "owner_save_daily_coin_policy_v1",
+      "files": [
+        "app/src/OwnerDailyCoinGrantCenter.js"
+      ]
+    },
+    {
+      "name": "owner_save_daily_signin_v149",
+      "files": [
+        "app/src/OwnerDailySignInRewards.js"
+      ]
+    },
+    {
       "name": "owner_save_gift_rank_event_v1",
       "files": [
         "panel/gift-rank-events.js"
@@ -2363,6 +2393,12 @@
       "files": [
         "app/src/SellerContactEditor.js",
         "panel/preview-full-controls.js"
+      ]
+    },
+    {
+      "name": "owner_save_signup_coin_policy_v1",
+      "files": [
+        "panel/signup-coin-controls.js"
       ]
     },
     {
@@ -2482,6 +2518,12 @@
       "files": [
         "app/src/OwnerFinanceCenter.js",
         "panel/preview-full-controls.js"
+      ]
+    },
+    {
+      "name": "owner_set_new_user_coin_enabled_v1",
+      "files": [
+        "app/src/OwnerDailyCoinGrantCenter.js"
       ]
     },
     {
@@ -3969,6 +4011,11 @@
       "expression": "Identifier"
     },
     {
+      "file": "app/src/OwnerSignupCoinReward.js",
+      "line": 23,
+      "expression": "Identifier"
+    },
+    {
       "file": "app/src/OwnerStorePurchaseControls.js",
       "line": 12,
       "expression": "Identifier"
@@ -4245,7 +4292,7 @@
     },
     {
       "file": "panel/app.js",
-      "line": 302,
+      "line": 310,
       "expression": "MemberExpression"
     },
     {
@@ -4390,6 +4437,11 @@
     },
     {
       "file": "panel/scoped-inspection.js",
+      "line": 33,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/signup-coin-controls.js",
       "line": 33,
       "expression": "Identifier"
     },
