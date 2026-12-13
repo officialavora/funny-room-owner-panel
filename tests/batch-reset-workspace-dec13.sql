@@ -1,0 +1,31 @@
+BEGIN;SET LOCAL lock_timeout='3s';SET LOCAL statement_timeout='20s';
+DO $test$
+declare a uuid;b uuid:=gen_random_uuid();sid uuid;pub bigint;rootpub bigint;req uuid:=gen_random_uuid();r jsonb;job uuid;readback jsonb;protected_wallet jsonb;
+begin
+ select user_id into a from private.admin_roles where role='owner' and protected limit 1;
+ select id into sid from auth.sessions where user_id=a limit 1;
+ perform set_config('request.jwt.claim.sub',a::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated','session_id',sid)::text,true);
+ select public_id into rootpub from public.profiles where id=a;select to_jsonb(w) into protected_wallet from public.wallets w where user_id=a;
+ insert into auth.users(id,email,aud,role,raw_user_meta_data,created_at,updated_at) values(b,'checkpoint-reset-'||b::text||'@example.invalid','authenticated','authenticated','{"display_name":"Rollback batch target"}',now(),now());
+ insert into public.profiles(id,display_name,status) values(b,'Rollback batch target','active') on conflict(id) do update set status='active';
+ select public_id into pub from public.profiles where id=b;
+ insert into public.wallets(user_id,coin_balance) values(b,12345) on conflict(user_id) do update set coin_balance=12345;
+ r:=public.owner_prepare_safe_reset_v3_batch('selected',array[rootpub,pub],null,array['coins'],'Rollback synthetic batch qualification',req,2);job:=(r->>'job_id')::uuid;
+ if r->>'target_count'<>'1' or r->>'excluded_count'<>'1' or(select coin_balance from public.wallets where user_id=b)<>12345 then raise exception 'BATCH_PREVIEW_SCOPE_OR_MUTATION_INVALID';end if;
+ if public.owner_prepare_safe_reset_v3_batch('selected',array[pub,rootpub],null,array['coins'],'Rollback synthetic batch qualification',req,2)->>'job_id'<>job::text then raise exception 'BATCH_EXACT_REPLAY_FAILED';end if;
+ begin perform public.owner_prepare_safe_reset_v3_batch('selected',array[rootpub,pub],null,array['diamonds'],'Rollback synthetic batch qualification',req,2);raise exception 'BATCH_PAYLOAD_CONFLICT_ALLOWED';exception when invalid_parameter_value then null;end;
+ readback:=public.owner_load_reset_batch_v2(job);
+ if readback->>'actor_id'<>a::text or not exists(select 1 from jsonb_array_elements(readback->'targets')x where x->>'public_id'=pub::text and jsonb_typeof(x->'public_id')='string') then raise exception 'BATCH_EXACT_TARGET_READ_INVALID';end if;
+ begin perform public.owner_confirm_safe_reset_v3_batch(job,r->>'snapshot_hash','wrong','wrong');raise exception 'BATCH_BAD_CONFIRM_ALLOWED';exception when invalid_parameter_value then null;end;
+ begin perform public.owner_process_safe_reset_v3_batch_chunk(job,1);raise exception 'UNCONFIRMED_BATCH_EXECUTED';exception when object_not_in_prerequisite_state then null;end;
+ perform public.owner_confirm_safe_reset_v3_batch(job,r->>'snapshot_hash',r->>'confirmation_required',r->>'second_confirmation_required');
+ readback:=public.owner_process_safe_reset_v3_batch_chunk(job,1);
+ if readback->>'status'<>'completed' or readback->>'success_count'<>'1' or(select coin_balance from public.wallets where user_id=b)<>0 then raise exception 'SYNTHETIC_BATCH_EXECUTION_FAILED %',readback;end if;
+ if(select to_jsonb(w) from public.wallets w where user_id=a) is distinct from protected_wallet then raise exception 'PROTECTED_FOUNDER_WALLET_CHANGED';end if;
+ if public.owner_prepare_safe_reset_v3_batch('selected',array[rootpub,pub],null,array['coins'],'Rollback synthetic batch qualification',req,2)->>'status'<>'completed' then raise exception 'BATCH_REPLAY_LOST_COMPLETED_RESULT';end if;
+ perform set_config('request.jwt.claim.sub',b::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',b,'role','authenticated')::text,true);
+ begin perform public.owner_load_reset_batch_v2(job);raise exception 'NONFOUNDER_BATCH_READ_ALLOWED';exception when insufficient_privilege then null;end;
+ if has_function_privilege('anon','public.owner_load_reset_batch_v2(uuid)','EXECUTE') then raise exception 'ANON_BATCH_READ_ALLOWED';end if;
+end $test$;
+SELECT 'PASS: actor/payload-bound exact preview replay, protected Founder exclusion, string IDs, two confirmations, no pre-confirm mutation, one bounded synthetic target reset, protected wallet unchanged and scope/ACL; entire auth/financial fixture rolled back' result;
+ROLLBACK;

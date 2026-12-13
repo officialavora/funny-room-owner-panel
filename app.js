@@ -313,7 +313,18 @@ async function openFirstRechargeControls(){
  try{const {showFirstRechargeControls}=await import('./first-recharge-controls.js?v=20261213');if(current())await showFirstRechargeControls({client:supabase,document,isCurrent:current});}
  catch{if(current())toast('First Recharge controls unavailable.',true);}
 }
+async function openAdvancedWorkspace(kind){
+ if(actionInFlight||!authority)return;
+ const expected={settlement:'commerce',batchReset:'recovery',gamePolicy:'settings'}[kind];
+ if(page!==expected||kind!=='settlement'&&!authority.is_founder)return;
+ const navigation=navigationRevision,session=bootRevision;
+ const current=()=>navigation===navigationRevision&&session===bootRevision&&page===expected&&(kind==='settlement'||authority.is_founder===true);
+ const modules={settlement:['./settlement-review-controls.mjs?v=20261213','showSettlementReviewControls'],batchReset:['./batch-reset-controls.mjs?v=20261213','showBatchResetControls'],gamePolicy:['./game-policy-controls.js?v=20261213','showGamePolicyControls']};
+ try{const [path,name]=modules[kind],loaded=await import(path);if(current())await loaded[name]({client:supabase,document,isCurrent:current});}
+ catch{if(current())toast('Protected workspace unavailable.',true);}
+}
 function openAction(key,id){
+ if(['settlement','batchReset','gamePolicy'].includes(key))return openAdvancedWorkspace(key);
  if(key==='firstRecharge')return openFirstRechargeControls();
  if(key==='weeklyCheckin')return openWeeklyCheckinControls();
  if(key==='svipDaily')return openSvipDailyControls();

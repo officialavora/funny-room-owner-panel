@@ -1,8 +1,8 @@
 {
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
-  "panel_base": "1e2984638707e4285d2f4249d9ae8f309ff66a63",
+  "panel_base": "508f29449e44570b3c4ea1adb54088573afd95fc",
   "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review.",
-  "parsed_files": 916,
+  "parsed_files": 920,
   "calls": [
     {
       "name": "accept_affinity_break",
@@ -1728,6 +1728,12 @@
       ]
     },
     {
+      "name": "owner_cancel_settlement_review_v2",
+      "files": [
+        "panel/settlement-review-controls.mjs"
+      ]
+    },
+    {
       "name": "owner_capture_overrides",
       "files": [
         "app/src/OwnerCaptureCenter.js",
@@ -1737,7 +1743,14 @@
     {
       "name": "owner_confirm_safe_reset_v3_batch",
       "files": [
-        "app/src/OwnerSafeResetV3Center.js"
+        "app/src/OwnerSafeResetV3Center.js",
+        "panel/batch-reset-controls.mjs"
+      ]
+    },
+    {
+      "name": "owner_control_safe_reset_v3_batch",
+      "files": [
+        "panel/batch-reset-controls.mjs"
       ]
     },
     {
@@ -1826,6 +1839,12 @@
       "name": "owner_execute_safe_reset_v3_complete",
       "files": [
         "app/src/OwnerSafeResetV3Center.js"
+      ]
+    },
+    {
+      "name": "owner_execute_settlement_review_v2",
+      "files": [
+        "panel/settlement-review-controls.mjs"
       ]
     },
     {
@@ -1932,6 +1951,12 @@
       ]
     },
     {
+      "name": "owner_list_reset_batches_v2",
+      "files": [
+        "panel/batch-reset-controls.mjs"
+      ]
+    },
+    {
       "name": "owner_list_room_emoji_catalog_v3",
       "files": [
         "app/src/OwnerEmojiCatalog.js",
@@ -2000,6 +2025,12 @@
       ]
     },
     {
+      "name": "owner_load_game_policy_workspace_v2",
+      "files": [
+        "panel/game-policy-controls.js"
+      ]
+    },
+    {
       "name": "owner_load_id_protection_v152",
       "files": [
         "app/src/OwnerIdProtection.js"
@@ -2048,6 +2079,12 @@
       ]
     },
     {
+      "name": "owner_load_reset_batch_v2",
+      "files": [
+        "panel/batch-reset-controls.mjs"
+      ]
+    },
+    {
       "name": "owner_load_reward_campaigns",
       "files": [
         "app/src/rechargeRewards.js"
@@ -2082,6 +2119,18 @@
       "files": [
         "app/src/SellerContactEditor.js",
         "panel/preview-full-controls.js"
+      ]
+    },
+    {
+      "name": "owner_load_settlement_review_v2",
+      "files": [
+        "panel/settlement-review-controls.mjs"
+      ]
+    },
+    {
+      "name": "owner_load_settlement_workspace_v2",
+      "files": [
+        "panel/settlement-review-controls.mjs"
       ]
     },
     {
@@ -2259,7 +2308,8 @@
     {
       "name": "owner_prepare_safe_reset_v3_batch",
       "files": [
-        "app/src/OwnerSafeResetV3Center.js"
+        "app/src/OwnerSafeResetV3Center.js",
+        "panel/batch-reset-controls.mjs"
       ]
     },
     {
@@ -2268,6 +2318,12 @@
         "app/src/OwnerSafeResetV3Center.js",
         "panel/app.js",
         "panel/preview-app.js"
+      ]
+    },
+    {
+      "name": "owner_prepare_settlement_review_v2",
+      "files": [
+        "panel/settlement-review-controls.mjs"
       ]
     },
     {
@@ -2295,6 +2351,12 @@
       "files": [
         "app/src/OwnerUserResetCenter.js",
         "panel/preview-full-controls.js"
+      ]
+    },
+    {
+      "name": "owner_process_safe_reset_v3_batch_chunk",
+      "files": [
+        "panel/batch-reset-controls.mjs"
       ]
     },
     {
@@ -2520,6 +2582,12 @@
       "name": "owner_save_first_recharge_policy_v2",
       "files": [
         "panel/first-recharge-controls.js"
+      ]
+    },
+    {
+      "name": "owner_save_game_policy_workspace_v2",
+      "files": [
+        "panel/game-policy-controls.js"
       ]
     },
     {
@@ -4605,12 +4673,17 @@
     },
     {
       "file": "panel/app.js",
-      "line": 366,
+      "line": 377,
       "expression": "MemberExpression"
     },
     {
       "file": "panel/banner-workspace.js",
       "line": 12,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/batch-reset-controls.mjs",
+      "line": 32,
       "expression": "Identifier"
     },
     {
@@ -4646,6 +4719,11 @@
     {
       "file": "panel/game-funding.js",
       "line": 6,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/game-policy-controls.js",
+      "line": 33,
       "expression": "Identifier"
     },
     {
@@ -4791,6 +4869,11 @@
     {
       "file": "panel/scoped-inspection.js",
       "line": 33,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/scoped-owner-dialog.mjs",
+      "line": 12,
       "expression": "Identifier"
     },
     {
