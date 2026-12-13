@@ -1,0 +1,20 @@
+BEGIN;
+DO $test$ DECLARE a uuid;b uuid;c uuid:=gen_random_uuid();outsider uuid:=gen_random_uuid();r jsonb;BEGIN
+ SELECT id INTO a FROM public.profiles WHERE status='active' ORDER BY created_at LIMIT 1;
+ SELECT id INTO b FROM public.profiles WHERE status='active' AND id<>a AND NOT EXISTS(SELECT 1 FROM public.user_blocks WHERE (blocker_id=a AND blocked_id=id) OR(blocker_id=id AND blocked_id=a)) ORDER BY created_at LIMIT 1;
+ IF a IS NULL OR b IS NULL THEN RAISE EXCEPTION 'FIXTURE_UNAVAILABLE';END IF;
+ INSERT INTO public.conversations(id) VALUES(c);
+ INSERT INTO public.conversation_members(conversation_id,user_id) VALUES(c,a),(c,b);
+ IF private.inbox_peer_for_actor_v1(c,a)<>b OR private.inbox_peer_for_actor_v1(c,b)<>a OR private.inbox_peer_for_actor_v1(c,outsider) IS NOT NULL OR private.inbox_peer_for_actor_v1(c,NULL) IS NOT NULL THEN RAISE EXCEPTION 'PEER_SCOPE_INVALID';END IF;
+ PERFORM set_config('request.jwt.claim.sub',outsider::text,true);
+ IF public.load_inbox_peer_header_v1(c) IS NOT NULL OR public.load_inbox_peer_room_v1(c) IS NOT NULL OR public.follow_inbox_peer_v1(c) THEN RAISE EXCEPTION 'OUTSIDER_LEAK';END IF;
+ PERFORM set_config('request.jwt.claim.sub',a::text,true);
+ r:=public.load_inbox_peer_header_v1(c);
+ IF r->>'id' IS DISTINCT FROM b::text THEN RAISE EXCEPTION 'PEER_HEADER_MISMATCH';END IF;
+ IF NOT public.follow_inbox_peer_v1(c) OR NOT public.follow_inbox_peer_v1(c) THEN RAISE EXCEPTION 'FOLLOW_REPLAY_INVALID';END IF;
+ IF has_function_privilege('anon','public.load_inbox_peer_header_v1(uuid)','EXECUTE') OR has_function_privilege('authenticated','private.inbox_peer_for_actor_v1(uuid,uuid)','EXECUTE') THEN RAISE EXCEPTION 'ACL_INVALID';END IF;
+ DELETE FROM public.conversation_members WHERE conversation_id=c AND user_id=b;
+ IF private.inbox_peer_for_actor_v1(c,a) IS NOT NULL OR public.load_inbox_peer_header_v1(c) IS NOT NULL THEN RAISE EXCEPTION 'ONE_MEMBER_LEAK';END IF;
+END $test$;
+SELECT 'PASS: peer resolution, outsider and null denial, participant header, repeat follow, private helper ACL, malformed conversation; rollback only' result;
+ROLLBACK;
