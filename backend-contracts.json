@@ -1,8 +1,8 @@
 {
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
-  "panel_base": "b1da02c8813a3440d855391b2e111ec1cbe02a0a",
+  "panel_base": "9582ba54a10738e6becfc6e3a5486c8b186a4f3a",
   "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review.",
-  "parsed_files": 914,
+  "parsed_files": 915,
   "calls": [
     {
       "name": "accept_affinity_break",
@@ -2122,6 +2122,12 @@
       ]
     },
     {
+      "name": "owner_load_weekly_checkin_policy_v1",
+      "files": [
+        "panel/weekly-checkin-controls.js"
+      ]
+    },
+    {
       "name": "owner_lookup_room",
       "files": [
         "app/src/OwnerBanCenter.js",
@@ -2634,6 +2640,12 @@
       "name": "owner_save_web_runtime_control_v2",
       "files": [
         "panel/runtime-controls.js"
+      ]
+    },
+    {
+      "name": "owner_save_weekly_checkin_policy_v1",
+      "files": [
+        "panel/weekly-checkin-controls.js"
       ]
     },
     {
@@ -4575,7 +4587,7 @@
     },
     {
       "file": "panel/app.js",
-      "line": 350,
+      "line": 358,
       "expression": "MemberExpression"
     },
     {
@@ -4786,6 +4798,11 @@
     {
       "file": "panel/tasks-control.mjs",
       "line": 71,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/weekly-checkin-controls.js",
+      "line": 33,
       "expression": "Identifier"
     }
   ]
