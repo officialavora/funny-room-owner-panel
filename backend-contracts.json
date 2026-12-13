@@ -1,8 +1,8 @@
 {
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
-  "panel_base": "7b96ebdfecdb7789719042375ead4a02f9ffabaa",
+  "panel_base": "e274388f2a0a38f2b544bb75c68abed6d13f03f5",
   "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review.",
-  "parsed_files": 910,
+  "parsed_files": 911,
   "calls": [
     {
       "name": "accept_affinity_break",
@@ -2001,6 +2001,12 @@
       ]
     },
     {
+      "name": "owner_load_normal_gift_ribbon_policy_v1",
+      "files": [
+        "panel/normal-ribbon-controls.js"
+      ]
+    },
+    {
       "name": "owner_load_payment_controls",
       "files": [
         "app/src/payments/OwnerPaymentControl.js",
@@ -2033,6 +2039,12 @@
       "name": "owner_load_reward_campaigns",
       "files": [
         "app/src/rechargeRewards.js"
+      ]
+    },
+    {
+      "name": "owner_load_room_events_v2",
+      "files": [
+        "panel/room-event-controls.mjs"
       ]
     },
     {
@@ -2491,6 +2503,12 @@
       ]
     },
     {
+      "name": "owner_save_normal_gift_ribbon_policy_v1",
+      "files": [
+        "panel/normal-ribbon-controls.js"
+      ]
+    },
+    {
       "name": "owner_save_notice_v85",
       "files": [
         "app/src/OwnerPolicyCenter.js",
@@ -2519,6 +2537,12 @@
       "name": "owner_save_room_background_fee_v1",
       "files": [
         "panel/room-background-fee.js"
+      ]
+    },
+    {
+      "name": "owner_save_room_event_v2",
+      "files": [
+        "panel/room-event-controls.mjs"
       ]
     },
     {
@@ -4515,7 +4539,7 @@
     },
     {
       "file": "panel/app.js",
-      "line": 318,
+      "line": 326,
       "expression": "MemberExpression"
     },
     {
@@ -4586,6 +4610,11 @@
     {
       "file": "panel/mic-seat-controls.js",
       "line": 18,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/normal-ribbon-controls.js",
+      "line": 34,
       "expression": "Identifier"
     },
     {
