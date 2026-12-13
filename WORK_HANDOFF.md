@@ -1,3 +1,9 @@
+## 13 December — Mic-seat artwork backend and official web controls
+
+Confirmed the old Staging PostgreSQL/storage filename regex rejects a normal `seat-<uuid>.png`; the intended `[.]png` form passes. Matching room-seat-art bucket, native-compatible read/save APIs, Founder-only CAS and retained artwork history are installed in both projects. New Production backend uses the built-in chair until an Owner selects artwork; existing Staging selected design preserved. Existing bucket only; no media selected or uploaded as a live test. PNG insert policy corrected; immutable update/delete restrictions retained.15 real SQL checks each project PASS, with synthetic object metadata/design/audit writes rolled back.11 web/byte tests PASS, including preview-before-upload, same-actor credential pinning and no late apply after navigation. Official Settings editor supports upload/apply, previous design and default chair.
+
+Historical branch enumeration covered1078 current GitHub branch heads; this is an index, not a completed review of all contents. Weekly check-in historical candidate was read and found to require legacy-grant cutover and reset/reversal lifecycle coordination; no unsafe activation or original reward retirement performed.
+
 ## 13 December — Owner clarified server readiness versus panel state
 
 Owner requires working backend contracts in both environments while preserving each panel ON/OFF preference. Do not treat blanket flag activation as backend readiness. Reverted the earlier unintended Production Store unlock through the official Founder UI: locked=true, revision5; backend contracts retained. No other panel state was changed by this follow-up.

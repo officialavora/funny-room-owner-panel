@@ -2,7 +2,7 @@
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
   "panel_base": "d23910ff740c8cca9013cd83116dd8092d1e2054",
   "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review.",
-  "parsed_files": 902,
+  "parsed_files": 904,
   "calls": [
     {
       "name": "accept_affinity_break",
@@ -1851,7 +1851,8 @@
     {
       "name": "owner_load_mic_seat_design_v1",
       "files": [
-        "app/src/OwnerMicSeatDesign.js"
+        "app/src/OwnerMicSeatDesign.js",
+        "panel/mic-seat-controls.js"
       ]
     },
     {
@@ -2310,7 +2311,8 @@
     {
       "name": "owner_save_mic_seat_design_v1",
       "files": [
-        "app/src/OwnerMicSeatDesign.js"
+        "app/src/OwnerMicSeatDesign.js",
+        "panel/mic-seat-controls.js"
       ]
     },
     {
@@ -4243,7 +4245,7 @@
     },
     {
       "file": "panel/app.js",
-      "line": 292,
+      "line": 302,
       "expression": "MemberExpression"
     },
     {
@@ -4294,6 +4296,11 @@
     {
       "file": "panel/greedy-lion-one.js",
       "line": 30,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/mic-seat-controls.js",
+      "line": 18,
       "expression": "Identifier"
     },
     {
