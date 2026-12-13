@@ -1,0 +1,36 @@
+BEGIN;
+DO $test$
+declare a uuid;pid text;req uuid:=gen_random_uuid();p jsonb;r jsonb;created jsonb;cid uuid;rev integer;other uuid;country text;rows jsonb;
+begin
+ select x.user_id,p.public_id::text into a,pid from private.admin_roles x join public.profiles p on p.id=x.user_id where x.role='owner' and x.protected and p.status='active' limit 1;
+ if a is null then raise exception 'FOUNDER_FIXTURE_MISSING';end if;
+ select c into country from unnest(array['AQ','TF','BV','HM']) c where not exists(select 1 from private.country_official_contacts_v1 d where d.country_code=c and d.member_public_id=pid::bigint and d.contact_role='official' and d.archived_at is null) limit 1;
+ if country is null then raise exception 'CONTACT_FIXTURE_COUNTRY_UNAVAILABLE';end if;
+ perform set_config('request.jwt.claim.sub',a::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated','is_anonymous',false)::text,true);
+ p:=jsonb_build_object('country_code',country,'member_public_id',pid,'contact_role','official','display_name','Rollback qualification','official_phone','+12025550123','allows_call',false,'allows_whatsapp',true);
+ created:=public.owner_save_country_contact_v2('create',null,null,p,'Rollback contact qualification',req);
+ cid:=(created->'row'->>'id')::uuid;rev:=(created->'row'->>'revision')::integer;
+ if created->>'actor_id'<>a::text or created->>'request_id'<>req::text or (created->'row'->>'published')::boolean then raise exception 'DRAFT_RECEIPT_INVALID';end if;
+ if public.owner_save_country_contact_v2('create',null,null,p,'Rollback contact qualification',req)<>created then raise exception 'REPLAY_CHANGED';end if;
+ begin perform public.owner_save_country_contact_v2('create',null,null,p||'{"display_name":"changed"}','Rollback contact qualification',req);raise exception 'CONFLICT_ACCEPTED';exception when invalid_parameter_value then if SQLERRM<>'CONTACT_REQUEST_CONFLICT' then raise;end if;end;
+ if exists(select 1 from public.read_country_official_contacts_v1(country) where member_public_id=pid) then raise exception 'DRAFT_LEAK';end if;
+ begin perform public.owner_save_country_contact_v2('show',cid,rev,'{}','Rollback phone consent required',gen_random_uuid());raise exception 'UNAPPROVED_PHONE_PUBLISHED';exception when invalid_parameter_value then null;end;
+ r:=public.owner_save_country_contact_v2('show',cid,rev,'{"confirm_public_phone":true}','Rollback approved fictional phone',gen_random_uuid());rev:=(r->'row'->>'revision')::integer;
+ if not exists(select 1 from public.read_country_official_contacts_v1(country) where member_public_id=pid and official_phone='+12025550123' and allows_whatsapp and not allows_call) then raise exception 'PUBLIC_PROJECTION_INVALID';end if;
+ begin perform public.owner_save_country_contact_v2('hide',cid,rev-1,'{}','Rollback stale revision qualification',gen_random_uuid());raise exception 'STALE_ACCEPTED';exception when serialization_failure then null;end;
+ r:=public.owner_save_country_contact_v2('edit',cid,rev,p||'{"display_name":"Edited rollback"}','Rollback edit resets publication',gen_random_uuid());rev:=(r->'row'->>'revision')::integer;
+ if (r->'row'->>'published')::boolean or exists(select 1 from public.read_country_official_contacts_v1(country) where member_public_id=pid) then raise exception 'EDIT_DID_NOT_UNPUBLISH';end if;
+ r:=public.owner_save_country_contact_v2('archive',cid,rev,'{}','Rollback archive qualification',gen_random_uuid());
+ if r->'row'->>'official_phone' is not null or r->'row'->>'archived_at' is null then raise exception 'ARCHIVE_PRIVACY_INVALID';end if;
+ rows:=public.owner_load_country_contact_workspace_v2(country);
+ if rows->>'actor_id'<>a::text or not exists(select 1 from jsonb_array_elements(rows->'history') e where e->>'contact_id'=cid::text and e->>'action'='archive') then raise exception 'HISTORY_MISSING';end if;
+ if (select count(*) from private.country_contact_requests_v2 where actor_id=a and request_id=req)<>1 then raise exception 'RECEIPT_DUPLICATED';end if;
+ select id into other from public.profiles where status='active' and private.is_founder(id) is distinct from true limit 1;
+ perform set_config('request.jwt.claim.sub',other::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',other,'role','authenticated')::text,true);
+ begin perform public.owner_load_country_contact_workspace_v2(country);raise exception 'NONFOUNDER_READ_ALLOWED';exception when insufficient_privilege then null;end;
+ begin perform public.owner_save_country_contact_v2('create',null,null,p,'Nonfounder must be rejected',gen_random_uuid());raise exception 'NONFOUNDER_WRITE_ALLOWED';exception when insufficient_privilege then null;end;
+ if has_function_privilege('anon','public.owner_save_country_contact_v2(text,uuid,integer,jsonb,text,uuid)','EXECUTE') or has_table_privilege('authenticated','private.country_official_contacts_v1','SELECT') or has_table_privilege('authenticated','private.country_contact_requests_v2','SELECT') then raise exception 'DIRECT_ACCESS_LEAK';end if;
+end $test$;
+SELECT 'PASS: Founder draft/replay/conflict, phone publication consent, projection, stale revision, edit unpublishes, archive redacts, history, non-Founder denial, private ACL; rollback only' result;
+ROLLBACK;

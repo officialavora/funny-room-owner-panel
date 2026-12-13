@@ -1,0 +1,38 @@
+BEGIN;
+SET LOCAL lock_timeout='3s';SET LOCAL statement_timeout='15s';
+DO $test$
+declare a uuid;sid uuid;room public.rooms;req uuid:=gen_random_uuid();p jsonb;r jsonb;created jsonb;eid uuid;rev bigint;other uuid;
+begin
+ select x.user_id,s.id into a,sid from private.admin_roles x join public.profiles p on p.id=x.user_id and p.status='active' join auth.sessions s on s.user_id=x.user_id where x.role='owner' and x.protected and (s.not_after is null or s.not_after>clock_timestamp()) limit 1;
+ if a is null then raise exception 'FOUNDER_SESSION_FIXTURE_MISSING';end if;
+ select * into room from public.rooms r where not exists(select 1 from private.room_official_events e where e.room_id=r.id and e.status='live' and e.expires_at>clock_timestamp()) order by (r.owner_id<>a) desc,r.created_at limit 1;
+ if room.id is null then raise exception 'ROOM_FIXTURE_MISSING';end if;
+ perform set_config('request.jwt.claim.sub',a::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'session_id',sid,'role','authenticated')::text,true);
+ p:=jsonb_build_object('title','Rollback Founder event','kind','community','is_public',false,'expires_at',clock_timestamp()+interval '1 hour');
+ created:=public.owner_save_room_event_v2(room.public_id,'create',null,null,p,'Rollback event qualification',req);eid:=(created->'row'->>'id')::uuid;rev:=(created->'row'->>'revision')::bigint;
+ if created->>'actor_id'<>a::text or created->'row'->>'created_by'<>room.owner_id::text or created->'row'->>'founder_actor_id'<>a::text or created->'row'->>'status'<>'draft' or (created->'row'->>'is_public')::boolean then raise exception 'EVENT_ACTOR_OR_DRAFT_INVALID';end if;
+ if public.owner_save_room_event_v2(room.public_id,'create',null,null,p,'Rollback event qualification',req)<>created then raise exception 'EVENT_REPLAY_INVALID';end if;
+ begin perform public.owner_save_room_event_v2(room.public_id,'create',null,null,p||'{"title":"Changed"}','Rollback event qualification',req);raise exception 'CONFLICT_ACCEPTED';exception when invalid_parameter_value then if SQLERRM<>'EVENT_REQUEST_CONFLICT' then raise;end if;end;
+ update private.room_official_events set title='Concurrent native edit' where id=eid;
+ begin perform public.owner_save_room_event_v2(room.public_id,'start',eid,rev,'{}','Reject stale native revision',gen_random_uuid());raise exception 'STALE_NATIVE_REVISION_ACCEPTED';exception when serialization_failure then null;end;
+ select revision into rev from private.room_official_events where id=eid;
+ r:=public.owner_save_room_event_v2(room.public_id,'edit',eid,rev,p,'Correct event draft configuration',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
+ r:=public.owner_save_room_event_v2(room.public_id,'start',eid,rev,'{}','Rollback start qualification',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
+ if r->'row'->>'status'<>'live' then raise exception 'START_INVALID';end if;
+ r:=public.owner_save_room_event_v2(room.public_id,'show',eid,rev,'{}','Rollback show qualification',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
+ if not (r->'row'->>'is_public')::boolean then raise exception 'SHOW_INVALID';end if;
+ r:=public.owner_save_room_event_v2(room.public_id,'hide',eid,rev,'{}','Rollback hide qualification',gen_random_uuid());rev:=(r->'row'->>'revision')::bigint;
+ if (r->'row'->>'is_public')::boolean then raise exception 'HIDE_INVALID';end if;
+ r:=public.owner_save_room_event_v2(room.public_id,'end',eid,rev,'{}','Rollback end qualification',gen_random_uuid());
+ if r->'row'->>'status'<>'ended' or r->'row'->>'actual_end_at' is null then raise exception 'END_INVALID';end if;
+ r:=public.owner_load_room_events_v2(room.public_id);
+ if r->>'actor_id'<>a::text or not exists(select 1 from jsonb_array_elements(r->'rows') x where x->>'id'=eid::text and x->>'status'='ended') then raise exception 'HISTORY_MISSING';end if;
+ if (select count(*) from private.room_event_owner_requests_v2 where actor_id=a and request_id=req)<>1 then raise exception 'RECEIPT_DUPLICATED';end if;
+ select id into other from public.profiles where status='active' and private.is_founder(id) is distinct from true limit 1;
+ perform set_config('request.jwt.claim.sub',other::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',other,'role','authenticated')::text,true);
+ begin perform public.owner_load_room_events_v2(room.public_id);raise exception 'NONFOUNDER_READ_ALLOWED';exception when insufficient_privilege then null;end;
+ begin perform public.owner_save_room_event_v2(room.public_id,'create',null,null,p,'Nonfounder rejected qualification',gen_random_uuid());raise exception 'NONFOUNDER_WRITE_ALLOWED';exception when insufficient_privilege then null;end;
+ if has_function_privilege('anon','public.owner_save_room_event_v2(bigint,text,uuid,bigint,jsonb,text,uuid)','EXECUTE') or has_table_privilege('authenticated','private.room_event_owner_requests_v2','SELECT') then raise exception 'EVENT_PRIVATE_ACL_INVALID';end if;
+end $test$;
+SELECT 'PASS: session-bound Founder on-behalf attribution, draft/read/replay/conflict, concurrent native revision, edit/start/show/hide/end/history, non-Founder denial, private ACL; rollback only' result;
+ROLLBACK;
