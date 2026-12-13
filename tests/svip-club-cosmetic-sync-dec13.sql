@@ -1,0 +1,32 @@
+BEGIN; SET LOCAL lock_timeout='3s';SET LOCAL statement_timeout='15s';
+DO $test$
+declare a uuid;mid uuid:=gen_random_uuid();r jsonb;before_wallet jsonb;before_grants bigint;before_activation bigint;code_to_repair text;code_to_preserve text;cg uuid;amount_after bigint;
+begin
+ select user_id into a from private.admin_roles where role='owner' and protected limit 1;
+ perform set_config('request.jwt.claim.sub',a::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
+ update private.svip_memberships set status='expired' where user_id=a and status='active';
+ insert into private.svip_memberships(id,user_id,tier,status,source,starts_at,ends_at,created_at) values(mid,a,10,'active','owner_manual',now()-interval '2 days',now()+interval '1 day',clock_timestamp());
+ select b.code into code_to_repair from public.svip_tier_benefits tb join public.svip_benefit_catalog b on b.code=tb.benefit_code where tb.tier=10 and b.enabled and b.status='active' and b.cosmetic_code is not null order by b.code limit 1;
+ select b.code into code_to_preserve from public.svip_tier_benefits tb join public.svip_benefit_catalog b on b.code=tb.benefit_code where tb.tier=10 and b.enabled and b.status='active' and b.cosmetic_code is not null and b.code<>code_to_repair order by b.code limit 1;
+ if code_to_repair is null or code_to_preserve is null then raise exception 'COSMETIC_FIXTURE_REQUIRED';end if;
+ insert into public.cosmetic_catalog select (jsonb_populate_record(null::public.cosmetic_catalog,to_jsonb(c)||jsonb_build_object('code','sync_test_cosmetic_'||mid::text))).* from public.cosmetic_catalog c join public.svip_benefit_catalog b on b.cosmetic_code=c.code where b.code=code_to_repair;
+ insert into public.svip_benefit_catalog select (jsonb_populate_record(null::public.svip_benefit_catalog,to_jsonb(b)||jsonb_build_object('code','sync_test_'||mid::text,'cosmetic_code','sync_test_cosmetic_'||mid::text))).* from public.svip_benefit_catalog b where code=code_to_repair;
+ insert into public.svip_tier_benefits select (jsonb_populate_record(null::public.svip_tier_benefits,to_jsonb(tb)||jsonb_build_object('benefit_code','sync_test_'||mid::text))).* from public.svip_tier_benefits tb where tier=10 and benefit_code=code_to_repair;
+ code_to_repair:='sync_test_'||mid::text;
+ update private.svip_entitlement_grants set status='revoked' where membership_id=mid and benefit_code=code_to_preserve;
+ select to_jsonb(w) into before_wallet from public.wallets w where user_id=a;
+ select count(*) into before_grants from public.reward_grants where user_id=a;
+ select count(*) into before_activation from private.svip_activation_ledger where user_id=a;
+ r:=public.activate_my_svip_club_cosmetics_v2();
+ if r->>'active'<>'true' or r->>'tier'<>'10' or r->>'membership_id'<>mid::text or (r->>'added')::int<1 then raise exception 'COSMETIC_REPAIR_FAILED';end if;
+ if not exists(select 1 from private.svip_entitlement_grants where membership_id=mid and benefit_code=code_to_repair and status='active') or not exists(select 1 from private.svip_entitlement_grants where membership_id=mid and benefit_code=code_to_preserve and status='revoked') then raise exception 'COSMETIC_REPAIR_REVOCATION_SCOPE_INVALID';end if;
+ if public.activate_my_svip_club_cosmetics_v2()->>'added'<>'0' then raise exception 'COSMETIC_RETRY_DUPLICATED';end if;
+ if (select to_jsonb(w) from public.wallets w where user_id=a) is distinct from before_wallet or (select count(*) from public.reward_grants where user_id=a)<>before_grants or (select count(*) from private.svip_activation_ledger where user_id=a)<>before_activation then raise exception 'COSMETIC_SYNC_MINTED_FUNDS';end if;
+ update private.svip_memberships set status='frozen' where id=mid;
+ if public.activate_my_svip_club_cosmetics_v2()->>'active'<>'false' then raise exception 'FROZEN_MEMBERSHIP_REACTIVATED';end if;
+ update private.svip_memberships set status='expired',ends_at=now()-interval '1 day' where id=mid;
+ if public.activate_my_svip_club_cosmetics_v2()->>'active'<>'false' then raise exception 'EXPIRED_MEMBERSHIP_REACTIVATED';end if;
+ if has_function_privilege('anon','public.activate_my_svip_club_cosmetics_v2()','EXECUTE') then raise exception 'ANON_SYNC_ALLOWED';end if;
+end $test$;
+SELECT 'PASS: actual missing cosmetic repair, duplicate prevention, explicit revoked entitlement preserved, frozen/expired membership denied, wallets/reward grants/activation ledger unchanged; rollback only' result;
+ROLLBACK;

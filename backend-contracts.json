@@ -1,8 +1,8 @@
 {
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
-  "panel_base": "ad41d2a4d23c1a0394073dd0ca7c84f3ef5067bb",
+  "panel_base": "b1da02c8813a3440d855391b2e111ec1cbe02a0a",
   "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review.",
-  "parsed_files": 912,
+  "parsed_files": 914,
   "calls": [
     {
       "name": "accept_affinity_break",
@@ -2079,6 +2079,18 @@
       ]
     },
     {
+      "name": "owner_load_svip_daily_policies_v1",
+      "files": [
+        "panel/svip-daily-controls.js"
+      ]
+    },
+    {
+      "name": "owner_load_svip_privacy_policies_v4",
+      "files": [
+        "panel/svip-privacy-controls.js"
+      ]
+    },
+    {
       "name": "owner_load_usd_merchant_withdrawal_policy_v1",
       "files": [
         "app/src/OwnerSettlementDesk.js",
@@ -2592,6 +2604,18 @@
       "name": "owner_save_signup_room_suggestion_v1",
       "files": [
         "app/src/OwnerSignupRoomSuggestion.js"
+      ]
+    },
+    {
+      "name": "owner_save_svip_daily_policy_v1",
+      "files": [
+        "panel/svip-daily-controls.js"
+      ]
+    },
+    {
+      "name": "owner_save_svip_privacy_policy_v4",
+      "files": [
+        "panel/svip-privacy-controls.js"
       ]
     },
     {
@@ -4551,7 +4575,7 @@
     },
     {
       "file": "panel/app.js",
-      "line": 334,
+      "line": 350,
       "expression": "MemberExpression"
     },
     {
@@ -4742,6 +4766,16 @@
     {
       "file": "panel/signup-room-controls.js",
       "line": 38,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/svip-daily-controls.js",
+      "line": 33,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/svip-privacy-controls.js",
+      "line": 33,
       "expression": "Identifier"
     },
     {
