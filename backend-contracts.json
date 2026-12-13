@@ -1,8 +1,8 @@
 {
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
-  "panel_base": "d23910ff740c8cca9013cd83116dd8092d1e2054",
+  "panel_base": "7b96ebdfecdb7789719042375ead4a02f9ffabaa",
   "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review.",
-  "parsed_files": 907,
+  "parsed_files": 910,
   "calls": [
     {
       "name": "accept_affinity_break",
@@ -149,6 +149,12 @@
       ]
     },
     {
+      "name": "claim_my_first_recharge_v2",
+      "files": [
+        "app/src/firstRechargeClaimClient.js"
+      ]
+    },
+    {
       "name": "claim_my_weekly_checkin_v1",
       "files": [
         "app/src/dailyClaimCoordinator.js"
@@ -216,6 +222,12 @@
       "name": "control_room_video",
       "files": [
         "app/src/useSharedRoomVideo.js"
+      ]
+    },
+    {
+      "name": "convert_my_usd_to_coins_v1",
+      "files": [
+        "app/src/UsdWalletScreen.js"
       ]
     },
     {
@@ -350,6 +362,7 @@
       "files": [
         "app/src/OwnerFinanceCenter.js",
         "app/src/SellerDesk.js",
+        "app/src/UsdWalletScreen.js",
         "app/src/WalletScreenV2.js",
         "panel/preview-full-controls.js"
       ]
@@ -448,7 +461,8 @@
     {
       "name": "heartbeat_room",
       "files": [
-        "app/src/social.js"
+        "app/src/social.js",
+        "app/src/useRealtimeRoomV2.js"
       ]
     },
     {
@@ -482,7 +496,8 @@
       "files": [
         "app/App.js",
         "app/src/roomControls.js",
-        "app/src/social.js"
+        "app/src/social.js",
+        "app/src/useRealtimeRoomV2.js"
       ]
     },
     {
@@ -495,6 +510,12 @@
       "name": "leave_room_seat",
       "files": [
         "app/src/roomControls.js"
+      ]
+    },
+    {
+      "name": "leave_room_voluntary_v149",
+      "files": [
+        "app/App.js"
       ]
     },
     {
@@ -546,6 +567,13 @@
       "name": "load_birthday_event_banners",
       "files": [
         "app/src/PopularEventCenter.js"
+      ]
+    },
+    {
+      "name": "load_coin_authority_history_v149",
+      "files": [
+        "app/src/CoinAuthorityHistory.js",
+        "app/src/useWalletAuthority.js"
       ]
     },
     {
@@ -649,6 +677,18 @@
       ]
     },
     {
+      "name": "load_lucky_gift_request_v1",
+      "files": [
+        "app/src/GiftPickerModal.js"
+      ]
+    },
+    {
+      "name": "load_lucky_gift_send_limits_v2",
+      "files": [
+        "app/src/GiftPickerModal.js"
+      ]
+    },
+    {
       "name": "load_mic_seat_design_v1",
       "files": [
         "app/src/useMicSeatDesign.js"
@@ -664,6 +704,12 @@
       "name": "load_moment_view_counts_v1",
       "files": [
         "app/src/MomentsScreenV2.js"
+      ]
+    },
+    {
+      "name": "load_my_active_salary_targets_v1",
+      "files": [
+        "app/src/OwnSalaryTargetCard.js"
       ]
     },
     {
@@ -749,9 +795,21 @@
       ]
     },
     {
+      "name": "load_my_first_recharge_v2",
+      "files": [
+        "app/src/firstRechargeClaimClient.js"
+      ]
+    },
+    {
       "name": "load_my_friends",
       "files": [
         "app/src/ShareInviteSheet.js"
+      ]
+    },
+    {
+      "name": "load_my_id_protection_v152",
+      "files": [
+        "app/src/MyIdProtection.js"
       ]
     },
     {
@@ -795,7 +853,9 @@
     {
       "name": "load_my_manual_usd_summary_v1",
       "files": [
-        "app/src/SettlementCenter.js"
+        "app/src/ManualUsdSalarySummary.js",
+        "app/src/SettlementCenter.js",
+        "app/src/UsdWalletScreen.js"
       ]
     },
     {
@@ -838,15 +898,34 @@
       ]
     },
     {
+      "name": "load_my_regular_room_gift_receipt_v1",
+      "files": [
+        "app/src/GiftPickerModal.js"
+      ]
+    },
+    {
       "name": "load_my_relationship_gift_proposals",
       "files": [
         "app/src/relationshipProposalRead.js"
       ]
     },
     {
+      "name": "load_my_released_usd_income_v1",
+      "files": [
+        "app/src/ReleasedUsdIncomeHistory.js",
+        "app/src/ReleasedUsdSalaryIncome.js"
+      ]
+    },
+    {
       "name": "load_my_role_applications",
       "files": [
         "app/src/RoleApplyCenter.js"
+      ]
+    },
+    {
+      "name": "load_my_room_event_history_v1",
+      "files": [
+        "app/src/RoomEventsTab.js"
       ]
     },
     {
@@ -859,6 +938,12 @@
       "name": "load_my_room_network",
       "files": [
         "app/App.js"
+      ]
+    },
+    {
+      "name": "load_my_room_official_events_v1",
+      "files": [
+        "app/src/RoomOfficialEventControls.js"
       ]
     },
     {
@@ -895,6 +980,12 @@
       "name": "load_my_salary_programs_v1",
       "files": [
         "app/src/HostAgencySalaryPanel.js"
+      ]
+    },
+    {
+      "name": "load_my_salary_records",
+      "files": [
+        "app/src/SalaryCenter.js"
       ]
     },
     {
@@ -1055,6 +1146,12 @@
       "name": "load_owner_control_directory_v1",
       "files": [
         "app/src/controlDirectoryModel.js"
+      ]
+    },
+    {
+      "name": "load_owner_room_controls_v149",
+      "files": [
+        "app/src/OwnerRoomLocks.js"
       ]
     },
     {
@@ -1256,6 +1353,12 @@
       ]
     },
     {
+      "name": "load_room_event_public_v1",
+      "files": [
+        "app/src/RoomEventsTab.js"
+      ]
+    },
+    {
       "name": "load_room_fun_hub",
       "files": [
         "app/src/useRoomFunHub.js"
@@ -1277,6 +1380,12 @@
       "name": "load_room_gift_stats",
       "files": [
         "app/src/RoomRewardEvent.js"
+      ]
+    },
+    {
+      "name": "load_room_lucky_pocket_history",
+      "files": [
+        "app/src/RoomLuckyPocketHistoryModal.js"
       ]
     },
     {
@@ -1417,6 +1526,12 @@
       "name": "manage_room_mic_request",
       "files": [
         "app/src/roomControls.js"
+      ]
+    },
+    {
+      "name": "manage_room_official_event_v1",
+      "files": [
+        "app/src/RoomOfficialEventControls.js"
       ]
     },
     {
@@ -1843,6 +1958,18 @@
       ]
     },
     {
+      "name": "owner_load_coin_authority_limit_v149",
+      "files": [
+        "app/src/OwnerCoinAuthorityLimits.js"
+      ]
+    },
+    {
+      "name": "owner_load_country_contact_workspace_v2",
+      "files": [
+        "panel/country-contact-controls.mjs"
+      ]
+    },
+    {
       "name": "owner_load_daily_benefits",
       "files": [
         "app/src/rechargeRewards.js"
@@ -1858,6 +1985,12 @@
       "name": "owner_load_daily_signin_v149",
       "files": [
         "app/src/OwnerDailySignInRewards.js"
+      ]
+    },
+    {
+      "name": "owner_load_id_protection_v152",
+      "files": [
+        "app/src/OwnerIdProtection.js"
       ]
     },
     {
@@ -1987,6 +2120,12 @@
       "name": "owner_manage_vanity",
       "files": [
         "app/src/rechargeRewards.js"
+      ]
+    },
+    {
+      "name": "owner_manual_usd_switch_v1",
+      "files": [
+        "app/src/ownerUsd/OwnerUsdAdjustmentPanel.js"
       ]
     },
     {
@@ -2312,6 +2451,12 @@
       ]
     },
     {
+      "name": "owner_save_country_contact_v2",
+      "files": [
+        "panel/country-contact-controls.mjs"
+      ]
+    },
+    {
       "name": "owner_save_daily_coin_policy_v1",
       "files": [
         "app/src/OwnerDailyCoinGrantCenter.js"
@@ -2486,6 +2631,12 @@
       ]
     },
     {
+      "name": "owner_set_coin_authority_limit_v149",
+      "files": [
+        "app/src/OwnerCoinAuthorityLimits.js"
+      ]
+    },
+    {
       "name": "owner_set_cosmetic_grant",
       "files": [
         "app/src/OwnerCosmeticCatalog.js",
@@ -2511,6 +2662,18 @@
       "name": "owner_set_greedy_lion_wallet_mode_v1",
       "files": [
         "panel/greedy-lion-wallet.js"
+      ]
+    },
+    {
+      "name": "owner_set_id_protection_v152",
+      "files": [
+        "app/src/OwnerIdProtection.js"
+      ]
+    },
+    {
+      "name": "owner_set_manual_usd_switch_v1",
+      "files": [
+        "app/src/ownerUsd/OwnerUsdAdjustmentPanel.js"
       ]
     },
     {
@@ -2572,6 +2735,12 @@
       "files": [
         "app/src/social.js",
         "panel/preview-full-controls.js"
+      ]
+    },
+    {
+      "name": "owner_set_room_controls_v149",
+      "files": [
+        "app/src/OwnerRoomLocks.js"
       ]
     },
     {
@@ -3525,6 +3694,12 @@
       ]
     },
     {
+      "name": "track_my_room_session",
+      "files": [
+        "app/src/useRealtimeRoomV2.js"
+      ]
+    },
+    {
       "name": "track_profile_visit",
       "files": [
         "app/src/social.js"
@@ -3936,6 +4111,12 @@
       "expression": "Identifier"
     },
     {
+      "file": "app/src/GiftPickerModal.js",
+      "line": 728,
+      "expression": "Identifier",
+      "wrapper": "boundedRpc"
+    },
+    {
       "file": "app/src/HomeRankCarousel.js",
       "line": 76,
       "expression": "Identifier"
@@ -4161,9 +4342,21 @@
       "expression": "Identifier"
     },
     {
+      "file": "app/src/merchantOfferRuntime.js",
+      "line": 9,
+      "expression": "Identifier",
+      "wrapper": "salaryActorRequest"
+    },
+    {
       "file": "app/src/merchantUsdClient.mjs",
       "line": 19,
       "expression": "Identifier"
+    },
+    {
+      "file": "app/src/merchantUsdRuntime.js",
+      "line": 12,
+      "expression": "Identifier",
+      "wrapper": "salaryActorRequest"
     },
     {
       "file": "app/src/monthlyRpcSession.js",
@@ -4176,9 +4369,21 @@
       "expression": "Identifier"
     },
     {
+      "file": "app/src/ownerUsd/OwnerManualUsdStageGate.js",
+      "line": 17,
+      "expression": "Identifier",
+      "wrapper": "salaryActorRequest"
+    },
+    {
       "file": "app/src/ownerUsd/ownerManualUsdClient.mjs",
       "line": 17,
       "expression": "Identifier"
+    },
+    {
+      "file": "app/src/ownerUsd/ownerManualUsdRuntime.js",
+      "line": 10,
+      "expression": "Identifier",
+      "wrapper": "salaryActorRequest"
     },
     {
       "file": "app/src/ownerUsd/ownerSalaryBaselineClient.mjs",
@@ -4186,9 +4391,21 @@
       "expression": "Identifier"
     },
     {
+      "file": "app/src/ownerUsd/ownerSalaryBaselineRuntime.js",
+      "line": 10,
+      "expression": "Identifier",
+      "wrapper": "salaryActorRequest"
+    },
+    {
       "file": "app/src/ownerUsd/ownerUsdConfigClient.mjs",
       "line": 18,
       "expression": "Identifier"
+    },
+    {
+      "file": "app/src/ownerUsd/ownerUsdConfigRuntime.js",
+      "line": 10,
+      "expression": "Identifier",
+      "wrapper": "salaryActorRequest"
     },
     {
       "file": "app/src/ownerWithdrawalReview.js",
@@ -4199,6 +4416,12 @@
       "file": "app/src/profilePresentationReads.js",
       "line": 25,
       "expression": "Identifier"
+    },
+    {
+      "file": "app/src/proofRuntime.js",
+      "line": 17,
+      "expression": "Identifier",
+      "wrapper": "salaryActorRequest"
     },
     {
       "file": "app/src/propsCompatibility.js",
@@ -4292,12 +4515,22 @@
     },
     {
       "file": "panel/app.js",
-      "line": 310,
+      "line": 318,
       "expression": "MemberExpression"
     },
     {
       "file": "panel/banner-workspace.js",
       "line": 12,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/country-contact-controls.mjs",
+      "line": 19,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/country-contact-controls.mjs",
+      "line": 28,
       "expression": "Identifier"
     },
     {
@@ -4423,6 +4656,16 @@
     {
       "file": "panel/prop-visibility.js",
       "line": 18,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/room-event-controls.mjs",
+      "line": 15,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/room-event-controls.mjs",
+      "line": 21,
       "expression": "Identifier"
     },
     {
