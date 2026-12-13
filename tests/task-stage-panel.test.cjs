@@ -1,5 +1,6 @@
+const {prepareOwnerApp}=require('./owner-app-fixture.cjs');
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
-const source=fs.readFileSync(__dirname+'/../app.js','utf8').replace(/^import[^\n]*\n/,'').replace(/;boot\(\);\s*$/,';');
+const source=prepareOwnerApp(fs.readFileSync(__dirname+'/../app.js','utf8')).replace(/;boot\(\);\s*$/,';');
 function harness(search=''){
  const nodes=new Map(),createCalls=[],fetches=[],sessions=[];const node=k=>{if(!nodes.has(k))nodes.set(k,{value:k==='#email'?'officialavora7@gmail.com':'synthetic-password',disabled:false,textContent:'',innerHTML:'',style:{},classList:{add(){},remove(){},toggle(){}},close(){},showModal(){}});return nodes.get(k);};
  const client={rpc:async()=>({data:{},error:null}),auth:{getSession:async()=>({data:{session:null}}),setSession:async s=>{sessions.push(s);return {error:null};},onAuthStateChange(){},resetPasswordForEmail:async()=>({error:null})}};
