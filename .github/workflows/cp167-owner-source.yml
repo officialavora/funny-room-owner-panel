@@ -32,6 +32,7 @@ jobs:
       - run: node --check salary-policy.js && node salary-policy.test.cjs
       - run: node prop-visibility.test.cjs
       - run: npm ci --prefix tests/media-upload --ignore-scripts --no-audit --no-fund
+      - run: node --check owner-private-mp3.mjs && node --test owner-private-mp3.test.mjs
       - run: node --check backend-inventory.mjs && node --check owner-voice-provider-page.mjs && node --test tests/backend-inventory.test.mjs voice-company-state.test.mjs
       - run: node --check greedy-lion-one.js && node --test tests/greedy-lion-one.test.cjs tests/greedy-lion-one-transport.test.cjs
       - run: node --check game-funding.js && node --check game-funding-owner.mjs && node --test reviews/dual-wallet-dec12/funding-owner.test.mjs reviews/dual-wallet-dec12/funding-page.test.mjs reviews/dual-wallet-dec12/funding-settings.test.mjs reviews/dual-wallet-dec12/gl1-visual.test.cjs
