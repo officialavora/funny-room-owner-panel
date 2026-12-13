@@ -1,0 +1,37 @@
+BEGIN; SET LOCAL lock_timeout='3s';SET LOCAL statement_timeout='15s';
+DO $test$
+declare a uuid;mid uuid:=gen_random_uuid();req uuid:=gen_random_uuid();today date:=(statement_timestamp() at time zone 'UTC')::date;r jsonb;s jsonb;balance_before bigint;balance_after bigint;revision_before bigint;entries_before bigint;g uuid;
+begin
+ select user_id into a from private.admin_roles where role='owner' and protected limit 1;
+ if a is null then raise exception 'FOUNDER_FIXTURE_REQUIRED';end if;
+ perform set_config('request.jwt.claim.sub',a::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',a,'role','authenticated')::text,true);
+ if exists(select 1 from private.svip_club_daily_policies_v1 where enabled or amount<>0) then raise exception 'NEW_POLICY_NOT_OFF_ZERO';end if;
+ s:=public.load_my_svip_club_v1();
+ if s->>'contract'<>'svip_club_v1' or jsonb_array_length(s->'tiers')<>10 or s->>'can_claim'<>'false' or s->>'day'<>today::text or s ? 'cosmetic_sync' then raise exception 'CLUB_READ_CONTRACT_INVALID';end if;
+ if exists(select 1 from jsonb_array_elements(s->'tiers') t where t->>'daily_enabled'<>'false' or t->>'daily_bonus'<>'0' or jsonb_array_length(t->'benefits')<>15) then raise exception 'CLUB_DEFAULTS_INVALID';end if;
+ begin perform public.claim_svip_daily_bonus_v1(req,today,12345,10::smallint);raise exception 'DISABLED_BONUS_ALLOWED';exception when insufficient_privilege then null;end;
+ select revision into revision_before from private.svip_club_daily_policies_v1 where tier=10;
+ perform public.owner_save_svip_daily_policy_v1(10::smallint,true,12345,revision_before,'Rollback daily bonus qualification');
+ begin perform public.owner_save_svip_daily_policy_v1(10::smallint,true,12346,revision_before,'Rollback stale policy rejection');raise exception 'STALE_POLICY_ALLOWED';exception when serialization_failure then null;end;
+ update private.svip_memberships set status='expired' where user_id=a and status='active';
+ insert into private.svip_memberships(id,user_id,tier,status,source,starts_at,ends_at,created_at) values(mid,a,10,'active','owner_manual',now()-interval '2 days',now()+interval '1 day',clock_timestamp());
+ s:=public.load_my_svip_club_v1();if s->>'membership_tier'<>'10' or s->>'can_claim'<>'true' or s->>'claim_amount'<>'12345' then raise exception 'ENTITLED_READ_INVALID';end if;
+ begin perform public.claim_svip_daily_bonus_v1(req,today-1,12345,10::smallint);raise exception 'BACKDATED_CLAIM_ALLOWED';exception when invalid_parameter_value then null;end;
+ begin perform public.claim_svip_daily_bonus_v1(req,today,12346,10::smallint);raise exception 'WRONG_AMOUNT_ALLOWED';exception when insufficient_privilege then null;end;
+ insert into public.wallets(user_id) values(a) on conflict do nothing;
+ select coin_balance into balance_before from public.wallets where user_id=a;select count(*) into entries_before from public.wallet_entries where user_id=a;
+ r:=public.claim_svip_daily_bonus_v1(req,today,12345,10::smallint);
+ if r->>'amount'<>'12345' or r->>'already_claimed'<>'false' or r->>'day'<>today::text then raise exception 'DAILY_RECEIPT_INVALID';end if;
+ if public.claim_svip_daily_bonus_v1(req,today,12345,10::smallint)->>'already_claimed'<>'true' or public.claim_svip_daily_bonus_v1(gen_random_uuid(),today,12345,10::smallint)->>'claim_id'<>r->>'claim_id' then raise exception 'DAILY_REPLAY_INVALID';end if;
+ begin perform public.claim_svip_daily_bonus_v1(req,today,1,10::smallint);raise exception 'CONFLICTING_REQUEST_ALLOWED';exception when invalid_parameter_value then null;end;
+ select coin_balance into balance_after from public.wallets where user_id=a;
+ if balance_after<>balance_before+12345 or (select count(*) from public.wallet_entries where user_id=a)<>entries_before+1 then raise exception 'DUPLICATE_OR_MISSING_WALLET_CREDIT';end if;
+ select grant_id into g from private.svip_club_daily_claims_v1 where id=(r->>'claim_id')::uuid;
+ if not exists(select 1 from public.reward_grants where id=g and canonical_table='public.wallet_entries' and canonical_id is not null and applied_at is not null) or not exists(select 1 from private.financial_ledger where reference_id=g::text and delta=12345) then raise exception 'CANONICAL_LEDGER_PROOF_MISSING';end if;
+ s:=public.load_my_svip_club_v1();if s->>'claimed'<>'true' or s->>'can_claim'<>'false' then raise exception 'CLAIMED_STATE_INVALID';end if;
+ update private.svip_memberships set status='expired',ends_at=now()-interval '1 day' where id=mid;
+ if public.load_my_svip_club_v1()->>'membership_tier'<>'0' then raise exception 'EXPIRED_MEMBERSHIP_ACTIVE';end if;
+ if has_function_privilege('anon','public.claim_svip_daily_bonus_v1(uuid,date,bigint,smallint)','EXECUTE') or has_table_privilege('authenticated','private.svip_club_daily_claims_v1','SELECT') then raise exception 'DAILY_PRIVATE_ACL_INVALID';end if;
+end $test$;
+SELECT 'PASS: club contract, OFF/zero policies, audit CAS, current UTC day, entitlement/expiry, exact amount, per-day/retry/request-conflict fences, single canonical wallet and financial ledger credit; rollback only' result;
+ROLLBACK;
