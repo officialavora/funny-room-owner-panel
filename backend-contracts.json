@@ -2,7 +2,7 @@
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
   "panel_base": "d23910ff740c8cca9013cd83116dd8092d1e2054",
   "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review.",
-  "parsed_files": 905,
+  "parsed_files": 907,
   "calls": [
     {
       "name": "accept_affinity_break",
@@ -4343,6 +4343,11 @@
     {
       "file": "panel/greedy-lion-one.js",
       "line": 30,
+      "expression": "Identifier"
+    },
+    {
+      "file": "panel/manual-set-grant.js",
+      "line": 15,
       "expression": "Identifier"
     },
     {
