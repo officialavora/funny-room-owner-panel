@@ -102,6 +102,6 @@ if(typeof document!=='undefined'){
    ]);
    return {createClient,createRememberStorage,STAGE_AUTH_URL,STAGE_PUBLIC_KEY};
   },
-  loadFixture:()=>import('./fixture.mjs')
+  loadFixture:()=>import('./fixture.mjs?v=20261216-diagnostics1')
  });
 }
