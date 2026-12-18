@@ -31,8 +31,8 @@ export async function verifyOwnStageMp3({client,publicKey,isCurrent,validateSess
  const digest=async b=>hex(await crypto.subtle.digest('SHA-256',b));
  try{
   await session();onProgress('Checking your separate Staging test room…');
-  const rooms=await client.from('rooms').select('id').eq('owner_id',actor).limit(2);
-  if(rooms.error||rooms.data?.length!==1||!UUID.test(rooms.data[0].id))throw Error('Exactly one owned test room is required.');
+  const rooms=await client.from('rooms').select('id').eq('owner_id',actor).eq('visibility','private').eq('is_service_room',false).limit(2);
+  if(rooms.error||rooms.data?.length!==1||!UUID.test(rooms.data[0].id))throw Error('Exactly one owned private, non-service Staging test room is required.');
   room=rooms.data[0].id;
   const members=await client.from('room_members').select('user_id').eq('room_id',room).is('left_at',null).limit(1);
   if(members.error||members.data?.length!==0)throw Error('The test room must be empty before verification.');
