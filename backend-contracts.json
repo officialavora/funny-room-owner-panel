@@ -1,7 +1,7 @@
 {
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
   "panel_base": "508f29449e44570b3c4ea1adb54088573afd95fc",
-  "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review. Supplemental four combined screenshot contracts verified against app source 99a2f5da45972a6cef6db889fb61b670f6dfe320 on 2026-12-19; original inventory base remains unchanged.",
+  "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review. Supplemental four combined screenshot contracts verified against app source 99a2f5da45972a6cef6db889fb61b670f6dfe320 on 2026-12-19; original inventory base remains unchanged. Staff exact-permission creation and server-bound reward/vanity controls added on 2026-12-19; other-worker four screenshot contracts preserved.",
   "parsed_files": 920,
   "calls": [
     {
@@ -1844,6 +1844,12 @@
       ]
     },
     {
+      "name": "owner_execute_catalogue_action_v1",
+      "files": [
+        "panel/catalogue-owner-controls.mjs"
+      ]
+    },
+    {
       "name": "owner_execute_entity_lifecycle",
       "files": [
         "panel/preview-full-controls.js"
@@ -2014,6 +2020,12 @@
       "name": "owner_load_campaign_detail",
       "files": [
         "app/src/rechargeRewards.js"
+      ]
+    },
+    {
+      "name": "owner_load_catalogue_operation_v1",
+      "files": [
+        "panel/catalogue-owner-controls.mjs"
       ]
     },
     {
@@ -2312,6 +2324,12 @@
       "name": "owner_patch_user_profile_v1",
       "files": [
         "panel/profile-edit.js"
+      ]
+    },
+    {
+      "name": "owner_prepare_catalogue_action_v1",
+      "files": [
+        "panel/catalogue-owner-controls.mjs"
       ]
     },
     {
@@ -3299,11 +3317,24 @@
       ]
     },
     {
+      "name": "panel_create_explicit_staff_authority",
+      "files": [
+        "panel/supabase/functions/panel-admin/handler.mjs"
+      ]
+    },
+    {
       "name": "panel_my_access",
       "files": [
         "app/src/useRoomRewardFounder.js",
         "panel/preview-app.js",
         "panel/preview-full-controls.js"
+      ]
+    },
+    {
+      "name": "panel_staff_creation_options_v1",
+      "files": [
+        "panel/staff-creation-controls.mjs",
+        "panel/supabase/functions/panel-admin/handler.mjs"
       ]
     },
     {
