@@ -1,7 +1,7 @@
 {
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
   "panel_base": "508f29449e44570b3c4ea1adb54088573afd95fc",
-  "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review.",
+  "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review. Supplemental four combined screenshot contracts verified against app source 99a2f5da45972a6cef6db889fb61b670f6dfe320 on 2026-12-19; original inventory base remains unchanged.",
   "parsed_files": 920,
   "calls": [
     {
@@ -197,6 +197,13 @@
       "name": "claim_task_social_reward_v1",
       "files": [
         "app/src/ActivityTaskCenterStage.js"
+      ]
+    },
+    {
+      "name": "clear_affinity_profile_featured_v1",
+      "files": [
+        "app/src/PublicProfileRoomSheet.js",
+        "app/production-combined/src/PublicProfileRoomSheet.js"
       ]
     },
     {
@@ -1192,6 +1199,13 @@
       ]
     },
     {
+      "name": "load_public_affinity_profile_v3",
+      "files": [
+        "app/src/PublicProfileRoomSheet.js",
+        "app/production-combined/src/PublicProfileRoomSheet.js"
+      ]
+    },
+    {
       "name": "load_public_leaderboards",
       "files": [
         "app/src/PremiumCenter.js"
@@ -1377,6 +1391,13 @@
       ]
     },
     {
+      "name": "load_room_gift_history_art_v1",
+      "files": [
+        "app/App.js",
+        "app/production-combined/App.js"
+      ]
+    },
+    {
       "name": "load_room_gift_stats",
       "files": [
         "app/src/RoomRewardEvent.js"
@@ -1423,6 +1444,13 @@
       "name": "load_room_rocket",
       "files": [
         "app/src/RoomRocketPanel.js"
+      ]
+    },
+    {
+      "name": "load_room_seat_invite_candidates_v2",
+      "files": [
+        "app/src/roomSeatInviteTransport.js",
+        "app/production-combined/src/roomSeatInviteTransport.js"
       ]
     },
     {
