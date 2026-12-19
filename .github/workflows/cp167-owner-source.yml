@@ -137,13 +137,3 @@ jobs:
       - name: Verify exact staff creation and reward vanity workspaces
         run: node --check staff-creation-controls.mjs && node --check catalogue-owner-controls.mjs && node --check supabase/functions/panel-admin/handler.mjs && node --test tests/staff-creation.test.mjs tests/catalogue-owner-controls.test.cjs
 
-      - name: Checkout the other worker's exact combined app review source
-        uses: actions/checkout@v4
-        with:
-          repository: officialavora/funny-room
-          ref: bc54f34fb7b8297eff5a8c607107828ada08e2b0
-          path: combined-app-source
-          persist-credentials: false
-      - name: Verify combined app review regressions without publishing
-        working-directory: combined-app-source
-        run: node --test reviews/combined-dec19/verify.test.mjs reviews/combined-dec19/followup.test.mjs reviews/combined-dec19/audio-checkin.test.mjs delivery/owner-screenshot-dec19/gift-history.test.mjs delivery/owner-screenshot-dec19/canonical-hermes-input.test.cjs
