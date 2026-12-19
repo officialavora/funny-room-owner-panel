@@ -127,3 +127,6 @@ jobs:
 
       - name: Verify settlement, batch reset and game policy workspaces
         run: node --check scoped-owner-dialog.mjs && node --check settlement-review-controls.mjs && node --check batch-reset-controls.mjs && node --check game-policy-controls.js && node --test tests/advanced-workspaces.test.cjs
+
+      - name: Verify Grab the Top limits, durations and session fences
+        run: node --check top-gift-controls.mjs && node --test tests/top-gift-controls.test.cjs
