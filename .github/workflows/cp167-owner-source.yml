@@ -137,3 +137,7 @@ jobs:
       - name: Verify exact staff creation and reward vanity workspaces
         run: node --check staff-creation-controls.mjs && node --check catalogue-owner-controls.mjs && node --check supabase/functions/panel-admin/handler.mjs && node --test tests/staff-creation.test.mjs tests/catalogue-owner-controls.test.cjs
 
+
+      - name: Verify independent shared music controls
+        run: node --check shared-room-music.mjs && node --check shared-room-music-test.mjs && node --test tests/shared-room-music.test.mjs
+
