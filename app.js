@@ -1,6 +1,6 @@
 import{stagingRecoveryDestination}from'./staging-recovery-route.mjs?v=20261214-recovery1';
 const stageRecoveryRoute=stagingRecoveryDestination(location.href);if(stageRecoveryRoute)location.replace(stageRecoveryRoute);
-import{createClient}from'https://esm.sh/@supabase/supabase-js@2';import{createRememberStorage,setupLoginControls}from'./login-preferences.js?v=20261212-stage-isolation';import{readPanelData}from'./panel-read.js?v=20261212';
+import{createClient}from'https://esm.sh/@supabase/supabase-js@2';import{createRememberStorage,setupLoginControls}from'./login-preferences.js?v=20261212-stage-isolation';import{readPanelData}from'./panel-read.js?v=20261219-ban-history';
 const panelTarget=ownerPanelTarget(stageRecoveryRoute?'?environment=staging':location.search||''),loginPreferences=panelTarget.stage?createRememberStorage(globalThis,'funny-room-owner-staging-remember'):createRememberStorage(),hideLoginPassword=setupLoginControls(loginPreferences);const supabase=createClient(panelTarget.url,panelTarget.key,{auth:{storage:loginPreferences.storage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:!panelTarget.stage,...(panelTarget.stage?{storageKey:'funny-room-owner-staging-auth-v1'}:{})}});
 
 function ownerPanelTarget(search=''){
