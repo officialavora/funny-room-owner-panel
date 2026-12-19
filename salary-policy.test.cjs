@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('node:assert/strict');
 (async()=>{
  const src=fs.readFileSync(__dirname+'/salary-policy.js','utf8');
- const app=fs.readFileSync(__dirname+'/app.js','utf8');const html=fs.readFileSync(__dirname+'/index.html','utf8');assert.match(html,/app\.js\?v=20261214-stage-recovery1/);assert.match(app,/import\('\.\/salary-policy\.js\?v=20261213-current-policy-default'\)/);
+ const app=fs.readFileSync(__dirname+'/app.js','utf8');const html=fs.readFileSync(__dirname+'/index.html','utf8');assert.match(html,/app\.js\?v=20261219-top-gift-controls/);assert.match(app,/import\('\.\/salary-policy\.js\?v=20261213-current-policy-default'\)/);
  const mod=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
  const programs=[{id:'program-historical',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2025-10-01T00:00:00Z',active:true,policy:{tiers:[{n:1,target:5000000,host_usd:4.5,agent_usd:.5}],lucky_percent:10,time_requirement_enabled:false}},{id:'program-current',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2026-12-01T00:00:00Z',active:true,policy:{tiers:[{n:1,target:5000000,host_usd:2.5,agent_usd:.5}],lucky_percent:20,time_requirement_enabled:false}},{id:'program-future',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2099-01-01T00:00:00Z',active:true,policy:{tiers:[{n:1,target:5000000,host_usd:3,agent_usd:.6}],lucky_percent:25,time_requirement_enabled:false}}];
  function fixture({emptyCatalogue=false,emptyRevision=0}={}){
