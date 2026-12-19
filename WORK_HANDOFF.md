@@ -1,3 +1,11 @@
+## 2026-12-19 final checkpoint — shared Staff, reward/vanity controls deployed
+
+Completed PR103 and PR104. Final UI source 7821aaa9e315c5ff3c98c231ea2ef30305902632, functional merge 482ce0c35dabb6ac57c4993ae88e08e73510fa4c. Full Owner CI 50519240568 and Pages deployment 50519461369 succeeded. Earlier logic CI 50518541945 passed. Production and Staging Founder browser checks loaded the same 15 staff roles / 60 powers, reward history and unique-ID inventory. Conditional fields are visibly hidden and the versioned Staging entry serves current code.
+
+Both databases passed 34 rolled-back checks each (68 total); 20 affected function definitions match. Local final focused regression set: 60 pass. Existing source, dialog/action and salary regressions retained. Other worker's four supplemental contracts preserved; their exact app source de3bdf90e6d7f55806c7b9585b54b4ca0421fb88 passed eight source test files on paired CircleCI head 70997838fc7032bf25fac9d29f04d1c2fb85b67a, workflow 5cafb9ef-1412-431f-8726-8868c62207ef, job 7b0650d3-5711-4bd8-91d7-37e132233297. Private GitHub runner did not start due to account billing/spending annotation; no billing changed. The source-only CircleCI fallback passed.
+
+No persistent staff account/new-login browser test, app OTA, native build, phone acceptance, real payout or voice activation was performed. This certifies these shared controls and relevant server contracts, not all-provider/native/full-system parity. Existing Staging-only provider/admission routes and separate app release gates remain. See the dated Library final checkpoint/evidence for exact scope and limitations. This completion note is documentation-only; no CI/native release required.
+
 ## 2026-12-19 — Staff, reward/vanity and shared-panel parity
 
 Continue from current main 4547f780d536780df5ac24b573d2ee02bd7109f8; other worker's four supplemental screenshot RPC contracts remain intact. Their combined app review source de3bdf90e6d7f55806c7b9585b54b4ca0421fb88 is pinned in paired app CI commit ecf8379ea3038b3ae479e4f9c8bd15d1ed42eead for regression tests within its private repository, without overwriting their app branch or triggering app publication.
