@@ -14,3 +14,6 @@ test('Stage password login contacts only existing Stage panel-login; no Root exc
 test('Stage rejects returned Live session before session storage',async()=>{const h=harness('?environment=staging');const uid='11111111-1111-4111-8111-111111111111',payload=Buffer.from(JSON.stringify({iss:'https://zspcgyhchaqpiyujyxqp.supabase.co/auth/v1',sub:uid})).toString('base64url');h.respond({ok:true,json:async()=>({session:{access_token:'test.'+payload+'.signature',refresh_token:'synthetic',user:{id:uid}}})});await h.node('#loginForm').onsubmit({preventDefault(){}});assert.equal(h.sessions.length,0);assert.match(h.node('#toast').textContent,/separate Staging/);});
 test('Stage task entry still requires current server Founder authority',async()=>{const h=harness('?environment=staging');await assert.rejects(h.run('PAGES.tasks(0)'),/Founder access/);});
 test('Production task entry requires current server Founder authority',async()=>{const h=harness();await assert.rejects(h.run('PAGES.tasks(0)'),/Founder access/);});
+
+test('versioned Staging entry preserves isolated backend and auth storage',()=>{const h=harness('?environment=staging&panel=20261219-staff-catalogue-visibility');assert.equal(h.createCalls[0].url,'https://supaxsiylqysvzutwjrw.supabase.co');assert.equal(h.createCalls[0].opts.auth.storageKey,'funny-room-owner-staging-auth-v1');});
+

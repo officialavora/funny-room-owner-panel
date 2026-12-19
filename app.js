@@ -148,7 +148,7 @@ async function openCatalogueControls(mode){
  if(actionInFlight||!authority.is_founder)return;
  const navigation=navigationRevision,session=bootRevision;
  const current=()=>navigation===navigationRevision&&session===bootRevision&&authority.is_founder===true;
- try{const {showCatalogueControls}=await import('./catalogue-owner-controls.mjs?v=20261219');if(current())await showCatalogueControls({client:supabase,document,mode,isCurrent:current});}
+ try{const {showCatalogueControls}=await import('./catalogue-owner-controls.mjs?v=20261219-visibility');if(current())await showCatalogueControls({client:supabase,document,mode,isCurrent:current});}
  catch{if(current())toast('Catalogue controls unavailable.',true);}
 }
 async function openStaffCreation(){
