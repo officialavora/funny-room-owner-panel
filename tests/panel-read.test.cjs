@@ -34,7 +34,7 @@ test('all actual page call sites use the bounded read allowlist and mutation dis
  const {PAGE_READ_RPCS}=await modulePromise,s=fs.readFileSync(path.resolve(__dirname,'../app.js'),'utf8'),pages=s.slice(s.indexOf('const PAGES='),s.indexOf('const ACTIONS='));
  const names=[...pages.matchAll(/pageRead\('([^']+)'/g)].map(x=>x[1]);assert.equal(new Set(names).size,15);for(const name of names)assert(PAGE_READ_RPCS.includes(name),name);assert(!/\brpc\(/.test(pages));
  assert(s.includes('await rpc(a.rpc,args)'));assert(s.includes('async function rpc(name,args={}){let{data,error}=await supabase.rpc(name,args);if(error)throw error;return data}'));
- assert.equal(PAGE_READ_RPCS.length,17);for(const name of ['current_staff_access','current_authority_contexts'])assert(s.includes("pageRead('"+name+"')"));
+ assert.equal(PAGE_READ_RPCS.length,18);for(const name of ['current_staff_access','current_authority_contexts'])assert(s.includes("pageRead('"+name+"')"));
 });
 test('actual bootstrap failure signs out only the Owner web session, never all user devices',async()=>{
  const vm=require('node:vm'),s=fs.readFileSync(path.resolve(__dirname,'../app.js'),'utf8');
@@ -44,3 +44,6 @@ test('actual bootstrap failure signs out only the Owner web session, never all u
  vm.createContext(context);vm.runInContext(s.slice(start,end)+'\nthis.run=boot;',context);await context.run();
  assert.equal(signouts.length,1);assert.deepEqual(JSON.parse(JSON.stringify(signouts[0])),{scope:'local'});assert(cleared);
 });
+
+test('ban history helper is covered outside the PAGES object',async()=>{const {PAGE_READ_RPCS,readPanelData}=await modulePromise;assert(PAGE_READ_RPCS.includes('owner_ban_history_v1'));let called=false;await readPanelData({rpc(name,args){called=true;assert.equal(name,'owner_ban_history_v1');assert.deepEqual(args,{p_limit:300});return {data:[]}}},'owner_ban_history_v1',{p_limit:300});assert(called);});
+

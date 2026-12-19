@@ -130,3 +130,6 @@ jobs:
 
       - name: Verify Grab the Top limits, durations and session fences
         run: node --check top-gift-controls.mjs && node --test tests/top-gift-controls.test.cjs
+
+      - name: Verify VIP and SVIP preview and apply controls
+        run: node --check vip-operation-controls.mjs && node --test tests/vip-operation-controls.test.cjs

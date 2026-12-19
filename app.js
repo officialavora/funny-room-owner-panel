@@ -1,6 +1,6 @@
 import{stagingRecoveryDestination}from'./staging-recovery-route.mjs?v=20261214-recovery1';
 const stageRecoveryRoute=stagingRecoveryDestination(location.href);if(stageRecoveryRoute)location.replace(stageRecoveryRoute);
-import{createClient}from'https://esm.sh/@supabase/supabase-js@2';import{createRememberStorage,setupLoginControls}from'./login-preferences.js?v=20261212-stage-isolation';import{readPanelData}from'./panel-read.js?v=20261212';
+import{createClient}from'https://esm.sh/@supabase/supabase-js@2';import{createRememberStorage,setupLoginControls}from'./login-preferences.js?v=20261212-stage-isolation';import{readPanelData}from'./panel-read.js?v=20261219-ban-history';
 const panelTarget=ownerPanelTarget(stageRecoveryRoute?'?environment=staging':location.search||''),loginPreferences=panelTarget.stage?createRememberStorage(globalThis,'funny-room-owner-staging-remember'):createRememberStorage(),hideLoginPassword=setupLoginControls(loginPreferences);const supabase=createClient(panelTarget.url,panelTarget.key,{auth:{storage:loginPreferences.storage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:!panelTarget.stage,...(panelTarget.stage?{storageKey:'funny-room-owner-staging-auth-v1'}:{})}});
 
 function ownerPanelTarget(search=''){
@@ -261,6 +261,13 @@ async function openTopGiftControls(){
  try{const {showTopGiftControls}=await import('./top-gift-controls.mjs?v=20261219');if(current())await showTopGiftControls({client:supabase,document,isCurrent:current});}
  catch{if(current())toast('Grab the Top settings unavailable.',true);}
 }
+async function openVipOperation(kind){
+ if(actionInFlight)return;
+ const navigation=navigationRevision,session=bootRevision;
+ const current=()=>navigation===navigationRevision&&session===bootRevision;
+ try{const {showVipOperation}=await import('./vip-operation-controls.mjs?v=20261219');if(current())await showVipOperation({client:supabase,document,kind,isCurrent:current});}
+ catch{if(current())toast('VIP operation unavailable.',true);}
+}
 async function openRuntimeControls(){
  if(actionInFlight)return toast('Wait for the current action to finish.',true);
  if(!authority?.is_founder||page!=='settings')return toast('Founder access is required for runtime controls.',true);
@@ -385,6 +392,7 @@ function openAction(key,id){
  if(key==='gift')return go('gifts');
  if(key==='cosmetic')return go('props');
  if(key==='createStaff')return openStaffCreation();
+ if(key==='vip'||key==='svip')return openVipOperation(key);
  const a=ACTIONS[key];
  if(!a)return toast('This advanced control opens after its safe preview contract is selected.',true);
  const token=++dialogRevision,view=navigationRevision,session=bootRevision;
@@ -431,7 +439,3 @@ if(taskStageEnabled()){document.title='Funny Room • Staging Owner Command';doc
 $('#loginForm').onsubmit=async e=>{e.preventDefault();let b=$('#loginForm button[type=submit]');if(b.disabled)return;b.disabled=true;b.textContent='Verifying authority…';try{let response=await fetch(panelTarget.url+'/functions/v1/panel-login',{method:'POST',headers:{'Content-Type':'application/json','apikey':panelTarget.key},body:JSON.stringify({login_id:$('#email').value.trim(),password:$('#password').value})});let result=await response.json();if(!response.ok||!result.session)throw new Error(result.message||'Login failed');validateStagePanelSession(result.session);let{error}=await supabase.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});if(error)throw error;$('#password').value='';hideLoginPassword();await boot()}catch(error){toast(error.message,true)}finally{b.disabled=false;b.textContent='Enter command center'}};
 $('#resetPassword').onclick=async()=>{let email=$('#email').value.trim();if(!email)return toast('Enter official email first',true);let{error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:taskStageEnabled()?new URL('./staging-recovery.html',location.href).href:location.origin+location.pathname});toast(error?error.message:'Password recovery email sent',!!error)};
 $('#logout').onclick=async()=>{await supabase.auth.signOut({scope:'local'});showLogin();toast('Signed out securely')};$('#menu').onclick=()=>$('.sidebar').classList.toggle('open');supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')return showLogin();const nextUser=session?.user?.id;if(nextUser&&activeSessionUser&&nextUser!==activeSessionUser){showLogin();setTimeout(()=>void boot(),0)}});boot();
-
-
-
-
