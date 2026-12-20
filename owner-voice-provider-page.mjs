@@ -1,6 +1,7 @@
+import {mountStageGuestReadiness} from './stage-guest-mic-readiness-panel.mjs';
 import {createVoiceProviderPanel} from './owner-voice-panel.mjs';
 const providerLabels=Object.freeze({agora:'Agora',cloudflare:'Cloudflare RealtimeKit',tencent:'Tencent RTC',zegocloud:'ZEGOCLOUD'});
-export async function showOwnerVoiceProviderPage({root,rpc,isCurrent,environment,toast=()=>{},confirmChange=message=>globalThis.confirm?.(message)===true}){
+export async function showOwnerVoiceProviderPage({root,rpc,client,isCurrent,environment,toast=()=>{},confirmChange=message=>globalThis.confirm?.(message)===true}){
  if(!isCurrent())return;
  const state=createVoiceProviderPanel({environment,
    readOwnerState:({environment})=>rpc('owner_load_voice_provider_prepare_v1',{p_environment:environment}),
@@ -63,6 +64,7 @@ export async function showOwnerVoiceProviderPage({root,rpc,isCurrent,environment
   if(!isCurrent()){state.close();return;}
   const page=el('section');page.className='card';
   page.append(el('h3','Room voice provider'),el('p','Choose the next company. Saving does not activate or reconnect room voice.'));
+  mountStageGuestReadiness({page,el,client,isCurrent,environment});
   if(!m.available){page.append(el('p','Provider settings could not be verified. Nothing was activated.'));root.replaceChildren(page);return;}
   const nextCompany=el('p','Next selected company: '+(providerLabels[m.desiredProvider]??'Not selected'));
   const activeCompany=el('p','Current voice company: checking…');activeCompany.setAttribute('role','status');
@@ -87,4 +89,5 @@ export async function showOwnerVoiceProviderPage({root,rpc,isCurrent,environment
  };
  render(await state.load());
 }
+
 
