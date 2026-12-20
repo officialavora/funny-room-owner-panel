@@ -41,3 +41,18 @@ test('navigation while auth rechecks prevents late dispatch',async()=>{const h=a
 test('unsafe numeric revision rejects catalogue instead of rounding',async()=>{const h=await harness({rows:[{...row,revision:9007199254740992}]});assert.match(h.root.textContent,/Unsafe task revision/);assert(!h.root.querySelector('[data-task-edit]'));});
 test('large exact revision remains a string through state edit',async()=>{const h=await harness({rows:[{...row,revision:'9007199254740993'}]});await h.click('[data-task-edit]');h.fill('reason','Exact source revision');await h.click('[data-state=paused]');assert.equal(h.calls.find(x=>x.name==='owner_task_save_v1').args.p_revision,'9007199254740993');});
 test('server title/evidence markup is escaped',async()=>{const h=await harness({rows:[{...row,title:'<img src=x onerror=alert(1)>'}]});assert.equal(h.root.querySelectorAll('img').length,0);assert.match(h.root.textContent,/<img src=x/);});
+
+const cashback={enabled:true,percent:10,minimum:0,revision:'2026-12-20T00:00:00.123456+00:00',minimum_allowed:0,maximum_percent:20,currency:'coins',scope:'normal_gifts_only',receiver_mode:'diamonds',receiver_coin_percent:10,exchange_percent:10,exchange_revision:'2026-12-20T00:00:00.123456+00:00',minimum_hold_reason:'No minimum.'};
+for(const origin of ['https://supaxsiylqysvzutwjrw.supabase.co','https://zspcgyhchaqpiyujyxqp.supabase.co'])test('cashback actual panel read/save on '+origin,async()=>{
+ let current={...cashback};
+ const h=await harness({origin,custom:(name,args)=>{
+ if(name==='owner_sending_cashback_policy_v1')return {data:{actor_id:actor,policy:current}};
+ if(name==='owner_save_gift_economy_policy_v1'){assert.equal(args.p_expected_updated_at,current.revision);current={...current,enabled:args.p_enabled,percent:args.p_percent,receiver_mode:args.p_receiver_mode,receiver_coin_percent:args.p_receiver_coin_percent,exchange_percent:args.p_exchange_percent,exchange_revision:'2026-12-21T00:00:00.123456+00:00',revision:'2026-12-21T00:00:00.123456+00:00'};return {data:{actor_id:actor,policy:current}};}
+ }});
+ await h.click('#cashbackTab');assert.match(h.root.textContent,/Gift economy/);
+ h.fill('enabled','false');h.fill('percent','7.25');h.fill('receiver_mode','coins');h.fill('receiver_coin_percent','12');h.fill('exchange_percent','9');h.fill('reason','Synthetic test only');await h.submit('#cashbackForm');
+ assert.equal(current.enabled,false);assert.equal(current.percent,7.25);assert.equal(current.receiver_mode,'coins');assert.equal(current.receiver_coin_percent,12);assert.equal(current.exchange_percent,9);assert(!h.root.querySelector('[name=minimum]'));assert.equal(h.calls.filter(x=>x.name==='owner_save_gift_economy_policy_v1').length,1);
+ h.fill('percent','21');h.fill('reason','Invalid percent');await h.submit('#cashbackForm');assert.equal(h.calls.filter(x=>x.name==='owner_save_gift_economy_policy_v1').length,1);
+});
+test('cashback response mismatched account blocks panel',async()=>{const h=await harness({custom:(name)=>name==='owner_sending_cashback_policy_v1'?{data:{actor_id:id,policy:cashback}}:undefined});await h.click('#cashbackTab');assert.match(h.root.textContent,/Task response mismatch/);assert.equal(h.root.querySelector('#cashbackForm'),null);});
+
