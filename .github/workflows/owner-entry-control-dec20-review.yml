@@ -1,0 +1,17 @@
+name: Owner entry panel review
+on:
+  push:
+    branches: [review/owner-entry-control-dec20]
+permissions:
+  contents: read
+jobs:
+  panel-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --prefix tests/media-upload --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/runtime-controls.test.cjs
+      - run: node --check runtime-controls.js && node --check app.js

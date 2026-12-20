@@ -1,0 +1,18 @@
+name: Finance center source verification
+on:
+  push:
+    branches: [review/owner-finance-work-dec20]
+  pull_request:
+    branches: [review/owner-entry-control-dec20]
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --input-type=module --check < app.js
+      - run: node --input-type=module --check < usd-finance.js
+      - run: node --check merchant-resolution.mjs
+      - run: node --test tests/finance-work-dec20.test.mjs

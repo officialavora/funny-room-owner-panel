@@ -1,5 +1,5 @@
-const KEYS=['room_rocket','lucky_gifts','popular_country_room_counts'];
-const LABELS={popular_country_room_counts:'Popular countries · eligible room counts',room_rocket:'Room Rocket · new gift contributions',lucky_gifts:'Lucky Gifts · sending'};
+const KEYS=['room_rocket','lucky_gifts','popular_country_room_counts','owner_center_entry'];
+const LABELS={popular_country_room_counts:'Popular countries · eligible room counts',room_rocket:'Room Rocket · new gift contributions',lucky_gifts:'Lucky Gifts · sending',owner_center_entry:'App Profile · Owner Center entry only'};
 export async function showRuntimeControls({client,document,isCurrent=()=>true,deadlineMs=15000}){
  if(!Number.isInteger(deadlineMs)||deadlineMs<1||deadlineMs>15000)throw Error('Invalid deadline');
  document.querySelectorAll('[data-scoped-inspection]').forEach(old=>old.close());
@@ -12,7 +12,7 @@ export async function showRuntimeControls({client,document,isCurrent=()=>true,de
  const save=E('button','Save verified switch'),reload=E('button','Reload server switches'),close=E('button','Close');
  save.type='submit';reload.type=close.type='button';
  form.append(field('Feature',key),field('Enabled',enabled),field('Audit reason (8–500 characters)',reason),save);
- shell.append(E('h3','Runtime controls'),E('p','Founder access required. Rocket OFF stops new gift accumulation; existing rounds and rewards remain. Lucky Gifts OFF stops sending. Popular countries OFF hides room-count summaries. Other settings and monetary rules are preserved.'),form,reload,status,close);dialog.append(shell);document.body.append(dialog);
+ shell.append(E('h3','Runtime controls'),E('p','Founder access required. Rocket OFF stops new gift accumulation; existing rounds and rewards remain. Lucky Gifts OFF stops sending. Popular countries OFF hides room-count summaries. Owner Center OFF hides only the app entry; staff rights, web access and services remain unchanged. Other settings and monetary rules are preserved.'),form,reload,status,close);dialog.append(shell);document.body.append(dialog);
  let live=true,busy=false,actor=null,subscription,snapshot=null,expired=false;
  const pending=new Set(),current=()=>live&&isCurrent(),cancel=()=>{for(const stop of [...pending])stop()};
  const retire=()=>{if(!live)return;live=false;cancel();subscription?.unsubscribe?.();dialog.remove()};
@@ -36,7 +36,7 @@ export async function showRuntimeControls({client,document,isCurrent=()=>true,de
  }
  function selection(){const row=snapshot?.get(key.value);if(!row){disable(true);return}enabled.checked=row.enabled;reason.value='';status.textContent='Verified server switch. Add an audit reason before saving.';}
  async function read(){if(busy||!current())return;snapshot=null;
-  const rows=await run(()=>client.rpc('owner_load_web_runtime_controls_v2'));
+  const rows=await run(()=>client.rpc('owner_load_web_runtime_controls_v3'));
   if(!current()||rows===undefined)return;
   if(!Array.isArray(rows)||rows.length!==KEYS.length||!rows.every(valid)||new Set(rows.map(row=>row.key)).size!==KEYS.length){status.textContent='Switch response could not be verified. Reload before editing.';return;}
   snapshot=new Map(rows.map(row=>[row.key,row]));key.value=KEYS.includes(key.value)?key.value:KEYS[0];disable(false);selection();
@@ -48,7 +48,7 @@ export async function showRuntimeControls({client,document,isCurrent=()=>true,de
   if(Array.from(why).length<8||Array.from(why).length>500){status.textContent='Add an audit reason of8–500 characters.';return;}
   if(expected.enabled===desired){status.textContent='No switch changes to save.';return;}
   snapshot=null;
-  const row=await run(()=>client.rpc('owner_save_web_runtime_control_v2',{p_key:expected.key,p_enabled:desired,p_expected_updated_at:expected.revision,p_reason:why}),true);
+  const row=await run(()=>client.rpc('owner_save_web_runtime_control_v3',{p_key:expected.key,p_enabled:desired,p_expected_updated_at:expected.revision,p_reason:why}),true);
   if(!current()||row===undefined)return;
   if(!valid(row)||row.key!==expected.key||row.enabled!==desired||row.revision===expected.revision){status.textContent='Update response not verified. Reload before another change.';return;}
   status.textContent='Switch update verified. Reload before another change.';
