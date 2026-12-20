@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validatePracticeRows,practiceSaveArgs,practiceReceiptMatches} from '../owner-remaining-practice.mjs';
+import {readFileSync} from 'node:fs';
+const keys=['roulette','jackpot','sun_moon','tiger_pick','buffalo_charge','burst_crystal','draw_guess','snake_ladder','lion_tiger','royal_battle','domino','jackaroo','color_cards','marble_race','trick_cards'];
+const rows=keys.map(key=>({key,name:key,status:'coming',active:true,enabled:false,revision:0,wallet:false}));
+test('strict complete list and no wallet',()=>{assert.equal(validatePracticeRows(rows).length,15);assert.throws(()=>validatePracticeRows(rows.slice(1)));assert.throws(()=>validatePracticeRows([...rows.slice(1),rows[1]]));assert.throws(()=>validatePracticeRows([{...rows[0],wallet:true},...rows.slice(1)]));});
+test('revision, reason and receipt binding',()=>{const x=practiceSaveArgs(rows[0],true,'qualification passed');assert.deepEqual(x,{p_key:'roulette',p_enabled:true,p_revision:0,p_reason:'qualification passed'});assert.ok(practiceReceiptMatches({key:'roulette',enabled:true,revision:1,wallet:false},x));assert.ok(!practiceReceiptMatches({key:'roulette',enabled:true,revision:2,wallet:false},x));assert.throws(()=>practiceSaveArgs(rows[0],true,'x'));assert.throws(()=>practiceSaveArgs({...rows[0],key:'dice'},true,'approved'));assert.throws(()=>practiceSaveArgs(rows[0],false,'unchanged'));});
+test('existing panel entry and post-save readback',()=>{const s=readFileSync(new URL('../game-policy-controls.js',import.meta.url),'utf8');assert.match(s,/showRemainingPracticeControls/);const q=readFileSync(new URL('../owner-remaining-practice.mjs',import.meta.url),'utf8');assert.match(q,/owner_remaining_practice_save_v1/);assert.match(q,/owner_remaining_practice_load_v1/);assert.match(q,/setHeader\('Authorization'/);assert.match(q,/Outcome not verified/);});
