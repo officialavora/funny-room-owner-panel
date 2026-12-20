@@ -1,0 +1,40 @@
+name: Operational readiness contracts
+on:
+  push:
+    paths:
+      - app.js
+      - index.html
+      - panel-read.js
+      - operational-readiness.mjs
+      - backend-contracts.json
+      - backend/operational-readiness-*-dec20.sql
+      - tests/operational-readiness*
+      - tests/operational-readiness/**
+      - .github/workflows/operational-readiness-check.yml
+  pull_request:
+    paths:
+      - app.js
+      - index.html
+      - panel-read.js
+      - operational-readiness.mjs
+      - backend-contracts.json
+      - backend/operational-readiness-*-dec20.sql
+      - tests/operational-readiness*
+      - tests/operational-readiness/**
+      - .github/workflows/operational-readiness-check.yml
+permissions:
+  contents: read
+jobs:
+  operational-readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+      - run: npm ci --prefix tests/operational-readiness --ignore-scripts --no-audit --no-fund
+      - run: node --test tests/operational-readiness.test.mjs tests/operational-readiness.pg.test.mjs
+      - run: node --check app.js
+      - run: node --check panel-read.js
+      - run: node --check operational-readiness.mjs

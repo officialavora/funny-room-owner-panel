@@ -1,0 +1,8 @@
+{
+  "name": "funny-room-owner-operational-readiness-tests",
+  "private": true,
+  "dependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "jsdom": "26.1.0"
+  }
+}
