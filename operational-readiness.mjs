@@ -3,6 +3,12 @@ import {readPanelData} from './panel-read.js?v=20261220-readiness';
 const projects=Object.freeze({staging:'supaxsiylqysvzutwjrw',production:'zspcgyhchaqpiyujyxqp'});
 const keys=['shared_music','guest_mic','usd_instant_salary','usd_period_salary','usd_advance','usd_merchant_withdrawal','usd_company_withdrawal','usd_schedule'];
 const routes=new Set(['sharedMusic','salaryPolicy']);
+export function operationalControlRoute(row,environment){
+ if(!row?.installed)return row?.control??null;
+ if(['usd_advance','usd_merchant_withdrawal','usd_company_withdrawal'].includes(row.key))return 'usdFinance';
+ if(row.key==='guest_mic'&&String(environment).toLowerCase()==='staging')return 'voiceProviders';
+ return row.control;
+}
 export function validOperationalReadiness(value,{actor,environment}){
  return Boolean(value&&value.schema_version===1&&value.actor_id===actor&&value.environment===environment&&value.project_ref===projects[environment]&&value.runtime_certified===false&&Number.isFinite(Date.parse(value.checked_at))&&Array.isArray(value.checks)&&value.checks.length===keys.length&&new Set(value.checks.map(x=>x?.key)).size===keys.length&&value.checks.every(x=>x&&keys.includes(x.key)&&typeof x.title==='string'&&x.title.length<=100&&typeof x.installed==='boolean'&&(x.enabled===null||typeof x.enabled==='boolean')&&['not_applicable','admitted','held','missing'].includes(x.admission)&&typeof x.detail==='string'&&x.detail.length<=1000&&(x.control===null||routes.has(x.control))));
 }
@@ -26,7 +32,8 @@ export async function showOperationalReadiness({root,client,isCurrent,environmen
    if(!active()||!validOperationalReadiness(result,{actor,environment:lane}))throw Error('Readiness response unavailable');
    const table=E('table'),head=E('tr');for(const label of ['Feature','Server state','What remains / control'])head.append(E('th',label));table.append(head);
    for(const row of result.checks){const tr=E('tr'),detail=E('td',row.detail);tr.append(E('td',row.title),E('td',stateText(row)),detail);
-    if(row.control&&typeof navigate==='function'){const button=E('button','Open '+(row.control==='sharedMusic'?'shared music controls':'salary controls'));button.type='button';button.onclick=()=>{if(current())navigate(row.control);};detail.append(button);}
+    const route=operationalControlRoute(row,lane);
+    if(route&&typeof navigate==='function'){const names={sharedMusic:'shared music controls',salaryPolicy:'salary controls',usdFinance:'USD salary and Company controls',voiceProviders:'read-only Guest Mic readiness'};const button=E('button','Open '+names[route]);button.type='button';button.onclick=()=>{if(current())navigate(route);};detail.append(button);}
     table.append(tr);
    }
    body.replaceChildren(table);status.textContent='Checked '+result.checked_at+' · App/device acceptance remains unverified. No settings changed.';
@@ -35,3 +42,4 @@ export async function showOperationalReadiness({root,client,isCurrent,environmen
  }
  reload.onclick=load;await load();return {reload:load};
 }
+
