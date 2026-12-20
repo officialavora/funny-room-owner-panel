@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {socialPolicies,socialSaveArgs,socialReceipt} from '../owner-room-social.mjs';
+const row={key:'mic_number_pk',name:'Mic Number PK',status:'coming',active:true,enabled:false,configured:false,revision:0,duration:60,wallet:false};
+const other={...row,key:'vote_poll',name:'Room Vote'};
+test('exact verified two policy rows and wallet isolation',()=>{assert.equal(socialPolicies([row,other]).length,2);for(const rows of [[row],[row,row],[row,{...other,wallet:true}],[row,{...other,duration:301}],[row,{...other,enabled:true,configured:false}]])assert.throws(()=>socialPolicies(rows));});
+test('edit requires actual change, valid duration and clear audit reason',()=>{assert.deepEqual(socialSaveArgs(row,true,'90','test rollout'),{p_game:'mic_number_pk',p_enabled:true,p_duration:90,p_revision:0,p_reason:'test rollout'});for(const args of [[false,60,'test reason'],[true,301,'test reason'],[true,30,'x']])assert.throws(()=>socialSaveArgs(row,...args));});
+test('receipt checks exact saved settings and revision',()=>{const a=socialSaveArgs(row,true,90,'testing');assert.equal(socialReceipt({...row,configured:true,duration:90,revision:1},a),true);assert.equal(socialReceipt({...row,configured:true,duration:90,revision:0},a),false);});
+test('dialog entry and published cache names, history, actor and readback guard',()=>{const app=readFileSync('app.js','utf8'),index=readFileSync('index.html','utf8'),entry=readFileSync('game-policy-controls.js','utf8'),dialog=readFileSync('owner-room-social.mjs','utf8');assert.match(index,/20261221-gift-economy-room-social/);assert.match(app,/game-policy-controls.js\?v=20261221-room-social/);assert.match(entry,/showRoomSocialControls/);for(const x of ['owner_room_social_history_v1','owner_room_social_save_v1','owner_room_social_load_v1','onAuthStateChange','Outcome not verified','socialReceipt','isCurrent'])assert.ok(dialog.includes(x));});
