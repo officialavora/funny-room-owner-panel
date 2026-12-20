@@ -41,3 +41,17 @@ test('navigation while auth rechecks prevents late dispatch',async()=>{const h=a
 test('unsafe numeric revision rejects catalogue instead of rounding',async()=>{const h=await harness({rows:[{...row,revision:9007199254740992}]});assert.match(h.root.textContent,/Unsafe task revision/);assert(!h.root.querySelector('[data-task-edit]'));});
 test('large exact revision remains a string through state edit',async()=>{const h=await harness({rows:[{...row,revision:'9007199254740993'}]});await h.click('[data-task-edit]');h.fill('reason','Exact source revision');await h.click('[data-state=paused]');assert.equal(h.calls.find(x=>x.name==='owner_task_save_v1').args.p_revision,'9007199254740993');});
 test('server title/evidence markup is escaped',async()=>{const h=await harness({rows:[{...row,title:'<img src=x onerror=alert(1)>'}]});assert.equal(h.root.querySelectorAll('img').length,0);assert.match(h.root.textContent,/<img src=x/);});
+
+const cashback={enabled:true,percent:10,minimum:1000000,revision:'2026-12-20T00:00:00.123456+00:00',minimum_allowed:1000000,maximum_percent:20,currency:'coins',minimum_hold_reason:'Lower minimum awaits reversal proof.'};
+for(const origin of ['https://supaxsiylqysvzutwjrw.supabase.co','https://zspcgyhchaqpiyujyxqp.supabase.co'])test('cashback actual panel read/save on '+origin,async()=>{
+ let current={...cashback};
+ const h=await harness({origin,custom:(name,args)=>{
+ if(name==='owner_sending_cashback_policy_v1')return {data:{actor_id:actor,policy:current}};
+ if(name==='owner_save_sending_cashback_policy_v1'){assert.equal(args.p_expected_updated_at,current.revision);current={...current,enabled:args.p_enabled,percent:args.p_percent,minimum:args.p_minimum,revision:'2026-12-21T00:00:00.123456+00:00'};return {data:{actor_id:actor,policy:current}};}
+ }});
+ await h.click('#cashbackTab');assert.match(h.root.textContent,/Sending cashback/);
+ h.fill('enabled','false');h.fill('percent','7.25');h.fill('minimum','1000000');h.fill('reason','Synthetic test only');await h.submit('#cashbackForm');
+ assert.equal(current.enabled,false);assert.equal(current.percent,7.25);assert.equal(h.calls.filter(x=>x.name==='owner_save_sending_cashback_policy_v1').length,1);
+ h.fill('minimum','0');h.fill('reason','Invalid minimum');await h.submit('#cashbackForm');assert.equal(h.calls.filter(x=>x.name==='owner_save_sending_cashback_policy_v1').length,1);
+});
+test('cashback response mismatched account blocks panel',async()=>{const h=await harness({custom:(name)=>name==='owner_sending_cashback_policy_v1'?{data:{actor_id:id,policy:cashback}}:undefined});await h.click('#cashbackTab');assert.match(h.root.textContent,/Task response mismatch/);assert.equal(h.root.querySelector('#cashbackForm'),null);});
