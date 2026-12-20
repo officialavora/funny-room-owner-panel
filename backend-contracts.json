@@ -1,7 +1,7 @@
 {
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
   "panel_base": "508f29449e44570b3c4ea1adb54088573afd95fc",
-  "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review. Supplemental four combined screenshot contracts verified against app source 99a2f5da45972a6cef6db889fb61b670f6dfe320 on 2026-12-19; original inventory base remains unchanged. Staff exact-permission creation and server-bound reward/vanity controls added on 2026-12-19; other-worker four screenshot contracts preserved.",
+  "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review. Supplemental four combined screenshot contracts verified against app source 99a2f5da45972a6cef6db889fb61b670f6dfe320 on 2026-12-19; original inventory base remains unchanged. Staff exact-permission creation and server-bound reward/vanity controls added on 2026-12-19; other-worker four screenshot contracts preserved. Supplemental 12 operational-readiness, independent Shared MP3 and published event contracts audited against app747254771a213f35d476024d787fa5a78fa35de3 and panel75d22a483b1dbe2c9f63b419dd9acc2cc5c18efd on2026-12-20. This does not replace the old AST base or resolve137 dynamic call sites.",
   "parsed_files": 920,
   "calls": [
     {
@@ -50,6 +50,12 @@
       "name": "audio_capture_override_for_me",
       "files": [
         "app/src/SecureScreen.js"
+      ]
+    },
+    {
+      "name": "authorize_room_shared_music_upload_v1",
+      "files": [
+        "app/supabase/functions/room-shared-mp3-upload/index.ts"
       ]
     },
     {
@@ -220,9 +226,23 @@
       ]
     },
     {
+      "name": "close_room_shared_music_v1",
+      "files": [
+        "app/src/useSharedRoomMusic.js",
+        "app/production-combined/src/useSharedRoomMusic.js"
+      ]
+    },
+    {
       "name": "complete_onboarding",
       "files": [
         "app/src/AuthFlow.js"
+      ]
+    },
+    {
+      "name": "control_room_shared_music_v1",
+      "files": [
+        "app/src/useSharedRoomMusic.js",
+        "app/production-combined/src/useSharedRoomMusic.js"
       ]
     },
     {
@@ -342,6 +362,12 @@
       "files": [
         "app/src/RoomWalletQuickSheet.js",
         "app/src/personalExchangeRequest.js"
+      ]
+    },
+    {
+      "name": "finalize_room_shared_music_v1",
+      "files": [
+        "app/supabase/functions/room-shared-mp3-upload/index.ts"
       ]
     },
     {
@@ -1249,6 +1275,13 @@
       ]
     },
     {
+      "name": "load_published_gift_rank_events_v1",
+      "files": [
+        "app/src/PublishedGiftRankEvents.js",
+        "app/production-combined/src/PublishedGiftRankEvents.js"
+      ]
+    },
+    {
       "name": "load_rank_category",
       "files": [
         "app/src/HomeRankCarousel.js",
@@ -1613,6 +1646,13 @@
       ]
     },
     {
+      "name": "open_room_shared_music_v1",
+      "files": [
+        "app/src/useSharedRoomMusic.js",
+        "app/production-combined/src/useSharedRoomMusic.js"
+      ]
+    },
+    {
       "name": "original_board_stake_v1",
       "files": [
         "app/src/useOriginalBoardStake.js"
@@ -1696,6 +1736,12 @@
       "name": "owner_approve_first_recharge_history_v2",
       "files": [
         "panel/first-recharge-controls.js"
+      ]
+    },
+    {
+      "name": "owner_archive_room_shared_music_v1",
+      "files": [
+        "panel/shared-room-music.mjs"
       ]
     },
     {
@@ -2420,6 +2466,12 @@
       ]
     },
     {
+      "name": "owner_read_operational_readiness_v1",
+      "files": [
+        "panel/operational-readiness.mjs"
+      ]
+    },
+    {
       "name": "owner_read_signup_room_suggestion_v1",
       "files": [
         "app/src/OwnerSignupRoomSuggestion.js",
@@ -2567,6 +2619,18 @@
         "panel/app.js",
         "panel/preview-app.js",
         "panel/preview-full-controls.js"
+      ]
+    },
+    {
+      "name": "owner_room_shared_music_assets_v1",
+      "files": [
+        "panel/shared-room-music.mjs"
+      ]
+    },
+    {
+      "name": "owner_room_shared_music_v1",
+      "files": [
+        "panel/shared-room-music.mjs"
       ]
     },
     {
@@ -3418,6 +3482,13 @@
       ]
     },
     {
+      "name": "read_room_shared_music_v1",
+      "files": [
+        "app/src/useSharedRoomMusic.js",
+        "app/production-combined/src/useSharedRoomMusic.js"
+      ]
+    },
+    {
       "name": "record_moment_share_v1",
       "files": [
         "app/src/ShareInviteSheet.js"
@@ -3541,6 +3612,13 @@
       "name": "request_salary_advance_v2",
       "files": [
         "app/src/SalaryAdvanceClaimPanel.js"
+      ]
+    },
+    {
+      "name": "reserve_room_shared_music_v1",
+      "files": [
+        "app/src/useSharedRoomMusic.js",
+        "app/production-combined/src/useSharedRoomMusic.js"
       ]
     },
     {
@@ -4274,6 +4352,13 @@
       "files": [
         "app/src/useOriginalRoomGames.js"
       ]
+    },
+    {
+      "name": "room-shared-mp3-upload",
+      "files": [
+        "app/src/useSharedRoomMusic.js",
+        "app/production-combined/src/useSharedRoomMusic.js"
+      ]
     }
   ],
   "dynamic_calls": [
@@ -4970,5 +5055,11 @@
       "line": 33,
       "expression": "Identifier"
     }
-  ]
+  ],
+  "supplemental_sources": {
+    "app": "747254771a213f35d476024d787fa5a78fa35de3",
+    "panel_base": "75d22a483b1dbe2c9f63b419dd9acc2cc5c18efd",
+    "added_contracts": 12,
+    "full_ast_rescan": false
+  }
 }
