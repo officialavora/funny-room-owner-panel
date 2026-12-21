@@ -1,11 +1,7 @@
 import {inviteFromQuery} from './invite/invite.mjs';
+import {mountPolicyDocumentChooser} from './policy-document-locales.mjs';
+export {policyDocumentHref} from './policy-document-locales.mjs';
 const legacyDirectoryHash='#policy-cd'; // Previously shared bookmark, no public role.
-const languages=new Set(['en','hi','ar']);
-const documents=new Set(['privacy','terms','community','child-safety','delete-account','complaints']);
-export function policyDocumentHref(language,slug){
- if(!languages.has(language)||!documents.has(slug))return null;
- return './policies/'+(language==='en'?'':language+'/')+slug+'/';
-}
 export function inviteRouteVisible(url){
  return url.hash==='#invite'||(!url.hash&&Boolean(inviteFromQuery(url.search)));
 }
@@ -69,16 +65,7 @@ export function mountPolicyHub(doc,win){
  if(!nav||!picker)return;
  const links=[...nav.querySelectorAll('a[href^="#policy-"]')];
  const entries=links.map(a=>[a.getAttribute('href'),doc.getElementById(a.hash.slice(1))]).filter(([,s])=>s);
- const syncLanguage=()=>{
-  for(const anchor of doc.querySelectorAll('a[data-policy-slug]')){
-   const next=policyDocumentHref(picker.value,anchor.dataset.policySlug);
-   if(next)anchor.setAttribute('href',next);
-  }
- };
- syncLanguage();
- picker.addEventListener('change',syncLanguage);
- const label=doc.getElementById('policy-language-control');
- if(label)label.hidden=false;
+ mountPolicyDocumentChooser({doc,win,picker,label:doc.getElementById('policy-language-control')});
  const setCurrent=hash=>{
   const selected=selectedPolicySection(hash,entries.map(([x])=>x));
   for(const a of links){

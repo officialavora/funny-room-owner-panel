@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { certifiedPolicyLocales, POLICY_DOCUMENTS } from './policy-document-locales.mjs';
 import { inviteFromQuery, legacyInviteDestination, mountInvite } from './invite/invite.mjs';
 
 import { enhancePolicyToggle, inviteRouteVisible, policyCloseDestination, policyDocumentHref, policyRouteVisible, selectedPolicySection } from './policy-hub.mjs';
@@ -37,11 +38,13 @@ test('same-page destinations resolve without changing the query or breaking dire
   assert.match(html, /<a id="open-app" hidden>/);
 });
 test('six documents remain reachable in all three published languages and role status is informational', () => {
-  for (const slug of ['privacy','terms','community','child-safety','delete-account','complaints']) {
+  for (const slug of POLICY_DOCUMENTS) {
     assert.ok(html.includes('href="./policies/' + slug + '/"'));
     const doc = read('./policies/' + slug + '/index.html');
-    for (const [lang,part] of [['en',''],['hi','hi/'],['ar','ar/']]) {
-      assert.ok(doc.includes('lang="'+lang+'" href="'+canonical+'policies/'+part+slug+'/"'));
+    for (const {language,folder,direction} of certifiedPolicyLocales()) {
+      const path = './policies/' + (folder ? folder + '/' : '') + slug + '/';
+      assert.ok(doc.includes('lang="'+language+'" href="'+canonical+path.slice(2)+'"'));
+      assert.match(read(path+'index.html'),new RegExp('<html lang="'+language+'" dir="'+direction+'">'));
     }
   }
   assert.equal((html.match(/No separate role guidance is published in this directory/g)||[]).length, 3);
