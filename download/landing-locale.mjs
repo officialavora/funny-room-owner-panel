@@ -638,7 +638,10 @@ const definitions = [
   ["rewards.bdCopy","BD Rewards are separate from regular BD commission. A BD reward is available only when its own rules are published.","BD रिवॉर्ड नियमित BD कमीशन से अलग हैं। BD का इनाम तभी उपलब्ध होता है जब उसके अलग नियम प्रकाशित हों।","مكافآت BD منفصلة عن عمولة BD العادية. لا تتوفر مكافأة BD إلا عند نشر قواعدها الخاصة."],
   ["rewards.bdLink","See BD commission policy","BD कमीशन पॉलिसी देखें","عرض سياسة عمولة BD"],
   ["rewards.pk","PK Rewards","PK रिवॉर्ड","مكافآت PK"],
-  ["rewards.pkCopy","No separate PK reward is currently listed. Taking part in a Room PK challenge does not automatically earn a reward.","फ़िलहाल अलग PK रिवॉर्ड सूची में नहीं है। रूम PK चैलेंज में भाग लेने से अपने-आप इनाम नहीं मिलता।","لا تُعرض حاليًا مكافأة مستقلة لتحديات PK. المشاركة في تحدي PK داخل الغرفة لا تمنح مكافأة تلقائيًا."]
+  ["rewards.pkCopy","No separate PK reward is currently listed. Taking part in a Room PK challenge does not automatically earn a reward.","फ़िलहाल अलग PK रिवॉर्ड सूची में नहीं है। रूम PK चैलेंज में भाग लेने से अपने-आप इनाम नहीं मिलता।","لا تُعرض حاليًا مكافأة مستقلة لتحديات PK. المشاركة في تحدي PK داخل الغرفة لا تمنح مكافأة تلقائيًا."],
+  ["rewards.agencyWeeklyRules","The published weekly Agency ranking requires at least 250,000,000 qualifying score. The listed rank rewards are not automatic payments.","प्रकाशित साप्ताहिक एजेंसी रैंकिंग के लिए कम से कम 25 करोड़ पात्र स्कोर चाहिए। नीचे दिए रैंक इनाम अपने-आप भुगतान नहीं हैं।","يتطلّب ترتيب الوكالات الأسبوعي المنشور 250,000,000 نقطة مؤهلة على الأقل. المكافآت المدرجة حسب الترتيب ليست مدفوعات تلقائية."],
+  ["rewards.agencyWeeklyCaption","Weekly Agency ranking rewards","साप्ताहिक एजेंसी रैंकिंग इनाम","مكافآت ترتيب الوكالات الأسبوعي"],
+  ["rewards.agencyWeeklyRank","Rank","रैंक","الترتيب"]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));
