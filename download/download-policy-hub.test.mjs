@@ -40,7 +40,7 @@ test('six documents remain reachable in all three published languages and role s
   for (const slug of ['privacy','terms','community','child-safety','delete-account','complaints']) {
     assert.ok(html.includes('href="./policies/' + slug + '/"'));
     const doc = read('./policies/' + slug + '/index.html');
-    for (const {language,folder,direction} of [{language:'en',folder:'',direction:'ltr'},{language:'hi',folder:'hi/',direction:'ltr'},{language:'ar',folder:'ar/',direction:'rtl'}]) {
+    for (const {language,folder,direction} of [{language:'en',folder:'',direction:'ltr'},{language:'hi',folder:'hi',direction:'ltr'},{language:'ar',folder:'ar',direction:'rtl'}]) {
       const path = './policies/' + (folder ? folder + '/' : '') + slug + '/';
       assert.ok(doc.includes('lang="'+language+'" href="'+canonical+path.slice(2)+'"'));
       assert.match(read(path+'index.html'),new RegExp('<html lang="'+language+'" dir="'+direction+'">'));
