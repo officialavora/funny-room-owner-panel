@@ -37,8 +37,14 @@ test('theme deltas change painted surfaces only, preserving banner, 320/390 layo
  assert.match(base,/@media\(max-width:360px\)\{\.page-shell\{padding:0 18px\}/);
  assert.match(base,/@media\(max-width:720px\)\{\.page-shell\{padding:0 24px\}/);
  for(const [viewport,pad,width] of [[320,18,284],[390,24,342]])assert.equal(viewport-2*pad,width);
- assert.match(theme,/\.policy-reward-types a\{color:var\(--policy-navy\);background-color:var\(--policy-white\);border-color:var\(--policy-control-border\)\}/);
- assert.match(theme,/\.policy-reward-types a:is\(:hover,\[aria-current="location"\]\)\{color:var\(--policy-navy\);background-color:var\(--policy-navy-wash\)\}/);
+ const normal=theme.match(/\.policy-reward-types a\{color:(#[0-9a-f]{6});background-color:(#[0-9a-f]{6});border-color:(#[0-9a-f]{6})\}/);
+ const selected=theme.match(/\.policy-reward-types a:is\(:hover,\[aria-current="location"\]\)\{color:(#[0-9a-f]{6});background-color:(#[0-9a-f]{6});border-color:(#[0-9a-f]{6})\}/);
+ for(const colors of [normal,selected]){
+  assert.ok(colors);
+  assert.ok(ratio(colors[1],colors[2])>=10);
+  assert.ok(ratio(colors[3],colors[2])>=3);
+ }
+ assert.match(base,/\.policy-reward-types\{display:flex;gap:6px;overflow-x:auto/);
  assert.match(html,/class="download-heading-caption"/);
  assert.match(html,/href="https:\/\/t\.me\/NRI9400" aria-label="Support on Telegram"/);
  assert.match(html,/<footer>[\s\S]*?href="mailto:officialavora7@gmail\.com"[^>]*>officialavora7@gmail\.com <span aria-hidden="true">↗<\/span>/);
