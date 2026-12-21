@@ -175,3 +175,108 @@ main:has(#invite:target) #invite-details{display:block}
 .download-heading .download-title{font-size:clamp(20px,5.5vw,28px)}
 .download-heading-meta{justify-self:end;min-width:0;text-align:right}
 .download-heading-caption{margin:0;font-size:clamp(13px,3.6vw,17px);line-height:1.2;color:var(--text)}
+
+/* Whole download landing only. Legal-document pages keep the existing theme. */
+body.download-landing{
+  color-scheme:light;
+  --bg:#f8f6f2;
+  --text:#20242a;
+  --muted:#4b535e;
+  --gold:#805b16;
+  --line:#d4dce5;
+  --ink:#20242a;
+  --landing-paper:#ffffff;
+  --landing-warm:#f5efe5;
+  --landing-tint:#edf2f7;
+  --landing-navy:#16385c;
+  --landing-navy-hover:#244b73;
+  --landing-control:#737d89;
+  --landing-available:#365642;
+  --landing-available-bg:#e4e9dc;
+  background-image:none;
+}
+body.download-landing .policy-banner{
+  background:var(--landing-warm);
+  color:var(--text);
+  border-color:var(--line);
+}
+body.download-landing .main-policy-banner strong,
+body.download-landing .android-icon{color:var(--landing-navy)}
+body.download-landing .main-policy-banner .policy-banner-subtitle{color:var(--muted)}
+body.download-landing .policy-banner-subtitle>span{color:var(--gold)}
+body.download-landing .main-policy-banner:hover{border-color:var(--landing-control)}
+body.download-landing :is(.android-card,.ios-card,.action-card,.invite-section){
+  background:var(--landing-paper);
+  color:var(--text);
+  border-color:var(--line);
+}
+body.download-landing :is(.platform-identity p,.platform-footnote,.ios-notice p){color:var(--muted)}
+body.download-landing .available{color:var(--landing-available);background:var(--landing-available-bg)}
+body.download-landing .unavailable{
+  color:var(--muted);
+  background:var(--landing-tint);
+  border-color:var(--line);
+}
+body.download-landing .ios-notice{background:var(--landing-tint);border-color:var(--line)}
+body.download-landing[data-platform="ios"] :is(.ios-card,.ios-notice){border-color:var(--gold)}
+body.download-landing .download-button{
+  color:var(--landing-paper);
+  background:var(--landing-navy);
+  border-color:var(--landing-navy);
+}
+body.download-landing .download-button:hover{
+  background:var(--landing-navy-hover);
+  border-color:var(--landing-navy-hover);
+  box-shadow:none;
+}
+body.download-landing :is(.download-button.action-button,.invite-section .policy-links a,.share-download,.invite-section .policy-close){
+  color:var(--landing-navy);
+  background:var(--landing-paper);
+  border-color:var(--landing-control);
+}
+body.download-landing :is(.download-button.action-button,.invite-section .policy-links a,.share-download,.invite-section .policy-close):hover{
+  color:var(--landing-navy);
+  background:var(--landing-tint);
+  border-color:var(--landing-control);
+}
+body.download-landing .invite-code-row code{color:var(--landing-navy)}
+body.download-landing :is(a,button,select,code):focus-visible{
+  outline:2px solid var(--landing-navy);
+  outline-offset:3px;
+}
+body.download-landing #policies{
+  color-scheme:light;
+  --policy-paper:#faf9f6;
+  --policy-ink:#20242a;
+  --policy-secondary:#4b535e;
+  --policy-rule:#dce1e7;
+  --policy-control-border:#737d89;
+  --policy-navy:#16385c;
+  --policy-navy-wash:#e6eff8;
+  color:var(--policy-ink);
+  background:var(--policy-paper);
+  border-color:var(--policy-rule);
+}
+body.download-landing #policies :is(.policy-wordmark,.policy-copy,.policy-language-control){color:var(--policy-secondary)}
+body.download-landing #policies :is(.policy-directory-title,.policy-group-title,.policy-role-nav a){color:var(--policy-ink)}
+body.download-landing #policies :is(.policy-language-control select,.policy-close,.policy-links a){
+  color:var(--policy-ink);
+  background:var(--landing-paper);
+  border-color:var(--policy-control-border);
+}
+body.download-landing #policies :is(.policy-copy a,.policy-links a){color:var(--policy-navy);text-decoration:underline}
+body.download-landing #policies .policy-close:hover{background:var(--landing-tint)}
+body.download-landing #policies .policy-role-nav{
+  border-color:var(--policy-rule);
+  background:var(--policy-paper);
+  scrollbar-color:var(--policy-control-border) var(--policy-paper);
+}
+body.download-landing #policies .policy-topic{border-color:var(--policy-rule)}
+body.download-landing #policies :is(.policy-role-nav a:hover,.policy-role-nav a[aria-current="location"],.policy-links a:hover,.policy-links [aria-current="page"]){
+  color:var(--policy-navy);
+  background:var(--policy-navy-wash);
+}
+body.download-landing #policies :is(a,button,select,.policy-topic):focus-visible{
+  outline:2px solid var(--policy-navy);
+  outline-offset:2px;
+}
