@@ -647,7 +647,12 @@ const definitions = [
   ["rewards.followLink","See the followers task","फ़ॉलोअर वाला टास्क देखें","عرض مهمة المتابعين"],
   ["rewards.game","Game Rewards","गेम रिवॉर्ड","مكافآت الألعاب"],
   ["rewards.gameCopy","Practice modes do not award wallet prizes. Any separately offered game reward follows the rules shown in Funny Room.","प्रैक्टिस मोड में वॉलेट का इनाम नहीं मिलता। गेम का कोई अलग इनाम उपलब्ध हो तो उस पर Funny Room में दिखाए गए नियम लागू होते हैं।","لا تمنح أوضاع التدريب جوائز للمحفظة. تخضع أي مكافأة لعبة تُقدَّم بشكل منفصل للقواعد المعروضة في Funny Room."],
-  ["rewards.senderRewardLabel","Sender Reward","सेंडर रिवॉर्ड","مكافأة المرسل"]
+  ["role.hostCounting0","Host Salary: what counts","होस्ट सैलरी: क्या गिना जाता है","أجر المضيف: ما الذي يُحتسب"],
+  ["role.hostCounting1","Eligible Normal Gifts: 100% of the Coin value counts.","पात्र सामान्य गिफ्ट: कॉइन मूल्य का 100% गिना जाता है।","الهدايا العادية المؤهلة: تُحتسب 100% من قيمة العملات."],
+  ["role.hostCounting2","Lucky Gifts: 10% of the original Coin value counts, not winnings.","लकी गिफ्ट: मूल कॉइन मूल्य का 10% गिना जाता है, जीत की रकम नहीं।","هدايا الحظ: تُحتسب 10% من قيمة العملات الأصلية، وليس من الأرباح."],
+  ["role.hostCounting3","Diamond-to-Coin Exchange: 10% counts toward Host Salary.","डायमंड से कॉइन एक्सचेंज: 10% होस्ट सैलरी में गिना जाता है।","تحويل الألماس إلى عملات: تُحتسب 10% ضمن أجر المضيف."],
+  ["role.hostCounting4","Sender Reward is separate from Host earnings: send eligible Normal Gifts and get 10% back in Coins.","सेंडर रिवॉर्ड होस्ट की कमाई से अलग है: पात्र सामान्य गिफ्ट भेजने पर 10% कॉइन वापस मिलते हैं।","مكافأة المرسل منفصلة عن أرباح المضيف: أرسل هدايا عادية مؤهلة واسترد 10% على شكل عملات."],
+  ["role.hostCounting5","See Cashback eligibility and exclusions","कैशबैक की पात्रता और अपवाद देखें","اطّلع على شروط أهلية الاسترداد واستثناءاته"]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));
