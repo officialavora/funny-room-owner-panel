@@ -91,8 +91,9 @@ export function mountPolicyHub(doc,win){
  const label=doc.getElementById('policy-language-control');
  if(label)label.hidden=false;
  const setCurrent=hash=>{
-  const selected=selectedPolicySection(hash,entries.map(([x])=>x));
+  const selected=navigationHash(hash);
   for(const a of links){
+   a.setAttribute('aria-expanded',String(a.hash===selected));
    if(a.hash!==selected){a.removeAttribute('aria-current');continue;}
    if(a.getAttribute('aria-current')==='location')continue;
    a.setAttribute('aria-current','location');
@@ -100,7 +101,20 @@ export function mountPolicyHub(doc,win){
    if(b.left<n.left||b.right>n.right)nav.scrollLeft+=b.left-n.left-8;
   }
  };
- for(const a of links)a.addEventListener('click',()=>setCurrent(a.hash));
+ for(const a of links){
+  a.setAttribute('role','button');
+  a.addEventListener('click',event=>{
+   if(event.defaultPrevented||event.button>0||event.metaKey||event.altKey||event.ctrlKey||event.shiftKey)return;
+   if(navigationHash(win.location.hash)!==a.hash)return;
+   event.preventDefault();
+   win.location.hash='#policies';
+  });
+  a.addEventListener('keydown',event=>{
+   if(event.key!==' '||event.repeat||event.defaultPrevented)return;
+   event.preventDefault();
+   a.click();
+  });
+ }
  const directory=doc.getElementById('policies');
  const inviteDetails=doc.getElementById('invite-details');
  const destinations=entries.map(([hash])=>hash);
@@ -114,6 +128,8 @@ export function mountPolicyHub(doc,win){
   const wasRewardsVisible=rewardsDirectory?.classList?.contains('is-rewards-route');
   rewardsDirectory?.classList?.toggle('is-rewards-route',rewardsVisible);
   directory?.classList?.toggle('is-policy-route',visible);
+  for(const [destination,panel] of entries)panel.classList.toggle('is-selected-policy',destination===navigationHash(hash));
+  directory?.classList?.toggle('has-selected-policy',destinations.includes(navigationHash(hash)));
   inviteDetails?.classList?.toggle('is-invite-route',inviteRouteVisible(win.location));
   setCurrent(hash);
   for(const link of rewardLinks){
@@ -125,19 +141,6 @@ export function mountPolicyHub(doc,win){
   }
  };
  enhancePolicyToggle({doc,win,sections:destinations,onRoute:syncHash});
- let scheduled=false;
- win.addEventListener('scroll',()=>{
-  if(scheduled)return;
-  scheduled=true;
-  win.requestAnimationFrame(()=>{
-   scheduled=false;
-   const hash=win.location.hash;
-   if(!policyRouteVisible(hash,destinations)||!directory?.getClientRects().length)return;
-   const offset=nav.offsetHeight+18;
-   const active=visiblePolicyScrollSection(entries,offset,hash);
-   if(active)setCurrent(active);
-   else if(nav.getBoundingClientRect().top>0)setCurrent('#policy-app-rules');
-  });
- },{passive:true});
+
 }
 if(typeof document!=='undefined')mountPolicyHub(document,window);

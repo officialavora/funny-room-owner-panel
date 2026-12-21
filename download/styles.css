@@ -266,6 +266,13 @@ main:has(#invite:target) #invite-details{display:block}
 #policies .policy-reward-types a{display:inline-flex;flex:none;align-items:center;min-height:44px;border:1px solid var(--policy-rule,var(--line));border-radius:8px;padding:4px 9px;white-space:nowrap;text-decoration:none;font-size:13px}
 #policies .policy-reward-types a[aria-current="location"]{font-weight:700;text-decoration:underline}
 
+#policies > .policy-topic,#policies > .policy-role-disclaimer{display:none}
+#policies > .policy-topic:target,#policies > .policy-topic.is-selected-policy{display:block}
+#policies > .policy-reward-directory:has(.reward-room-entry:target){display:block}
+#policies:has(> .policy-topic.is-selected-policy) > .policy-role-disclaimer{display:block}
+#policies .policy-app-rules-content .policy-language-control{margin-block:12px 4px}
+#policies .policy-app-rules-content .policy-support-last{margin-inline-start:auto}
+
 /* Whole download landing only. Legal-document pages keep the existing theme. */
 body.download-landing{
   color-scheme:light;

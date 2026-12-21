@@ -22,10 +22,10 @@
   <meta name="twitter:image:alt" content="Funny Room app logo">
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./styles.css?v=20261221-white-blue-rewards">
+  <link rel="stylesheet" href="./styles.css?v=20261221-app-rules-disclosure">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261221-policy-visible-scrollspy"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261221-app-rules-disclosure"></script>
 </head>
 <body class="download-landing">
   <a class="skip-link" href="#download">Skip to downloads</a>
@@ -123,41 +123,43 @@
       <section class="policy-section" id="policies" aria-labelledby="policy-title" tabindex="-1">
         <div class="policy-masthead">
           <button class="policy-close" id="policy-close" type="button" hidden>Close policies</button>
-          <label id="policy-language-control" class="policy-language-control" hidden>Document language
-            <select id="policy-language" aria-label="Document language">
-              <option value="en" lang="en">English</option>
-              <option value="hi" lang="hi">हिन्दी</option>
-              <option value="ar" lang="ar">العربية</option>
-            </select>
-          </label>
         </div>
         <h2 class="policy-directory-title" id="policy-title">Policy directory</h2>
         <nav class="policy-role-nav" aria-label="Policy sections" id="policy-section-nav">
-          <a href="#policy-app-rules" aria-current="location">App rules</a>
-          <a href="#policy-host">Host</a>
-          <a href="#policy-agency">Agency Policy</a>
-          <a href="#policy-bd">BD</a>
-          <a href="#policy-bdm">BDM</a>
-          <a href="#policy-admin">Admin</a>
-          <a href="#policy-super-admin">Super Admin</a>
-          <a href="#policy-coin-seller">Coin Seller / Merchant</a>
-          <a href="#policy-tips">Tips</a>
-          <a href="#policy-rewards" class="policy-category-link" data-policy-kind="rewards">Rewards</a>
+          <a href="#policy-app-rules" aria-controls="policy-app-rules" aria-expanded="false">App rules</a>
+          <a href="#policy-host" aria-controls="policy-host" aria-expanded="false">Host</a>
+          <a href="#policy-agency" aria-controls="policy-agency" aria-expanded="false">Agency Policy</a>
+          <a href="#policy-bd" aria-controls="policy-bd" aria-expanded="false">BD</a>
+          <a href="#policy-bdm" aria-controls="policy-bdm" aria-expanded="false">BDM</a>
+          <a href="#policy-admin" aria-controls="policy-admin" aria-expanded="false">Admin</a>
+          <a href="#policy-super-admin" aria-controls="policy-super-admin" aria-expanded="false">Super Admin</a>
+          <a href="#policy-coin-seller" aria-controls="policy-coin-seller" aria-expanded="false">Coin Seller / Merchant</a>
+          <a href="#policy-tips" aria-controls="policy-tips" aria-expanded="false">Tips</a>
+          <a href="#policy-rewards" aria-controls="policy-rewards" aria-expanded="false" class="policy-category-link" data-policy-kind="rewards">Rewards</a>
         </nav>
         <section class="policy-topic" id="policy-app-rules" aria-labelledby="policy-app-rules-title" tabindex="-1">
-        <h3 class="policy-group-title" id="policy-app-rules-title">App policies &amp; rules</h3>
-        <p class="policy-copy">Treat people with respect. Abuse, hate, threats, scams, impersonation, unauthorized sharing of personal data, and child sexual abuse or exploitation are prohibited. Use Report if you see harmful conduct. Do not download, forward, or attach suspected abuse material.</p>
-        <p class="policy-language-note">The selector changes the linked documents only. Directory summaries are in English.</p>
-        <nav class="policy-links" aria-label="App policies and support">
-          <a data-policy-slug="privacy" href="./policies/privacy/">Privacy Policy</a>
-          <a data-policy-slug="terms" href="./policies/terms/">Terms &amp; Conditions</a>
-          <a data-policy-slug="community" href="./policies/community/">Community Rules</a>
-          <a data-policy-slug="child-safety" href="./policies/child-safety/">Child Safety</a>
-          <a data-policy-slug="delete-account" href="./policies/delete-account/">Account &amp; Data Deletion</a>
-          <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>
-        </nav>
+          <h3 class="policy-group-title" id="policy-app-rules-title">App Rules</h3>
+            <div class="policy-app-rules-content">
+              <p class="policy-copy">Treat people with respect. Abuse, hate, threats, scams, impersonation, unauthorized sharing of personal data, and child sexual abuse or exploitation are prohibited. Use Report if you see harmful conduct. Do not download, forward, or attach suspected abuse material.</p>
+                <label id="policy-language-control" class="policy-language-control" hidden>Document language
+                  <select id="policy-language" aria-label="Document language">
+                    <option value="en" lang="en">English</option>
+                    <option value="hi" lang="hi">हिन्दी</option>
+                    <option value="ar" lang="ar">العربية</option>
+                  </select>
+                </label>
+              <p class="policy-language-note">The selector changes the linked documents only. Directory summaries are in English.</p>
+              <nav class="policy-links" aria-label="App policies and support">
+                <a data-policy-slug="privacy" href="./policies/privacy/">Privacy Policy</a>
+                <a data-policy-slug="terms" href="./policies/terms/">Terms &amp; Conditions</a>
+                <a data-policy-slug="community" href="./policies/community/">Community Rules</a>
+                <a data-policy-slug="child-safety" href="./policies/child-safety/">Child Safety</a>
+                <a data-policy-slug="delete-account" href="./policies/delete-account/">Account &amp; Data Deletion</a>
+                <a class="policy-support-last" data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>
+              </nav>
+            </div>
         </section>
-        <p class="policy-language-note">Role summaries do not grant access, eligibility, or payment.</p>
+        <p class="policy-language-note policy-role-disclaimer">Role summaries do not grant access, eligibility, or payment.</p>
         <section class="policy-topic" id="policy-host" aria-labelledby="policy-host-title" tabindex="-1">
           <h3 class="policy-group-title" id="policy-host-title">Host</h3>
           <p class="policy-copy">Hosts welcome members and help keep live rooms respectful. A host assignment is separate from room ownership and does not guarantee payment.</p>
