@@ -18,6 +18,7 @@
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs"></script>
   <script type="module" src="./policy-hub.mjs"></script>
+  <script type="module" src="./policy-revisions.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#download">Skip to downloads</a>
@@ -170,6 +171,10 @@
           <a data-policy-slug="delete-account" href="./policies/delete-account/">Account &amp; Data Deletion</a>
           <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>
         </nav>
+        </section>
+        <section id="published-policy-revisions" class="policy-topic" aria-labelledby="published-policy-title" hidden>
+          <h3 id="published-policy-title" class="policy-group-title">Published policy updates</h3>
+          <div id="published-policy-list" aria-live="polite"></div>
         </section>
         <p class="policy-copy">Separate public documents are not published here for the roles and programs below. These entries do not establish eligibility, permissions or payment terms.</p>
         <section class="policy-topic" id="policy-host" aria-labelledby="policy-host-title" tabindex="-1">
