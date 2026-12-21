@@ -1,4 +1,5 @@
 import {inviteFromQuery} from './invite/invite.mjs';
+const legacyDirectoryHash='#policy-cd'; // Previously shared bookmark, no public role.
 const languages=new Set(['en','hi','ar']);
 const documents=new Set(['privacy','terms','community','child-safety','delete-account','complaints']);
 export function policyDocumentHref(language,slug){
@@ -9,7 +10,7 @@ export function inviteRouteVisible(url){
  return url.hash==='#invite'||(!url.hash&&Boolean(inviteFromQuery(url.search)));
 }
 export function policyRouteVisible(hash,sections){
- return hash==='#policies'||sections.includes(hash);
+ return hash==='#policies'||hash===legacyDirectoryHash||sections.includes(hash);
 }
 export function selectedPolicySection(hash,sections){
  return sections.includes(hash)?hash:'#policy-app-rules';
@@ -99,6 +100,7 @@ export function mountPolicyHub(doc,win){
   directory?.classList?.toggle('is-policy-route',visible);
   inviteDetails?.classList?.toggle('is-invite-route',inviteRouteVisible(win.location));
   setCurrent(hash);
+  if(!wasVisible&&hash===legacyDirectoryHash)win.requestAnimationFrame(()=>directory?.scrollIntoView());
   if(visible&&!wasVisible&&destinations.includes(hash)&&win.CSS?.supports?.('selector(:has(*))')!==true){
    win.requestAnimationFrame(()=>doc.getElementById(hash.slice(1))?.scrollIntoView());
   }
