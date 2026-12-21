@@ -1,0 +1,5 @@
+# Czech and Vietnamese legal translations for review
+
+Twelve standalone review HTML documents, pinned to the six English policies at `0a0a1db2a23b0014fbd0b98dd17058fc510ee13f`. All section IDs, link destinations (including subject lines in mailto links), service/contact identities, and effective dates are preserved. The privacy policy was effective/updated on 26 October 2026; the other five use 3 October 2026. Visible copy, document language and accessibility labels are localized. English feature names are retained where they identify an in-app control; English email subjects remain verbatim.
+
+Not approved by a legal reviewer; these paths are not public release routes and are not registered in a selector. The pinned English canonical, navigation links, and relative asset paths are intentionally unmodified so a later integration can rebase them explicitly instead of changing policy links here. Synthetic structural comparison of all twelve documents passed. No legal substance, policy routes, or production settings have been changed.
