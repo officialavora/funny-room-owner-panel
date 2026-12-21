@@ -84,11 +84,15 @@ export function mountPolicyHub(doc,win){
  const directory=doc.getElementById('policies');
  const inviteDetails=doc.getElementById('invite-details');
  const destinations=entries.map(([hash])=>hash);
+ const rewardsDirectory=doc.getElementById(rewardsDirectoryHash.slice(1));
  const rewardLinks=[...doc.querySelectorAll('.policy-reward-types a[href^="#policy-"]')];
  const syncHash=()=>{
   const hash=win.location.hash;
   const wasVisible=directory?.classList?.contains('is-policy-route');
   const visible=policyRouteVisible(hash,destinations);
+  const rewardsVisible=navigationHash(hash)===rewardsDirectoryHash;
+  const wasRewardsVisible=rewardsDirectory?.classList?.contains('is-rewards-route');
+  rewardsDirectory?.classList?.toggle('is-rewards-route',rewardsVisible);
   directory?.classList?.toggle('is-policy-route',visible);
   inviteDetails?.classList?.toggle('is-invite-route',inviteRouteVisible(win.location));
   setCurrent(hash);
@@ -96,7 +100,7 @@ export function mountPolicyHub(doc,win){
    if(link.hash===hash)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
   }
   if(!wasVisible&&legacyDirectoryHashes.has(hash))win.requestAnimationFrame(()=>directory?.scrollIntoView());
-  if(visible&&!wasVisible&&destinations.includes(navigationHash(hash))&&win.CSS?.supports?.('selector(:has(*))')!==true){
+  if(visible&&(!wasVisible||(rewardsVisible&&!wasRewardsVisible))&&destinations.includes(navigationHash(hash))&&win.CSS?.supports?.('selector(:has(*))')!==true){
    win.requestAnimationFrame(()=>doc.getElementById(hash.slice(1))?.scrollIntoView());
   }
  };

@@ -208,6 +208,9 @@ test('Rewards is a distinct terminal category in the same row and former room li
  const categories=html.match(/<nav class="policy-reward-types"[\s\S]*?<\/nav>/)?.[0];
  const subRoutes=[...categories.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]);
  assert.equal(subRoutes.length,10);
+ assert.match(css,/#policies \.policy-reward-directory\{display:none\}/);
+ assert.match(css,/\.policy-reward-directory:target,#policies \.policy-reward-directory\.is-rewards-route\{display:block\}/);
+ assert.match(css,/\.policy-reward-directory:has\(\.reward-room-entry:target\)\{display:block\}/);
  assert.doesNotMatch(categories,/\d|Enabled|Active|guaranteed/i);
  for(const route of subRoutes){
    assert.equal(policyRouteVisible(route,['#policy-rewards']),true);

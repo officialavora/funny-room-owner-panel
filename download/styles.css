@@ -255,6 +255,9 @@ main:has(#invite:target) #invite-details{display:block}
 }
 #policies .policy-source-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;max-inline-size:100%}
 
+#policies .policy-reward-directory{display:none}
+#policies .policy-reward-directory:target,#policies .policy-reward-directory.is-rewards-route{display:block}
+#policies .policy-reward-directory:has(.reward-room-entry:target){display:block}
 #policies:has(.reward-room-entry:target){display:block}
 #policies .policy-role-nav .policy-category-link{border-inline-start:1px solid var(--policy-rule,var(--line));margin-inline-start:4px}
 #policies .reward-room-entry{scroll-margin-top:76px}
