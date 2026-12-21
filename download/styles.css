@@ -398,6 +398,6 @@ body.download-landing :is(a,button,select,code):focus-visible{
   outline:2px solid var(--landing-navy);
   outline-offset:3px;
 }
-body.download-landing #policies .policy-reward-types a{color:var(--policy-navy);background-color:var(--policy-white);border-color:var(--policy-control-border)}
-body.download-landing #policies .policy-reward-types a:is(:hover,[aria-current="location"]){color:var(--policy-navy);background-color:var(--policy-navy-wash)}
+body.download-landing #policies .policy-reward-types a{color:#0e233c;background-color:#f1f5f9;border-color:#586b80}
+body.download-landing #policies .policy-reward-types a:is(:hover,[aria-current="location"]){color:#0a1d35;background-color:#dce8f5;border-color:#415a75}
 
