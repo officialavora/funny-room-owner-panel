@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://officialavora.github.io/funny-room-owner-panel/download/">
   <meta name="twitter:card" content="summary">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=20261221-download-hub">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs"></script>
 </head>
@@ -25,7 +25,6 @@
       <a class="brand" href="#" aria-label="Funny Room home">
         <span>FUNNY ROOM</span>
       </a>
-      <a class="support-link" href="mailto:officialavora7@gmail.com">Support <span aria-hidden="true">↗</span></a>
     </header>
 
     <main>
@@ -52,7 +51,7 @@
 
       <section class="download-section" id="download" aria-labelledby="download-title">
         <div class="section-heading">
-          <div><p class="eyebrow">GET FUNNY ROOM</p><h2 id="download-title">Choose your device.</h2></div>
+          <div><p class="eyebrow">GET FUNNY ROOM</p><h2 id="download-title">Download, invite &amp; policies.</h2></div>
           <p id="device-note" class="device-note" role="status">Current download availability</p>
         </div>
 
@@ -83,10 +82,30 @@
             <div class="ios-notice"><span class="notice-dot" aria-hidden="true"></span><p>iPhone version is not available yet.</p></div>
             <p class="platform-footnote">Not yet available for iPhone or iPad.</p>
           </article>
+
+          <article class="platform-card action-card" aria-labelledby="invite-card-title">
+            <div class="platform-top">
+              <div class="platform-identity">
+                <span class="platform-icon action-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="4" y="7" width="24" height="18" rx="4" stroke="currentColor" stroke-width="1.8"/><path d="m6 11 10 7 10-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <div><h3 id="invite-card-title">Your Invite</h3><p>Invite Friends</p></div>
+              </div>
+            </div>
+            <a class="download-button action-button" href="#invite">View your invitation <span class="button-arrow" aria-hidden="true">↘</span></a>
+          </article>
+
+          <article class="platform-card action-card" aria-labelledby="policies-card-title">
+            <div class="platform-top">
+              <div class="platform-identity">
+                <span class="platform-icon action-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="8" y="4" width="16" height="24" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 11h8m-8 5h8m-8 5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                <div><h3 id="policies-card-title">Policies</h3><p>Rules &amp; support</p></div>
+              </div>
+            </div>
+            <a class="download-button action-button" href="#policies">Browse policies <span class="button-arrow" aria-hidden="true">↘</span></a>
+          </article>
         </div>
         <p class="store-note">The Android button opens the Funny Room listing on Google Play.</p>
       </section>
-      <section class="invite-section" id="invite" aria-labelledby="invite-title">
+      <section class="invite-section" id="invite" aria-labelledby="invite-title" tabindex="-1">
         <div class="section-heading">
           <div><p class="eyebrow">FUNNY ROOM · INVITE FRIENDS</p><h2 id="invite-title">Your invitation</h2></div>
         </div>
@@ -103,11 +122,12 @@
         </nav>
         <p class="invite-feedback">Check any active invite reward and its conditions in Funny Room.</p>
       </section>
-      <section class="policy-section" aria-labelledby="policy-title">
+      <section class="policy-section" id="policies" aria-labelledby="policy-title" tabindex="-1">
         <p class="eyebrow">FUNNY ROOM · AVORA DIGITAL</p>
         <h2 id="policy-title">Policies &amp; support</h2>
-        <nav class="policy-links" aria-label="Policies and support">
-          <a href="#invite">Invite Friends</a>
+        <h3 class="policy-group-title">App policies</h3>
+        <p class="policy-copy">The linked documents have English, हिन्दी and العربية versions.</p>
+        <nav class="policy-links" aria-label="App policies and support">
           <a href="./policies/privacy/">Privacy Policy</a>
           <a href="./policies/terms/">Terms &amp; Conditions</a>
           <a href="./policies/community/">Community Rules</a>
@@ -115,6 +135,19 @@
           <a href="./policies/delete-account/">Account &amp; Data Deletion</a>
           <a href="./policies/complaints/">Support &amp; Complaints</a>
         </nav>
+        <h3 class="policy-group-title">Role and program policies</h3>
+        <p class="policy-copy">Separate public documents are not published here for the roles and programs listed below. These labels do not create eligibility, permission, or payment terms.</p>
+        <ul class="role-policy-list" aria-label="Role and program policy status">
+          <li>Host <small>Not published here</small></li>
+          <li>Agency / Agent <small>Not published here</small></li>
+          <li>BD <small>Not published here</small></li>
+          <li>BDM <small>Not published here</small></li>
+          <li>Admin <small>Not published here</small></li>
+          <li>Super Admin <small>Not published here</small></li>
+          <li>Seller / Merchant <small>Not published here</small></li>
+          <li>Room Reward <small>Not published here</small></li>
+        </ul>
+        <p class="policy-copy">For an official role-policy question, use <a href="./policies/complaints/">Support &amp; Complaints</a>.</p>
         <button id="share-download" class="share-download" type="button" hidden>Share Funny Room</button>
         <p id="share-feedback" class="store-note" role="status"></p>
       </section>
