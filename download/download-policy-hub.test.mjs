@@ -206,7 +206,7 @@ test('Rewards is a distinct terminal category in the same row and former room li
  assert.match(html, /id="policy-rewards"[\s\S]*?id="policy-room-rewards"[\s\S]*?rank frames are a separate award/);
  const categories=html.match(/<nav class="policy-reward-types"[\s\S]*?<\/nav>/)?.[0];
  const subRoutes=[...categories.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]);
- assert.equal(subRoutes.length,10);
+ assert.equal(subRoutes.length,11);
  assert.match(css,/#policies \.policy-reward-directory\{display:none\}/);
  assert.match(css,/\.policy-reward-directory:target,#policies \.policy-reward-directory\.is-rewards-route\{display:block\}/);
  assert.match(css,/\.policy-reward-directory:has\(\.reward-room-entry:target\)\{display:block\}/);
@@ -235,14 +235,15 @@ test('policy scrollspy ignores hidden Rewards geometry until a Rewards route ope
 });
 
 
-test('App Rules keeps all six documents and the chooser in its own initially hidden panel',()=>{
+test('App Rules keeps all six documents in two rows and the chooser outside the panel',()=>{
  const section=html.match(/<section class="policy-topic" id="policy-app-rules"[\s\S]*?<\/section>/)?.[0];
  assert.ok(section);
  assert.match(section,/id="policy-app-rules-title">App Rules<\/h3>/);
- assert.match(section,/id="policy-language"/);
+ assert.doesNotMatch(section,/id="policy-language"/);
+ assert.match(html,/<div class="policy-heading">[\s\S]*?id="policy-language"[\s\S]*?<\/div>/);
  assert.deepEqual([...section.matchAll(/data-policy-slug="([^"]+)"/g)].map(x=>x[1]),['privacy','terms','community','child-safety','delete-account','complaints']);
  assert.match(section,/class="policy-support-last" data-policy-slug="complaints"/);
- assert.match(css,/\.policy-support-last\{margin-inline-start:auto\}/);
+ assert.ok(css.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
  assert.match(css,/#policies > \.policy-topic,#policies > \.policy-role-disclaimer\{display:none\}/);
 });
 
@@ -255,4 +256,13 @@ test('landing headings and policy buttons are dark, bold and sized to fit the sa
 test('role text matches the previous 16px heading size, and the labels read heavier',()=>{
  assert.match(css,/#policies \.policy-topic:not\(\.policy-reward-directory\) > \.policy-group-title\{font-size:16px;font-weight:800\}/);
  assert.match(css,/#policies \.policy-topic:not\(\.policy-reward-directory\) > \.policy-copy,.*\{font-size:16px;color:var\(--policy-ink\)\}/);
+});
+
+test('every reward opens just its own section, with independent gift and cashback targets',()=>{
+ const links=[...html.matchAll(/href="#(policy-room-rewards|policy-reward-[\w-]+)"/g)].map(m=>m[1]);
+ assert.equal(new Set(links).size,11);
+ assert.ok(links.includes('policy-reward-gifts')&&links.includes('policy-reward-cashback'));
+ for(const id of links)assert.equal(html.split('class="reward-room-entry" id="'+id+'"').length,2);
+ assert.ok(css.includes('.policy-reward-directory > .reward-room-entry{display:none}'));
+ assert.ok(css.includes('.policy-reward-directory > .reward-room-entry:target{display:block}'));
 });

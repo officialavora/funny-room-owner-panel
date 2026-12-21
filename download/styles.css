@@ -275,8 +275,16 @@ main:has(#invite:target) #invite-details{display:block}
 #policies > .policy-topic:target,#policies > .policy-topic.is-selected-policy{display:block}
 #policies > .policy-reward-directory:has(.reward-room-entry:target){display:block}
 #policies:has(> .policy-topic.is-selected-policy) > .policy-role-disclaimer{display:block}
-#policies .policy-app-rules-content .policy-language-control{margin-block:12px 4px}
-#policies .policy-app-rules-content .policy-support-last{margin-inline-start:auto}
+
+#policies .policy-heading{display:flex;justify-content:space-between;gap:6px;align-items:center;margin-block-end:12px}
+#policies .policy-heading h2{margin:0}
+#policies .policy-heading .policy-language-control{flex:none;font-size:14px}
+#policies .policy-app-rules-content .policy-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#policies .policy-app-rules-content .policy-links a{padding:7px 3px;justify-content:center;text-align:center;overflow-wrap:anywhere;white-space:normal;font-size:14px}
+#policies .policy-reward-directory > .reward-room-entry{display:none}
+#policies .policy-reward-directory > .reward-room-entry:target{display:block}
+#policies .policy-reward-types{flex-wrap:wrap;overflow:visible}
+#policies .policy-reward-types a{white-space:normal;max-width:100%}
 
 /* Whole download landing only. Legal-document pages keep the existing theme. */
 body.download-landing{

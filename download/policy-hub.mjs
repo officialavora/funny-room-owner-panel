@@ -10,7 +10,7 @@ export function inviteRouteVisible(url){
  return url.hash==='#invite'||(!url.hash&&Boolean(inviteFromQuery(url.search)));
 }
 const rewardsDirectoryHash='#policy-rewards';
-const rewardSectionHashes=new Set(["#policy-room-rewards","#policy-reward-welcome","#policy-reward-check-in","#policy-reward-tasks","#policy-reward-gifts","#policy-reward-recharge","#policy-reward-invite","#policy-reward-birthday","#policy-reward-ranking","#policy-reward-festival"]);
+const rewardSectionHashes=new Set(["#policy-room-rewards","#policy-reward-welcome","#policy-reward-check-in","#policy-reward-tasks","#policy-reward-gifts","#policy-reward-cashback","#policy-reward-recharge","#policy-reward-invite","#policy-reward-birthday","#policy-reward-ranking","#policy-reward-festival"]);
 function navigationHash(hash){return rewardSectionHashes.has(hash)?rewardsDirectoryHash:hash;}
 export function policyRouteVisible(hash,sections){
  return hash==='#policies'||legacyDirectoryHashes.has(hash)||sections.includes(navigationHash(hash));
