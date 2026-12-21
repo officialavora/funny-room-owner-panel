@@ -49,7 +49,7 @@ test('six documents remain reachable in all three published languages and role s
   assert.doesNotMatch(html, /No separate role guidance is published in this directory/);
   assert.doesNotMatch(html, /Separate public policy not available here/);
   assert.doesNotMatch(html, /id="policy-(?:cd|cs-leader|cs|event-manager)(?:-title)?"|href="#policy-(?:cd|cs-leader|cs|event-manager)"|>(?:CD|CS Leader|CS|Event Manager)</);
-  assert.match(html, /href="#policy-agency">Agency Policy<\/a>/);
+  assert.match(html, /href="#policy-agency"[^>]*>Agency Policy<\/a>/);
   assert.match(html, /id="policy-agency-title">Agency Policy<\/h3>/);
   assert.doesNotMatch(html, /Agency \/ Agent/);
 });
@@ -73,7 +73,7 @@ test('sticky policy anchors, honest role status, banner and default selection ar
   const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
   const keys=['app-rules','host','agency','bd','bdm','admin','super-admin','coin-seller','tips','rewards'].map(x=>'#policy-'+x);
   assert.deepEqual([...nav.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]),keys);
-  assert.match(nav,/aria-current="location"/);
+  assert.equal((nav.match(/aria-expanded="false"/g)||[]).length,keys.length);
   assert.match(html, /id="policy-title">Policy directory</);
   assert.equal((html.match(/class="policy-banner(?: |")/g) ?? []).length, 1);
   assert.doesNotMatch(html, /App rules, safety, support and role policies\./);
@@ -201,7 +201,7 @@ test('verified policy summaries and Tips preserve original links without promisi
 
 test('Rewards is a distinct terminal category in the same row and former room link remains valid', () => {
  const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
- assert.match(nav, /href="#policy-rewards" class="policy-category-link" data-policy-kind="rewards">Rewards<\/a>\s*<\/nav>/);
+ assert.match(nav, /href="#policy-rewards"[^>]* class="policy-category-link" data-policy-kind="rewards">Rewards<\/a>\s*<\/nav>/);
  assert.doesNotMatch(nav, /href="#policy-room-rewards"/);
  assert.match(html, /id="policy-rewards"[\s\S]*?id="policy-room-rewards"[\s\S]*?rank frames are a separate award/);
  const categories=html.match(/<nav class="policy-reward-types"[\s\S]*?<\/nav>/)?.[0];
@@ -232,4 +232,27 @@ test('policy scrollspy ignores hidden Rewards geometry until a Rewards route ope
  assert.equal(visiblePolicyScrollSection([rules,host,rendered],62,'#policy-rewards'),'#policy-rewards');
  assert.equal(visiblePolicyScrollSection([['#policy-host',item(-5)],hidden],62,'#policy-host'),'#policy-host');
  assert.equal(visiblePolicyScrollSection([host,hidden],62,'#policies'),null);
+});
+
+
+test('App Rules keeps all six documents and the chooser in its own initially hidden panel',()=>{
+ const section=html.match(/<section class="policy-topic" id="policy-app-rules"[\s\S]*?<\/section>/)?.[0];
+ assert.ok(section);
+ assert.match(section,/id="policy-app-rules-title">App Rules<\/h3>/);
+ assert.match(section,/id="policy-language"/);
+ assert.deepEqual([...section.matchAll(/data-policy-slug="([^"]+)"/g)].map(x=>x[1]),['privacy','terms','community','child-safety','delete-account','complaints']);
+ assert.match(section,/class="policy-support-last" data-policy-slug="complaints"/);
+ assert.match(css,/\.policy-support-last\{margin-inline-start:auto\}/);
+ assert.match(css,/#policies > \.policy-topic,#policies > \.policy-role-disclaimer\{display:none\}/);
+});
+
+test('landing headings and policy buttons are dark, bold and sized to fit the same layout',()=>{
+ assert.match(css,/body\.download-landing \.download-heading \.download-title\{color:#142847;[^}]*font-size:clamp\(23px,5\.8vw,36px\);font-weight:700/);
+ assert.match(css,/body\.download-landing \.platform-identity h3\{color:#142847;[^}]*font-weight:800/);
+ assert.match(css,/#policies \.policy-role-nav a\{color:var\(--policy-ink\);[^}]*font-weight:750/);
+});
+
+test('role text matches the previous 16px heading size, and the labels read heavier',()=>{
+ assert.match(css,/#policies \.policy-topic:not\(\.policy-reward-directory\) > \.policy-group-title\{font-size:16px;font-weight:800\}/);
+ assert.match(css,/#policies \.policy-topic:not\(\.policy-reward-directory\) > \.policy-copy,.*\{font-size:16px;color:var\(--policy-ink\)\}/);
 });

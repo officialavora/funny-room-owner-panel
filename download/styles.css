@@ -145,6 +145,9 @@ footer>a span{margin-left:8px;color:var(--gold)}
 .policy-topic{scroll-margin-top:76px;border-top:1px solid var(--line);padding:0 0 8px;margin-top:14px}
 .policy-topic:first-of-type{border-top:0}
 .policy-topic:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+body.download-landing .download-heading .download-title{color:#142847;font-family:Georgia,serif;font-size:clamp(23px,5.8vw,36px);font-weight:700;line-height:1.15}
+body.download-landing .platform-identity h3{color:#142847;font-size:clamp(16px,4.2vw,20px);font-weight:800;line-height:1.2;overflow-wrap:normal}
+body.download-landing .download-heading-caption{color:#142847;font-weight:700}
 @media(max-width:380px){.policy-language-control{font-size:10px;gap:5px}.policy-role-nav a{padding-inline:9px}}
 
 /* Preserve the independently verified 1536×750 Official banner composition ratio. */
@@ -215,12 +218,12 @@ main:has(#invite:target) #invite-details{display:block}
   scrollbar-color:var(--policy-control-border) var(--policy-paper);
   scroll-padding-inline:7px;
 }
-#policies .policy-role-nav a{color:var(--policy-ink)}
+#policies .policy-role-nav a{color:var(--policy-ink);font-size:clamp(14px,3.8vw,16px);font-weight:750}
 #policies .policy-role-nav a:hover{color:var(--policy-ink);background:#eef1f4}
 #policies .policy-role-nav a[aria-current="location"]{
   color:var(--policy-navy);
   background:var(--policy-navy-wash);
-  font-weight:700;
+  font-weight:800;
 }
 #policies .policy-topic{border-color:var(--policy-rule)}
 #policies .policy-copy{max-inline-size:70ch;color:var(--policy-secondary);line-height:1.65}
@@ -247,6 +250,8 @@ main:has(#invite:target) #invite-details{display:block}
   margin-top:12px;
 }
 #policies .policy-topic .policy-group-title{margin-top:0}
+#policies .policy-topic:not(.policy-reward-directory) > .policy-group-title{font-size:16px;font-weight:800}
+#policies .policy-topic:not(.policy-reward-directory) > .policy-copy,#policies .policy-app-rules-content > .policy-copy{font-size:16px;color:var(--policy-ink)}
 #policies .policy-language-note{font-size:12px;color:var(--policy-secondary);margin:10px 0;line-height:1.5}
 #policies .policy-language-note a,#policies .policy-source-link{
   color:var(--policy-navy);
@@ -265,6 +270,13 @@ main:has(#invite:target) #invite-details{display:block}
 #policies .policy-reward-types{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;margin:12px 0;padding:4px}
 #policies .policy-reward-types a{display:inline-flex;flex:none;align-items:center;min-height:44px;border:1px solid var(--policy-rule,var(--line));border-radius:8px;padding:4px 9px;white-space:nowrap;text-decoration:none;font-size:13px}
 #policies .policy-reward-types a[aria-current="location"]{font-weight:700;text-decoration:underline}
+
+#policies > .policy-topic,#policies > .policy-role-disclaimer{display:none}
+#policies > .policy-topic:target,#policies > .policy-topic.is-selected-policy{display:block}
+#policies > .policy-reward-directory:has(.reward-room-entry:target){display:block}
+#policies:has(> .policy-topic.is-selected-policy) > .policy-role-disclaimer{display:block}
+#policies .policy-app-rules-content .policy-language-control{margin-block:12px 4px}
+#policies .policy-app-rules-content .policy-support-last{margin-inline-start:auto}
 
 /* Whole download landing only. Legal-document pages keep the existing theme. */
 body.download-landing{
