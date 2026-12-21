@@ -14,9 +14,10 @@
   <meta property="og:url" content="https://officialavora.github.io/funny-room-owner-panel/download/">
   <meta name="twitter:card" content="summary">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=20261221-policy-nav">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs"></script>
+  <script type="module" src="./policy-hub.mjs"></script>
 </head>
 <body>
   <a class="skip-link" href="#download">Skip to downloads</a>
@@ -25,10 +26,14 @@
       <a class="brand" href="#" aria-label="Funny Room home">
         <span>FUNNY ROOM</span>
       </a>
-      <a class="support-link" href="mailto:officialavora7@gmail.com">Support <span aria-hidden="true">↗</span></a>
     </header>
 
     <main>
+      <a class="policy-banner main-policy-banner" href="#policies" aria-label="Funny Room Policies">
+        <span class="eyebrow">OFFICIAL WEBSITE · AVORA DIGITAL</span>
+        <strong>Funny Room Policies</strong>
+        <span class="policy-banner-subtitle">App rules, safety &amp; role policies <span aria-hidden="true">↘</span></span>
+      </a>
       <section class="hero" aria-labelledby="page-title">
         <div class="hero-copy">
           <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE MORE FUN</p>
@@ -52,7 +57,7 @@
 
       <section class="download-section" id="download" aria-labelledby="download-title">
         <div class="section-heading">
-          <div><p class="eyebrow">GET FUNNY ROOM</p><h2 id="download-title">Choose your device.</h2></div>
+          <div><p class="eyebrow">GET FUNNY ROOM</p><h2 id="download-title">Download, invite &amp; policies.</h2></div>
           <p id="device-note" class="device-note" role="status">Current download availability</p>
         </div>
 
@@ -83,10 +88,30 @@
             <div class="ios-notice"><span class="notice-dot" aria-hidden="true"></span><p>iPhone version is not available yet.</p></div>
             <p class="platform-footnote">Not yet available for iPhone or iPad.</p>
           </article>
+
+          <article class="platform-card action-card" aria-labelledby="invite-card-title">
+            <div class="platform-top">
+              <div class="platform-identity">
+                <span class="platform-icon action-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="4" y="7" width="24" height="18" rx="4" stroke="currentColor" stroke-width="1.8"/><path d="m6 11 10 7 10-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <div><h3 id="invite-card-title">Your Invite</h3><p>Invite Friends</p></div>
+              </div>
+            </div>
+            <a class="download-button action-button" href="#invite">View your invitation <span class="button-arrow" aria-hidden="true">↘</span></a>
+          </article>
+
+          <article class="platform-card action-card" aria-labelledby="policies-card-title">
+            <div class="platform-top">
+              <div class="platform-identity">
+                <span class="platform-icon action-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="8" y="4" width="16" height="24" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M12 11h8m-8 5h8m-8 5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                <div><h3 id="policies-card-title">Policies</h3><p>Rules &amp; support</p></div>
+              </div>
+            </div>
+            <a class="download-button action-button" href="#policies">Browse policies <span class="button-arrow" aria-hidden="true">↘</span></a>
+          </article>
         </div>
         <p class="store-note">The Android button opens the Funny Room listing on Google Play.</p>
       </section>
-      <section class="invite-section" id="invite" aria-labelledby="invite-title">
+      <section class="invite-section" id="invite" aria-labelledby="invite-title" tabindex="-1">
         <div class="section-heading">
           <div><p class="eyebrow">FUNNY ROOM · INVITE FRIENDS</p><h2 id="invite-title">Your invitation</h2></div>
         </div>
@@ -103,18 +128,98 @@
         </nav>
         <p class="invite-feedback">Check any active invite reward and its conditions in Funny Room.</p>
       </section>
-      <section class="policy-section" aria-labelledby="policy-title">
-        <p class="eyebrow">FUNNY ROOM · AVORA DIGITAL</p>
-        <h2 id="policy-title">Policies &amp; support</h2>
-        <nav class="policy-links" aria-label="Policies and support">
-          <a href="#invite">Invite Friends</a>
-          <a href="./policies/privacy/">Privacy Policy</a>
-          <a href="./policies/terms/">Terms &amp; Conditions</a>
-          <a href="./policies/community/">Community Rules</a>
-          <a href="./policies/child-safety/">Child Safety</a>
-          <a href="./policies/delete-account/">Account &amp; Data Deletion</a>
-          <a href="./policies/complaints/">Support &amp; Complaints</a>
+      <section class="policy-section" id="policies" aria-labelledby="policy-title" tabindex="-1">
+        <div class="policy-masthead">
+          <div class="policy-wordmark">FUNNY ROOM</div>
+          <label id="policy-language-control" class="policy-language-control" hidden>Document language
+            <select id="policy-language" aria-label="Document language">
+              <option value="en" lang="en">English</option>
+              <option value="hi" lang="hi">हिन्दी</option>
+              <option value="ar" lang="ar">العربية</option>
+            </select>
+          </label>
+        </div>
+        <div class="policy-banner">
+          <p class="eyebrow">OFFICIAL WEBSITE · AVORA DIGITAL</p>
+          <h2 id="policy-title">Funny Room Policies</h2>
+          <p>App rules, safety, support and role policies.</p>
+        </div>
+        <nav class="policy-role-nav" aria-label="Policy sections" id="policy-section-nav">
+          <a href="#policy-app-rules" aria-current="location">App rules</a>
+          <a href="#policy-host">Host</a>
+          <a href="#policy-agency">Agency / Agent</a>
+          <a href="#policy-room-rewards">Room Rewards</a>
+          <a href="#policy-bd">BD</a>
+          <a href="#policy-bdm">BDM</a>
+          <a href="#policy-cd">CD</a>
+          <a href="#policy-admin">Admin</a>
+          <a href="#policy-super-admin">Super Admin</a>
+          <a href="#policy-coin-seller">Coin Seller / Merchant</a>
+          <a href="#policy-cs-leader">CS Leader</a>
+          <a href="#policy-cs">CS</a>
+          <a href="#policy-event-manager">Event Manager</a>
         </nav>
+        <section class="policy-topic" id="policy-app-rules" aria-labelledby="policy-app-rules-title" tabindex="-1">
+        <h3 class="policy-group-title" id="policy-app-rules-title">App policies &amp; rules</h3>
+        <p class="policy-copy">The policy documents are available in English, हिन्दी and العربية. The language selection applies to the documents.</p>
+        <nav class="policy-links" aria-label="App policies and support">
+          <a data-policy-slug="privacy" href="./policies/privacy/">Privacy Policy</a>
+          <a data-policy-slug="terms" href="./policies/terms/">Terms &amp; Conditions</a>
+          <a data-policy-slug="community" href="./policies/community/">Community Rules</a>
+          <a data-policy-slug="child-safety" href="./policies/child-safety/">Child Safety</a>
+          <a data-policy-slug="delete-account" href="./policies/delete-account/">Account &amp; Data Deletion</a>
+          <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>
+        </nav>
+        </section>
+        <p class="policy-copy">Separate public documents are not published here for the roles and programs below. These entries do not establish eligibility, permissions or payment terms.</p>
+        <section class="policy-topic" id="policy-host" aria-labelledby="policy-host-title" tabindex="-1">
+          <h3 class="policy-group-title" id="policy-host-title">Host</h3>
+          <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
+        </section>
+        <section class="policy-topic" id="policy-agency" aria-labelledby="policy-agency-title" tabindex="-1">
+          <h3 class="policy-group-title" id="policy-agency-title">Agency / Agent / Agency Owner</h3>
+          <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
+        </section>
+        <section class="policy-topic" id="policy-room-rewards" aria-labelledby="policy-room-rewards-title" tabindex="-1">
+          <h3 class="policy-group-title" id="policy-room-rewards-title">Room Rewards</h3>
+          <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
+        </section>
+        <section class="policy-topic" id="policy-bd" aria-labelledby="policy-bd-title" tabindex="-1">
+          <h3 class="policy-group-title" id="policy-bd-title">BD</h3>
+          <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
+        </section>
+        <section class="policy-topic" id="policy-bdm" aria-labelledby="policy-bdm-title" tabindex="-1">
+          <h3 class="policy-group-title" id="policy-bdm-title">BDM</h3>
+          <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
+        </section>
+        <section class="policy-topic" id="policy-cd" aria-labelledby="policy-cd-title" tabindex="-1">
+          <h3 class="policy-group-title" id="policy-cd-title">CD</h3>
+          <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
+        </section>
+        <section class="policy-topic" id="policy-admin" aria-labelledby="policy-admin-title" tabindex="-1">
+          <h3 class="policy-group-title" id="policy-admin-title">Admin</h3>
+          <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
+        </section>
+        <section class="policy-topic" id="policy-super-admin" aria-labelledby="policy-super-admin-title" tabindex="-1">
+          <h3 class="policy-group-title" id="policy-super-admin-title">Super Admin</h3>
+          <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
+        </section>
+        <section class="policy-topic" id="policy-coin-seller" aria-labelledby="policy-coin-seller-title" tabindex="-1">
+          <h3 class="policy-group-title" id="policy-coin-seller-title">Coin Seller / Merchant</h3>
+          <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
+        </section>
+        <section class="policy-topic" id="policy-cs-leader" aria-labelledby="policy-cs-leader-title" tabindex="-1">
+          <h3 class="policy-group-title" id="policy-cs-leader-title">CS Leader</h3>
+          <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
+        </section>
+        <section class="policy-topic" id="policy-cs" aria-labelledby="policy-cs-title" tabindex="-1">
+          <h3 class="policy-group-title" id="policy-cs-title">CS</h3>
+          <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
+        </section>
+        <section class="policy-topic" id="policy-event-manager" aria-labelledby="policy-event-manager-title" tabindex="-1">
+          <h3 class="policy-group-title" id="policy-event-manager-title">Event Manager</h3>
+          <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
+        </section>
         <button id="share-download" class="share-download" type="button" hidden>Share Funny Room</button>
         <p id="share-feedback" class="store-note" role="status"></p>
       </section>
@@ -122,7 +227,7 @@
 
     <footer>
       <div class="footer-brand">FUNNY ROOM<span>Room for a little more fun.</span></div>
-      <a href="mailto:officialavora7@gmail.com">officialavora7@gmail.com <span aria-hidden="true">↗</span></a>
+      <a href="mailto:officialavora7@gmail.com">Email Funny Room Support <span aria-hidden="true">↗</span></a>
     </footer>
   </div>
 </body>
