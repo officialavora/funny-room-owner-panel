@@ -429,7 +429,7 @@ body.download-landing :is(.site-header .support-link,.platform-identity p,.platf
 #policies :is(.policy-copy,.policy-language-note,.policy-intro-label,.policy-language-control,.public-pay-date,.host-instant-public-dates,small),#policies :is(.role-pay-public,.host-instant-salary) :is(p,td){color:#141b26;font-weight:650}
 #policies :is(.policy-directory-title,.policy-group-title,.role-pay-public h4,.host-instant-salary h4,thead th):lang(en),.policy-document :is(h1,h2,h3):lang(en){text-transform:uppercase}
 #policies :is(.role-pay-public,.host-instant-salary) thead th{color:#101d30;background:#dbeafa;font-weight:850}
-body:has(.policy-document) :is(.support-link,footer>a,.footer-brand span),.policy-document :is(small,p,li){color:#fdf7ff;font-weight:550}
+body:has(.policy-document) :is(.support-link,footer>a,.footer-brand span),.policy-document :is(small,p,li){color:#fdf7ff;font-weight:650}
 body:has(.policy-document) .policy-languages a{color:#fff8ff;font-weight:750}
 .policy-document :is(h1,h2,h3){color:#fff8ff;font-weight:800}
 
@@ -448,3 +448,11 @@ body:has(.policy-document) .policy-languages a{color:#fff8ff;font-weight:750}
 .policy-catalogue thead th{font-weight:700}
 .policy-catalogue tbody :is(th,td){font-weight:650}
 #policies #policy-tips > .policy-copy{font-weight:700}
+
+/* Typography for the public landing and its first-party policy documents only. */
+body.download-landing{font-weight:650}
+body.download-landing .invite-section > p{font-weight:650}
+body.download-landing :is(#invite-title,.policy-directory-title){font-weight:750}
+body.download-landing :where(.share-download,.policy-close){font-weight:700}
+body:has(.policy-document){font-weight:600}
+body:has(.policy-document) .policy-links:not(.policy-languages) a{font-weight:700}
