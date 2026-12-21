@@ -255,9 +255,10 @@ main:has(#invite:target) #invite-details{display:block}
 }
 #policies .policy-source-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;max-inline-size:100%}
 
-#policies:has(#policy-room-rewards:target){display:block}
+#policies:has(.reward-room-entry:target){display:block}
 #policies .policy-role-nav .policy-category-link{border-inline-start:1px solid var(--policy-rule,var(--line));margin-inline-start:4px}
 #policies .reward-room-entry{scroll-margin-top:76px}
 #policies .reward-room-entry h4{font-size:15px;margin:12px 0 2px}
-#policies .policy-reward-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:14px 0 0;padding-inline-start:18px}
-#policies .policy-reward-types li{font-size:13px;overflow-wrap:break-word}
+#policies .policy-reward-types{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;margin:12px 0;padding:4px}
+#policies .policy-reward-types a{display:inline-flex;flex:none;align-items:center;min-height:44px;border:1px solid var(--policy-rule,var(--line));border-radius:8px;padding:4px 9px;white-space:nowrap;text-decoration:none;font-size:13px}
+#policies .policy-reward-types a[aria-current="location"]{font-weight:700;text-decoration:underline}

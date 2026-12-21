@@ -205,9 +205,16 @@ test('Rewards is a distinct terminal category in the same row and former room li
  assert.match(nav, /href="#policy-rewards" class="policy-category-link" data-policy-kind="rewards">Rewards<\/a>\s*<\/nav>/);
  assert.doesNotMatch(nav, /href="#policy-room-rewards"/);
  assert.match(html, /id="policy-rewards"[\s\S]*?id="policy-room-rewards"[\s\S]*?rank frames are a separate award/);
- const categories=html.match(/<ul class="policy-reward-types"[\s\S]*?<\/ul>/)?.[0];
- assert.equal((categories.match(/<li>/g)||[]).length,9);
+ const categories=html.match(/<nav class="policy-reward-types"[\s\S]*?<\/nav>/)?.[0];
+ const subRoutes=[...categories.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]);
+ assert.equal(subRoutes.length,10);
  assert.doesNotMatch(categories,/\d|Enabled|Active|guaranteed/i);
+ for(const route of subRoutes){
+   assert.equal(policyRouteVisible(route,['#policy-rewards']),true);
+   assert.equal(selectedPolicySection(route,['#policy-rewards']),'#policy-rewards');
+   assert.ok(ids.includes(route.slice(1)));
+ }
+ assert.equal(policyRouteVisible('#policy-reward-unknown',['#policy-rewards']),false);
  assert.equal(policyRouteVisible('#policy-room-rewards',['#policy-rewards']),true);
  assert.equal(policyRouteVisible('#policy-room-rewards',['#policy-host']),false);
  assert.equal(selectedPolicySection('#policy-room-rewards',['#policy-rewards']),'#policy-rewards');
