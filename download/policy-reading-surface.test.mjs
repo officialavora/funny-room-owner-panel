@@ -4,7 +4,9 @@ import {readFileSync} from 'node:fs';
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 const css=read('./styles.css'), html=read('./index.html');
 const marker='/* Policy directory only: a quiet reading surface within the existing landing page. */';
-const [base,theme]=css.split(marker);
+const landingMarker='/* Whole download landing only. Legal-document pages keep the existing theme. */';
+const [base,readingAndLanding]=css.split(marker);
+const [theme]=readingAndLanding.split(landingMarker);
 const tone=name=>theme.match(new RegExp('--policy-'+name+':(#[a-f0-9]{6})','i'))?.[1];
 function ratio(a,b){
  const luminance=hex=>hex.slice(1).match(/../g).map(x=>{const y=parseInt(x,16)/255;return y<=.04045?y/12.92:((y+.055)/1.055)**2.4;}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
@@ -31,7 +33,8 @@ test('responsive source constrains inner width at 320 and 390; long tabs scroll 
   assert.ok(Math.abs(inner-expected)<.001);
  }
 });
-test('new visual selectors are scoped; download and invite keep the original dark stylesheet',()=>{
+test('reading surface selectors stay scoped; shared dark defaults and layout remain available',()=>{
+ assert.ok(theme.trim().length>0);
  for(const [,selectors] of theme.matchAll(/([^{}]+)\{/g))assert.match(selectors.trim(),/^#policies(?:\s|$)/);
  assert.match(base,/:root\{color-scheme:dark;--bg:#22102e/);
  assert.match(base,/\.platform-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
