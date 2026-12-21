@@ -153,3 +153,8 @@ footer>a span{margin-left:8px;color:var(--gold)}
 .main-policy-banner .eyebrow{margin:0 0 9px}
 .main-policy-banner .policy-banner-subtitle{display:block;line-height:1.5;font-size:clamp(12px,2.5vw,16px);margin-top:8px}
 .main-policy-banner:hover{border-color:var(--gold)}
+
+/* The directory is a separate destination, not landing-page clutter. Keep native deep links. */
+#policies{display:none}
+#policies:target,#policies.is-policy-route{display:block}
+#policies:has(.policy-topic:target){display:block}
