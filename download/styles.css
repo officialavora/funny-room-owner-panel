@@ -196,6 +196,16 @@ body.download-landing .main-policy-banner .policy-banner-subtitle{font-weight:75
 body.download-landing :is(.footer-brand,.footer-brand span,footer>a){color:#20242a;font-size:13px;font-weight:750;line-height:1.35}
 body.download-landing footer .footer-brand{flex:1 1 auto;min-width:0}
 body.download-landing footer>a{flex:0 1 auto;min-width:0;max-inline-size:58%;text-align:end;overflow-wrap:anywhere}
+/* Public share card uses a local, static QR, with no invite code or tracking. */
+body.download-landing .policy-share-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,160px);gap:12px;align-items:stretch;direction:ltr}
+body.download-landing .policy-share-row .main-policy-banner{margin:0;min-width:0;width:100%;aspect-ratio:auto;min-height:clamp(128px,18vw,188px);overflow-wrap:anywhere}
+body.download-landing .policy-qr-card{display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;padding:6px;color:#142847;background:#fff;border:1px solid #bfccda;border-radius:16px;text-align:center;text-decoration:none;line-height:1.2}
+body.download-landing .policy-qr-card img{display:block;width:min(106px,100%);height:auto;aspect-ratio:1;image-rendering:pixelated}
+body.download-landing .policy-qr-card strong{font-size:13px;font-weight:800}
+body.download-landing .policy-qr-card span{font-size:12px;font-weight:700}
+body.download-landing .policy-qr-card:focus-visible{outline:3px solid #20395e;outline-offset:3px}
+@media(max-width:420px){body.download-landing .policy-share-row{gap:8px;grid-template-columns:minmax(0,1fr) minmax(108px,36%)}}
+
 /* Policy directory only: a quiet reading surface within the existing landing page. */
 #policies{
   color-scheme:light;
@@ -381,3 +391,4 @@ body.download-landing :is(a,button,select,code):focus-visible{
 }
 body.download-landing #policies .policy-reward-types a{color:var(--policy-navy);background-color:var(--policy-white);border-color:var(--policy-control-border)}
 body.download-landing #policies .policy-reward-types a:is(:hover,[aria-current="location"]){color:var(--policy-navy);background-color:var(--policy-navy-wash)}
+
