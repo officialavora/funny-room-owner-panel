@@ -455,9 +455,9 @@ const definitions = [
   ],
   [
     "rewards.cashback",
-    "Sender Cashback: 10% Back",
-    "सेंडर कैशबैक: 10% वापस",
-    "استرداد المرسل: 10%"
+    "Sender Reward 10%",
+    "सेंडर रिवॉर्ड 10%",
+    "مكافأة المرسل 10%"
   ],
   [
     "rewards.recharge",
