@@ -285,10 +285,12 @@ body.download-landing .store-action span{min-width:0}
 #policies > .policy-topic:target,#policies > .policy-topic.is-selected-policy{display:block}
 #policies > .policy-reward-directory:has(.reward-room-entry:target){display:block}
 #policies:has(> .policy-topic.is-selected-policy) > .policy-role-disclaimer{display:block}
-#policies .policy-intro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);gap:8px;align-items:start}
-#policies .policy-intro-label{margin:0;color:var(--policy-secondary);font-weight:700;font-size:12px}
-#policies .policy-intro-actions{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0}
-#policies .policy-intro-actions .policy-language-control{margin:0;justify-content:flex-end}
+#policies .policy-intro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);gap:6px 8px;align-items:center}
+#policies .policy-intro-label{grid-area:1/1;margin:0;color:var(--policy-secondary);font-weight:700;font-size:12px}
+#policies .policy-intro-grid .policy-language-control{grid-area:1/2;justify-self:end;margin:0}
+#policies .policy-intro-grid .policy-language-control select{min-height:36px}
+#policies .policy-intro-grid .policy-directory-title{grid-area:2/1;margin-block:0}
+#policies .policy-intro-grid .policy-quick-link{grid-area:2/2;justify-self:end}
 #policies .policy-quick-link{min-height:44px;display:inline-flex;align-items:center;padding:3px 10px;border:1px solid var(--policy-control-border);border-radius:8px;color:var(--policy-ink);background:var(--policy-white);font-size:14px;font-weight:800;text-decoration:none}
 #policies .policy-quick-link[aria-current="location"],#policies .policy-quick-link:hover{background:var(--policy-navy-wash);color:var(--policy-navy)}
 #policies .policy-published-topic > .policy-copy{white-space:pre-wrap}

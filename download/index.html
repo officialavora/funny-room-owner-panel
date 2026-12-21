@@ -22,7 +22,7 @@
   <meta name="twitter:image:alt" content="Funny Room app logo">
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./styles.css?v=20261221-policy-readable-type">
+  <link rel="stylesheet" href="./styles.css?v=20261221-policy-language-aligned">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs"></script>
   <script type="module" src="./policy-hub.mjs?v=20261221-reward-category-panels"></script>
@@ -124,20 +124,16 @@
           <button class="policy-close" id="policy-close" type="button" hidden>Close policies</button>
         </div>
         <div class="policy-intro-grid">
-          <div>
-            <p class="policy-intro-label">Choose Policy</p>
-            <h2 class="policy-directory-title" id="policy-title">Policy directory</h2>
-          </div>
-          <div class="policy-intro-actions">
-            <label id="policy-language-control" class="policy-language-control" hidden>Document language
+          <p class="policy-intro-label">Choose Policy</p>
+          <label id="policy-language-control" class="policy-language-control" hidden>
               <select id="policy-language" aria-label="Document language">
                 <option value="en" lang="en">English</option>
                 <option value="hi" lang="hi">हिन्दी</option>
                 <option value="ar" lang="ar">العربية</option>
               </select>
             </label>
-            <a class="policy-quick-link" data-policy-quick-link href="#policy-app-rules" aria-controls="policy-app-rules" aria-expanded="false">App Rules</a>
-          </div>
+          <h2 class="policy-directory-title" id="policy-title">Policy directory</h2>
+          <a class="policy-quick-link" data-policy-quick-link href="#policy-app-rules" aria-controls="policy-app-rules" aria-expanded="false">App Rules</a>
         </div>
         <nav class="policy-role-nav" aria-label="Policy sections" id="policy-section-nav">
           <a href="#policy-rewards" aria-controls="policy-rewards" aria-expanded="false" class="policy-category-link" data-policy-kind="rewards">Rewards</a>
