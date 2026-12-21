@@ -173,7 +173,8 @@ test('download heading replaces the middle promotion while the approved top bann
   assert.equal((html.match(/<h1\b/g)??[]).length,1);
   assert.match(html, /<h1 class="download-title" id="download-title">Get Funny Room<\/h1>/);
   assert.match(html, /class="main-policy-banner"|class="policy-banner main-policy-banner"/);
-  assert.match(html, /<p class="download-heading-caption">Download, invite &amp; policies\.<\/p>\s*<p id="device-note"/);
+  assert.match(html, /<p class="download-heading-caption">Download, invite &amp; policies\.<\/p>/);
+  assert.doesNotMatch(html, /id="device-note"/);
   assert.match(css, /\.download-heading\{display:grid;grid-template-columns:minmax\(0,1\.1fr\) minmax\(0,1fr\)/);
   assert.match(css, /\.download-heading-meta\{[^}]*text-align:right/);
 });
