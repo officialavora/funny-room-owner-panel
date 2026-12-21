@@ -392,7 +392,7 @@ async function openAdvancedWorkspace(kind){
  if(page!==expected||kind!=='settlement'&&!authority.is_founder)return;
  const navigation=navigationRevision,session=bootRevision;
  const current=()=>navigation===navigationRevision&&session===bootRevision&&page===expected&&(kind==='settlement'||authority.is_founder===true);
- const modules={resetPreview:['./batch-reset-controls.mjs?v=20261213-single','showSingleResetControls'],settlement:['./settlement-review-controls.mjs?v=20261213','showSettlementReviewControls'],batchReset:['./batch-reset-controls.mjs?v=20261213-single','showBatchResetControls'],gamePolicy:['./game-policy-controls.js?v=20261221-online-2','showGamePolicyControls']};
+ const modules={resetPreview:['./batch-reset-controls.mjs?v=20261213-single','showSingleResetControls'],settlement:['./settlement-review-controls.mjs?v=20261213','showSettlementReviewControls'],batchReset:['./batch-reset-controls.mjs?v=20261213-single','showBatchResetControls'],gamePolicy:['./game-policy-controls.js?v=20261221-online-master','showGamePolicyControls']};
  try{const [path,name]=modules[kind],loaded=await import(path);if(current())await loaded[name]({client:supabase,document,isCurrent:current});}
  catch{if(current())toast('Protected workspace unavailable.',true);}
 }
