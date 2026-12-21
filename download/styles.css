@@ -432,3 +432,6 @@ body.download-landing :is(.site-header .support-link,.platform-identity p,.platf
 body:has(.policy-document) :is(.support-link,footer>a,.footer-brand span),.policy-document :is(small,p,li){color:#fdf7ff;font-weight:550}
 body:has(.policy-document) .policy-languages a{color:#fff8ff;font-weight:750}
 .policy-document :is(h1,h2,h3){color:#fff8ff;font-weight:800}
+
+#policies .role-pay-public .bdm-pay-table th:first-child{width:50%}
+#policies .role-pay-public .bdm-pay-table td bdi{white-space:nowrap}
