@@ -195,7 +195,7 @@ test('verified policy summaries and Tips preserve original links without promisi
    assert.doesNotMatch(item,/data-policy-slug="complaints"/);
  }
  assert.equal((html.match(/<select id="policy-language"/g)||[]).length,1);
- assert.match(html,/selector changes the linked documents only/);
+ assert.match(html,/selector changes the language of this page and linked policy documents/);
  assert.doesNotMatch(html,/guaranteed (?:payout|payment)|\$\d|\d+%/i);
 });
 

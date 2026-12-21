@@ -206,6 +206,14 @@ body.download-landing .policy-qr-card span{font-size:12px;font-weight:700}
 body.download-landing .policy-qr-card:focus-visible{outline:3px solid #20395e;outline-offset:3px}
 @media(max-width:420px){body.download-landing .policy-share-row{gap:8px;grid-template-columns:minmax(0,1fr) minmax(108px,36%)}}
 
+body.download-landing .store-label-localized:not([hidden]){display:block;line-height:1.3;text-align:center;font-weight:800;overflow-wrap:anywhere}
+body.download-landing :is(#invite-code,footer a[href^="mailto:"]){direction:ltr;unicode-bidi:isolate}
+html[dir="rtl"] body.download-landing .policy-intro-grid{direction:ltr}
+html[dir="rtl"] body.download-landing .policy-intro-grid > *{direction:rtl}
+html[dir="rtl"] body.download-landing #policy-section-nav{direction:ltr}
+html[dir="rtl"] body.download-landing #policy-section-nav a{direction:rtl}
+body.download-landing:is([data-landing-locale="hi"],[data-landing-locale="ar"]) #android-download{flex-direction:column;gap:4px}
+html[dir="rtl"] body.download-landing .policy-share-row>*{direction:rtl}
 /* Policy directory only: a quiet reading surface within the existing landing page. */
 #policies{
   color-scheme:light;
