@@ -656,7 +656,11 @@ const definitions = [
   ["rewardDetail.cp.badge","Badge and frame","बैज और फ़्रेम","الشارة والإطار"],
   ["rewardDetail.cp.vehicle","Vehicle","वाहन","المركبة"],
   ["rewardDetail.cp.days","7 days","7 दिन","7 أيام"],
-  ["rewardDetail.cp.none","None","नहीं","لا توجد"]
+  ["rewardDetail.cp.none","None","नहीं","لا توجد"],
+  ["rewardDetail.rechargeRanking0","Monthly Recharge Ranking","मासिक रिचार्ज रैंकिंग","ترتيب الشحن الشهري"],
+  ["rewardDetail.rechargeRanking1","Recharge Ranking counts eligible confirmed USD recharges in the month and excludes reversals. Only the highest qualifying tier applies. Rewards are a percentage of the Coins credited for those recharges, not a USD payout.","रिचार्ज रैंकिंग में महीने के पात्र और सत्यापित USD रिचार्ज गिने जाते हैं; वापस किए हुए रिचार्ज नहीं गिने जाते। सिर्फ़ सबसे ऊँचा पात्र स्तर लागू होता है। इनाम उन रिचार्ज पर मिले कॉइन का प्रतिशत है, USD भुगतान नहीं।","يحتسب ترتيب الشحن عمليات الشحن بالدولار المؤهّلة والمؤكدة خلال الشهر، ويستبعد العمليات المعكوسة. تُطبّق أعلى شريحة مؤهلة فقط. المكافأة نسبة من العملات المضافة مقابل تلك العمليات، وليست دفعة بالدولار."],
+  ["rewardDetail.rechargeRanking2","Eligible monthly recharge ($ USD)","पात्र मासिक रिचार्ज ($ USD)","الشحن الشهري المؤهّل ($ USD)"],
+  ["rewardDetail.rechargeRanking3","Reward (% of credited Coins)","इनाम (मिले कॉइन का %)","المكافأة (% من العملات المضافة)"]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));
