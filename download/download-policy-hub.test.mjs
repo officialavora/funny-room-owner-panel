@@ -159,7 +159,7 @@ test('same control opens and closes while deep links, browser history and ref st
  inviteClose.click();assert.equal(route,'#download');assert.equal(invite.attrs['aria-expanded'],'false');
  assert.equal(policyCloseDestination(null,''),'#download');
  assert.equal(policyCloseDestination(null,ref),'#invite');
- assert.match(html,/<button class="policy-close" id="policy-close"[^>]*aria-label="Close policies"[^>]*><span aria-hidden="true">×<\/span><\/button>/);
+ assert.match(html,/<button class="policy-close" id="policy-close"[^>]*>Close policies<\/button>/);
 });
 
 test('official app logo is shared by left header, native browser icon and social metadata', () => {
