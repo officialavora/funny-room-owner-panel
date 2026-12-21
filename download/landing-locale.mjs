@@ -646,7 +646,8 @@ const definitions = [
   ["rewards.followCopy","Following someone does not itself earn a reward. See Tasks & Missions for the qualifying task based on gaining followers.","किसी को फ़ॉलो करने से अपने-आप इनाम नहीं मिलता। फ़ॉलोअर पाने वाले पात्र टास्क के लिए Tasks & Missions देखें।","متابعة شخص لا تمنح مكافأة بحد ذاتها. راجع المهام والتحديات لمعرفة المهمة المؤهلة التي تعتمد على اكتساب متابعين."],
   ["rewards.followLink","See the followers task","फ़ॉलोअर वाला टास्क देखें","عرض مهمة المتابعين"],
   ["rewards.game","Game Rewards","गेम रिवॉर्ड","مكافآت الألعاب"],
-  ["rewards.gameCopy","Practice modes do not award wallet prizes. Any separately offered game reward follows the rules shown in Funny Room.","प्रैक्टिस मोड में वॉलेट का इनाम नहीं मिलता। गेम का कोई अलग इनाम उपलब्ध हो तो उस पर Funny Room में दिखाए गए नियम लागू होते हैं।","لا تمنح أوضاع التدريب جوائز للمحفظة. تخضع أي مكافأة لعبة تُقدَّم بشكل منفصل للقواعد المعروضة في Funny Room."]
+  ["rewards.gameCopy","Practice modes do not award wallet prizes. Any separately offered game reward follows the rules shown in Funny Room.","प्रैक्टिस मोड में वॉलेट का इनाम नहीं मिलता। गेम का कोई अलग इनाम उपलब्ध हो तो उस पर Funny Room में दिखाए गए नियम लागू होते हैं।","لا تمنح أوضاع التدريب جوائز للمحفظة. تخضع أي مكافأة لعبة تُقدَّم بشكل منفصل للقواعد المعروضة في Funny Room."],
+  ["rewards.senderRewardLabel","Sender Reward","सेंडर रिवॉर्ड","مكافأة المرسل"]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));
