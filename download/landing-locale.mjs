@@ -407,9 +407,9 @@ const definitions = [
   ],
   [
     "role.tipsWithdrawalTerms",
-    "When available: Merchant withdrawal requests open daily, with a $10 minimum and no fee. Official (Company) withdrawal requests open once a month, with a $100 minimum and a 5% fee.",
-    "विकल्प उपलब्ध होने पर: मर्चेंट से निकासी के अनुरोध रोज़ खुलते हैं। न्यूनतम $10 है और कोई शुल्क नहीं है। आधिकारिक (कंपनी) निकासी के अनुरोध महीने में एक बार खुलते हैं। न्यूनतम $100 है और शुल्क 5% है।",
-    "عند توفّر الخيار: تُفتح طلبات السحب عبر التاجر يوميًا، بحد أدنى 10 دولارات ومن دون رسوم. وتُفتح طلبات السحب الرسمية (عبر الشركة) مرة واحدة شهريًا، بحد أدنى 100 دولار ورسوم قدرها 5%."
+    "When available: Merchant withdrawal requests open daily, with a $10 minimum and no fee. Official (Company) withdrawals are limited to one request per calendar month, with a $100 minimum and a 5% fee.",
+    "विकल्प उपलब्ध होने पर: मर्चेंट से निकासी के अनुरोध रोज़ खुलते हैं। न्यूनतम $10 है और कोई शुल्क नहीं है। आधिकारिक (कंपनी) निकासी के लिए हर कैलेंडर महीने में सिर्फ़ एक अनुरोध किया जा सकता है। न्यूनतम $100 है और शुल्क 5% है।",
+    "عند توفّر الخيار: تُفتح طلبات السحب عبر التاجر يوميًا، بحد أدنى 10 دولارات ومن دون رسوم. ويقتصر السحب الرسمي (عبر الشركة) على طلب واحد في كل شهر ميلادي، بحد أدنى 100 دولار ورسوم قدرها 5%."
   ],
   [
     "rewards.body",
