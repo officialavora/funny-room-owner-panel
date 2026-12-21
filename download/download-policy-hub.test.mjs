@@ -72,7 +72,7 @@ test('valid invite opens the production deep link; generic and duplicate referen
 
 test('sticky policy anchors, honest role status, banner and default selection are explicit',()=>{
   const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
-  const keys=['app-rules','host','agency','room-rewards','bd','bdm','admin','super-admin','coin-seller','tips'].map(x=>'#policy-'+x);
+  const keys=['app-rules','host','agency','bd','bdm','admin','super-admin','coin-seller','tips','rewards'].map(x=>'#policy-'+x);
   assert.deepEqual([...nav.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]),keys);
   assert.match(nav,/aria-current="location"/);
   assert.match(html, /id="policy-title">Policy directory</);
@@ -188,7 +188,7 @@ test('download heading replaces the middle promotion while the approved top bann
 });
 
 test('verified policy summaries and Tips preserve original links without promising payouts', () => {
- for(const id of ['host','agency','room-rewards','bd','bdm','admin','super-admin','coin-seller','tips']){
+ for(const id of ['host','agency','bd','bdm','admin','super-admin','coin-seller','tips']){
    const start=html.indexOf('id="policy-'+id+'"');
    assert.ok(start>=0,id);
    const item=html.slice(start,html.indexOf('</section>',start));
@@ -198,4 +198,17 @@ test('verified policy summaries and Tips preserve original links without promisi
  assert.equal((html.match(/<select id="policy-language"/g)||[]).length,1);
  assert.match(html,/selector changes the linked documents only/);
  assert.doesNotMatch(html,/guaranteed (?:payout|payment)|\$\d|\d+%/i);
+});
+
+test('Rewards is a distinct terminal category in the same row and former room link remains valid', () => {
+ const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
+ assert.match(nav, /href="#policy-rewards" class="policy-category-link" data-policy-kind="rewards">Rewards<\/a>\s*<\/nav>/);
+ assert.doesNotMatch(nav, /href="#policy-room-rewards"/);
+ assert.match(html, /id="policy-rewards"[\s\S]*?id="policy-room-rewards"[\s\S]*?rank frames are a separate award/);
+ const categories=html.match(/<ul class="policy-reward-types"[\s\S]*?<\/ul>/)?.[0];
+ assert.equal((categories.match(/<li>/g)||[]).length,9);
+ assert.doesNotMatch(categories,/\d|Enabled|Active|guaranteed/i);
+ assert.equal(policyRouteVisible('#policy-room-rewards',['#policy-rewards']),true);
+ assert.equal(policyRouteVisible('#policy-room-rewards',['#policy-host']),false);
+ assert.equal(selectedPolicySection('#policy-room-rewards',['#policy-rewards']),'#policy-rewards');
 });

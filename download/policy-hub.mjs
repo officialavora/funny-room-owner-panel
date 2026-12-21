@@ -5,11 +5,14 @@ const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-c
 export function inviteRouteVisible(url){
  return url.hash==='#invite'||(!url.hash&&Boolean(inviteFromQuery(url.search)));
 }
+const roomRewardHash='#policy-room-rewards', rewardsDirectoryHash='#policy-rewards';
+function navigationHash(hash){return hash===roomRewardHash?rewardsDirectoryHash:hash;}
 export function policyRouteVisible(hash,sections){
- return hash==='#policies'||legacyDirectoryHashes.has(hash)||sections.includes(hash);
+ return hash==='#policies'||legacyDirectoryHashes.has(hash)||sections.includes(navigationHash(hash));
 }
 export function selectedPolicySection(hash,sections){
- return sections.includes(hash)?hash:'#policy-app-rules';
+ const current=navigationHash(hash);
+ return sections.includes(current)?current:'#policy-app-rules';
 }
 export function policyCloseDestination(previousHash,search){
  if(['','#invite','#download'].includes(previousHash))return previousHash;
@@ -88,7 +91,7 @@ export function mountPolicyHub(doc,win){
   inviteDetails?.classList?.toggle('is-invite-route',inviteRouteVisible(win.location));
   setCurrent(hash);
   if(!wasVisible&&legacyDirectoryHashes.has(hash))win.requestAnimationFrame(()=>directory?.scrollIntoView());
-  if(visible&&!wasVisible&&destinations.includes(hash)&&win.CSS?.supports?.('selector(:has(*))')!==true){
+  if(visible&&!wasVisible&&destinations.includes(navigationHash(hash))&&win.CSS?.supports?.('selector(:has(*))')!==true){
    win.requestAnimationFrame(()=>doc.getElementById(hash.slice(1))?.scrollIntoView());
   }
  };

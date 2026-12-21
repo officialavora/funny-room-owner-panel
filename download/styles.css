@@ -254,3 +254,10 @@ main:has(#invite:target) #invite-details{display:block}
   text-underline-offset:.18em;
 }
 #policies .policy-source-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;max-inline-size:100%}
+
+#policies:has(#policy-room-rewards:target){display:block}
+#policies .policy-role-nav .policy-category-link{border-inline-start:1px solid var(--policy-rule,var(--line));margin-inline-start:4px}
+#policies .reward-room-entry{scroll-margin-top:76px}
+#policies .reward-room-entry h4{font-size:15px;margin:12px 0 2px}
+#policies .policy-reward-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:14px 0 0;padding-inline-start:18px}
+#policies .policy-reward-types li{font-size:13px;overflow-wrap:break-word}
