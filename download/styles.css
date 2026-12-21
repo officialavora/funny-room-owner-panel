@@ -170,3 +170,9 @@ main:has(#invite:target) #invite-details{display:block}
 .policy-close[hidden]{display:none}
 .policy-close:hover{background:#65416f}
 .policy-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.download-heading{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:clamp(10px,2.8vw,20px)}
+.download-heading .download-title{font-size:clamp(20px,5.5vw,28px)}
+.download-heading-meta{justify-self:end;min-width:0;text-align:right}
+.download-heading-caption{margin:0;font-size:clamp(13px,3.6vw,17px);line-height:1.2;color:var(--text)}
+.download-heading .device-note{max-width:none;text-align:right;margin:4px 0 0;line-height:1.25}
