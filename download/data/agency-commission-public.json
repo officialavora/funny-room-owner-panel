@@ -1,0 +1,96 @@
+{
+  "schema": "funnyroom.role-pay.public.v1",
+  "environment": "production",
+  "scope": "global",
+  "currency": "USD",
+  "publicApproved": true,
+  "program": "agency_commission",
+  "revision": 1,
+  "publishedAt": "2026-12-21T18:10:32.721Z",
+  "effectiveAt": "2026-11-30T21:00:00.000Z",
+  "validUntil": "2026-12-22T18:10:32.721Z",
+  "aggregateMinimumUsdMinor": 10000,
+  "rateBps": 2000,
+  "tiers": [
+    {
+      "targetCoins": 5000000,
+      "commissionUsdMinor": 50
+    },
+    {
+      "targetCoins": 10000000,
+      "commissionUsdMinor": 100
+    },
+    {
+      "targetCoins": 20000000,
+      "commissionUsdMinor": 200
+    },
+    {
+      "targetCoins": 30000000,
+      "commissionUsdMinor": 300
+    },
+    {
+      "targetCoins": 50000000,
+      "commissionUsdMinor": 500
+    },
+    {
+      "targetCoins": 70000000,
+      "commissionUsdMinor": 700
+    },
+    {
+      "targetCoins": 100000000,
+      "commissionUsdMinor": 1000
+    },
+    {
+      "targetCoins": 150000000,
+      "commissionUsdMinor": 1500
+    },
+    {
+      "targetCoins": 200000000,
+      "commissionUsdMinor": 2000
+    },
+    {
+      "targetCoins": 300000000,
+      "commissionUsdMinor": 3000
+    },
+    {
+      "targetCoins": 400000000,
+      "commissionUsdMinor": 4000
+    },
+    {
+      "targetCoins": 500000000,
+      "commissionUsdMinor": 5000
+    },
+    {
+      "targetCoins": 700000000,
+      "commissionUsdMinor": 7000
+    },
+    {
+      "targetCoins": 1000000000,
+      "commissionUsdMinor": 10000
+    },
+    {
+      "targetCoins": 1500000000,
+      "commissionUsdMinor": 15000
+    },
+    {
+      "targetCoins": 2000000000,
+      "commissionUsdMinor": 20000
+    },
+    {
+      "targetCoins": 2500000000,
+      "commissionUsdMinor": 25000
+    },
+    {
+      "targetCoins": 3000000000,
+      "commissionUsdMinor": 30000
+    },
+    {
+      "targetCoins": 3500000000,
+      "commissionUsdMinor": 35000
+    },
+    {
+      "targetCoins": 5000000000,
+      "commissionUsdMinor": 50000
+    }
+  ]
+}

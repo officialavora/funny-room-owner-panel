@@ -1,0 +1,98 @@
+{
+  "schema": "funnyroom.role-pay.public.v1",
+  "environment": "production",
+  "scope": "global",
+  "currency": "USD",
+  "publicApproved": true,
+  "program": "bd_commission",
+  "revision": 1,
+  "publishedAt": "2026-12-21T18:11:37.323Z",
+  "effectiveAt": "2026-11-30T21:00:00.000Z",
+  "validUntil": "2026-12-22T18:11:37.323Z",
+  "minimumCompositeUsdMinor": 30000,
+  "rateBps": 500,
+  "baseKey": "eligible_host_salary_plus_earned_agency_commission",
+  "rounding": "floor_usd_cents",
+  "illustrations": [
+    {
+      "targetCoins": 5000000,
+      "commissionUsdMinor": null
+    },
+    {
+      "targetCoins": 10000000,
+      "commissionUsdMinor": null
+    },
+    {
+      "targetCoins": 20000000,
+      "commissionUsdMinor": null
+    },
+    {
+      "targetCoins": 30000000,
+      "commissionUsdMinor": null
+    },
+    {
+      "targetCoins": 50000000,
+      "commissionUsdMinor": null
+    },
+    {
+      "targetCoins": 70000000,
+      "commissionUsdMinor": null
+    },
+    {
+      "targetCoins": 100000000,
+      "commissionUsdMinor": null
+    },
+    {
+      "targetCoins": 150000000,
+      "commissionUsdMinor": null
+    },
+    {
+      "targetCoins": 200000000,
+      "commissionUsdMinor": null
+    },
+    {
+      "targetCoins": 300000000,
+      "commissionUsdMinor": null
+    },
+    {
+      "targetCoins": 400000000,
+      "commissionUsdMinor": null
+    },
+    {
+      "targetCoins": 500000000,
+      "commissionUsdMinor": 1500
+    },
+    {
+      "targetCoins": 700000000,
+      "commissionUsdMinor": 2100
+    },
+    {
+      "targetCoins": 1000000000,
+      "commissionUsdMinor": 3000
+    },
+    {
+      "targetCoins": 1500000000,
+      "commissionUsdMinor": 4500
+    },
+    {
+      "targetCoins": 2000000000,
+      "commissionUsdMinor": 6000
+    },
+    {
+      "targetCoins": 2500000000,
+      "commissionUsdMinor": 7500
+    },
+    {
+      "targetCoins": 3000000000,
+      "commissionUsdMinor": 9000
+    },
+    {
+      "targetCoins": 3500000000,
+      "commissionUsdMinor": 10500
+    },
+    {
+      "targetCoins": 5000000000,
+      "commissionUsdMinor": 15000
+    }
+  ]
+}
