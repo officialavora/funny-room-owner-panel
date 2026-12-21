@@ -35,7 +35,22 @@ test('responsive source constrains inner width at 320 and 390; long tabs scroll 
 });
 test('reading surface selectors stay scoped; shared dark defaults and layout remain available',()=>{
  assert.ok(theme.trim().length>0);
- for(const [,selectors] of theme.matchAll(/([^{}]+)\{/g))assert.match(selectors.trim(),/^#policies(?:\s|$)/);
+ for(const [,selectors] of theme.matchAll(/([^{}]+)\{/g)){
+  // Layer rules may use :has()/:target or comma groups, but every selector
+  // must begin at the exact policy ID. Commas inside pseudo arguments
+  // (for example :is(a,button)) are not group separators.
+  let level=0, start=0;
+  for(let i=0;i<selectors.length;i++){
+   const ch=selectors[i];
+   if(ch==='(')level++;
+   else if(ch===')')level--;
+   else if(ch===','&&level===0){
+    assert.match(selectors.slice(start,i).trim(),/^#policies(?:\s|:(?:has|target)\b|$)/);
+    start=i+1;
+   }
+  }
+  assert.match(selectors.slice(start).trim(),/^#policies(?:\s|:(?:has|target)\b|$)/);
+ }
  assert.match(base,/:root\{color-scheme:dark;--bg:#22102e/);
  assert.match(base,/\.platform-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(base,/#invite-details\{display:none\}/);
