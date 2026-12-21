@@ -102,7 +102,8 @@ test('landing and Invite exclude the directory; canonical and exact deep role li
  assert.match(css, /#policies:target,#policies\.is-policy-route\{display:block\}/);
  assert.match(css, /#policies:has\(\.policy-topic:target\)\{display:block\}/);
  const footer=html.match(/<footer>[\s\S]*?<\/footer>/)?.[0];
- assert.match(footer, /class="footer-brand">Funny Room<span>Room for a little more fun\.<\/span><\/div>\s*<a href="mailto:officialavora7@gmail\.com">officialavora7@gmail\.com<\/a>/);
+ assert.match(footer, /class="footer-brand">FUNNY ROOM<span>Room for a little more fun\.<\/span><\/div>\s*<a href="mailto:officialavora7@gmail\.com">officialavora7@gmail\.com <span aria-hidden="true">↗<\/span><\/a>/);
+ assert.match(css, /footer>a span\{[^}]*color:var\(--gold\)/);
  assert.doesNotMatch(footer, /Support|Share|Policies/);
 });
 
