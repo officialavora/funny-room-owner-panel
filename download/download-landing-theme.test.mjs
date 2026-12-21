@@ -37,6 +37,8 @@ test('theme deltas change painted surfaces only, preserving banner, 320/390 layo
  assert.match(base,/@media\(max-width:360px\)\{\.page-shell\{padding:0 18px\}/);
  assert.match(base,/@media\(max-width:720px\)\{\.page-shell\{padding:0 24px\}/);
  for(const [viewport,pad,width] of [[320,18,284],[390,24,342]])assert.equal(viewport-2*pad,width);
+ assert.match(theme,/\.policy-reward-types a\{color:var\(--policy-plum\);background-color:var\(--policy-white\);border-color:var\(--policy-control-border\)\}/);
+ assert.match(theme,/\.policy-reward-types a:is\(:hover,\[aria-current="location"\]\)\{color:var\(--policy-plum\);background-color:var\(--policy-plum-wash\)\}/);
  assert.match(html,/class="download-heading-caption"/);
  assert.match(html,/href="https:\/\/t\.me\/NRI9400" aria-label="Support on Telegram"/);
  assert.match(html,/<footer>[\s\S]*?href="mailto:officialavora7@gmail\.com"[^>]*>officialavora7@gmail\.com <span aria-hidden="true">↗<\/span>/);

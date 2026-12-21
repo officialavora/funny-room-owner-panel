@@ -255,6 +255,14 @@ main:has(#invite:target) #invite-details{display:block}
 }
 #policies .policy-source-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;max-inline-size:100%}
 
+#policies:has(.reward-room-entry:target){display:block}
+#policies .policy-role-nav .policy-category-link{border-inline-start:1px solid var(--policy-rule,var(--line));margin-inline-start:4px}
+#policies .reward-room-entry{scroll-margin-top:76px}
+#policies .reward-room-entry h4{font-size:15px;margin:12px 0 2px}
+#policies .policy-reward-types{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;margin:12px 0;padding:4px}
+#policies .policy-reward-types a{display:inline-flex;flex:none;align-items:center;min-height:44px;border:1px solid var(--policy-rule,var(--line));border-radius:8px;padding:4px 9px;white-space:nowrap;text-decoration:none;font-size:13px}
+#policies .policy-reward-types a[aria-current="location"]{font-weight:700;text-decoration:underline}
+
 /* Whole download landing only. Legal-document pages keep the existing theme. */
 body.download-landing{
   color-scheme:light;
@@ -323,3 +331,5 @@ body.download-landing :is(a,button,select,code):focus-visible{
   outline:2px solid var(--landing-plum);
   outline-offset:3px;
 }
+body.download-landing #policies .policy-reward-types a{color:var(--policy-plum);background-color:var(--policy-white);border-color:var(--policy-control-border)}
+body.download-landing #policies .policy-reward-types a:is(:hover,[aria-current="location"]){color:var(--policy-plum);background-color:var(--policy-plum-wash)}

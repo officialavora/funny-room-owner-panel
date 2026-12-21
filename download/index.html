@@ -22,10 +22,10 @@
   <meta name="twitter:image:alt" content="Funny Room app logo">
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./styles.css?v=20261221-landing-light-review">
+  <link rel="stylesheet" href="./styles.css?v=dec21-light-rewards-review1">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261221-policy-locales-review"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261221-light-rewards-review"></script>
 </head>
 <body class="download-landing">
   <a class="skip-link" href="#download">Skip to downloads</a>
@@ -132,13 +132,13 @@
           <a href="#policy-app-rules" aria-current="location">App rules</a>
           <a href="#policy-host">Host</a>
           <a href="#policy-agency">Agency Policy</a>
-          <a href="#policy-room-rewards">Room Rewards</a>
           <a href="#policy-bd">BD</a>
           <a href="#policy-bdm">BDM</a>
           <a href="#policy-admin">Admin</a>
           <a href="#policy-super-admin">Super Admin</a>
           <a href="#policy-coin-seller">Coin Seller / Merchant</a>
           <a href="#policy-tips">Tips</a>
+          <a href="#policy-rewards" class="policy-category-link" data-policy-kind="rewards">Rewards</a>
         </nav>
         <section class="policy-topic" id="policy-app-rules" aria-labelledby="policy-app-rules-title" tabindex="-1">
         <h3 class="policy-group-title" id="policy-app-rules-title">App policies &amp; rules</h3>
@@ -162,10 +162,6 @@
         <section class="policy-topic" id="policy-agency" aria-labelledby="policy-agency-title" tabindex="-1">
           <h3 class="policy-group-title" id="policy-agency-title">Agency Policy</h3>
           <p class="policy-copy">Agencies organize and support their assigned hosts. An agency role is separate from a host or family role and does not guarantee commission.</p>
-        </section>
-        <section class="policy-topic" id="policy-room-rewards" aria-labelledby="policy-room-rewards-title" tabindex="-1">
-          <h3 class="policy-group-title" id="policy-room-rewards-title">Room Rewards</h3>
-          <p class="policy-copy">Weekly Room Rewards recognize eligible room gift activity. Coin rewards are based on completed milestones; rank frames are a separate award. A room’s rank alone does not guarantee a Coin reward.</p>
         </section>
         <section class="policy-topic" id="policy-bd" aria-labelledby="policy-bd-title" tabindex="-1">
           <h3 class="policy-group-title" id="policy-bd-title">BD</h3>
@@ -192,6 +188,62 @@
         <section class="policy-topic" id="policy-tips" aria-labelledby="policy-tips-title" tabindex="-1">
           <h3 class="policy-group-title" id="policy-tips-title">Tips</h3>
           <p class="policy-copy">Confirm names and permanent IDs before a transfer, and save the receipt. Use Report for harmful conduct and Block for unwanted contact. Share an issue, approximate time and relevant reference with Support, not passwords, verification codes, PINs or payment credentials.</p>
+        </section>
+        <section class="policy-topic policy-reward-directory" id="policy-rewards" aria-labelledby="policy-rewards-title" tabindex="-1">
+          <h3 class="policy-group-title" id="policy-rewards-title">Rewards</h3>
+          <p class="policy-copy">This directory lists reward types, not active offers. Availability, eligibility and terms depend on the program shown in Funny Room.</p>
+          <nav class="policy-reward-types" aria-label="Reward categories">
+            <a href="#policy-room-rewards">Room Rewards</a>
+            <a href="#policy-reward-welcome">Welcome / Signup</a>
+            <a href="#policy-reward-check-in">Daily Check-In</a>
+            <a href="#policy-reward-tasks">Tasks &amp; Missions</a>
+            <a href="#policy-reward-gifts">Gift Rewards / Cashback</a>
+            <a href="#policy-reward-recharge">Recharge Rewards</a>
+            <a href="#policy-reward-invite">Invite Rewards</a>
+            <a href="#policy-reward-birthday">Birthday</a>
+            <a href="#policy-reward-ranking">Ranking Rewards</a>
+            <a href="#policy-reward-festival">Festival &amp; Special Events</a>
+          </nav>
+          <section class="reward-room-entry" id="policy-room-rewards" aria-labelledby="policy-room-rewards-title" tabindex="-1">
+            <h4 id="policy-room-rewards-title">Room Rewards</h4>
+            <p class="policy-copy">Weekly Room Rewards recognize eligible room gift activity. Coin rewards are based on completed milestones; rank frames are a separate award. A room’s rank alone does not guarantee a Coin reward.</p>
+          </section>
+          <section class="reward-room-entry" id="policy-reward-welcome" aria-labelledby="policy-reward-welcome-title" tabindex="-1">
+            <h4 id="policy-reward-welcome-title">Welcome / Signup</h4>
+            <p class="policy-copy">This category covers welcome programs that may apply when an eligible account signs up.</p>
+          </section>
+          <section class="reward-room-entry" id="policy-reward-check-in" aria-labelledby="policy-reward-check-in-title" tabindex="-1">
+            <h4 id="policy-reward-check-in-title">Daily Check-In</h4>
+            <p class="policy-copy">This category covers check-in programs and qualifying check-in activity.</p>
+          </section>
+          <section class="reward-room-entry" id="policy-reward-tasks" aria-labelledby="policy-reward-tasks-title" tabindex="-1">
+            <h4 id="policy-reward-tasks-title">Tasks &amp; Missions</h4>
+            <p class="policy-copy">This category covers in-app tasks and missions. Check the task's own conditions before participating.</p>
+          </section>
+          <section class="reward-room-entry" id="policy-reward-gifts" aria-labelledby="policy-reward-gifts-title" tabindex="-1">
+            <h4 id="policy-reward-gifts-title">Gift Rewards / Cashback</h4>
+            <p class="policy-copy">This category covers gift-related programs. Sending a gift does not automatically qualify for a reward.</p>
+          </section>
+          <section class="reward-room-entry" id="policy-reward-recharge" aria-labelledby="policy-reward-recharge-title" tabindex="-1">
+            <h4 id="policy-reward-recharge-title">Recharge Rewards</h4>
+            <p class="policy-copy">This category covers programs tied to an eligible recharge. It is separate from the purchase itself.</p>
+          </section>
+          <section class="reward-room-entry" id="policy-reward-invite" aria-labelledby="policy-reward-invite-title" tabindex="-1">
+            <h4 id="policy-reward-invite-title">Invite Rewards</h4>
+            <p class="policy-copy">This category covers referral programs and is distinct from ordinary signup rewards. Sharing a link does not guarantee a reward.</p>
+          </section>
+          <section class="reward-room-entry" id="policy-reward-birthday" aria-labelledby="policy-reward-birthday-title" tabindex="-1">
+            <h4 id="policy-reward-birthday-title">Birthday</h4>
+            <p class="policy-copy">This category covers birthday event rewards, if offered.</p>
+          </section>
+          <section class="reward-room-entry" id="policy-reward-ranking" aria-labelledby="policy-reward-ranking-title" tabindex="-1">
+            <h4 id="policy-reward-ranking-title">Ranking Rewards</h4>
+            <p class="policy-copy">This category covers ranking programs such as Weekly Star or CP. A rank alone does not guarantee a reward.</p>
+          </section>
+          <section class="reward-room-entry" id="policy-reward-festival" aria-labelledby="policy-reward-festival-title" tabindex="-1">
+            <h4 id="policy-reward-festival-title">Festival &amp; Special Events</h4>
+            <p class="policy-copy">This category covers time-limited events. Dates and conditions depend on the individual event.</p>
+          </section>
         </section>
       </section>
     </main>
