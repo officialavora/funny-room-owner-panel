@@ -42,7 +42,7 @@ test('six documents remain reachable in all three published languages and role s
       assert.ok(doc.includes('lang="'+lang+'" href="'+canonical+'policies/'+part+slug+'/"'));
     }
   }
-  assert.equal((html.match(/Separate public policy not available here/g)||[]).length, 9);
+  assert.equal((html.match(/Separate public policy not available here/g)||[]).length, 12);
   assert.match(html, /id="policy-cd-title">CD</);
 });
 test('valid invite opens the production deep link; generic and duplicate references never generate a link', async () => {
@@ -63,7 +63,7 @@ test('valid invite opens the production deep link; generic and duplicate referen
 
 test('sticky policy anchors, honest role status, banner and default selection are explicit',()=>{
   const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
-  const keys=['app-rules','host','agency','room-rewards','bd','bdm','cd','admin','super-admin','coin-seller'].map(x=>'#policy-'+x);
+  const keys=['app-rules','host','agency','room-rewards','bd','bdm','cd','admin','super-admin','coin-seller','cs-leader','cs','event-manager'].map(x=>'#policy-'+x);
   assert.deepEqual([...nav.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]),keys);
   assert.match(nav,/aria-current="location"/);
   assert.match(html, /id="policy-title">Funny Room Policies</);
@@ -79,6 +79,7 @@ test('sticky policy anchors, honest role status, banner and default selection ar
 test('main banner is a named policy link and support does not expose a raw address',()=>{
   assert.match(html, /<a class="policy-banner main-policy-banner" href="#policies" aria-label="Funny Room Policies">/);
   assert.match(html, /<strong>Funny Room Policies<\/strong>/);
+  assert.match(css, /\.main-policy-banner\{[^\n]*aspect-ratio:1536 \/ 750/);
   assert.doesNotMatch(html, />officialavora7@gmail\.com\s*</);
   assert.match(html, /href="mailto:officialavora7@gmail\.com">Email Funny Room Support/);
 });
