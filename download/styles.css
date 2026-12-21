@@ -225,6 +225,16 @@ html[dir="rtl"] body.download-landing .policy-share-row>*{direction:rtl}
 #policy-host .host-instant-salary thead{background:var(--policy-navy-wash)}
 #policy-host .host-instant-salary td{font-variant-numeric:tabular-nums}
 
+#policies .role-pay-public{margin-block:1rem 0;border-block-start:1px solid var(--policy-control-border);padding-block-start:.85rem;color:var(--policy-ink)}
+#policies .role-pay-public h4{margin:0;font-weight:800;color:var(--policy-ink)}
+#policies .role-pay-public p{margin:.35rem 0 .65rem;line-height:1.5;color:var(--policy-ink)}
+#policies .public-pay-date{font-size:.85em}
+#policies .role-pay-public table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:clamp(.76rem,3.2vw,.96rem)}
+#policies .role-pay-public :is(th,td){text-align:start;overflow-wrap:anywhere;border-block-end:1px solid var(--policy-control-border);padding:.4rem .3rem}
+#policies .role-pay-public th:first-child{width:16%}
+#policies .role-pay-public thead{background:var(--policy-navy-wash)}
+#policies .role-pay-public tbody :is(th,td){font-variant-numeric:tabular-nums}
+
 /* Policy directory only: a quiet reading surface within the existing landing page. */
 #policies{
   color-scheme:light;
