@@ -376,40 +376,11 @@ const definitions = [
     "सहायता और शिकायतें",
     "الدعم والشكاوى"
   ],
-  [
-    "roles.disclaimer",
-    "Role summaries do not grant access, eligibility, or payment.",
-    "भूमिकाओं के सारांश किसी को पहुँच, पात्रता या भुगतान का अधिकार नहीं देते।",
-    "لا تمنح ملخصات الأدوار حق الوصول أو الأهلية أو الحق في الدفع."
-  ],
-  [
-    "role.hostCopy",
-    "Hosts welcome members and help keep live rooms respectful. A host assignment is separate from room ownership and does not guarantee payment.",
-    "होस्ट सदस्यों का स्वागत करते हैं और लाइव रूम में सम्मानजनक माहौल बनाए रखने में मदद करते हैं। होस्ट की भूमिका रूम के मालिक होने से अलग है और भुगतान की गारंटी नहीं देती।",
-    "يرحّب المضيفون بالأعضاء ويساعدون على الحفاظ على الاحترام في الغرف المباشرة. يختلف تعيين المضيف عن ملكية الغرفة ولا يضمن الدفع."
-  ],
-  [
-    "role.agencyCopy",
-    "Agencies organize and support their assigned hosts. An agency role is separate from a host or family role and does not guarantee commission.",
-    "एजेंसियाँ अपने होस्ट का काम व्यवस्थित करती हैं और उनकी मदद करती हैं। एजेंसी की भूमिका होस्ट या फ़ैमिली की भूमिका से अलग है और कमीशन की गारंटी नहीं देती।",
-    "تنظّم الوكالات عمل المضيفين المكلّفين لها وتدعمهم. دور الوكالة منفصل عن دور المضيف أو العائلة، ولا يضمن العمولة."
-  ],
-  [
-    "role.bdCopy",
-    "Business Development supports approved agency relationships. A BD role does not itself establish a right to payment.",
-    "बिज़नेस डेवलपमेंट मंज़ूर एजेंसियों के साथ संबंधों में मदद करता है। सिर्फ़ BD की भूमिका से भुगतान का अधिकार नहीं मिलता।",
-    "يدعم فريق تطوير الأعمال العلاقات المعتمدة مع الوكالات. لا يمنح دور BD في حد ذاته الحق في الدفع."
-  ],
   ["bdm.compHeading","BDM Commission","BDM कमीशन","عمولة مدير تطوير الأعمال"],
-  ["bdm.compStatus","Approved calculation examples. BDM payouts are not active; these amounts are not due or paid.","ये मंज़ूर हिसाब के उदाहरण हैं। BDM भुगतान अभी चालू नहीं है; ये रकम देय या चुकाई हुई नहीं हैं।","أمثلة للحساب المعتمد. دفعات BDM غير مفعّلة؛ هذه المبالغ غير مستحقة ولم تُدفع."],
+  ["bdm.compStatus","BDM payouts are not active.","BDM भुगतान अभी चालू नहीं है।","دفعات BDM غير مفعّلة."],
+  ["bdm.plannedJoiningMonth","New joiner policy (planned): The minimum requirement is waived for the rest of your first approved calendar month. The normal minimum applies from the first of the next month (Saudi time).","नए सदस्यों की प्रस्तावित नीति: मंज़ूरी मिलने वाले कैलेंडर महीने के बाकी दिनों में न्यूनतम शर्त लागू नहीं होगी। सामान्य न्यूनतम शर्त अगले महीने की पहली तारीख़ से लागू होगी (सऊदी समय)।","سياسة المنضمين الجدد (مخطط لها): يُعفى المنضم من شرط الحد الأدنى لبقية الشهر الميلادي الذي يحصل فيه على الموافقة. ويُطبّق الحد الأدنى المعتاد من أول يوم في الشهر التالي (بتوقيت السعودية)."],
   ["bdm.compBase","BDM rate: 1.5% of eligible Host salary plus earned Agency commission in the assigned teams. Standard minimum combined team target: $5,000. BD, BDM and Manager commissions are not included.","BDM की दर: जुड़ी हुई टीमों की पात्र Host salary और अर्जित Agency कमीशन के जोड़ का 1.5%। सामान्य न्यूनतम संयुक्त टीम टारगेट: $5,000। BD, BDM और Manager का कमीशन इसमें नहीं जुड़ता।","نسبة BDM هي 1.5% من مجموع أجر المضيف المؤهل وعمولة الوكالة المكتسبة ضمن الفرق المعيّنة. الحد الأدنى المعتاد لهدف الفريق الإجمالي هو 5,000 دولار. لا تُحتسب عمولات BD أو BDM أو المدير."],
   ["bdm.compTarget","Team Target (USD)","टीम टारगेट (USD)","هدف الفريق (USD)"],
-  [
-    "role.bdmCopy",
-    "Business Development managers support approved agency relationships. A BDM role does not itself establish a right to payment.",
-    "बिज़नेस डेवलपमेंट मैनेजर मंज़ूर एजेंसियों के साथ संबंधों में मदद करते हैं। सिर्फ़ BDM की भूमिका से भुगतान का अधिकार नहीं मिलता।",
-    "يدعم مديرو تطوير الأعمال العلاقات المعتمدة مع الوكالات. لا يمنح دور BDM في حد ذاته الحق في الدفع."
-  ],
   [
     "role.adminCopy",
     "Apply the published community rules consistently and only within your assigned role. Protect user information, record the reason for moderation, and refer urgent or disputed cases to Support. Never request login or payment secrets or promise a refund or earnings.",
@@ -433,6 +404,12 @@ const definitions = [
     "Confirm names and permanent IDs before a transfer, and save the receipt. Use Report for harmful conduct and Block for unwanted contact. Share an issue, approximate time and relevant reference with Support, not passwords, verification codes, PINs or payment credentials.",
     "ट्रांसफ़र से पहले नाम और स्थायी ID जाँचें और रसीद रखें। नुकसानदेह व्यवहार के लिए «रिपोर्ट» और अनचाहे संपर्क के लिए «ब्लॉक» इस्तेमाल करें। सहायता टीम को समस्या, अनुमानित समय और ज़रूरी संदर्भ दें; पासवर्ड, सत्यापन कोड, PIN या भुगतान की गोपनीय जानकारी नहीं।",
     "تحقّق من الأسماء والمعرّفات الدائمة قبل التحويل واحتفظ بالإيصال. استخدم «الإبلاغ» للسلوك الضار و«الحظر» للتواصل غير المرغوب فيه. اذكر للدعم المشكلة والوقت التقريبي والمرجع المتعلق بها، ولا ترسل كلمات المرور أو رموز التحقق أو أرقام التعريف السرية أو بيانات اعتماد الدفع."
+  ],
+  [
+    "role.tipsWithdrawalTerms",
+    "When available: Merchant withdrawal requests open daily, with a $10 minimum and no fee. Official (Company) withdrawals are limited to one request per calendar month, with a $100 minimum and a 5% fee.",
+    "विकल्प उपलब्ध होने पर: मर्चेंट से निकासी के अनुरोध रोज़ खुलते हैं। न्यूनतम $10 है और कोई शुल्क नहीं है। आधिकारिक (कंपनी) निकासी के लिए हर कैलेंडर महीने में सिर्फ़ एक अनुरोध किया जा सकता है। न्यूनतम $100 है और शुल्क 5% है।",
+    "عند توفّر الخيار: تُفتح طلبات السحب عبر التاجر يوميًا، بحد أدنى 10 دولارات ومن دون رسوم. ويقتصر السحب الرسمي (عبر الشركة) على طلب واحد في كل شهر ميلادي، بحد أدنى 100 دولار ورسوم قدرها 5%."
   ],
   [
     "rewards.body",
@@ -514,9 +491,9 @@ const definitions = [
   ],
   [
     "rewards.roomCopy",
-    "Weekly Room Rewards recognize eligible room gift activity. Coin rewards are based on completed milestones; rank frames are a separate award. A room’s rank alone does not guarantee a Coin reward.",
-    "साप्ताहिक रूम इनाम में रूम की पात्र गिफ़्ट गतिविधि गिनी जाती है। कॉइन इनाम पूरे किए गए लक्ष्यों पर आधारित हैं; रैंक फ़्रेम अलग इनाम हैं। सिर्फ़ रूम की रैंक से कॉइन इनाम की गारंटी नहीं मिलती।",
-    "تكافئ مكافآت الغرف الأسبوعية نشاط الهدايا المؤهل في الغرف. تستند مكافآت العملات إلى تحقيق الأهداف المحددة، بينما تُمنح إطارات التصنيف كمكافأة منفصلة. لا يضمن تصنيف الغرفة وحده الحصول على عملات."
+    "Weekly Room Rewards recognize eligible room gift activity. Coin rewards follow completed milestones; rank frames are a separate award.",
+    "साप्ताहिक रूम रिवॉर्ड पात्र रूम गिफ्ट गतिविधि के लिए हैं। कॉइन रिवॉर्ड पूरे किए गए लक्ष्य पर मिलते हैं; रैंक फ़्रेम अलग इनाम है।",
+    "تكافئ جوائز الغرفة الأسبوعية نشاط الهدايا المؤهل داخل الغرفة. تتبع مكافآت العملات الأهداف المكتملة، وإطارات الترتيب جائزة منفصلة."
   ],
   [
     "rewards.welcomeCopy",
@@ -538,9 +515,9 @@ const definitions = [
   ],
   [
     "rewards.giftsCopy",
-    "This category covers gift-related programs. Sending a gift does not automatically qualify for a reward.",
-    "इस श्रेणी में गिफ़्ट से जुड़े कार्यक्रम हैं। केवल गिफ़्ट भेजने से इनाम की पात्रता अपने आप नहीं मिलती।",
-    "تشمل هذه الفئة البرامج المرتبطة بالهدايا. لا يمنح إرسال هدية أهلية الحصول على مكافأة تلقائيًا."
+    "Gift rewards follow each program’s qualifying conditions.",
+    "गिफ्ट रिवॉर्ड हर कार्यक्रम की पात्रता शर्तों पर निर्भर हैं।",
+    "تخضع مكافآت الهدايا لشروط الأهلية الخاصة بكل برنامج."
   ],
   [
     "rewards.cashbackCopy",
@@ -556,9 +533,9 @@ const definitions = [
   ],
   [
     "rewards.inviteCopy",
-    "This category covers referral programs and is distinct from ordinary signup rewards. Sharing a link does not guarantee a reward.",
-    "इस श्रेणी में रेफ़रल कार्यक्रम हैं। ये सामान्य साइन-अप इनाम से अलग हैं। सिर्फ़ लिंक साझा करने से इनाम की गारंटी नहीं है।",
-    "تشمل هذه الفئة برامج الإحالة، وهي منفصلة عن مكافآت التسجيل العادية. لا تضمن مشاركة الرابط الحصول على مكافأة."
+    "Invite rewards are based on eligible referrals and are separate from regular signup rewards.",
+    "इनवाइट रिवॉर्ड पात्र रेफ़रल पर आधारित हैं और सामान्य साइनअप रिवॉर्ड से अलग हैं।",
+    "تعتمد مكافآت الدعوات على الإحالات المؤهلة، وهي منفصلة عن مكافآت التسجيل العادية."
   ],
   [
     "rewards.birthdayCopy",
@@ -568,9 +545,9 @@ const definitions = [
   ],
   [
     "rewards.rankingCopy",
-    "This category covers ranking programs such as Weekly Star or CP. A rank alone does not guarantee a reward.",
-    "इस श्रेणी में Weekly Star या CP जैसे रैंकिंग कार्यक्रम हैं। सिर्फ़ रैंक मिलने से इनाम की गारंटी नहीं है।",
-    "تشمل هذه الفئة برامج التصنيف مثل Weekly Star أو CP. لا يضمن التصنيف وحده الحصول على مكافأة."
+    "Ranking rewards, such as Weekly Star or CP, follow each event’s eligibility rules.",
+    "वीकली स्टार या CP जैसे रैंकिंग रिवॉर्ड हर इवेंट की पात्रता शर्तों के अनुसार मिलते हैं।",
+    "تخضع مكافآت الترتيب، مثل نجم الأسبوع أو CP، لشروط الأهلية الخاصة بكل فعالية."
   ],
   [
     "rewards.festivalCopy",
