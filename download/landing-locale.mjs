@@ -649,7 +649,7 @@ const definitions = [
   ["rewards.gameCopy","Practice modes do not award wallet prizes. Any separately offered game reward follows the rules shown in Funny Room.","प्रैक्टिस मोड में वॉलेट का इनाम नहीं मिलता। गेम का कोई अलग इनाम उपलब्ध हो तो उस पर Funny Room में दिखाए गए नियम लागू होते हैं।","لا تمنح أوضاع التدريب جوائز للمحفظة. تخضع أي مكافأة لعبة تُقدَّم بشكل منفصل للقواعد المعروضة في Funny Room."],
   ["role.hostCounting0","Host Salary: what counts","होस्ट सैलरी: क्या गिना जाता है","أجر المضيف: ما الذي يُحتسب"],
   ["role.hostCounting1","Eligible Normal Gifts: 100% of the Coin value counts.","पात्र सामान्य गिफ्ट: कॉइन मूल्य का 100% गिना जाता है।","الهدايا العادية المؤهلة: تُحتسب 100% من قيمة العملات."],
-  ["role.hostCounting2","Lucky Gifts: 10% of the original Coin value, not winnings, will count toward the Host target from 1 January 2027 (Saudi time). Until then, 20% counts.","लकी गिफ्ट: 1 जनवरी 2027 से, सऊदी समय के अनुसार, होस्ट के लक्ष्य में मूल कॉइन मूल्य का 10% गिना जाएगा, जीत की रकम नहीं। तब तक 20% गिना जाता है।","هدايا الحظ: ابتداءً من 1 يناير 2027 بتوقيت السعودية، تُحتسب 10% من قيمة العملات الأصلية ضمن هدف المضيف، لا من الأرباح. وحتى ذلك الحين، تُحتسب 20%."],
+  ["role.hostCounting2","Lucky Gift target counting: 10% (upcoming).","लकी गिफ्ट लक्ष्य में गणना: 10% (आगामी)।","احتساب هدايا الحظ ضمن الهدف: 10% (قريبًا)."],
   ["role.hostCounting3","Diamond-to-Coin Exchange: 10%.","डायमंड-से-कॉइन एक्सचेंज: 10%।","تحويل الماس إلى عملات: 10%."]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
