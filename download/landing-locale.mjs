@@ -377,38 +377,32 @@ const definitions = [
     "الدعم والشكاوى"
   ],
   [
-    "roles.disclaimer",
-    "Role summaries do not grant access, eligibility, or payment.",
-    "भूमिकाओं के सारांश किसी को पहुँच, पात्रता या भुगतान का अधिकार नहीं देते।",
-    "لا تمنح ملخصات الأدوار حق الوصول أو الأهلية أو الحق في الدفع."
-  ],
-  [
     "role.hostCopy",
-    "Hosts welcome members and help keep live rooms respectful. A host assignment is separate from room ownership and does not guarantee payment.",
-    "होस्ट सदस्यों का स्वागत करते हैं और लाइव रूम में सम्मानजनक माहौल बनाए रखने में मदद करते हैं। होस्ट की भूमिका रूम के मालिक होने से अलग है और भुगतान की गारंटी नहीं देती।",
-    "يرحّب المضيفون بالأعضاء ويساعدون على الحفاظ على الاحترام في الغرف المباشرة. يختلف تعيين المضيف عن ملكية الغرفة ولا يضمن الدفع."
+    "Hosts welcome members and help keep live rooms respectful. A host assignment is separate from room ownership.",
+    "होस्ट सदस्यों का स्वागत करते हैं और लाइव रूम में सम्मानजनक माहौल बनाए रखने में मदद करते हैं। होस्ट की भूमिका रूम के मालिक होने से अलग है।",
+    "يرحّب المضيفون بالأعضاء ويساعدون على الحفاظ على الاحترام في الغرف المباشرة. يختلف تعيين المضيف عن ملكية الغرفة."
   ],
   [
     "role.agencyCopy",
-    "Agencies organize and support their assigned hosts. An agency role is separate from a host or family role and does not guarantee commission.",
-    "एजेंसियाँ अपने होस्ट का काम व्यवस्थित करती हैं और उनकी मदद करती हैं। एजेंसी की भूमिका होस्ट या फ़ैमिली की भूमिका से अलग है और कमीशन की गारंटी नहीं देती।",
-    "تنظّم الوكالات عمل المضيفين المكلّفين لها وتدعمهم. دور الوكالة منفصل عن دور المضيف أو العائلة، ولا يضمن العمولة."
+    "Agencies organize and support their assigned hosts. An agency role is separate from a host or family role.",
+    "एजेंसियाँ अपने होस्ट का काम व्यवस्थित करती हैं और उनकी मदद करती हैं। एजेंसी की भूमिका होस्ट या फ़ैमिली की भूमिका से अलग है।",
+    "تنظّم الوكالات عمل المضيفين المكلّفين لها وتدعمهم. دور الوكالة منفصل عن دور المضيف أو العائلة."
   ],
   [
     "role.bdCopy",
-    "Business Development supports approved agency relationships. A BD role does not itself establish a right to payment.",
-    "बिज़नेस डेवलपमेंट मंज़ूर एजेंसियों के साथ संबंधों में मदद करता है। सिर्फ़ BD की भूमिका से भुगतान का अधिकार नहीं मिलता।",
-    "يدعم فريق تطوير الأعمال العلاقات المعتمدة مع الوكالات. لا يمنح دور BD في حد ذاته الحق في الدفع."
+    "Business Development supports approved agency relationships.",
+    "बिज़नेस डेवलपमेंट मंज़ूर एजेंसियों के साथ संबंधों में मदद करता है।",
+    "يدعم فريق تطوير الأعمال العلاقات المعتمدة مع الوكالات."
   ],
   ["bdm.compHeading","BDM Commission","BDM कमीशन","عمولة مدير تطوير الأعمال"],
-  ["bdm.compStatus","Approved calculation examples. BDM payouts are not active; these amounts are not due or paid.","ये मंज़ूर हिसाब के उदाहरण हैं। BDM भुगतान अभी चालू नहीं है; ये रकम देय या चुकाई हुई नहीं हैं।","أمثلة للحساب المعتمد. دفعات BDM غير مفعّلة؛ هذه المبالغ غير مستحقة ولم تُدفع."],
+  ["bdm.compStatus","BDM payouts are not active.","BDM भुगतान अभी चालू नहीं है।","دفعات BDM غير مفعّلة."],
   ["bdm.compBase","BDM rate: 1.5% of eligible Host salary plus earned Agency commission in the assigned teams. Standard minimum combined team target: $5,000. BD, BDM and Manager commissions are not included.","BDM की दर: जुड़ी हुई टीमों की पात्र Host salary और अर्जित Agency कमीशन के जोड़ का 1.5%। सामान्य न्यूनतम संयुक्त टीम टारगेट: $5,000। BD, BDM और Manager का कमीशन इसमें नहीं जुड़ता।","نسبة BDM هي 1.5% من مجموع أجر المضيف المؤهل وعمولة الوكالة المكتسبة ضمن الفرق المعيّنة. الحد الأدنى المعتاد لهدف الفريق الإجمالي هو 5,000 دولار. لا تُحتسب عمولات BD أو BDM أو المدير."],
   ["bdm.compTarget","Team Target (USD)","टीम टारगेट (USD)","هدف الفريق (USD)"],
   [
     "role.bdmCopy",
-    "Business Development managers support approved agency relationships. A BDM role does not itself establish a right to payment.",
-    "बिज़नेस डेवलपमेंट मैनेजर मंज़ूर एजेंसियों के साथ संबंधों में मदद करते हैं। सिर्फ़ BDM की भूमिका से भुगतान का अधिकार नहीं मिलता।",
-    "يدعم مديرو تطوير الأعمال العلاقات المعتمدة مع الوكالات. لا يمنح دور BDM في حد ذاته الحق في الدفع."
+    "Business Development managers support approved agency relationships.",
+    "बिज़नेस डेवलपमेंट मैनेजर मंज़ूर एजेंसियों के साथ संबंधों में मदद करते हैं।",
+    "يدعم مديرو تطوير الأعمال العلاقات المعتمدة مع الوكالات."
   ],
   [
     "role.adminCopy",
