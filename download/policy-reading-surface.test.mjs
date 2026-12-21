@@ -15,7 +15,7 @@ function ratio(a,b){
 test('normal-size policy text meets 4.5:1 on every assigned reading surface',()=>{
  const pairs=[['ink','paper'],['secondary','paper'],['ink','white'],['navy','paper'],['navy','white'],['navy','navy-wash']];
  for(const [fg,bg] of pairs)assert.ok(ratio(tone(fg),tone(bg))>=4.5,fg+'/'+bg);
- assert.ok(ratio(tone('ink'),'#eef1f4')>=4.5,'neutral hover');
+ assert.ok(ratio(tone('ink'),'#283546')>=4.5,'neutral hover');
 });
 test('native keyboard focus is visible against the policy surface and control states',()=>{
  assert.match(theme,/#policies :is\(a,button,select,\.policy-topic\):focus-visible\s*\{\s*outline:2px solid var\(--policy-ink\);\s*outline-offset:2px/);
