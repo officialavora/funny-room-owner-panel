@@ -641,7 +641,12 @@ const definitions = [
   ["rewards.pkCopy","No separate PK reward is currently listed. Taking part in a Room PK challenge does not automatically earn a reward.","फ़िलहाल अलग PK रिवॉर्ड सूची में नहीं है। रूम PK चैलेंज में भाग लेने से अपने-आप इनाम नहीं मिलता।","لا تُعرض حاليًا مكافأة مستقلة لتحديات PK. المشاركة في تحدي PK داخل الغرفة لا تمنح مكافأة تلقائيًا."],
   ["rewards.agencyWeeklyRules","The published weekly Agency ranking requires at least 250,000,000 qualifying score. The listed rank rewards are not automatic payments.","प्रकाशित साप्ताहिक एजेंसी रैंकिंग के लिए कम से कम 25 करोड़ पात्र स्कोर चाहिए। नीचे दिए रैंक इनाम अपने-आप भुगतान नहीं हैं।","يتطلّب ترتيب الوكالات الأسبوعي المنشور 250,000,000 نقطة مؤهلة على الأقل. المكافآت المدرجة حسب الترتيب ليست مدفوعات تلقائية."],
   ["rewards.agencyWeeklyCaption","Weekly Agency ranking rewards","साप्ताहिक एजेंसी रैंकिंग इनाम","مكافآت ترتيب الوكالات الأسبوعي"],
-  ["rewards.agencyWeeklyRank","Rank","रैंक","الترتيب"]
+  ["rewards.agencyWeeklyRank","Rank","रैंक","الترتيب"],
+  ["rewards.follow","Follow Rewards","फ़ॉलो रिवॉर्ड","مكافآت المتابعة"],
+  ["rewards.followCopy","Following someone does not itself earn a reward. See Tasks & Missions for the qualifying task based on gaining followers.","किसी को फ़ॉलो करने से अपने-आप इनाम नहीं मिलता। फ़ॉलोअर पाने वाले पात्र टास्क के लिए Tasks & Missions देखें।","متابعة شخص لا تمنح مكافأة بحد ذاتها. راجع المهام والتحديات لمعرفة المهمة المؤهلة التي تعتمد على اكتساب متابعين."],
+  ["rewards.followLink","See the followers task","फ़ॉलोअर वाला टास्क देखें","عرض مهمة المتابعين"],
+  ["rewards.game","Game Rewards","गेम रिवॉर्ड","مكافآت الألعاب"],
+  ["rewards.gameCopy","Practice modes do not award wallet prizes. Any separately offered game reward follows the rules shown in Funny Room.","प्रैक्टिस मोड में वॉलेट का इनाम नहीं मिलता। गेम का कोई अलग इनाम उपलब्ध हो तो उस पर Funny Room में दिखाए गए नियम लागू होते हैं।","لا تمنح أوضاع التدريب جوائز للمحفظة. تخضع أي مكافأة لعبة تُقدَّم بشكل منفصل للقواعد المعروضة في Funny Room."]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));
