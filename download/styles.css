@@ -422,4 +422,13 @@ body.download-landing #policies .policy-reward-types a{color:#0e233c;background-
 body.download-landing #policies .policy-reward-types a:is(:hover,[aria-current="location"]){color:#0a1d35;background-color:#dce8f5;border-color:#415a75}
 
 
-#policies .role-pay-public tbody tr.role-minimum-divider > :is(th,td){border-block-start:2px solid var(--policy-control-border);background:var(--policy-navy-wash)}
+#policies .role-pay-public tbody tr.role-minimum-divider > :is(th,td){border-block-start:2px solid #44678d;background:#d1e4fa;color:#101d30;font-weight:750}
+
+/* Readability, without changing policy text or layout. */
+body.download-landing :is(.site-header .support-link,.platform-identity p,.platform-footnote,.store-note,.download-heading-caption,.ios-notice p,.footer-brand,.footer-brand span,footer>a,.policy-qr-card span){color:#141b26;font-weight:750}
+#policies :is(.policy-copy,.policy-language-note,.policy-intro-label,.policy-language-control,.public-pay-date,.host-instant-public-dates,small),#policies :is(.role-pay-public,.host-instant-salary) :is(p,td){color:#141b26;font-weight:650}
+#policies :is(.policy-directory-title,.policy-group-title,.role-pay-public h4,.host-instant-salary h4,thead th):lang(en),.policy-document :is(h1,h2,h3):lang(en){text-transform:uppercase}
+#policies :is(.role-pay-public,.host-instant-salary) thead th{color:#101d30;background:#dbeafa;font-weight:850}
+body:has(.policy-document) :is(.support-link,footer>a,.footer-brand span),.policy-document :is(small,p,li){color:#fdf7ff;font-weight:550}
+body:has(.policy-document) .policy-languages a{color:#fff8ff;font-weight:750}
+.policy-document :is(h1,h2,h3){color:#fff8ff;font-weight:800}
