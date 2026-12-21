@@ -254,3 +254,72 @@ main:has(#invite:target) #invite-details{display:block}
   text-underline-offset:.18em;
 }
 #policies .policy-source-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;max-inline-size:100%}
+
+/* Whole download landing only. Legal-document pages keep the existing theme. */
+body.download-landing{
+  color-scheme:light;
+  --bg:#f8f6f2;
+  --text:#242129;
+  --muted:#56515b;
+  --gold:#805b16;
+  --line:#d7d1d8;
+  --ink:#242129;
+  --landing-paper:#ffffff;
+  --landing-warm:#f5efe5;
+  --landing-tint:#f1ecf3;
+  --landing-plum:#4d285d;
+  --landing-plum-hover:#593765;
+  --landing-control:#8c8390;
+  --landing-available:#365642;
+  --landing-available-bg:#e4e9dc;
+  background-image:none;
+}
+body.download-landing .policy-banner{
+  background:var(--landing-warm);
+  color:var(--text);
+  border-color:var(--line);
+}
+body.download-landing .main-policy-banner strong,
+body.download-landing .android-icon{color:var(--landing-plum)}
+body.download-landing .main-policy-banner .policy-banner-subtitle{color:var(--muted)}
+body.download-landing .policy-banner-subtitle>span{color:var(--gold)}
+body.download-landing .main-policy-banner:hover{border-color:var(--landing-control)}
+body.download-landing :is(.android-card,.ios-card,.action-card,.invite-section){
+  background:var(--landing-paper);
+  color:var(--text);
+  border-color:var(--line);
+}
+body.download-landing :is(.platform-identity p,.platform-footnote,.ios-notice p){color:var(--muted)}
+body.download-landing .available{color:var(--landing-available);background:var(--landing-available-bg)}
+body.download-landing .unavailable{
+  color:var(--muted);
+  background:var(--landing-tint);
+  border-color:var(--line);
+}
+body.download-landing .ios-notice{background:var(--landing-tint);border-color:var(--line)}
+body.download-landing[data-platform="ios"] :is(.ios-card,.ios-notice){border-color:var(--gold)}
+body.download-landing .download-button{
+  color:var(--landing-paper);
+  background:var(--landing-plum);
+  border-color:var(--landing-plum);
+}
+body.download-landing .download-button:hover{
+  background:var(--landing-plum-hover);
+  border-color:var(--landing-plum-hover);
+  box-shadow:none;
+}
+body.download-landing :is(.download-button.action-button,.invite-section .policy-links a,.share-download,.invite-section .policy-close){
+  color:var(--landing-plum);
+  background:var(--landing-paper);
+  border-color:var(--landing-control);
+}
+body.download-landing :is(.download-button.action-button,.invite-section .policy-links a,.share-download,.invite-section .policy-close):hover{
+  color:var(--landing-plum);
+  background:var(--landing-tint);
+  border-color:var(--landing-control);
+}
+body.download-landing .invite-code-row code{color:var(--landing-plum)}
+body.download-landing :is(a,button,select,code):focus-visible{
+  outline:2px solid var(--landing-plum);
+  outline-offset:3px;
+}
