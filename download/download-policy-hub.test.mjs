@@ -24,9 +24,9 @@ test('official store and truthful iPhone availability are unchanged', () => {
   assert.ok(html.includes('id="android-download" href="' + play + '"'));
   assert.match(html, /iPhone version is not available yet/);
   assert.match(html, /<link rel="canonical" href="https:\/\/officialavora\.github\.io\/funny-room-owner-panel\/download\/">/);
-  assert.equal((html.match(/mailto:officialavora7@gmail\.com/g)||[]).length,2);
+  assert.equal((html.match(/mailto:officialavora7@gmail\.com/g)||[]).length,1);
   const header=html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
-  assert.match(header, /FUNNY ROOM[\s\S]*class="support-link" href="mailto:officialavora7@gmail\.com">Support/);
+  assert.match(header, /FUNNY ROOM[\s\S]*class="support-link" href="https:\/\/t\.me\/NRI9400" aria-label="Support on Telegram" rel="noreferrer">Support/);
 });
 test('same-page destinations resolve without changing the query or breaking direct invite entry', () => {
   assert.equal(new URL('#invite', entry).href, entry);
@@ -95,7 +95,7 @@ test('main banner is a named policy link and the official address is visible onl
   assert.equal((supportFooter.match(/>officialavora7@gmail\.com\s*</g) || []).length, 1);
   assert.doesNotMatch(html.replace(supportFooter, ''), />officialavora7@gmail\.com\s*</);
   assert.deepEqual([...html.matchAll(/mailto:([^"?#\s]+)/g)].map(match => match[1]),
-    ['officialavora7@gmail.com', 'officialavora7@gmail.com']);
+    ['officialavora7@gmail.com']);
   assert.doesNotMatch(html, /Email Funny Room Support/);
   assert.match(html, /href="\.\/policies\/complaints\/">Support &amp; Complaints/);
 });
