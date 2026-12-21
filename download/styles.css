@@ -462,3 +462,7 @@ body.download-landing #policies :is(.policy-topic,.reward-room-entry){background
 .policy-document{background-color:#f8f5ef;color:#20242a}
 .policy-document :is(h1,h2,h3,small,p,li){color:#20242a}
 .policy-document a{color:#16385c}
+
+/* Keep the full Rewards directory readable without horizontal scrolling. */
+#policies .policy-reward-directory .policy-reward-types{flex-wrap:wrap;overflow-x:visible}
+#policies .policy-reward-directory .policy-reward-types a{max-inline-size:100%;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
