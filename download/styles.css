@@ -421,3 +421,5 @@ body.download-landing :is(a,button,select,code):focus-visible{
 body.download-landing #policies .policy-reward-types a{color:#0e233c;background-color:#f1f5f9;border-color:#586b80}
 body.download-landing #policies .policy-reward-types a:is(:hover,[aria-current="location"]){color:#0a1d35;background-color:#dce8f5;border-color:#415a75}
 
+
+#policies .role-pay-public tbody tr.bd-minimum-divider > :is(th,td){border-block-start:2px solid var(--policy-control-border);background:var(--policy-navy-wash)}
