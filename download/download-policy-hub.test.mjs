@@ -99,7 +99,9 @@ test('main banner is a named policy link and the official address is visible onl
   assert.deepEqual([...html.matchAll(/mailto:([^"?#\s]+)/g)].map(match => match[1]),
     ['officialavora7@gmail.com', 'officialavora7@gmail.com']);
   assert.doesNotMatch(html, /Email Funny Room Support/);
-  assert.match(html, /href="\.\/policies\/complaints\/">Support &amp; Complaints/);
+  const rules = html.match(/<section class="policy-topic" id="policy-app-rules"[\s\S]*?<\/section>/)?.[0];
+  assert.match(rules, /data-policy-slug="complaints" href="\.\/policies\/complaints\/">Support &amp; Complaints/);
+  assert.equal((html.match(/data-policy-slug="complaints"/g)||[]).length,1);
 });
 
 test('landing and Invite exclude the directory; canonical and exact deep role links reveal it',()=>{
@@ -189,7 +191,7 @@ test('verified policy summaries and Tips preserve original links without promisi
    assert.ok(start>=0,id);
    const item=html.slice(start,html.indexOf('</section>',start));
    assert.match(item,/class="policy-copy">[^<]{25,}/);
-   assert.match(item,/class="policy-source-link" data-policy-slug/);
+   assert.doesNotMatch(item,/data-policy-slug="complaints"/);
  }
  assert.equal((html.match(/<select id="policy-language"/g)||[]).length,1);
  assert.match(html,/selector changes the linked documents only/);
