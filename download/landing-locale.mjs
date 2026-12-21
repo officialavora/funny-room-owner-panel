@@ -545,9 +545,9 @@ const definitions = [
   ],
   [
     "rewards.rankingCopy",
-    "Top Sender, Recharge and Weekly Star are rankings, not automatic payouts. Recharge Ranking is monthly and separate from First Recharge. Rewards apply only when published for a specific event.",
-    "Top Sender, Recharge और Weekly Star रैंकिंग हैं, अपने-आप भुगतान नहीं। Recharge Ranking मासिक है और First Recharge से अलग है। इनाम तभी लागू होते हैं जब किसी इवेंट के लिए अलग से प्रकाशित हों।",
-    "أفضل المرسلين والشحن ونجم الأسبوع قوائم ترتيب وليست مدفوعات تلقائية. ترتيب الشحن شهري ومنفصل عن الشحن الأول. لا تُطبق المكافآت إلا عند نشرها لفعالية محددة."
+    "Top Sender, Recharge and Weekly Star are rankings. Rank alone is not an award. Recharge Ranking is monthly and separate from First Recharge. Rewards follow the rules of the applicable active program or event.",
+    "Top Sender, Recharge और Weekly Star रैंकिंग हैं। सिर्फ़ रैंक मिलने से इनाम नहीं मिलता। Recharge Ranking मासिक है और First Recharge से अलग है। इनाम संबंधित चालू कार्यक्रम या इवेंट के नियमों के अनुसार मिलते हैं।",
+    "أفضل المرسلين والشحن ونجم الأسبوع قوائم ترتيب. المركز وحده لا يمنح مكافأة. ترتيب الشحن شهري ومنفصل عن الشحن الأول. تُطبّق المكافآت وفق قواعد البرنامج أو الفعالية النشطة المعنية."
   ],
   [
     "rewards.festivalCopy",
