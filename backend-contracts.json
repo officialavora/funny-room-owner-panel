@@ -1,7 +1,7 @@
 {
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
   "panel_base": "508f29449e44570b3c4ea1adb54088573afd95fc",
-  "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review. Supplemental four combined screenshot contracts verified against app source 99a2f5da45972a6cef6db889fb61b670f6dfe320 on 2026-12-19; original inventory base remains unchanged. Staff exact-permission creation and server-bound reward/vanity controls added on 2026-12-19; other-worker four screenshot contracts preserved. Supplemental 12 operational-readiness, independent Shared MP3 and published event contracts audited against app747254771a213f35d476024d787fa5a78fa35de3 and panel75d22a483b1dbe2c9f63b419dd9acc2cc5c18efd on2026-12-20. This does not replace the old AST base or resolve137 dynamic call sites.",
+  "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review. Supplemental four combined screenshot contracts verified against app source 99a2f5da45972a6cef6db889fb61b670f6dfe320 on 2026-12-19; original inventory base remains unchanged. Staff exact-permission creation and server-bound reward/vanity controls added on 2026-12-19; other-worker four screenshot contracts preserved. Supplemental 12 operational-readiness, independent Shared MP3 and published event contracts audited against app747254771a213f35d476024d787fa5a78fa35de3 and panel75d22a483b1dbe2c9f63b419dd9acc2cc5c18efd on2026-12-20. This does not replace the old AST base or resolve137 dynamic call sites. Supplemental Inbox presence and withdrawal PIN/reset contracts: app4638d9673af4f5f1899c6cc95ae228fddb8b2cd0, Staging migration inbox_baby_and_withdrawal_pin_dec21 verified 2026-12-21. Production not deployed; source inventory is not live acceptance.",
   "parsed_files": 920,
   "calls": [
     {
@@ -1584,6 +1584,12 @@
       ]
     },
     {
+      "name": "manage_my_withdrawal_pin_v1",
+      "files": [
+        "app/src/WithdrawalPinProvider.js"
+      ]
+    },
+    {
       "name": "manage_room_mic_request",
       "files": [
         "app/src/roomControls.js"
@@ -1631,6 +1637,13 @@
       "name": "my_account_deletion_request",
       "files": [
         "app/src/AccountDeletionControl.js"
+      ]
+    },
+    {
+      "name": "my_baby_inbox_v1",
+      "files": [
+        "app/src/InboxScreenV2.js",
+        "app/src/BabyAssistant.js"
       ]
     },
     {
@@ -3381,6 +3394,12 @@
       ]
     },
     {
+      "name": "owner_withdrawal_pin_reset_v1",
+      "files": [
+        "panel/withdrawal-pin-reset.mjs"
+      ]
+    },
+    {
       "name": "panel_create_explicit_staff_authority",
       "files": [
         "panel/supabase/functions/panel-admin/handler.mjs"
@@ -4054,6 +4073,12 @@
       "files": [
         "app/App.js",
         "app/src/RoomMusicManager.js"
+      ]
+    },
+    {
+      "name": "verify_my_withdrawal_pin_v1",
+      "files": [
+        "app/src/WithdrawalPinProvider.js"
       ]
     }
   ],
