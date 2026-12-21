@@ -377,12 +377,6 @@ const definitions = [
     "الدعم والشكاوى"
   ],
   [
-    "role.hostCopy",
-    "Hosts welcome members and help keep live rooms respectful. A host assignment is separate from room ownership.",
-    "होस्ट सदस्यों का स्वागत करते हैं और लाइव रूम में सम्मानजनक माहौल बनाए रखने में मदद करते हैं। होस्ट की भूमिका रूम के मालिक होने से अलग है।",
-    "يرحّب المضيفون بالأعضاء ويساعدون على الحفاظ على الاحترام في الغرف المباشرة. يختلف تعيين المضيف عن ملكية الغرفة."
-  ],
-  [
     "role.agencyCopy",
     "Agencies organize and support their assigned hosts. An agency role is separate from a host or family role.",
     "एजेंसियाँ अपने होस्ट का काम व्यवस्थित करती हैं और उनकी मदद करती हैं। एजेंसी की भूमिका होस्ट या फ़ैमिली की भूमिका से अलग है।",
