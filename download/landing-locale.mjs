@@ -287,6 +287,12 @@ const definitions = [
     "المضيف"
   ],
   [
+    "role.agencyNav",
+    "Agency",
+    "एजेंसी",
+    "الوكالة"
+  ],
+  [
     "role.agency",
     "Agency Policy",
     "एजेंसी नीति",
