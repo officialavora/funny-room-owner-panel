@@ -72,19 +72,18 @@ export function renderRolePay(root,role,snapshot,{status='settled',lang='en',now
  }else{
   const rate=new Intl.NumberFormat(l,{style:'percent',maximumFractionDigits:2}).format(safe.rateBps/10000);
   region.appendChild(el('p',tx.minBase+': $'+money(safe.minimumCompositeUsdMinor)+' · '+tx.rate+': '+rate));
-  region.appendChild(el('p',tx.floor));region.appendChild(el('p',tx.examples));
+  region.appendChild(el('p',tx.floor));const exampleNote=el('p',tx.examples);exampleNote.id='public-pay-bd-examples';region.appendChild(exampleNote);
   labels=[tx.tier,tx.target,'$ (USD)'];
   rows=safe.illustrations;
  }
  if(rows.length){
-  const table=el('table');table.setAttribute('aria-labelledby',heading.id);table.setAttribute('aria-describedby',notice.id);
+  const table=el('table');table.setAttribute('aria-labelledby',heading.id);table.setAttribute('aria-describedby',notice.id+(role==='bd'?' public-pay-bd-examples':''));
   const head=el('thead'),hr=el('tr');for(const label of labels){const th=el('th',label);th.scope='col';if(label==='$ (USD)')th.setAttribute('aria-label','USD');hr.appendChild(th);}head.appendChild(hr);table.appendChild(head);
   const body=el('tbody');for(const [i,row] of rows.entries()){
    const tr=el('tr'),th=el('th',fmtInt.format(i+1));th.scope='row';tr.appendChild(th);tr.appendChild(el('td',fmtInt.format(row.targetCoins)));
    const below=role==='bd'&&row.commissionUsdMinor===null;
    const amount=el('td',below?(row.calculatedUsdMinor===undefined?'—':'$'+money(row.calculatedUsdMinor)):'$'+money(row.commissionUsdMinor));amount.dir='ltr';
-   if(below&&row.calculatedUsdMinor!==undefined){amount.appendChild(el('br'));amount.appendChild(el('small',tx.below));}
-   else if(below)amount.setAttribute('aria-label',tx.below);
+   if(below&&row.calculatedUsdMinor===undefined)amount.setAttribute('aria-label',tx.below);
    tr.appendChild(amount);body.appendChild(tr);
   }table.appendChild(body);region.appendChild(table);
  }
