@@ -24,7 +24,7 @@ test('official store and truthful iPhone availability are unchanged', () => {
   assert.ok(html.includes('id="android-download" href="' + play + '"'));
   assert.match(html, /iPhone version is not available yet/);
   assert.match(html, /<link rel="canonical" href="https:\/\/officialavora\.github\.io\/funny-room-owner-panel\/download\/">/);
-  assert.equal((html.match(/mailto:officialavora7@gmail\.com/g)||[]).length,1);
+  assert.equal((html.match(/mailto:officialavora7@gmail\.com/g)||[]).length,2);
   const header=html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
   assert.match(header, /FUNNY ROOM[\s\S]*class="support-link" href="mailto:officialavora7@gmail\.com">Support/);
 });
@@ -80,11 +80,16 @@ test('sticky policy anchors, honest role status, banner and default selection ar
   assert.equal(policyDocumentHref('en','../evil'),null);
 });
 
-test('main banner is a named policy link and support does not expose a raw address',()=>{
+test('main banner is a named policy link and the official address is visible only in the footer',()=>{
   assert.match(html, /<a class="policy-banner main-policy-banner" href="#policies" aria-label="Funny Room Policies" data-policy-toggle aria-controls="policies">/);
   assert.match(html, /<strong>Funny Room Policies<\/strong>/);
   assert.match(css, /\.main-policy-banner\{[^\n]*aspect-ratio:1536 \/ 750/);
-  assert.doesNotMatch(html, />officialavora7@gmail\.com\s*</);
+  const supportFooter = html.match(/<footer>[\s\S]*?<\/footer>/)?.[0];
+  assert.ok(supportFooter);
+  assert.equal((supportFooter.match(/>officialavora7@gmail\.com\s*</g) || []).length, 1);
+  assert.doesNotMatch(html.replace(supportFooter, ''), />officialavora7@gmail\.com\s*</);
+  assert.deepEqual([...html.matchAll(/mailto:([^"?#\s]+)/g)].map(match => match[1]),
+    ['officialavora7@gmail.com', 'officialavora7@gmail.com']);
   assert.doesNotMatch(html, /Email Funny Room Support/);
   assert.match(html, /href="\.\/policies\/complaints\/">Support &amp; Complaints/);
 });
@@ -97,7 +102,8 @@ test('landing and Invite exclude the directory; canonical and exact deep role li
  assert.match(css, /#policies:target,#policies\.is-policy-route\{display:block\}/);
  assert.match(css, /#policies:has\(\.policy-topic:target\)\{display:block\}/);
  const footer=html.match(/<footer>[\s\S]*?<\/footer>/)?.[0];
- assert.doesNotMatch(footer, /Support|mailto:/);
+ assert.match(footer, /class="footer-brand">Funny Room<span>Room for a little more fun\.<\/span><\/div>\s*<a href="mailto:officialavora7@gmail\.com">officialavora7@gmail\.com<\/a>/);
+ assert.doesNotMatch(footer, /Support|Share|Policies/);
 });
 
 test('direct invite lands on the left card beside Policies; old chapter and Share are gone',()=>{
