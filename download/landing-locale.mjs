@@ -312,9 +312,9 @@ const definitions = [
   ],
   [
     "role.merchant",
-    "Merchant",
-    "मर्चेंट",
-    "التاجر"
+    "Coin Seller / Merchant",
+    "कॉइन विक्रेता / मर्चेंट",
+    "بائع العملات / التاجر"
   ],
   [
     "role.tips",
@@ -609,9 +609,13 @@ const definitions = [
     "साझा नहीं हो सका। अपने ब्राउज़र का «साझा करें» विकल्प इस्तेमाल करें।",
     "تعذّرت المشاركة. استخدم خيار المشاركة في متصفحك."
   ],
+  ["catalogue.seller.title","Normal Coin Seller packages","सामान्य कॉइन सेलर पैकेज","باقات بائع العملات العادي"],
   ["catalogue.merchant.title","Merchant packages","मर्चेंट पैकेज","باقات التاجر"],
   ["catalogue.seller.intro","For approved applicants aged 18 or over. Confirm availability before paying. Packages require verified payment and owner approval. Bonuses do not stack automatically. Package rate: $1 = 1,000,000 base coins.","18 साल या उससे अधिक उम्र के मंज़ूर आवेदकों के लिए। भुगतान से पहले उपलब्धता की पुष्टि करें। पैकेज के लिए भुगतान का सत्यापन और ओनर की मंज़ूरी ज़रूरी है। बोनस अपने-आप नहीं जुड़ते। पैकेज दर: $1 = 1,000,000 बेस कॉइन।","للمتقدمين المعتمدين من عمر 18 عامًا فأكثر. تحقّق من التوفّر قبل الدفع. تتطلب الباقات التحقق من الدفع وموافقة المالك. لا تُجمع المكافآت تلقائيًا. سعر الباقة: دولار واحد = 1,000,000 عملة أساسية."],
-  ["catalogue.merchant.deposit","Merchant only: a separate $500 security deposit earns no coins or bonus. Example: a $1,000 package plus the deposit requires $1,500 initially. Deposit refunds and deductions follow the written terms.","सिर्फ़ मर्चेंट के लिए: अलग $500 सुरक्षा जमा पर कॉइन या बोनस नहीं मिलते। उदाहरण: $1,000 का पैकेज और जमा मिलाकर शुरुआत में $1,500 लगते हैं। जमा की वापसी और कटौती लिखित शर्तों के अनुसार होती है।","للتاجر فقط: مبلغ التأمين المنفصل البالغ 500 دولار لا يمنح عملات أو مكافآت. مثال: باقة بقيمة 1,000 دولار مع التأمين تتطلب 1,500 دولار مبدئيًا. يخضع رد التأمين والخصم منه للشروط المكتوبة."],
+  ["catalogue.seller.deposit","No separate security deposit for Normal Coin Seller packages.","सामान्य कॉइन सेलर पैकेज पर अलग सुरक्षा जमा नहीं है।","لا يوجد تأمين منفصل لباقات بائع العملات العادي."],
+  ["catalogue.merchant.term1","Merchant only: a separate $500 security deposit earns no coins or bonus.","सिर्फ़ मर्चेंट के लिए: अलग $500 सुरक्षा जमा पर कॉइन या बोनस नहीं मिलते।","للتاجر فقط: مبلغ التأمين المنفصل البالغ 500 دولار لا يمنح عملات أو مكافآت."],
+  ["catalogue.merchant.term2","Example: a $1,000 package plus the deposit requires $1,500 initially.","उदाहरण: $1,000 का पैकेज और जमा मिलाकर शुरुआत में $1,500 लगते हैं।","مثال: باقة بقيمة 1,000 دولار مع التأمين تتطلب 1,500 دولار مبدئيًا."],
+  ["catalogue.merchant.term3","Deposit refunds and deductions follow the written terms.","जमा की वापसी और कटौती लिखित शर्तों के अनुसार होती है।","يخضع رد التأمين والخصم منه للشروط المكتوبة."],
   ["catalogue.pack.usd","Package $ (USD)","पैकेज $ (USD)","الباقة $ (USD)"],
   ["catalogue.pack.base","Base Coins","बेस कॉइन","العملات الأساسية"],
   ["catalogue.pack.bonus","Bonus Coins (rate)","बोनस कॉइन (दर)","العملات الإضافية (النسبة)"],
