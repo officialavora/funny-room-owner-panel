@@ -183,10 +183,13 @@ body.download-landing #android-download{background:transparent;border-color:tran
 body.download-landing #android-download:hover{background:transparent;border-color:transparent}
 body.download-landing #android-download img{display:block;width:min(100%,220px);height:auto}
 body.download-landing .store-action{display:flex;align-items:center;gap:8px;min-height:44px}
-body.download-landing .store-action svg{flex:0 0 18px;width:18px;height:18px}
+body.download-landing .store-action .store-mark{display:block;flex:0 0 28px;width:28px;height:28px;border-radius:7px;color:#fff;background:#183252}
+body.download-landing .store-action .store-mark-invite{background:#3d355e}
+body.download-landing .store-action .store-mark-policies{background:#214f5c}
+body.download-landing .store-action .store-mark-ios{background:#394454}
 body.download-landing .store-action p{margin:0}
 body.download-landing .store-action span{min-width:0}
-@media(max-width:360px){body.download-landing .store-action{gap:4px}body.download-landing .store-action svg{flex-basis:14px;width:14px;height:14px}}
+@media(max-width:360px){body.download-landing .store-action{gap:4px}body.download-landing .store-action .store-mark{flex-basis:22px;width:22px;height:22px}}
 
 /* Policy directory only: a quiet reading surface within the existing landing page. */
 #policies{

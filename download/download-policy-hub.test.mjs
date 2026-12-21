@@ -274,6 +274,8 @@ test('landing uses an actual local Google Play badge and truthful accessible act
  const badge=readFileSync(new URL('./assets/google-play-badge-en.png',import.meta.url));
  assert.equal(badge.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
  assert.match(html,/<div class="ios-notice store-action"><svg aria-hidden="true"[\s\S]*?iPhone version is not available yet/);
+ for(const key of ['ios','invite','policies'])assert.match(html,new RegExp('class="store-mark store-mark-'+key+'"'));
+ assert.match(css,/\.store-mark\{display:block;flex:0 0 28px/);
  assert.doesNotMatch(html,/https:\/\/apps\.apple\.com|Download on the App Store/);
  for(const action of ['invite','policies'])assert.match(html,new RegExp('class="download-button action-button store-action" href="#'+action+'"[^>]*><svg aria-hidden="true"'));
 });
