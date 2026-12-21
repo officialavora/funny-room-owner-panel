@@ -181,12 +181,12 @@ main:has(#invite:target) #invite-details{display:block}
   color-scheme:light;
   --policy-paper:#faf9f6;
   --policy-white:#ffffff;
-  --policy-ink:#222127;
-  --policy-secondary:#57535b;
-  --policy-rule:#dedadf;
-  --policy-control-border:#8c8390;
-  --policy-plum:#51335b;
-  --policy-plum-wash:#f0e8f2;
+  --policy-ink:#20242a;
+  --policy-secondary:#4b535e;
+  --policy-rule:#dce1e7;
+  --policy-control-border:#737d89;
+  --policy-navy:#16385c;
+  --policy-navy-wash:#e6eff8;
   color:var(--policy-ink);
   background:var(--policy-paper);
   border:1px solid var(--policy-rule);
@@ -207,7 +207,7 @@ main:has(#invite:target) #invite-details{display:block}
   background:var(--policy-white);
   border-color:var(--policy-control-border);
 }
-#policies .policy-close:hover{background:#efedef}
+#policies .policy-close:hover{background:#eef1f4}
 #policies .policy-role-nav{
   max-inline-size:100%;
   border-color:var(--policy-rule);
@@ -216,15 +216,15 @@ main:has(#invite:target) #invite-details{display:block}
   scroll-padding-inline:7px;
 }
 #policies .policy-role-nav a{color:var(--policy-ink)}
-#policies .policy-role-nav a:hover{color:var(--policy-ink);background:#efedef}
+#policies .policy-role-nav a:hover{color:var(--policy-ink);background:#eef1f4}
 #policies .policy-role-nav a[aria-current="location"]{
-  color:var(--policy-plum);
-  background:var(--policy-plum-wash);
+  color:var(--policy-navy);
+  background:var(--policy-navy-wash);
   font-weight:700;
 }
 #policies .policy-topic{border-color:var(--policy-rule)}
 #policies .policy-copy{max-inline-size:70ch;color:var(--policy-secondary);line-height:1.65}
-#policies .policy-copy a,#policies .policy-links a{color:var(--policy-plum);text-decoration:underline;text-underline-offset:.18em}
+#policies .policy-copy a,#policies .policy-links a{color:var(--policy-navy);text-decoration:underline;text-underline-offset:.18em}
 #policies .policy-links a{
   max-inline-size:100%;
   min-inline-size:0;
@@ -233,8 +233,8 @@ main:has(#invite:target) #invite-details{display:block}
   padding:8px 12px;
 }
 #policies .policy-links a:hover,#policies .policy-links [aria-current="page"]{
-  color:var(--policy-plum);
-  background:var(--policy-plum-wash);
+  color:var(--policy-navy);
+  background:var(--policy-navy-wash);
 }
 #policies :is(a,button,select,.policy-topic):focus-visible{
   outline:2px solid var(--policy-ink);
@@ -249,7 +249,7 @@ main:has(#invite:target) #invite-details{display:block}
 #policies .policy-topic .policy-group-title{margin-top:0}
 #policies .policy-language-note{font-size:12px;color:var(--policy-secondary);margin:10px 0;line-height:1.5}
 #policies .policy-language-note a,#policies .policy-source-link{
-  color:var(--policy-plum);
+  color:var(--policy-navy);
   text-decoration:underline;
   text-underline-offset:.18em;
 }
@@ -270,17 +270,17 @@ main:has(#invite:target) #invite-details{display:block}
 body.download-landing{
   color-scheme:light;
   --bg:#f8f6f2;
-  --text:#242129;
-  --muted:#56515b;
+  --text:#20242a;
+  --muted:#4b535e;
   --gold:#805b16;
-  --line:#d7d1d8;
-  --ink:#242129;
+  --line:#d4dce5;
+  --ink:#20242a;
   --landing-paper:#ffffff;
   --landing-warm:#f5efe5;
-  --landing-tint:#f1ecf3;
-  --landing-plum:#4d285d;
-  --landing-plum-hover:#593765;
-  --landing-control:#8c8390;
+  --landing-tint:#edf2f7;
+  --landing-navy:#16385c;
+  --landing-navy-hover:#244b73;
+  --landing-control:#737d89;
   --landing-available:#365642;
   --landing-available-bg:#e4e9dc;
   background-image:none;
@@ -291,7 +291,7 @@ body.download-landing .policy-banner{
   border-color:var(--line);
 }
 body.download-landing .main-policy-banner strong,
-body.download-landing .android-icon{color:var(--landing-plum)}
+body.download-landing .android-icon{color:var(--landing-navy)}
 body.download-landing .main-policy-banner .policy-banner-subtitle{color:var(--muted)}
 body.download-landing .policy-banner-subtitle>span{color:var(--gold)}
 body.download-landing .main-policy-banner:hover{border-color:var(--landing-control)}
@@ -311,28 +311,28 @@ body.download-landing .ios-notice{background:var(--landing-tint);border-color:va
 body.download-landing[data-platform="ios"] :is(.ios-card,.ios-notice){border-color:var(--gold)}
 body.download-landing .download-button{
   color:var(--landing-paper);
-  background:var(--landing-plum);
-  border-color:var(--landing-plum);
+  background:var(--landing-navy);
+  border-color:var(--landing-navy);
 }
 body.download-landing .download-button:hover{
-  background:var(--landing-plum-hover);
-  border-color:var(--landing-plum-hover);
+  background:var(--landing-navy-hover);
+  border-color:var(--landing-navy-hover);
   box-shadow:none;
 }
 body.download-landing :is(.download-button.action-button,.invite-section .policy-links a,.share-download,.invite-section .policy-close){
-  color:var(--landing-plum);
+  color:var(--landing-navy);
   background:var(--landing-paper);
   border-color:var(--landing-control);
 }
 body.download-landing :is(.download-button.action-button,.invite-section .policy-links a,.share-download,.invite-section .policy-close):hover{
-  color:var(--landing-plum);
+  color:var(--landing-navy);
   background:var(--landing-tint);
   border-color:var(--landing-control);
 }
-body.download-landing .invite-code-row code{color:var(--landing-plum)}
+body.download-landing .invite-code-row code{color:var(--landing-navy)}
 body.download-landing :is(a,button,select,code):focus-visible{
-  outline:2px solid var(--landing-plum);
+  outline:2px solid var(--landing-navy);
   outline-offset:3px;
 }
-body.download-landing #policies .policy-reward-types a{color:var(--policy-plum);background-color:var(--policy-white);border-color:var(--policy-control-border)}
-body.download-landing #policies .policy-reward-types a:is(:hover,[aria-current="location"]){color:var(--policy-plum);background-color:var(--policy-plum-wash)}
+body.download-landing #policies .policy-reward-types a{color:var(--policy-navy);background-color:var(--policy-white);border-color:var(--policy-control-border)}
+body.download-landing #policies .policy-reward-types a:is(:hover,[aria-current="location"]){color:var(--policy-navy);background-color:var(--policy-navy-wash)}

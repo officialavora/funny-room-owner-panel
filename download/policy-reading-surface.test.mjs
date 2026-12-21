@@ -13,13 +13,13 @@ function ratio(a,b){
  const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
 }
 test('normal-size policy text meets 4.5:1 on every assigned reading surface',()=>{
- const pairs=[['ink','paper'],['secondary','paper'],['ink','white'],['plum','paper'],['plum','white'],['plum','plum-wash']];
+ const pairs=[['ink','paper'],['secondary','paper'],['ink','white'],['navy','paper'],['navy','white'],['navy','navy-wash']];
  for(const [fg,bg] of pairs)assert.ok(ratio(tone(fg),tone(bg))>=4.5,fg+'/'+bg);
- assert.ok(ratio(tone('ink'),'#efedef')>=4.5,'neutral hover');
+ assert.ok(ratio(tone('ink'),'#eef1f4')>=4.5,'neutral hover');
 });
 test('native keyboard focus is visible against the policy surface and control states',()=>{
  assert.match(theme,/#policies :is\(a,button,select,\.policy-topic\):focus-visible\s*\{\s*outline:2px solid var\(--policy-ink\);\s*outline-offset:2px/);
- for(const bg of ['paper','white','plum-wash'])assert.ok(ratio(tone('ink'),tone(bg))>=3);
+ for(const bg of ['paper','white','navy-wash'])assert.ok(ratio(tone('ink'),tone(bg))>=3);
  assert.ok(ratio(tone('control-border'),tone('paper'))>=3);
 });
 test('responsive source constrains inner width at 320 and 390; long tabs scroll only inside the sticky nav',()=>{
