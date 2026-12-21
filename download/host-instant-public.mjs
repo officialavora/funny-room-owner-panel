@@ -36,9 +36,9 @@ export async function readHostInstantPublicSnapshot(win,fetcher=win.fetch?.bind(
  }catch{return null;}
 }
 const content={
- en:{extension:"Beyond Tier 20, the configured amount increases for each additional full block of the Tier 20 coin target.",title:'Host Instant salary tiers',missing:'Current public tiers could not be verified. No rates are shown.',loading:'Checking the current public tier schedule.',off:'Host Instant payouts are not active.',open:'Published rates. Eligibility and payout verification apply.',tier:'Tier',target:'Target Coins',amount:'$ (USD)'},
- hi:{extension:"20वें स्तर के बाद, 20वें स्तर के कॉइन लक्ष्य का हर अतिरिक्त पूरा हिस्सा होने पर तय रकम बढ़ती है।",title:'होस्ट इंस्टेंट सैलरी के स्तर',missing:'मौजूदा सार्वजनिक स्तर सत्यापित नहीं हुए। दरें नहीं दिखाई जा रही हैं।',loading:'मौजूदा सार्वजनिक स्तरों की जाँच हो रही है।',off:'होस्ट इंस्टेंट भुगतान अभी चालू नहीं है।',open:'प्रकाशित दरें। पात्रता और भुगतान की पुष्टि ज़रूरी है।',tier:'स्तर',target:'टारगेट कॉइन',amount:'$ (USD)'},
- ar:{extension:"بعد الشريحة 20، يزداد المبلغ المحدد مع كل بلوغ إضافي كامل لهدف عملات الشريحة 20.",title:'شرائح الأجر الفوري للمضيفين',missing:'تعذّر التحقق من الشرائح العامة الحالية. لا تُعرض أي مبالغ.',loading:'جارٍ التحقق من الشرائح العامة الحالية.',off:'دفعات الأجر الفوري للمضيفين غير مفعّلة.',open:'الأسعار المنشورة. تُطبّق شروط الأهلية والتحقق من الدفع.',tier:'الشريحة',target:'هدف العملات',amount:'$ (USD)'}
+ en:{extension:"Beyond Tier 20, the configured amount increases for each additional full block of the Tier 20 coin target.",title:'Host Salary Tiers',missing:'Current public tiers could not be verified. No rates are shown.',loading:'Checking the current public tier schedule.',open:'Published rates. Eligibility and payout verification apply.',tier:'Tier',target:'Target Coins',amount:'$ (USD)'},
+ hi:{extension:"20वें स्तर के बाद, 20वें स्तर के कॉइन लक्ष्य का हर अतिरिक्त पूरा हिस्सा होने पर तय रकम बढ़ती है।",title:'होस्ट सैलरी के स्तर',missing:'मौजूदा सार्वजनिक स्तर सत्यापित नहीं हुए। दरें नहीं दिखाई जा रही हैं।',loading:'मौजूदा सार्वजनिक स्तरों की जाँच हो रही है।',open:'प्रकाशित दरें। पात्रता और भुगतान की पुष्टि ज़रूरी है।',tier:'स्तर',target:'टारगेट कॉइन',amount:'$ (USD)'},
+ ar:{extension:"بعد الشريحة 20، يزداد المبلغ المحدد مع كل بلوغ إضافي كامل لهدف عملات الشريحة 20.",title:'شرائح أجور المضيفين',missing:'تعذّر التحقق من الشرائح العامة الحالية. لا تُعرض أي مبالغ.',loading:'جارٍ التحقق من الشرائح العامة الحالية.',open:'الأسعار المنشورة. تُطبّق شروط الأهلية والتحقق من الدفع.',tier:'الشريحة',target:'هدف العملات',amount:'$ (USD)'}
 };
 const locale=s=>s==='hi'||s==='ar'?s:'en';
 export function renderHostInstantPublic(root,snapshot,{state='settled',language='en',now=Date.now()}={}){
@@ -46,13 +46,14 @@ export function renderHostInstantPublic(root,snapshot,{state='settled',language=
  const node=(tag,text)=>{const el=doc.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
  const wrap=node('section');wrap.className='host-instant-salary';wrap.lang=lang;wrap.dir=lang==='ar'?'rtl':'ltr';
  const headline=node('h4',copy.title);headline.id='host-instant-public-title';wrap.setAttribute('aria-labelledby',headline.id);wrap.appendChild(headline);
- const msg=node('p',state==='loading'?copy.loading:!safe?copy.missing:!safe.enabled?copy.off:copy.open);msg.id='host-instant-public-note';msg.setAttribute('role','status');wrap.appendChild(msg);
+ const message=state==='loading'?copy.loading:!safe?.tiers.length?copy.missing:safe.enabled?copy.open:null;
+ const msg=message?node('p',message):null;if(msg){msg.id='host-instant-public-note';msg.setAttribute('role','status');wrap.appendChild(msg);}
  if(!safe?.tiers.length||state!=='settled'){root.replaceChildren(wrap);return;}
  const lastTier=safe.tiers.at(-1);
  if(safe.tiers.length===20&&lastTier.minimumCoins===5000000000&&lastTier.hostUsdMinor===250000){
   const extension=node('p',copy.extension);extension.className='host-instant-public-extension';wrap.appendChild(extension);
  }
- const table=node('table');table.setAttribute('aria-describedby',msg.id);table.setAttribute('aria-labelledby',headline.id);
+ const table=node('table');if(msg)table.setAttribute('aria-describedby',msg.id);table.setAttribute('aria-labelledby',headline.id);
  const head=node('thead'),header=node('tr');for(const title of [copy.tier,copy.target,copy.amount]){const th=node('th',title);th.scope='col';if(title==='$ (USD)')th.setAttribute('aria-label','USD');header.appendChild(th);}head.appendChild(header);table.appendChild(head);
  const body=node('tbody'), integer=new Intl.NumberFormat(lang,{maximumFractionDigits:0}), usd=new Intl.NumberFormat(lang,{minimumFractionDigits:2,maximumFractionDigits:2});
  for(const [i,row] of safe.tiers.entries()){
