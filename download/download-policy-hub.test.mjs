@@ -24,9 +24,9 @@ test('official store and truthful iPhone availability are unchanged', () => {
   assert.ok(html.includes('id="android-download" href="' + play + '"'));
   assert.match(html, /iPhone version is not available yet/);
   assert.match(html, /<link rel="canonical" href="https:\/\/officialavora\.github\.io\/funny-room-owner-panel\/download\/">/);
-  assert.equal((html.match(/mailto:officialavora7@gmail\.com/g)||[]).length,2);
+  assert.equal((html.match(/mailto:officialavora7@gmail\.com/g)||[]).length,1);
   const header=html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
-  assert.match(header, /FUNNY ROOM[\s\S]*class="support-link" href="mailto:officialavora7@gmail\.com">Support/);
+  assert.match(header, /FUNNY ROOM[\s\S]*class="support-link" href="https:\/\/t\.me\/NRI9400" aria-label="Support on Telegram" rel="noreferrer">Support/);
 });
 test('same-page destinations resolve without changing the query or breaking direct invite entry', () => {
   assert.equal(new URL('#invite', entry).href, entry);
@@ -44,8 +44,8 @@ test('six documents remain reachable in all three published languages and role s
       assert.ok(doc.includes('lang="'+lang+'" href="'+canonical+'policies/'+part+slug+'/"'));
     }
   }
-  assert.equal((html.match(/Separate public policy not available here/g)||[]).length, 11);
-  assert.doesNotMatch(html, /id="policy-cd(?:-title)?"|href="#policy-cd"|>CD</);
+  assert.equal((html.match(/Separate public policy not available here/g)||[]).length, 8);
+  assert.doesNotMatch(html, /id="policy-(?:cd|cs-leader|cs|event-manager)(?:-title)?"|href="#policy-(?:cd|cs-leader|cs|event-manager)"|>(?:CD|CS Leader|CS|Event Manager)</);
   assert.match(html, /href="#policy-agency">Agency Policy<\/a>/);
   assert.match(html, /id="policy-agency-title">Agency Policy<\/h3>/);
   assert.doesNotMatch(html, /Agency \/ Agent/);
@@ -68,15 +68,17 @@ test('valid invite opens the production deep link; generic and duplicate referen
 
 test('sticky policy anchors, honest role status, banner and default selection are explicit',()=>{
   const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
-  const keys=['app-rules','host','agency','room-rewards','bd','bdm','admin','super-admin','coin-seller','cs-leader','cs','event-manager'].map(x=>'#policy-'+x);
+  const keys=['app-rules','host','agency','room-rewards','bd','bdm','admin','super-admin','coin-seller'].map(x=>'#policy-'+x);
   assert.deepEqual([...nav.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]),keys);
   assert.match(nav,/aria-current="location"/);
   assert.match(html, /id="policy-title">Policy directory</);
   assert.equal((html.match(/class="policy-banner(?: |")/g) ?? []).length, 1);
   assert.doesNotMatch(html, /App rules, safety, support and role policies\./);
   assert.match(css,/\.policy-role-nav\{[^\n]*position:sticky;[^\n]*overflow-x:auto/);
-  assert.equal(policyRouteVisible('#policy-cd',keys),true);
-  assert.equal(selectedPolicySection('#policy-cd',keys),'#policy-app-rules');
+  for(const retired of ['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']){
+    assert.equal(policyRouteVisible(retired,keys),true);
+    assert.equal(selectedPolicySection(retired,keys),'#policy-app-rules');
+  }
   assert.equal(selectedPolicySection('#invite',keys),'#policy-app-rules');
   assert.equal(policyDocumentHref('hi','privacy'),'./policies/hi/privacy/');
   assert.equal(policyDocumentHref('ar','delete-account'),'./policies/ar/delete-account/');
@@ -93,7 +95,7 @@ test('main banner is a named policy link and the official address is visible onl
   assert.equal((supportFooter.match(/>officialavora7@gmail\.com\s*</g) || []).length, 1);
   assert.doesNotMatch(html.replace(supportFooter, ''), />officialavora7@gmail\.com\s*</);
   assert.deepEqual([...html.matchAll(/mailto:([^"?#\s]+)/g)].map(match => match[1]),
-    ['officialavora7@gmail.com', 'officialavora7@gmail.com']);
+    ['officialavora7@gmail.com']);
   assert.doesNotMatch(html, /Email Funny Room Support/);
   assert.match(html, /href="\.\/policies\/complaints\/">Support &amp; Complaints/);
 });
