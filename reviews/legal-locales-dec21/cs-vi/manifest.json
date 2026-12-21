@@ -1,0 +1,351 @@
+{
+  "sourceCommit": "0a0a1db2a23b0014fbd0b98dd17058fc510ee13f",
+  "locales": {
+    "cs": {
+      "privacy": {
+        "sourceBlobSha": "4a1baf3985a88f5f8f81328a8edebc48d54680eb",
+        "textNodes": 39,
+        "ids": [
+          "section-1",
+          "section-2",
+          "section-3",
+          "section-4",
+          "section-5",
+          "section-6",
+          "section-7",
+          "section-8",
+          "section-9",
+          "section-10",
+          "section-11"
+        ],
+        "links": [
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "../../styles.css",
+          "../../#download",
+          "mailto:officialavora7@gmail.com",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/hi/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/ar/privacy/",
+          "../../#download"
+        ]
+      },
+      "terms": {
+        "sourceBlobSha": "53448786974fd3ab5f7b8be23b9b67a192e1a1c4",
+        "textNodes": 31,
+        "ids": [
+          "section-1",
+          "section-2",
+          "section-3",
+          "section-4",
+          "section-5",
+          "section-6",
+          "section-7"
+        ],
+        "links": [
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "../../styles.css",
+          "../../#download",
+          "mailto:officialavora7@gmail.com",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/hi/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/ar/terms/",
+          "../../#download"
+        ]
+      },
+      "community": {
+        "sourceBlobSha": "d9b42ded4839e310df84d72f86bf716ec88431b1",
+        "textNodes": 29,
+        "ids": [
+          "section-1",
+          "section-2",
+          "section-3",
+          "section-4",
+          "section-5",
+          "section-6"
+        ],
+        "links": [
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "../../styles.css",
+          "../../#download",
+          "mailto:officialavora7@gmail.com",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/hi/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/ar/community/",
+          "../../#download"
+        ]
+      },
+      "child-safety": {
+        "sourceBlobSha": "8d61b0006df5c0eb4d6c67311b0e6c0c1141da67",
+        "textNodes": 29,
+        "ids": [
+          "section-1",
+          "section-2",
+          "section-3",
+          "section-4",
+          "section-5",
+          "section-6"
+        ],
+        "links": [
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "../../styles.css",
+          "../../#download",
+          "mailto:officialavora7@gmail.com",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/hi/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/ar/child-safety/",
+          "../../#download"
+        ]
+      },
+      "delete-account": {
+        "sourceBlobSha": "01151d2baff07ec6088b73736cdc08ca00d3b664",
+        "textNodes": 28,
+        "ids": [
+          "section-1",
+          "section-2",
+          "section-3",
+          "section-4",
+          "section-5"
+        ],
+        "links": [
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "../../styles.css",
+          "../../#download",
+          "mailto:officialavora7@gmail.com",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/hi/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/ar/delete-account/",
+          "mailto:officialavora7@gmail.com?subject=Funny%20Room%20%E2%80%94%20Delete%20account%20and%20data",
+          "../../#download"
+        ]
+      },
+      "complaints": {
+        "sourceBlobSha": "458fc55d07cd41951bfe96ba692a3b8b7e2f5b75",
+        "textNodes": 23,
+        "ids": [
+          "section-1",
+          "section-2",
+          "section-3"
+        ],
+        "links": [
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "../../styles.css",
+          "../../#download",
+          "mailto:officialavora7@gmail.com",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/hi/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/ar/complaints/",
+          "../../#download"
+        ]
+      }
+    },
+    "vi": {
+      "privacy": {
+        "sourceBlobSha": "4a1baf3985a88f5f8f81328a8edebc48d54680eb",
+        "textNodes": 39,
+        "ids": [
+          "section-1",
+          "section-2",
+          "section-3",
+          "section-4",
+          "section-5",
+          "section-6",
+          "section-7",
+          "section-8",
+          "section-9",
+          "section-10",
+          "section-11"
+        ],
+        "links": [
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "../../styles.css",
+          "../../#download",
+          "mailto:officialavora7@gmail.com",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/hi/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/ar/privacy/",
+          "../../#download"
+        ]
+      },
+      "terms": {
+        "sourceBlobSha": "53448786974fd3ab5f7b8be23b9b67a192e1a1c4",
+        "textNodes": 31,
+        "ids": [
+          "section-1",
+          "section-2",
+          "section-3",
+          "section-4",
+          "section-5",
+          "section-6",
+          "section-7"
+        ],
+        "links": [
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "../../styles.css",
+          "../../#download",
+          "mailto:officialavora7@gmail.com",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/hi/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/ar/terms/",
+          "../../#download"
+        ]
+      },
+      "community": {
+        "sourceBlobSha": "d9b42ded4839e310df84d72f86bf716ec88431b1",
+        "textNodes": 29,
+        "ids": [
+          "section-1",
+          "section-2",
+          "section-3",
+          "section-4",
+          "section-5",
+          "section-6"
+        ],
+        "links": [
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "../../styles.css",
+          "../../#download",
+          "mailto:officialavora7@gmail.com",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/hi/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/ar/community/",
+          "../../#download"
+        ]
+      },
+      "child-safety": {
+        "sourceBlobSha": "8d61b0006df5c0eb4d6c67311b0e6c0c1141da67",
+        "textNodes": 29,
+        "ids": [
+          "section-1",
+          "section-2",
+          "section-3",
+          "section-4",
+          "section-5",
+          "section-6"
+        ],
+        "links": [
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "../../styles.css",
+          "../../#download",
+          "mailto:officialavora7@gmail.com",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/hi/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/ar/child-safety/",
+          "../../#download"
+        ]
+      },
+      "delete-account": {
+        "sourceBlobSha": "01151d2baff07ec6088b73736cdc08ca00d3b664",
+        "textNodes": 28,
+        "ids": [
+          "section-1",
+          "section-2",
+          "section-3",
+          "section-4",
+          "section-5"
+        ],
+        "links": [
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "../../styles.css",
+          "../../#download",
+          "mailto:officialavora7@gmail.com",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/hi/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/ar/delete-account/",
+          "mailto:officialavora7@gmail.com?subject=Funny%20Room%20%E2%80%94%20Delete%20account%20and%20data",
+          "../../#download"
+        ]
+      },
+      "complaints": {
+        "sourceBlobSha": "458fc55d07cd41951bfe96ba692a3b8b7e2f5b75",
+        "textNodes": 23,
+        "ids": [
+          "section-1",
+          "section-2",
+          "section-3"
+        ],
+        "links": [
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "../../styles.css",
+          "../../#download",
+          "mailto:officialavora7@gmail.com",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/privacy/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/terms/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/community/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/child-safety/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/delete-account/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/hi/complaints/",
+          "https://officialavora.github.io/funny-room-owner-panel/download/policies/ar/complaints/",
+          "../../#download"
+        ]
+      }
+    }
+  }
+}
