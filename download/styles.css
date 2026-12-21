@@ -147,7 +147,8 @@ footer>a span{margin-left:8px;color:var(--gold)}
 .policy-topic:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:380px){.policy-language-control{font-size:10px;gap:5px}.policy-role-nav a{padding-inline:9px}}
 
-.main-policy-banner{text-decoration:none;margin-top:12px}
+/* Preserve the independently verified 1536×750 Official banner composition ratio. */
+.main-policy-banner{text-decoration:none;margin-top:12px;aspect-ratio:1536 / 750;min-height:0}
 .main-policy-banner strong{display:block;font-family:Georgia,serif;font-weight:700;font-size:clamp(26px,6vw,54px);line-height:1.08;color:var(--gold)}
 .main-policy-banner .eyebrow{margin:0 0 9px}
 .main-policy-banner .policy-banner-subtitle{display:block;line-height:1.5;font-size:clamp(12px,2.5vw,16px);margin-top:8px}
