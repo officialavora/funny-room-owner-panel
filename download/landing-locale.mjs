@@ -376,28 +376,10 @@ const definitions = [
     "सहायता और शिकायतें",
     "الدعم والشكاوى"
   ],
-  [
-    "role.agencyCopy",
-    "Agencies organize and support their assigned hosts. An agency role is separate from a host or family role.",
-    "एजेंसियाँ अपने होस्ट का काम व्यवस्थित करती हैं और उनकी मदद करती हैं। एजेंसी की भूमिका होस्ट या फ़ैमिली की भूमिका से अलग है।",
-    "تنظّم الوكالات عمل المضيفين المكلّفين لها وتدعمهم. دور الوكالة منفصل عن دور المضيف أو العائلة."
-  ],
-  [
-    "role.bdCopy",
-    "Business Development supports approved agency relationships.",
-    "बिज़नेस डेवलपमेंट मंज़ूर एजेंसियों के साथ संबंधों में मदद करता है।",
-    "يدعم فريق تطوير الأعمال العلاقات المعتمدة مع الوكالات."
-  ],
   ["bdm.compHeading","BDM Commission","BDM कमीशन","عمولة مدير تطوير الأعمال"],
   ["bdm.compStatus","BDM payouts are not active.","BDM भुगतान अभी चालू नहीं है।","دفعات BDM غير مفعّلة."],
   ["bdm.compBase","BDM rate: 1.5% of eligible Host salary plus earned Agency commission in the assigned teams. Standard minimum combined team target: $5,000. BD, BDM and Manager commissions are not included.","BDM की दर: जुड़ी हुई टीमों की पात्र Host salary और अर्जित Agency कमीशन के जोड़ का 1.5%। सामान्य न्यूनतम संयुक्त टीम टारगेट: $5,000। BD, BDM और Manager का कमीशन इसमें नहीं जुड़ता।","نسبة BDM هي 1.5% من مجموع أجر المضيف المؤهل وعمولة الوكالة المكتسبة ضمن الفرق المعيّنة. الحد الأدنى المعتاد لهدف الفريق الإجمالي هو 5,000 دولار. لا تُحتسب عمولات BD أو BDM أو المدير."],
   ["bdm.compTarget","Team Target (USD)","टीम टारगेट (USD)","هدف الفريق (USD)"],
-  [
-    "role.bdmCopy",
-    "Business Development managers support approved agency relationships.",
-    "बिज़नेस डेवलपमेंट मैनेजर मंज़ूर एजेंसियों के साथ संबंधों में मदद करते हैं।",
-    "يدعم مديرو تطوير الأعمال العلاقات المعتمدة مع الوكالات."
-  ],
   [
     "role.adminCopy",
     "Apply the published community rules consistently and only within your assigned role. Protect user information, record the reason for moderation, and refer urgent or disputed cases to Support. Never request login or payment secrets or promise a refund or earnings.",
