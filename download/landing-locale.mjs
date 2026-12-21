@@ -484,12 +484,6 @@ const definitions = [
     "مكافآت التصنيف"
   ],
   [
-    "rewards.festival",
-    "Festival & Special Events",
-    "त्योहार और खास इवेंट",
-    "المهرجانات والفعاليات الخاصة"
-  ],
-  [
     "rewards.roomCopy",
     "Weekly Room Rewards recognize eligible room gift activity. Coin rewards follow completed milestones; rank frames are a separate award.",
     "साप्ताहिक रूम रिवॉर्ड पात्र रूम गिफ्ट गतिविधि के लिए हैं। कॉइन रिवॉर्ड पूरे किए गए लक्ष्य पर मिलते हैं; रैंक फ़्रेम अलग इनाम है।",
@@ -548,12 +542,6 @@ const definitions = [
     "Top Sender, Recharge and Weekly Star are rankings. Rank alone is not an award. Recharge Ranking is monthly and separate from First Recharge. Rewards follow the rules of the applicable active program or event.",
     "Top Sender, Recharge और Weekly Star रैंकिंग हैं। सिर्फ़ रैंक मिलने से इनाम नहीं मिलता। Recharge Ranking मासिक है और First Recharge से अलग है। इनाम संबंधित चालू कार्यक्रम या इवेंट के नियमों के अनुसार मिलते हैं।",
     "أفضل المرسلين والشحن ونجم الأسبوع قوائم ترتيب. المركز وحده لا يمنح مكافأة. ترتيب الشحن شهري ومنفصل عن الشحن الأول. تُطبّق المكافآت وفق قواعد البرنامج أو الفعالية النشطة المعنية."
-  ],
-  [
-    "rewards.festivalCopy",
-    "No Festival or Special Event reward is currently shown. A published event lists its own dates, eligible gifts and rewards.",
-    "फ़िलहाल कोई Festival या Special Event रिवॉर्ड नहीं दिखाया गया है। इवेंट प्रकाशित होने पर उसकी तारीखें, पात्र गिफ्ट और इनाम उसी में दिए जाएँगे।",
-    "لا تُعرض حاليًا مكافأة لمهرجان أو فعالية خاصة. عند نشر فعالية تُذكر فيها تواريخها وهداياها المؤهلة ومكافآتها."
   ],
   [
     "footer.tagline",
@@ -642,7 +630,15 @@ const definitions = [
   ["rewardDetail.rocket0","Rocket Lucky Pocket levels","Rocket Lucky Pocket के स्तर","مستويات جيب حظ الصاروخ"],
   ["rewardDetail.rocket1","Rocket level","Rocket स्तर","مستوى الصاروخ"],
   ["rewardDetail.rocket2","Pool Coins","कुल कॉइन","إجمالي العملات"],
-  ["rewardDetail.rocket3","Collection window (seconds)","लेने का समय (सेकंड)","مهلة الاستلام (ثانية)"]
+  ["rewardDetail.rocket3","Collection window (seconds)","लेने का समय (सेकंड)","مهلة الاستلام (ثانية)"],
+  ["rewards.agency","Agency Rewards","एजेंसी रिवॉर्ड","مكافآت الوكالة"],
+  ["rewards.agencyCopy","Agency Rewards are separate from regular agency commission. Agency ranking rewards apply only where an event publishes eligibility and prizes.","एजेंसी रिवॉर्ड नियमित एजेंसी कमीशन से अलग हैं। एजेंसी रैंकिंग का इनाम तभी लागू होता है जब इवेंट में पात्रता और इनाम प्रकाशित हों।","مكافآت الوكالة منفصلة عن العمولة العادية. تُطبّق مكافآت ترتيب الوكالات فقط عندما تنشر الفعالية شروط الأهلية والجوائز."],
+  ["rewards.agencyLink","See Agency commission policy","एजेंसी कमीशन पॉलिसी देखें","عرض سياسة عمولة الوكالة"],
+  ["rewards.bd","BD Rewards","BD रिवॉर्ड","مكافآت BD"],
+  ["rewards.bdCopy","BD Rewards are separate from regular BD commission. A BD reward is available only when its own rules are published.","BD रिवॉर्ड नियमित BD कमीशन से अलग हैं। BD का इनाम तभी उपलब्ध होता है जब उसके अलग नियम प्रकाशित हों।","مكافآت BD منفصلة عن عمولة BD العادية. لا تتوفر مكافأة BD إلا عند نشر قواعدها الخاصة."],
+  ["rewards.bdLink","See BD commission policy","BD कमीशन पॉलिसी देखें","عرض سياسة عمولة BD"],
+  ["rewards.pk","PK Rewards","PK रिवॉर्ड","مكافآت PK"],
+  ["rewards.pkCopy","No separate PK reward is currently listed. Taking part in a Room PK challenge does not automatically earn a reward.","फ़िलहाल अलग PK रिवॉर्ड सूची में नहीं है। रूम PK चैलेंज में भाग लेने से अपने-आप इनाम नहीं मिलता।","لا تُعرض حاليًا مكافأة مستقلة لتحديات PK. المشاركة في تحدي PK داخل الغرفة لا تمنح مكافأة تلقائيًا."]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));
