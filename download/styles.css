@@ -223,7 +223,7 @@ main:has(#invite:target) #invite-details{display:block}
 #policies .policy-role-nav a[aria-current="location"]{
   color:var(--policy-navy);
   background:var(--policy-navy-wash);
-  font-weight:700;
+  font-weight:800;
 }
 #policies .policy-topic{border-color:var(--policy-rule)}
 #policies .policy-copy{max-inline-size:70ch;color:var(--policy-secondary);line-height:1.65}
@@ -250,6 +250,8 @@ main:has(#invite:target) #invite-details{display:block}
   margin-top:12px;
 }
 #policies .policy-topic .policy-group-title{margin-top:0}
+#policies .policy-topic:not(.policy-reward-directory) > .policy-group-title{font-size:16px;font-weight:800}
+#policies .policy-topic:not(.policy-reward-directory) > .policy-copy,#policies .policy-app-rules-content > .policy-copy{font-size:16px;color:var(--policy-ink)}
 #policies .policy-language-note{font-size:12px;color:var(--policy-secondary);margin:10px 0;line-height:1.5}
 #policies .policy-language-note a,#policies .policy-source-link{
   color:var(--policy-navy);

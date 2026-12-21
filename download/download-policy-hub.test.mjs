@@ -251,3 +251,8 @@ test('landing headings and policy buttons are dark, bold and sized to fit the sa
  assert.match(css,/body\.download-landing \.platform-identity h3\{color:#142847;[^}]*font-weight:800/);
  assert.match(css,/#policies \.policy-role-nav a\{color:var\(--policy-ink\);[^}]*font-weight:750/);
 });
+
+test('role text matches the previous 16px heading size, and the labels read heavier',()=>{
+ assert.match(css,/#policies \.policy-topic:not\(\.policy-reward-directory\) > \.policy-group-title\{font-size:16px;font-weight:800\}/);
+ assert.match(css,/#policies \.policy-topic:not\(\.policy-reward-directory\) > \.policy-copy,.*\{font-size:16px;color:var\(--policy-ink\)\}/);
+});
