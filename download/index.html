@@ -24,7 +24,7 @@
   <title>Funny Room · Get the app</title>
   <link rel="stylesheet" href="./styles.css?v=20261221-policy-header-actions">
   <script src="./app.js" defer></script>
-  <script type="module" src="./invite/invite.mjs"></script>
+  <script type="module" src="./invite/invite.mjs?v=20261222-play-invite"></script>
   <script type="module" src="./policy-hub.mjs?v=20261222-host-lucky-only"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261221-role-copy-cleanup"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261221-neutral-host-tiers"></script>
@@ -92,7 +92,7 @@
             <div class="platform-top">
               <div class="platform-identity">
                 <span class="platform-icon action-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="4" y="7" width="24" height="18" rx="4" stroke="currentColor" stroke-width="1.8"/><path d="m6 11 10 7 10-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                <div><h3 id="invite-card-title">Your Invite</h3><p>Invite Friends</p></div>
+                <div><h3 id="invite-card-title"><a href="#invite" data-invite-toggle aria-controls="invite-details" style="text-decoration:none">Your Invite</a></h3><p>Invite Friends</p></div>
               </div>
             </div>
             <a class="download-button action-button store-action" href="#invite" data-invite-toggle aria-controls="invite-details"><svg aria-hidden="true" class="store-mark store-mark-invite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="6" width="15" height="12" rx="2"/><path d="m5.8 8 6.2 4.3L18.3 8"/></svg><span>View your invitation</span> <span class="button-arrow" aria-hidden="true">↘</span></a>
@@ -124,7 +124,7 @@
         <p>Enter the code when you sign up, or link your inviter in Invite Friends in the app.</p>
         <nav class="policy-links" aria-label="Invite actions">
           <a id="open-app" hidden>Open Funny Room</a>
-          <a href="#download">Get the app</a>
+          <a id="invite-install" href="#download">Get the app</a>
         </nav>
         <p class="invite-feedback">Check any active invite reward and its conditions in Funny Room.</p>
       </section>
