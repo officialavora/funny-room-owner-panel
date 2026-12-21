@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inviteFromQuery, legacyInviteDestination, mountInvite } from './invite/invite.mjs';
 
-import { inviteRouteVisible, policyDocumentHref, policyRouteVisible, selectedPolicySection } from './policy-hub.mjs';
+import { enhancePolicyToggle, inviteRouteVisible, policyCloseDestination, policyDocumentHref, policyRouteVisible, selectedPolicySection } from './policy-hub.mjs';
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const html = read('./index.html');
@@ -24,7 +24,9 @@ test('official store and truthful iPhone availability are unchanged', () => {
   assert.ok(html.includes('id="android-download" href="' + play + '"'));
   assert.match(html, /iPhone version is not available yet/);
   assert.match(html, /<link rel="canonical" href="https:\/\/officialavora\.github\.io\/funny-room-owner-panel\/download\/">/);
-  assert.doesNotMatch(html, /mailto:/);
+  assert.equal((html.match(/mailto:officialavora7@gmail\.com/g)||[]).length,1);
+  const header=html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
+  assert.match(header, /FUNNY ROOM[\s\S]*class="support-link" href="mailto:officialavora7@gmail\.com">Support/);
 });
 test('same-page destinations resolve without changing the query or breaking direct invite entry', () => {
   assert.equal(new URL('#invite', entry).href, entry);
@@ -66,7 +68,9 @@ test('sticky policy anchors, honest role status, banner and default selection ar
   const keys=['app-rules','host','agency','room-rewards','bd','bdm','cd','admin','super-admin','coin-seller','cs-leader','cs','event-manager'].map(x=>'#policy-'+x);
   assert.deepEqual([...nav.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]),keys);
   assert.match(nav,/aria-current="location"/);
-  assert.match(html, /id="policy-title">Funny Room Policies</);
+  assert.match(html, /id="policy-title">Policy directory</);
+  assert.equal((html.match(/class="policy-banner(?: |")/g) ?? []).length, 1);
+  assert.doesNotMatch(html, /App rules, safety, support and role policies\./);
   assert.match(css,/\.policy-role-nav\{[^\n]*position:sticky;[^\n]*overflow-x:auto/);
   assert.equal(selectedPolicySection('#policy-cd',keys),'#policy-cd');
   assert.equal(selectedPolicySection('#invite',keys),'#policy-app-rules');
@@ -77,7 +81,7 @@ test('sticky policy anchors, honest role status, banner and default selection ar
 });
 
 test('main banner is a named policy link and support does not expose a raw address',()=>{
-  assert.match(html, /<a class="policy-banner main-policy-banner" href="#policies" aria-label="Funny Room Policies">/);
+  assert.match(html, /<a class="policy-banner main-policy-banner" href="#policies" aria-label="Funny Room Policies" data-policy-toggle aria-controls="policies">/);
   assert.match(html, /<strong>Funny Room Policies<\/strong>/);
   assert.match(css, /\.main-policy-banner\{[^\n]*aspect-ratio:1536 \/ 750/);
   assert.doesNotMatch(html, />officialavora7@gmail\.com\s*</);
@@ -105,4 +109,50 @@ test('direct invite lands on the left card beside Policies; old chapter and Shar
  assert.equal(inviteRouteVisible(new URL(entry)),true);
  assert.equal(inviteRouteVisible(new URL(canonical+'?ref=ABCDEF1234')),true);
  for(const x of ['','#policies','?ref=bad','?ref=ABCDEF1234#policies'])assert.equal(inviteRouteVisible(new URL(canonical+x)),false);
+});
+
+test('same control opens and closes while deep links, browser history and ref stay intact',()=>{
+ const events=new Map(),keyboard=new Map(),calls=[];
+ let route='#invite',ref='?ref=ABCDEF1234',history=['#invite'],at=0;
+ const readRoute=()=>events.get('hashchange')?.();
+ const l={get search(){return ref;},get hash(){return route;},set hash(v){route=v;history=history.slice(0,at+1);history.push(v);at++;readRoute();}};
+ const win={location:l,addEventListener:(name,fn)=>events.set(name,fn),requestAnimationFrame:fn=>fn()};
+ const doc={getElementById:id=>id==='policy-close'?close:inviteClose,querySelectorAll:sel=>sel==='[data-policy-toggle]'?[banner,toggle]:[invite],addEventListener:(name,fn)=>keyboard.set(name,fn)};
+ const button=(name,href)=>{const hs=new Map(),attrs={};return{attrs,hidden:true,setAttribute(k,v){attrs[k]=v;},addEventListener:(k,v)=>hs.set(k,v),focus:()=>calls.push(name),click(){const e={button:0,defaultPrevented:false,preventDefault(){this.defaultPrevented=true;}};hs.get('click')?.(e);if(href&&!e.defaultPrevented)l.hash=href;},space(){hs.get('keydown')({key:' ',preventDefault(){}});}};};
+ const banner=button('banner','#policies'),toggle=button('toggle','#policies'),close=button('close'),invite=button('invite','#invite'),inviteClose=button('inviteClose');
+ enhancePolicyToggle({doc,win,sections:['#policy-host'],onRoute:()=>{}});
+ assert.equal(close.hidden,false);assert.equal(toggle.attrs['aria-expanded'],'false');
+ toggle.click();assert.equal(route,'#policies');assert.equal(banner.attrs['aria-expanded'],'true');
+ toggle.click();assert.equal(route,'#invite');assert.equal(toggle.attrs['aria-expanded'],'false');assert.equal(calls.at(-1),'toggle');assert.equal(l.search,ref);
+ route=history[--at];readRoute();assert.equal(toggle.attrs['aria-expanded'],'true');
+ route=history[++at];readRoute();assert.equal(toggle.attrs['aria-expanded'],'false');
+ l.hash='#policy-host';assert.equal(toggle.attrs['aria-expanded'],'true');
+ keyboard.get('keydown')({key:'Escape',target:{closest:()=>null},preventDefault(){}});
+ assert.equal(route,'#invite');
+ toggle.space();assert.equal(route,'#policies');
+ close.click();assert.equal(route,'#invite');
+ assert.equal(invite.attrs['aria-expanded'],'true');
+ invite.click();assert.equal(route,'#download');assert.equal(invite.attrs['aria-expanded'],'false');assert.equal(calls.at(-1),'invite');assert.equal(l.search,ref);
+ invite.click();assert.equal(route,'#invite');assert.equal(invite.attrs['aria-expanded'],'true');
+ toggle.click();assert.equal(route,'#policies');assert.equal(invite.attrs['aria-expanded'],'false');
+ toggle.click();assert.equal(route,'#invite');
+ inviteClose.click();assert.equal(route,'#download');assert.equal(invite.attrs['aria-expanded'],'false');
+ l.hash='';assert.equal(invite.attrs['aria-expanded'],'true');
+ inviteClose.click();assert.equal(route,'#download');assert.equal(invite.attrs['aria-expanded'],'false');
+ assert.equal(policyCloseDestination(null,''),'#download');
+ assert.equal(policyCloseDestination(null,ref),'#invite');
+ assert.match(html,/<button class="policy-close" id="policy-close"[^>]*>Close policies<\/button>/);
+});
+
+test('official app logo is shared by left header, native browser icon and social metadata', () => {
+  const social = new URL('./funny-room-icon.png', canonical).href;
+  assert.ok(html.includes(`property="og:image" content="${social}"`));
+  assert.ok(html.includes(`name="twitter:image" content="${social}"`));
+  assert.match(html, /rel="icon" type="image\/png" sizes="1024x1024" href="\.\/funny-room-icon\.png"/);
+  assert.match(html, /class="brand"[^>]*>\s*<img class="brand-icon" src="\.\/funny-room-icon\.png" width="34" height="34" alt="">\s*<span>FUNNY ROOM<\/span>/);
+  const logo = readFileSync(new URL('./funny-room-icon.png', import.meta.url));
+  assert.deepEqual([...logo.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(logo.subarray(12, 16).toString(), 'IHDR');
+  assert.equal(logo.readUInt32BE(16), 1024);
+  assert.equal(logo.readUInt32BE(20), 1024);
 });

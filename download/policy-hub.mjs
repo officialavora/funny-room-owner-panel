@@ -14,6 +14,54 @@ export function policyRouteVisible(hash,sections){
 export function selectedPolicySection(hash,sections){
  return sections.includes(hash)?hash:'#policy-app-rules';
 }
+export function policyCloseDestination(previousHash,search){
+ if(['','#invite','#download'].includes(previousHash))return previousHash;
+ return inviteFromQuery(search)?'#invite':'#download';
+}
+export function enhancePolicyToggle({doc,win,sections,onRoute}){
+ const groups={
+  policy:{triggers:[...doc.querySelectorAll('[data-policy-toggle]')],close:doc.getElementById('policy-close'),open:()=>policyRouteVisible(win.location.hash,sections),destination:()=>policyCloseDestination(previous,win.location.search)},
+  invite:{triggers:[...doc.querySelectorAll('[data-invite-toggle]')],close:doc.getElementById('invite-close'),open:()=>inviteRouteVisible(win.location),destination:()=>'#download'}
+ };
+ let previous=groups.policy.open()?null:win.location.hash,restore=null;
+ const sync=()=>{
+  if(!groups.policy.open())previous=win.location.hash;
+  for(const g of Object.values(groups))for(const trigger of g.triggers)trigger.setAttribute('aria-expanded',String(g.open()));
+  onRoute();
+  if(restore&&!restore.group.open()){
+   const {target}=restore;restore=null;
+   if(target)win.requestAnimationFrame(()=>{target.focus({preventScroll:true});target.scrollIntoView?.({block:'nearest',inline:'nearest'});});
+  }
+ };
+ const closeGroup=g=>{
+  if(!g.open())return;
+  restore={group:g,target:g.opener||g.triggers.at(-1)||null};
+  win.location.hash=g.destination();
+ };
+ for(const g of Object.values(groups)){
+  for(const el of g.triggers){
+   el.setAttribute('role','button');
+   el.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button>0||event.metaKey||event.altKey||event.ctrlKey||event.shiftKey)return;
+    g.opener=el;
+    if(g.open()){event.preventDefault();closeGroup(g);}
+    // Otherwise use the link's real href to open and create history.
+   });
+   el.addEventListener('keydown',event=>{
+    if(event.key!==' '||event.repeat||event.defaultPrevented)return;
+    event.preventDefault();el.click();
+   });
+  }
+  if(g.close){g.close.hidden=false;g.close.addEventListener('click',()=>closeGroup(g));}
+ }
+ doc.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||event.defaultPrevented||event.target?.closest?.('select'))return;
+  const opened=Object.values(groups).find(g=>g.open());
+  if(opened){event.preventDefault();closeGroup(opened);}
+ });
+ win.addEventListener('hashchange',sync);
+ sync();
+}
 export function mountPolicyHub(doc,win){
  const nav=doc.getElementById('policy-section-nav');
  const picker=doc.getElementById('policy-language');
@@ -55,8 +103,7 @@ export function mountPolicyHub(doc,win){
    win.requestAnimationFrame(()=>doc.getElementById(hash.slice(1))?.scrollIntoView());
   }
  };
- win.addEventListener('hashchange',syncHash);
- syncHash();
+ enhancePolicyToggle({doc,win,sections:destinations,onRoute:syncHash});
  let scheduled=false;
  win.addEventListener('scroll',()=>{
   if(scheduled)return;

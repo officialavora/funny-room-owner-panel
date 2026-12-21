@@ -10,6 +10,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:5px;b
 .page-shell{max-width:1224px;margin:0 auto;padding:0 48px}
 .site-header{height:112px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:14px;text-decoration:none;font-size:15px;font-weight:700;letter-spacing:2px}
+.brand-icon{display:block;flex:none;width:34px;height:34px;object-fit:contain;border-radius:8px}
 .support-link{font-size:13px;text-decoration:none;color:var(--muted);padding:12px 0 12px 14px}
 .support-link span{margin-left:16px;color:var(--gold);font-size:19px}
 .support-link:hover{color:var(--text)}
@@ -137,8 +138,7 @@ footer>a span{margin-left:8px;color:var(--gold)}
 .policy-language-control[hidden]{display:none}
 .policy-language-control select{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:8px;background:#43244d;color:var(--text);padding:6px}
 .policy-banner{background:radial-gradient(ellipse at 85% 30%,#754487 0,transparent 70%),#43244d;color:var(--text);border:1px solid var(--line);border-radius:16px;min-height:clamp(124px,23vw,250px);display:flex;flex-direction:column;justify-content:center;padding:clamp(14px,4vw,36px);box-sizing:border-box}
-.policy-banner h2{font-family:Georgia,serif;font-size:clamp(25px,6vw,53px);color:var(--gold)}
-.policy-banner p:last-child{font-size:clamp(12px,2.5vw,16px);line-height:1.5;margin:8px 0 0}
+.policy-directory-title{font-family:Georgia,serif;font-size:clamp(22px,4vw,34px);color:var(--gold);margin:8px 0 4px}
 .policy-role-nav{z-index:2;position:sticky;top:0;display:flex;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;background:#291633;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:5px;scrollbar-color:#a17aaa #291633}
 .policy-role-nav a{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;padding:6px 10px;color:var(--text);font-size:13px;text-decoration:none;white-space:nowrap}
 .policy-role-nav a:hover,.policy-role-nav a[aria-current="location"]{background:#694076;color:#ffedcf}
@@ -164,3 +164,9 @@ footer>a span{margin-left:8px;color:var(--gold)}
 #invite-details{display:none}
 main:has(#invite:target) #invite-details{display:block}
 #invite-details.is-invite-route{display:block}
+
+.policy-masthead{flex-wrap:wrap}
+.policy-close{min-height:44px;border:1px solid var(--line);border-radius:8px;background:#43244d;color:var(--text);padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
+.policy-close[hidden]{display:none}
+.policy-close:hover{background:#65416f}
+.policy-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
