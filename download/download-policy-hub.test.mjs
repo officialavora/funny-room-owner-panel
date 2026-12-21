@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inviteFromQuery, legacyInviteDestination, mountInvite } from './invite/invite.mjs';
 
-import { enhancePolicyToggle, inviteRouteVisible, policyCloseDestination, policyDocumentHref, policyRouteVisible, selectedPolicySection } from './policy-hub.mjs';
+import { enhancePolicyToggle, inviteRouteVisible, policyCloseDestination, policyDocumentHref, policyRouteVisible, selectedPolicySection, visiblePolicyScrollSection } from './policy-hub.mjs';
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const html = read('./index.html');
@@ -220,4 +220,16 @@ test('Rewards is a distinct terminal category in the same row and former room li
  assert.equal(policyRouteVisible('#policy-room-rewards',['#policy-rewards']),true);
  assert.equal(policyRouteVisible('#policy-room-rewards',['#policy-host']),false);
  assert.equal(selectedPolicySection('#policy-room-rewards',['#policy-rewards']),'#policy-rewards');
+});
+
+test('policy scrollspy ignores hidden Rewards geometry until a Rewards route opens', () => {
+ const item=(top,rendered=true)=>({getClientRects:()=>rendered?[{top}]:[],getBoundingClientRect:()=>({top})});
+ const rules=['#policy-app-rules',item(-12)],host=['#policy-host',item(120)];
+ const hidden=['#policy-rewards',item(0,false)],rendered=['#policy-rewards',item(10)];
+ assert.equal(visiblePolicyScrollSection([rules,host,hidden],62,'#policies'),'#policy-app-rules');
+ assert.equal(visiblePolicyScrollSection([rules,host,rendered],62,'#policies'),'#policy-app-rules');
+ assert.equal(visiblePolicyScrollSection([rules,host,rendered],62,'#policy-room-rewards'),'#policy-rewards');
+ assert.equal(visiblePolicyScrollSection([rules,host,rendered],62,'#policy-rewards'),'#policy-rewards');
+ assert.equal(visiblePolicyScrollSection([['#policy-host',item(-5)],hidden],62,'#policy-host'),'#policy-host');
+ assert.equal(visiblePolicyScrollSection([host,hidden],62,'#policies'),null);
 });
