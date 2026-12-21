@@ -158,3 +158,9 @@ footer>a span{margin-left:8px;color:var(--gold)}
 #policies{display:none}
 #policies:target,#policies.is-policy-route{display:block}
 #policies:has(.policy-topic:target){display:block}
+
+/* Place the old direct invite anchor on its actual card; the paired Policies card stays beside it. */
+#invite{scroll-margin-top:18px}
+#invite-details{display:none}
+main:has(#invite:target) #invite-details{display:block}
+#invite-details.is-invite-route{display:block}
