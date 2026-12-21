@@ -1,4 +1,4 @@
-import {mountLandingLocale} from './landing-locale.mjs?v=20261221-rewards-game-follow';
+import {mountLandingLocale} from './landing-locale.mjs?v=20261221-host-sender-reward';
 import {inviteFromQuery} from './invite/invite.mjs';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar']);
