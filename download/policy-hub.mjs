@@ -4,6 +4,9 @@ export function policyDocumentHref(language,slug){
  if(!languages.has(language)||!documents.has(slug))return null;
  return './policies/'+(language==='en'?'':language+'/')+slug+'/';
 }
+export function policyRouteVisible(hash,sections){
+ return hash==='#policies'||sections.includes(hash);
+}
 export function selectedPolicySection(hash,sections){
  return sections.includes(hash)?hash:'#policy-app-rules';
 }
@@ -34,7 +37,18 @@ export function mountPolicyHub(doc,win){
   }
  };
  for(const a of links)a.addEventListener('click',()=>setCurrent(a.hash));
- const syncHash=()=>setCurrent(win.location.hash);
+ const directory=doc.getElementById('policies');
+ const destinations=entries.map(([hash])=>hash);
+ const syncHash=()=>{
+  const hash=win.location.hash;
+  const wasVisible=directory?.classList?.contains('is-policy-route');
+  const visible=policyRouteVisible(hash,destinations);
+  directory?.classList?.toggle('is-policy-route',visible);
+  setCurrent(hash);
+  if(visible&&!wasVisible&&destinations.includes(hash)&&win.CSS?.supports?.('selector(:has(*))')!==true){
+   win.requestAnimationFrame(()=>doc.getElementById(hash.slice(1))?.scrollIntoView());
+  }
+ };
  win.addEventListener('hashchange',syncHash);
  syncHash();
  let scheduled=false;
