@@ -490,9 +490,9 @@ const definitions = [
   ],
   [
     "rewards.roomCopy",
-    "Weekly Room Rewards recognize eligible room gift activity. Coin rewards are based on completed milestones; rank frames are a separate award. A room’s rank alone does not guarantee a Coin reward.",
-    "साप्ताहिक रूम इनाम में रूम की पात्र गिफ़्ट गतिविधि गिनी जाती है। कॉइन इनाम पूरे किए गए लक्ष्यों पर आधारित हैं; रैंक फ़्रेम अलग इनाम हैं। सिर्फ़ रूम की रैंक से कॉइन इनाम की गारंटी नहीं मिलती।",
-    "تكافئ مكافآت الغرف الأسبوعية نشاط الهدايا المؤهل في الغرف. تستند مكافآت العملات إلى تحقيق الأهداف المحددة، بينما تُمنح إطارات التصنيف كمكافأة منفصلة. لا يضمن تصنيف الغرفة وحده الحصول على عملات."
+    "Weekly Room Rewards recognize eligible room gift activity. Coin rewards follow completed milestones; rank frames are a separate award.",
+    "साप्ताहिक रूम रिवॉर्ड पात्र रूम गिफ्ट गतिविधि के लिए हैं। कॉइन रिवॉर्ड पूरे किए गए लक्ष्य पर मिलते हैं; रैंक फ़्रेम अलग इनाम है।",
+    "تكافئ جوائز الغرفة الأسبوعية نشاط الهدايا المؤهل داخل الغرفة. تتبع مكافآت العملات الأهداف المكتملة، وإطارات الترتيب جائزة منفصلة."
   ],
   [
     "rewards.welcomeCopy",
@@ -514,9 +514,9 @@ const definitions = [
   ],
   [
     "rewards.giftsCopy",
-    "This category covers gift-related programs. Sending a gift does not automatically qualify for a reward.",
-    "इस श्रेणी में गिफ़्ट से जुड़े कार्यक्रम हैं। केवल गिफ़्ट भेजने से इनाम की पात्रता अपने आप नहीं मिलती।",
-    "تشمل هذه الفئة البرامج المرتبطة بالهدايا. لا يمنح إرسال هدية أهلية الحصول على مكافأة تلقائيًا."
+    "Gift rewards follow each program’s qualifying conditions.",
+    "गिफ्ट रिवॉर्ड हर कार्यक्रम की पात्रता शर्तों पर निर्भर हैं।",
+    "تخضع مكافآت الهدايا لشروط الأهلية الخاصة بكل برنامج."
   ],
   [
     "rewards.cashbackCopy",
@@ -532,9 +532,9 @@ const definitions = [
   ],
   [
     "rewards.inviteCopy",
-    "This category covers referral programs and is distinct from ordinary signup rewards. Sharing a link does not guarantee a reward.",
-    "इस श्रेणी में रेफ़रल कार्यक्रम हैं। ये सामान्य साइन-अप इनाम से अलग हैं। सिर्फ़ लिंक साझा करने से इनाम की गारंटी नहीं है।",
-    "تشمل هذه الفئة برامج الإحالة، وهي منفصلة عن مكافآت التسجيل العادية. لا تضمن مشاركة الرابط الحصول على مكافأة."
+    "Invite rewards are based on eligible referrals and are separate from regular signup rewards.",
+    "इनवाइट रिवॉर्ड पात्र रेफ़रल पर आधारित हैं और सामान्य साइनअप रिवॉर्ड से अलग हैं।",
+    "تعتمد مكافآت الدعوات على الإحالات المؤهلة، وهي منفصلة عن مكافآت التسجيل العادية."
   ],
   [
     "rewards.birthdayCopy",
@@ -544,9 +544,9 @@ const definitions = [
   ],
   [
     "rewards.rankingCopy",
-    "This category covers ranking programs such as Weekly Star or CP. A rank alone does not guarantee a reward.",
-    "इस श्रेणी में Weekly Star या CP जैसे रैंकिंग कार्यक्रम हैं। सिर्फ़ रैंक मिलने से इनाम की गारंटी नहीं है।",
-    "تشمل هذه الفئة برامج التصنيف مثل Weekly Star أو CP. لا يضمن التصنيف وحده الحصول على مكافأة."
+    "Ranking rewards, such as Weekly Star or CP, follow each event’s eligibility rules.",
+    "वीकली स्टार या CP जैसे रैंकिंग रिवॉर्ड हर इवेंट की पात्रता शर्तों के अनुसार मिलते हैं।",
+    "تخضع مكافآت الترتيب، مثل نجم الأسبوع أو CP، لشروط الأهلية الخاصة بكل فعالية."
   ],
   [
     "rewards.festivalCopy",
