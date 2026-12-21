@@ -7,9 +7,24 @@ export function legacyInviteDestination(search){
  const code=inviteFromQuery(search);
  return code?'../?ref='+encodeURIComponent(code)+'#invite':'../#invite';
 }
-export function mountInvite(doc,location,clipboard){
+const PLAY_STORE='https://play.google.com/store/apps/details?id=com.funnyroomdev.funnyroom';
+export function androidInviteInstall(search){
+ const code=inviteFromQuery(search);
+ const url=new URL(PLAY_STORE);
+ if(code)url.searchParams.set('referrer',new URLSearchParams({fr_v:'1',fr_invite:code}).toString());
+ return url.href;
+}
+export function mountInvite(doc,location,clipboard,{appleDevice=false}={}){
  const code=inviteFromQuery(location.search);
  const stage=doc.documentElement?.dataset?.stageInvite==='true';
+ const download=doc.getElementById('android-download');
+ const install=doc.getElementById('invite-install');
+ // Staging stays on its own existing routes; iOS retains the availability information.
+ if(!stage){
+  const play=androidInviteInstall(location.search);
+  if(download)download.href=play;
+  if(install&&!appleDevice)install.href=play;
+ }
  if(!code||!doc.getElementById('invite-code'))return false;
  const output=doc.getElementById('invite-code'), row=doc.getElementById('code-row');
  const open=doc.getElementById('open-app'), status=doc.getElementById('copy-status');
@@ -24,5 +39,8 @@ export function mountInvite(doc,location,clipboard){
  });
  return true;
 }
-if(typeof document!=='undefined')mountInvite(document,window.location,navigator.clipboard);
+if(typeof document!=='undefined'){
+ const appleDevice=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ mountInvite(document,window.location,navigator.clipboard,{appleDevice});
+}
 

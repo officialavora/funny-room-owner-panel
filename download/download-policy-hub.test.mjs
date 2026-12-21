@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { inviteFromQuery, legacyInviteDestination, mountInvite } from './invite/invite.mjs';
+import { androidInviteInstall, inviteFromQuery, legacyInviteDestination, mountInvite } from './invite/invite.mjs';
 
 import { enhancePolicyToggle, inviteRouteVisible, policyCloseDestination, policyDocumentHref, policyRouteVisible, selectedPolicySection, visiblePolicyScrollSection } from './policy-hub.mjs';
 
@@ -291,4 +291,25 @@ test('landing microcopy, footer and language control use consistent dark strong 
  assert.match(css, /\.site-header \.support-link[^}]*color:#20242a;font-size:14px;font-weight:700/);
  assert.match(css, /\.footer-brand,\.footer-brand span,footer>a\)\{color:#20242a;font-size:13px;font-weight:750/);
  assert.match(css, /\.policy-language-control select\{min-height:36px;color:var\(--policy-ink\);font-size:14px;font-weight:750/);
+});
+
+test('Invite heading opens existing details and WhatsApp-shared Android install keeps exact inviter',()=>{
+ assert.match(html,/<h3 id="invite-card-title"><a href="#invite" data-invite-toggle aria-controls="invite-details"/);
+ assert.match(html,/<a id="invite-install" href="#download">Get the app<\/a>/);
+ const input='?ref=abcdef1234',play=new URL(androidInviteInstall(input));
+ assert.equal(play.origin,'https://play.google.com');
+ assert.equal(play.pathname,'/store/apps/details');
+ assert.equal(play.searchParams.get('id'),'com.funnyroomdev.funnyroom');
+ assert.deepEqual([...new URLSearchParams(play.searchParams.get('referrer'))],[['fr_v','1'],['fr_invite','ABCDEF1234']]);
+ for(const s of ['', '?ref=short', '?ref=abcdef1234&ref=ABCDEF1234','?ref=https%3A%2F%2Fevil.example']){
+   assert.equal(new URL(androidInviteInstall(s)).searchParams.has('referrer'),false);
+ }
+ for(const [stage,apple] of [[false,false],[false,true],[true,false]]){
+   const nodes=Object.fromEntries(['invite-code','code-row','open-app','copy-status','code-note','copy-code','android-download','invite-install'].map(id=>[id,{hidden:true,href:'unchanged',addEventListener(){}}]));
+   const doc={documentElement:{dataset:{stageInvite:String(stage)}},getElementById:id=>nodes[id]};
+   assert.equal(mountInvite(doc,new URL(canonical+input),null,{appleDevice:apple}),true);
+   assert.equal(nodes['android-download'].href,stage?'unchanged':play.href);
+   assert.equal(nodes['invite-install'].href,stage||apple?'unchanged':play.href);
+   assert.equal(nodes['open-app'].href,(stage?'funnyroom-staging':'funnyroom')+'://invite?ref=ABCDEF1234');
+ }
 });
