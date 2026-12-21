@@ -436,9 +436,9 @@ const definitions = [
   ],
   [
     "role.tipsWithdrawalTerms",
-    "When a withdrawal option is available, the Merchant minimum is $10 with no fee. The Company minimum is $100 with a 5% fee. Check the app for currently available options and any request limits before submitting.",
-    "निकासी का विकल्प उपलब्ध होने पर, मर्चेंट के ज़रिए न्यूनतम निकासी $10 है और कोई शुल्क नहीं है। कंपनी के ज़रिए न्यूनतम निकासी $100 है और शुल्क 5% है। अनुरोध भेजने से पहले ऐप में देखें कि अभी कौन-से विकल्प उपलब्ध हैं और अनुरोधों पर कोई सीमा है या नहीं।",
-    "عند توفّر خيار السحب، يكون الحد الأدنى للسحب عبر التاجر 10 دولارات من دون رسوم. ويكون الحد الأدنى للسحب عبر الشركة 100 دولار برسوم قدرها 5%. قبل إرسال الطلب، تحقّق في التطبيق من الخيارات المتاحة حاليًا وأي حدود على الطلبات."
+    "When a withdrawal option is available, the Merchant minimum is $10 with no fee. The Company minimum is $100 with a 5% fee.",
+    "निकासी का विकल्प उपलब्ध होने पर, मर्चेंट के ज़रिए न्यूनतम निकासी $10 है और कोई शुल्क नहीं है। कंपनी के ज़रिए न्यूनतम निकासी $100 है और शुल्क 5% है।",
+    "عند توفّر خيار السحب، يكون الحد الأدنى للسحب عبر التاجر 10 دولارات من دون رسوم. ويكون الحد الأدنى للسحب عبر الشركة 100 دولار برسوم قدرها 5%."
   ],
   [
     "rewards.body",
