@@ -22,10 +22,10 @@
   <meta name="twitter:image:alt" content="Funny Room app logo">
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./styles.css?v=20261221-public-front-weight">
+  <link rel="stylesheet" href="./styles.css?v=20261221-rewards-directory">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261221-public-catalogue"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261221-rewards-directory"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261221-role-copy-cleanup"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261221-role-copy-cleanup"></script>
 </head>
@@ -240,6 +240,10 @@
             <a href="#policy-reward-invite" aria-controls="policy-reward-invite" aria-expanded="false">Invite Rewards</a>
             <a href="#policy-reward-birthday" aria-controls="policy-reward-birthday" aria-expanded="false">Birthday</a>
             <a href="#policy-reward-ranking" aria-controls="policy-reward-ranking" aria-expanded="false">Ranking Rewards</a>
+            <a href="#policy-reward-spin" aria-controls="policy-reward-spin" aria-expanded="false">Daily Spin</a>
+            <a href="#policy-reward-rocket" aria-controls="policy-reward-rocket" aria-expanded="false">Rocket Rewards</a>
+            <a href="#policy-reward-family" aria-controls="policy-reward-family" aria-expanded="false">Family Rewards</a>
+            <a href="#policy-reward-cp" aria-controls="policy-reward-cp" aria-expanded="false">CP Rewards</a>
             <a href="#policy-reward-festival" aria-controls="policy-reward-festival" aria-expanded="false">Festival &amp; Special Events</a>
           </nav>
           <section class="reward-room-entry" id="policy-room-rewards" aria-labelledby="policy-room-rewards-title" tabindex="-1">
@@ -262,43 +266,90 @@
           </section>
           <section class="reward-room-entry" id="policy-reward-welcome" aria-labelledby="policy-reward-welcome-title" tabindex="-1">
             <h4 id="policy-reward-welcome-title">Welcome / Signup</h4>
-            <p class="policy-copy">This category covers welcome programs that may apply when an eligible account signs up.</p>
+            <p class="policy-copy">Eligible new accounts can receive a one-time signup reward of 10,000 Coins.</p>
           </section>
           <section class="reward-room-entry" id="policy-reward-check-in" aria-labelledby="policy-reward-check-in-title" tabindex="-1">
             <h4 id="policy-reward-check-in-title">Daily Check-In</h4>
-            <p class="policy-copy">This category covers check-in programs and qualifying check-in activity.</p>
+            <p class="policy-copy">Daily Check-In rewards follow the seven successful check-ins below.</p>
+            <table class="policy-catalogue policy-reward-detail"><caption>Seven check-in rewards</caption><thead><tr><th scope="col">Successful check-in</th><th scope="col">Reward Coins</th></tr></thead><tbody>
+              <tr><th scope="row">1</th><td>500</td></tr>
+              <tr><th scope="row">2</th><td>1,000</td></tr>
+              <tr><th scope="row">3</th><td>2,000</td></tr>
+              <tr><th scope="row">4</th><td>3,000</td></tr>
+              <tr><th scope="row">5</th><td>4,000</td></tr>
+              <tr><th scope="row">6</th><td>5,000</td></tr>
+              <tr><th scope="row">7</th><td>10,000</td></tr>
+            </tbody></table>
           </section>
           <section class="reward-room-entry" id="policy-reward-tasks" aria-labelledby="policy-reward-tasks-title" tabindex="-1">
             <h4 id="policy-reward-tasks-title">Tasks &amp; Missions</h4>
-            <p class="policy-copy">This category covers in-app tasks and missions. Check the task's own conditions before participating.</p>
+            <p class="policy-copy">To claim a task reward, complete 60 verified minutes on an unmuted mic in your own room on that Saudi calendar day. Task availability may vary in the app.</p>
+            <ul class="policy-copy">
+              <li>Newcomer (once): gain three followers for 10 Coins.</li>
+              <li>Newcomer (once): like Moments from three different members for one Chat Card.</li>
+              <li>Daily: publish a Moment for 100 Coins.</li>
+              <li>Daily: share a room for 100 Coins after review.</li>
+              <li>Daily: share the Funny Room invite for one Football after review.</li>
+              <li>Weekly: publish a share post and provide evidence for 2,000 Coins after review. One qualifying social channel per day, and one claim per channel per Riyadh calendar week.</li>
+            </ul>
           </section>
           <section class="reward-room-entry" id="policy-reward-gifts" aria-labelledby="policy-reward-gifts-title" tabindex="-1">
             <h4 id="policy-reward-gifts-title">Gift Rewards</h4>
-            <p class="policy-copy">Gift rewards follow each program’s qualifying conditions.</p>
+            <p class="policy-copy">Gift rewards are separate from sending ordinary gifts. Only the gifts and actions listed in an active event count. Task Gift rewards are not currently active.</p>
           </section>
           <section class="reward-room-entry" id="policy-reward-cashback" aria-labelledby="policy-reward-cashback-title" tabindex="-1">
             <h4 id="policy-reward-cashback-title">Cashback</h4>
-            <p class="policy-copy">Cashback is a separate program for eligible activity. Check the in-app terms and availability before taking part.</p>
+            <p class="policy-copy">Earn 10% back in Coins for eligible normal gifts you send. Self-gifts and reversed gifts do not qualify. Lucky Gifts follow separate rules; cashback is not cash.</p>
           </section>
           <section class="reward-room-entry" id="policy-reward-recharge" aria-labelledby="policy-reward-recharge-title" tabindex="-1">
             <h4 id="policy-reward-recharge-title">Recharge Rewards</h4>
-            <p class="policy-copy">This category covers programs tied to an eligible recharge. It is separate from the purchase itself.</p>
+            <p class="policy-copy">First Recharge counts eligible verified paid recharge toward cumulative milestones. One lifetime claim uses the highest eligible tier; tiers do not stack. Revoked or invalid payments do not count.</p>
+            <table class="policy-catalogue policy-reward-detail"><caption>First Recharge milestones</caption><thead><tr><th scope="col">Verified recharge (Coins)</th><th scope="col">Reward Coins</th></tr></thead><tbody>
+              <tr><th scope="row">1,000,000</th><td>10,000</td></tr>
+              <tr><th scope="row">5,000,000</th><td>50,000</td></tr>
+              <tr><th scope="row">10,000,000</th><td>150,000</td></tr>
+              <tr><th scope="row">50,000,000</th><td>500,000</td></tr>
+              <tr><th scope="row">100,000,000</th><td>1,000,000</td></tr>
+            </tbody></table>
           </section>
           <section class="reward-room-entry" id="policy-reward-invite" aria-labelledby="policy-reward-invite-title" tabindex="-1">
             <h4 id="policy-reward-invite-title">Invite Rewards</h4>
-            <p class="policy-copy">Invite rewards are based on eligible referrals and are separate from regular signup rewards.</p>
+            <p class="policy-copy">An invite code can link an eligible new account to an inviter once. Sharing a code alone does not grant Coins. The separate daily invite-sharing task awards one noncash Football after review when available.</p>
           </section>
           <section class="reward-room-entry" id="policy-reward-birthday" aria-labelledby="policy-reward-birthday-title" tabindex="-1">
             <h4 id="policy-reward-birthday-title">Birthday</h4>
-            <p class="policy-copy">This category covers birthday event rewards, if offered.</p>
+            <p class="policy-copy">Birthday rewards apply only when separately published. There is no standalone birthday reward currently shown. Purchasing a birthday banner is not a reward.</p>
           </section>
           <section class="reward-room-entry" id="policy-reward-ranking" aria-labelledby="policy-reward-ranking-title" tabindex="-1">
             <h4 id="policy-reward-ranking-title">Ranking Rewards</h4>
-            <p class="policy-copy">Ranking rewards, such as Weekly Star or CP, follow each event’s eligibility rules.</p>
+            <p class="policy-copy">Top Sender, Recharge and Weekly Star are rankings. Rank alone is not an award. Recharge Ranking is monthly and separate from First Recharge. Rewards follow the rules of the applicable active program or event.</p>
+          </section>
+          <section class="reward-room-entry" id="policy-reward-spin" aria-labelledby="policy-reward-spin-title" tabindex="-1">
+            <h4 id="policy-reward-spin-title">Daily Spin</h4>
+            <p class="policy-copy">Where available, one free spin per Saudi calendar day awards Stars, not cash.</p>
+          </section>
+          <section class="reward-room-entry" id="policy-reward-rocket" aria-labelledby="policy-reward-rocket-title" tabindex="-1">
+            <h4 id="policy-reward-rocket-title">Rocket Rewards</h4>
+            <p class="policy-copy">Where enabled, Rocket automatically creates a Lucky Pocket. Each level divides the full Coin pool below into 60 random packets. The pool is not the amount paid to each person.</p>
+            <table class="policy-catalogue policy-reward-detail"><caption>Rocket Lucky Pocket levels</caption><thead><tr><th scope="col">Rocket level</th><th scope="col">Pool Coins</th><th scope="col">Collection window (seconds)</th></tr></thead><tbody>
+              <tr><th scope="row">1</th><td>100,000</td><td>60</td></tr>
+              <tr><th scope="row">2</th><td>200,000</td><td>120</td></tr>
+              <tr><th scope="row">3</th><td>300,000</td><td>180</td></tr>
+              <tr><th scope="row">4</th><td>400,000</td><td>240</td></tr>
+              <tr><th scope="row">5</th><td>500,000</td><td>300</td></tr>
+            </tbody></table>
+          </section>
+          <section class="reward-room-entry" id="policy-reward-family" aria-labelledby="policy-reward-family-title" tabindex="-1">
+            <h4 id="policy-reward-family-title">Family Rewards</h4>
+            <p class="policy-copy">When the monthly Family ranking applies, a family needs at least 10,000,000 in eligible Coin contribution to qualify. Rewards for the top 10 qualifying families are allocated by rank to the leader and up to three contributors. Family Check-In and the Family Bag are separate features.</p>
+          </section>
+          <section class="reward-room-entry" id="policy-reward-cp" aria-labelledby="policy-reward-cp-title" tabindex="-1">
+            <h4 id="policy-reward-cp-title">CP Rewards</h4>
+            <p class="policy-copy">The weekly CP ranking considers the top 10 qualifying pairs with at least 10,000,000 eligible gift Coins. The configured 10% pair reward is split between partners. Badges, frames and VIP follow the published rank settings.</p>
           </section>
           <section class="reward-room-entry" id="policy-reward-festival" aria-labelledby="policy-reward-festival-title" tabindex="-1">
             <h4 id="policy-reward-festival-title">Festival &amp; Special Events</h4>
-            <p class="policy-copy">This category covers time-limited events. Dates and conditions depend on the individual event.</p>
+            <p class="policy-copy">No Festival or Special Event reward is currently shown. A published event lists its own dates, eligible gifts and rewards.</p>
           </section>
         </section>
       </section>

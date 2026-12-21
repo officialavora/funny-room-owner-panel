@@ -497,63 +497,63 @@ const definitions = [
   ],
   [
     "rewards.welcomeCopy",
-    "This category covers welcome programs that may apply when an eligible account signs up.",
-    "इस श्रेणी में स्वागत कार्यक्रम हैं, जो पात्र खाते के साइन अप पर लागू हो सकते हैं।",
-    "تشمل هذه الفئة برامج الترحيب التي قد تنطبق عند تسجيل حساب مؤهل."
+    "Eligible new accounts can receive a one-time signup reward of 10,000 Coins.",
+    "पात्र नए खातों को साइनअप पर एक बार 10,000 कॉइन मिल सकते हैं।",
+    "يمكن للحسابات الجديدة المؤهلة الحصول على 10,000 عملة مرة واحدة عند التسجيل."
   ],
   [
     "rewards.checkInCopy",
-    "This category covers check-in programs and qualifying check-in activity.",
-    "इस श्रेणी में चेक-इन कार्यक्रम और पात्र चेक-इन गतिविधि शामिल हैं।",
-    "تشمل هذه الفئة برامج تسجيل الحضور وأنشطة تسجيل الحضور المؤهلة."
+    "Daily Check-In rewards follow the seven successful check-ins below.",
+    "डेली चेक-इन के इनाम नीचे दिए सात सफल चेक-इन के क्रम में मिलते हैं।",
+    "تُمنح مكافآت تسجيل الحضور اليومي وفق تسلسل عمليات تسجيل الحضور السبع الناجحة أدناه."
   ],
   [
     "rewards.tasksCopy",
-    "This category covers in-app tasks and missions. Check the task's own conditions before participating.",
-    "इस श्रेणी में ऐप के टास्क और मिशन शामिल हैं। भाग लेने से पहले उस टास्क की शर्तें देखें।",
-    "تشمل هذه الفئة المهام والتحديات داخل التطبيق. راجع شروط المهمة قبل المشاركة."
+    "To claim a task reward, complete 60 verified minutes on an unmuted mic in your own room on that Saudi calendar day. Task availability may vary in the app.",
+    "टास्क का इनाम क्लेम करने के लिए सऊदी समय के उसी कैलेंडर दिन अपने रूम में अनम्यूट माइक पर 60 सत्यापित मिनट पूरे करें। ऐप में उपलब्ध टास्क अलग हो सकते हैं।",
+    "للمطالبة بمكافأة مهمة، أكمل 60 دقيقة موثّقة بميكروفون غير مكتوم في غرفتك خلال اليوم التقويمي نفسه بتوقيت السعودية. قد يختلف توفر المهام في التطبيق."
   ],
   [
     "rewards.giftsCopy",
-    "Gift rewards follow each program’s qualifying conditions.",
-    "गिफ्ट रिवॉर्ड हर कार्यक्रम की पात्रता शर्तों पर निर्भर हैं।",
-    "تخضع مكافآت الهدايا لشروط الأهلية الخاصة بكل برنامج."
+    "Gift rewards are separate from sending ordinary gifts. Only the gifts and actions listed in an active event count. Task Gift rewards are not currently active.",
+    "गिफ्ट रिवॉर्ड सामान्य गिफ्ट भेजने से अलग हैं। केवल चालू इवेंट में बताए गए गिफ्ट और गतिविधियाँ गिनी जाती हैं। Task Gift रिवॉर्ड अभी चालू नहीं हैं।",
+    "مكافآت الهدايا منفصلة عن إرسال الهدايا العادية. لا تُحتسب إلا الهدايا والإجراءات المحددة في فعالية نشطة. مكافآت هدايا المهام غير مفعّلة حاليًا."
   ],
   [
     "rewards.cashbackCopy",
-    "Cashback is a separate program for eligible activity. Check the in-app terms and availability before taking part.",
-    "कैशबैक पात्र गतिविधि के लिए एक अलग कार्यक्रम है। भाग लेने से पहले ऐप में शर्तें और उपलब्धता देखें।",
-    "الاسترداد النقدي برنامج منفصل للأنشطة المؤهلة. تحقّق من الشروط والتوفر في التطبيق قبل المشاركة."
+    "Earn 10% back in Coins for eligible normal gifts you send. Self-gifts and reversed gifts do not qualify. Lucky Gifts follow separate rules; cashback is not cash.",
+    "पात्र सामान्य गिफ्ट भेजने पर 10% कॉइन वापस मिलते हैं। खुद को भेजे गए या वापस लिए गए गिफ्ट पात्र नहीं हैं। लकी गिफ्ट के नियम अलग हैं; कैशबैक नकद नहीं है।",
+    "استردّ 10% على شكل عملات عند إرسال الهدايا العادية المؤهلة. لا تُحتسب الهدايا المرسلة إلى نفسك أو الهدايا التي عُكست. تخضع هدايا الحظ لقواعد منفصلة، والاسترداد ليس نقدًا."
   ],
   [
     "rewards.rechargeCopy",
-    "This category covers programs tied to an eligible recharge. It is separate from the purchase itself.",
-    "इस श्रेणी में पात्र रिचार्ज से जुड़े कार्यक्रम हैं। ये खरीद से अलग हैं।",
-    "تشمل هذه الفئة البرامج المرتبطة بعملية شحن مؤهلة، وهي منفصلة عن عملية الشراء نفسها."
+    "First Recharge counts eligible verified paid recharge toward cumulative milestones. One lifetime claim uses the highest eligible tier; tiers do not stack. Revoked or invalid payments do not count.",
+    "पहले रिचार्ज में पात्र, सत्यापित और भुगतान किए गए रिचार्ज कुल लक्ष्य में गिने जाते हैं। एक बार, खाते के पूरे जीवनकाल में, सबसे ऊँचे पात्र स्तर का इनाम क्लेम कर सकते हैं; स्तरों के इनाम जुड़ते नहीं हैं। रद्द या अमान्य भुगतान नहीं गिने जाते।",
+    "يحتسب الشحن الأول عمليات الشحن المدفوعة المؤهلة والموثّقة ضمن الشرائح التراكمية. يُسمح بمطالبة واحدة طوال عمر الحساب حسب أعلى شريحة مؤهلة، ولا تُجمع الشرائح. لا تُحتسب المدفوعات الملغاة أو غير الصالحة."
   ],
   [
     "rewards.inviteCopy",
-    "Invite rewards are based on eligible referrals and are separate from regular signup rewards.",
-    "इनवाइट रिवॉर्ड पात्र रेफ़रल पर आधारित हैं और सामान्य साइनअप रिवॉर्ड से अलग हैं।",
-    "تعتمد مكافآت الدعوات على الإحالات المؤهلة، وهي منفصلة عن مكافآت التسجيل العادية."
+    "An invite code can link an eligible new account to an inviter once. Sharing a code alone does not grant Coins. The separate daily invite-sharing task awards one noncash Football after review when available.",
+    "इनवाइट कोड पात्र नए खाते को इनवाइट भेजने वाले से एक बार जोड़ सकता है। सिर्फ़ कोड शेयर करने से कॉइन नहीं मिलते। अलग दैनिक इनवाइट-शेयर टास्क उपलब्ध होने पर समीक्षा के बाद एक फ़ुटबॉल देता है। यह नकद नहीं है।",
+    "يمكن لرمز الدعوة ربط حساب جديد مؤهل بصاحب الدعوة مرة واحدة. مشاركة الرمز وحدها لا تمنح عملات. تمنح مهمة مشاركة الدعوة اليومية المنفصلة كرة قدم واحدة غير نقدية بعد المراجعة عند توفرها."
   ],
   [
     "rewards.birthdayCopy",
-    "This category covers birthday event rewards, if offered.",
-    "यदि जन्मदिन के इवेंट पर इनाम मिलते हैं, तो वे इस श्रेणी में आते हैं।",
-    "تشمل هذه الفئة مكافآت فعاليات أعياد الميلاد، إن توفرت."
+    "Birthday rewards apply only when separately published. There is no standalone birthday reward currently shown. Purchasing a birthday banner is not a reward.",
+    "जन्मदिन के इनाम तभी लागू होते हैं जब अलग से प्रकाशित किए जाएँ। फ़िलहाल कोई अलग जन्मदिन का इनाम नहीं दिखाया गया है। जन्मदिन का बैनर खरीदना इनाम नहीं है।",
+    "تُطبق مكافآت عيد الميلاد فقط عند نشرها بصورة منفصلة. لا تُعرض حاليًا مكافأة مستقلة لعيد الميلاد. شراء لافتة عيد ميلاد ليس مكافأة."
   ],
   [
     "rewards.rankingCopy",
-    "Ranking rewards, such as Weekly Star or CP, follow each event’s eligibility rules.",
-    "वीकली स्टार या CP जैसे रैंकिंग रिवॉर्ड हर इवेंट की पात्रता शर्तों के अनुसार मिलते हैं।",
-    "تخضع مكافآت الترتيب، مثل نجم الأسبوع أو CP، لشروط الأهلية الخاصة بكل فعالية."
+    "Top Sender, Recharge and Weekly Star are rankings. Rank alone is not an award. Recharge Ranking is monthly and separate from First Recharge. Rewards follow the rules of the applicable active program or event.",
+    "Top Sender, Recharge और Weekly Star रैंकिंग हैं। सिर्फ़ रैंक मिलने से इनाम नहीं मिलता। Recharge Ranking मासिक है और First Recharge से अलग है। इनाम संबंधित चालू कार्यक्रम या इवेंट के नियमों के अनुसार मिलते हैं।",
+    "أفضل المرسلين والشحن ونجم الأسبوع قوائم ترتيب. المركز وحده لا يمنح مكافأة. ترتيب الشحن شهري ومنفصل عن الشحن الأول. تُطبّق المكافآت وفق قواعد البرنامج أو الفعالية النشطة المعنية."
   ],
   [
     "rewards.festivalCopy",
-    "This category covers time-limited events. Dates and conditions depend on the individual event.",
-    "इस श्रेणी में सीमित समय के इवेंट हैं। तारीखें और शर्तें हर इवेंट के हिसाब से अलग हैं।",
-    "تشمل هذه الفئة فعاليات محدودة المدة. تختلف التواريخ والشروط بحسب الفعالية."
+    "No Festival or Special Event reward is currently shown. A published event lists its own dates, eligible gifts and rewards.",
+    "फ़िलहाल कोई Festival या Special Event रिवॉर्ड नहीं दिखाया गया है। इवेंट प्रकाशित होने पर उसकी तारीखें, पात्र गिफ्ट और इनाम उसी में दिए जाएँगे।",
+    "لا تُعرض حاليًا مكافأة لمهرجان أو فعالية خاصة. عند نشر فعالية تُذكر فيها تواريخها وهداياها المؤهلة ومكافآتها."
   ],
   [
     "footer.tagline",
@@ -620,7 +620,29 @@ const definitions = [
   ["catalogue.room.target","Weekly Gift Coins","साप्ताहिक गिफ्ट कॉइन","عملات الهدايا الأسبوعية"],
   ["catalogue.room.reward","Reward Coins","इनाम के कॉइन","عملات المكافأة"],
   ["catalogue.room.rules","When the program is enabled, only eligible, unreversed gifts in that week count. The reward is 10% of the highest fully completed tier, not the sum of tiers. Targets reset weekly; settlement follows the week's close.","कार्यक्रम चालू होने पर उसी हफ़्ते के पात्र गिफ्ट गिने जाते हैं, जो वापस नहीं लिए गए हों। इनाम सबसे ऊँचे पूरे किए गए स्तर का 10% है, सभी स्तरों का जोड़ नहीं। लक्ष्य हर हफ़्ते रीसेट होते हैं और हफ़्ता बंद होने के बाद निपटान होता है।","عند تفعيل البرنامج تُحتسب الهدايا المؤهلة التي لم تُعكس خلال الأسبوع نفسه. المكافأة 10% من أعلى شريحة مكتملة بالكامل، وليست مجموع الشرائح. تُعاد الأهداف أسبوعيًا وتتم التسوية بعد إغلاق الأسبوع."],
-  ["catalogue.room.extra","Beyond 500 million, each additional full 100 million counts. For example, 550 million earns 50 million; 600 million earns 60 million.","50 करोड़ के बाद हर अतिरिक्त पूरे 10 करोड़ गिने जाते हैं। उदाहरण: 55 करोड़ पर 5 करोड़ इनाम और 60 करोड़ पर 6 करोड़ इनाम।","بعد 500 مليون، تُحتسب كل 100 مليون إضافية مكتملة. مثلًا، 550 مليونًا تعطي 50 مليونًا؛ و600 مليون تعطي 60 مليونًا."]
+  ["catalogue.room.extra","Beyond 500 million, each additional full 100 million counts. For example, 550 million earns 50 million; 600 million earns 60 million.","50 करोड़ के बाद हर अतिरिक्त पूरे 10 करोड़ गिने जाते हैं। उदाहरण: 55 करोड़ पर 5 करोड़ इनाम और 60 करोड़ पर 6 करोड़ इनाम।","بعد 500 مليون، تُحتسب كل 100 مليون إضافية مكتملة. مثلًا، 550 مليونًا تعطي 50 مليونًا؛ و600 مليون تعطي 60 مليونًا."],
+  ["rewardDetail.checkCaption","Seven check-in rewards","सात चेक-इन के इनाम","مكافآت تسجيل الحضور السبع"],
+  ["rewardDetail.checkStep","Successful check-in","सफल चेक-इन","تسجيل حضور ناجح"],
+  ["rewardDetail.rechargeCaption","First Recharge milestones","पहले रिचार्ज के स्तर","شرائح الشحن الأول"],
+  ["rewardDetail.rechargeCoins","Verified recharge (Coins)","सत्यापित रिचार्ज (कॉइन)","الشحن الموثّق (عملات)"],
+  ["rewardDetail.task1","Newcomer (once): gain three followers for 10 Coins.","नए सदस्य (एक बार): तीन फ़ॉलोअर पाने पर 10 कॉइन।","للمنضمين الجدد (مرة واحدة): احصل على ثلاثة متابعين مقابل 10 عملات."],
+  ["rewardDetail.task2","Newcomer (once): like Moments from three different members for one Chat Card.","नए सदस्य (एक बार): तीन अलग सदस्यों के Moments लाइक करने पर एक चैट कार्ड।","للمنضمين الجدد (مرة واحدة): أعجب بمنشورات اللحظات لثلاثة أعضاء مختلفين مقابل بطاقة دردشة واحدة."],
+  ["rewardDetail.task3","Daily: publish a Moment for 100 Coins.","रोज़ाना: एक Moment पोस्ट करने पर 100 कॉइन।","يوميًا: انشر لحظة مقابل 100 عملة."],
+  ["rewardDetail.task4","Daily: share a room for 100 Coins after review.","रोज़ाना: रूम शेयर करने पर समीक्षा के बाद 100 कॉइन।","يوميًا: شارك غرفة مقابل 100 عملة بعد المراجعة."],
+  ["rewardDetail.task5","Daily: share the Funny Room invite for one Football after review.","रोज़ाना: Funny Room का इनवाइट शेयर करने पर समीक्षा के बाद एक फ़ुटबॉल।","يوميًا: شارك دعوة Funny Room مقابل كرة قدم واحدة بعد المراجعة."],
+  ["rewardDetail.task6","Weekly: publish a share post and provide evidence for 2,000 Coins after review. One qualifying social channel per day, and one claim per channel per Riyadh calendar week.","साप्ताहिक: शेयर पोस्ट डालें और प्रमाण दें। समीक्षा के बाद 2,000 कॉइन। प्रति दिन एक पात्र सोशल चैनल और रियाद कैलेंडर के हर हफ़्ते में हर चैनल पर एक क्लेम।","أسبوعيًا: انشر منشور مشاركة وقدّم الدليل مقابل 2,000 عملة بعد المراجعة. قناة اجتماعية مؤهلة واحدة يوميًا ومطالبة واحدة لكل قناة في الأسبوع التقويمي بتوقيت الرياض."],
+  ["rewards.spin","Daily Spin","डेली स्पिन","الدوران اليومي"],
+  ["rewards.spinCopy","Where available, one free spin per Saudi calendar day awards Stars, not cash.","उपलब्ध होने पर सऊदी कैलेंडर के हर दिन एक मुफ़्त स्पिन मिलता है। इनाम स्टार्स हैं, नकद नहीं।","عند توفرها، تمنح دورة مجانية واحدة في كل يوم تقويمي بتوقيت السعودية نجومًا، لا نقدًا."],
+  ["rewards.rocket","Rocket Rewards","रॉकेट रिवॉर्ड","مكافآت الصاروخ"],
+  ["rewards.rocketCopy","Where enabled, Rocket automatically creates a Lucky Pocket. Each level divides the full Coin pool below into 60 random packets. The pool is not the amount paid to each person.","चालू होने पर Rocket अपने-आप एक Lucky Pocket बनाता है। हर स्तर में नीचे दी कुल कॉइन राशि 60 रैंडम पैकेट में बँटती है। यह राशि हर व्यक्ति को नहीं मिलती।","عند تفعيله، ينشئ الصاروخ جيب حظ تلقائيًا. يقسم كل مستوى إجمالي العملات الموضّح أدناه إلى 60 حصة عشوائية. الإجمالي ليس نصيب كل فرد."],
+  ["rewards.family","Family Rewards","फ़ैमिली रिवॉर्ड","مكافآت العائلة"],
+  ["rewards.familyCopy","When the monthly Family ranking applies, a family needs at least 10,000,000 in eligible Coin contribution to qualify. Rewards for the top 10 qualifying families are allocated by rank to the leader and up to three contributors. Family Check-In and the Family Bag are separate features.","मासिक फ़ैमिली रैंकिंग लागू होने पर पात्रता के लिए कम से कम 10,000,000 कॉइन का पात्र योगदान चाहिए। शीर्ष 10 पात्र फ़ैमिली में रैंक के मुताबिक इनाम लीडर और अधिकतम तीन योगदानकर्ताओं में बाँटे जाते हैं। फ़ैमिली चेक-इन और फ़ैमिली बैग अलग फ़ीचर हैं।","عند تطبيق ترتيب العائلات الشهري، يلزم 10,000,000 عملة على الأقل من المساهمات المؤهلة. توزّع مكافآت أفضل عشر عائلات مؤهلة حسب الترتيب على القائد وما يصل إلى ثلاثة مساهمين. تسجيل حضور العائلة وحقيبة العائلة ميزتان منفصلتان."],
+  ["rewards.cp","CP Rewards","CP रिवॉर्ड","مكافآت CP"],
+  ["rewards.cpCopy","The weekly CP ranking considers the top 10 qualifying pairs with at least 10,000,000 eligible gift Coins. The configured 10% pair reward is split between partners. Badges, frames and VIP follow the published rank settings.","साप्ताहिक CP रैंकिंग में कम से कम 10,000,000 पात्र गिफ्ट कॉइन वाली शीर्ष 10 पात्र जोड़ियाँ गिनी जाती हैं। तय 10% जोड़ी इनाम दोनों पार्टनरों में बँटता है। बैज, फ़्रेम और VIP प्रकाशित रैंक सेटिंग के अनुसार मिलते हैं।","يأخذ ترتيب CP الأسبوعي في الاعتبار أفضل عشرة أزواج مؤهلة لديهم 10,000,000 عملة هدايا مؤهلة على الأقل. تُقسّم مكافأة الزوج المحددة بنسبة 10% بين الشريكين. تتبع الشارات والإطارات وVIP إعدادات الترتيب المنشورة."],
+  ["rewardDetail.rocket0","Rocket Lucky Pocket levels","Rocket Lucky Pocket के स्तर","مستويات جيب حظ الصاروخ"],
+  ["rewardDetail.rocket1","Rocket level","Rocket स्तर","مستوى الصاروخ"],
+  ["rewardDetail.rocket2","Pool Coins","कुल कॉइन","إجمالي العملات"],
+  ["rewardDetail.rocket3","Collection window (seconds)","लेने का समय (सेकंड)","مهلة الاستلام (ثانية)"]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));
