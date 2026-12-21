@@ -44,7 +44,8 @@ test('six documents remain reachable in all three published languages and role s
       assert.ok(doc.includes('lang="'+lang+'" href="'+canonical+'policies/'+part+slug+'/"'));
     }
   }
-  assert.equal((html.match(/Separate public policy not available here/g)||[]).length, 12);
+  assert.equal((html.match(/No separate role guidance is published in this directory/g)||[]).length, 4);
+  assert.doesNotMatch(html, /Separate public policy not available here/);
   assert.match(html, /id="policy-cd-title">CD</);
   assert.match(html, /href="#policy-agency">Agency Policy<\/a>/);
   assert.match(html, /id="policy-agency-title">Agency Policy<\/h3>/);
@@ -68,7 +69,7 @@ test('valid invite opens the production deep link; generic and duplicate referen
 
 test('sticky policy anchors, honest role status, banner and default selection are explicit',()=>{
   const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
-  const keys=['app-rules','host','agency','room-rewards','bd','bdm','cd','admin','super-admin','coin-seller','cs-leader','cs','event-manager'].map(x=>'#policy-'+x);
+  const keys=['app-rules','host','agency','room-rewards','bd','bdm','cd','admin','super-admin','coin-seller','cs-leader','cs','event-manager','tips'].map(x=>'#policy-'+x);
   assert.deepEqual([...nav.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]),keys);
   assert.match(nav,/aria-current="location"/);
   assert.match(html, /id="policy-title">Policy directory</);
@@ -165,4 +166,17 @@ test('official app logo is shared by left header, native browser icon and social
   assert.equal(logo.subarray(12, 16).toString(), 'IHDR');
   assert.equal(logo.readUInt32BE(16), 1024);
   assert.equal(logo.readUInt32BE(20), 1024);
+});
+
+test('verified policy summaries and Tips preserve original links without promising payouts', () => {
+ for(const id of ['host','agency','room-rewards','bd','bdm','admin','super-admin','coin-seller','tips']){
+   const start=html.indexOf('id="policy-'+id+'"');
+   assert.ok(start>=0,id);
+   const item=html.slice(start,html.indexOf('</section>',start));
+   assert.match(item,/class="policy-copy">[^<]{25,}/);
+   assert.match(item,/class="policy-source-link" data-policy-slug/);
+ }
+ assert.equal((html.match(/<select id="policy-language"/g)||[]).length,1);
+ assert.match(html,/selector changes the linked documents only/);
+ assert.doesNotMatch(html,/guaranteed (?:payout|payment)|\$\d|\d+%/i);
 });

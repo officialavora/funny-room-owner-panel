@@ -142,8 +142,11 @@ footer>a span{margin-left:8px;color:var(--gold)}
 .policy-role-nav{z-index:2;position:sticky;top:0;display:flex;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;background:#291633;border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:5px;scrollbar-color:#a17aaa #291633}
 .policy-role-nav a{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;border-radius:8px;padding:6px 10px;color:var(--text);font-size:13px;text-decoration:none;white-space:nowrap}
 .policy-role-nav a:hover,.policy-role-nav a[aria-current="location"]{background:#694076;color:#ffedcf}
-.policy-topic{scroll-margin-top:76px;border-top:1px solid var(--line);padding:0 0 8px;margin-top:14px}
-.policy-topic:first-of-type{border-top:0}
+.policy-topic{scroll-margin-top:76px;border:1px solid var(--line);border-radius:12px;padding:clamp(12px,3vw,20px);margin-top:12px}
+.policy-topic .policy-group-title{margin-top:0}
+.policy-language-note{font-size:12px;color:var(--muted);margin:10px 0;line-height:1.5}
+.policy-language-note a,.policy-source-link{color:var(--gold)}
+.policy-source-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px}
 .policy-topic:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:380px){.policy-language-control{font-size:10px;gap:5px}.policy-role-nav a{padding-inline:9px}}
 
