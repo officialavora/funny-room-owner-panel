@@ -46,6 +46,9 @@ test('six documents remain reachable in all three published languages and role s
   }
   assert.equal((html.match(/Separate public policy not available here/g)||[]).length, 12);
   assert.match(html, /id="policy-cd-title">CD</);
+  assert.match(html, /href="#policy-agency">Agency Policy<\/a>/);
+  assert.match(html, /id="policy-agency-title">Agency Policy<\/h3>/);
+  assert.doesNotMatch(html, /Agency \/ Agent/);
 });
 test('valid invite opens the production deep link; generic and duplicate references never generate a link', async () => {
   assert.equal(inviteFromQuery(''), '');
