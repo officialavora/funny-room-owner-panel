@@ -1,0 +1,510 @@
+{
+  "unchangedOriginals": [
+    {
+      "path": "download/policies/privacy/index.html",
+      "blob": "4a1baf3985a88f5f8f81328a8edebc48d54680eb"
+    },
+    {
+      "path": "download/policies/terms/index.html",
+      "blob": "53448786974fd3ab5f7b8be23b9b67a192e1a1c4"
+    },
+    {
+      "path": "download/policies/community/index.html",
+      "blob": "d9b42ded4839e310df84d72f86bf716ec88431b1"
+    },
+    {
+      "path": "download/policies/child-safety/index.html",
+      "blob": "8d61b0006df5c0eb4d6c67311b0e6c0c1141da67"
+    },
+    {
+      "path": "download/policies/delete-account/index.html",
+      "blob": "01151d2baff07ec6088b73736cdc08ca00d3b664"
+    },
+    {
+      "path": "download/policies/complaints/index.html",
+      "blob": "458fc55d07cd41951bfe96ba692a3b8b7e2f5b75"
+    },
+    {
+      "path": "download/policies/hi/privacy/index.html",
+      "blob": "10c8a67498317b66794c76931f4728e4a82a31de"
+    },
+    {
+      "path": "download/policies/hi/terms/index.html",
+      "blob": "38d88ea049a3a3b5d42b14427873a1968399c3b2"
+    },
+    {
+      "path": "download/policies/hi/community/index.html",
+      "blob": "005760e04c342cb59d00750c16be987237c928a6"
+    },
+    {
+      "path": "download/policies/hi/child-safety/index.html",
+      "blob": "c2727633f08fb04419e6afc3156dcb93ab49712b"
+    },
+    {
+      "path": "download/policies/hi/delete-account/index.html",
+      "blob": "5e10c3306235edf3fe75154b906c8e88bdd91ee3"
+    },
+    {
+      "path": "download/policies/hi/complaints/index.html",
+      "blob": "df638131ec08e18ec47b03946807b77d131a8295"
+    },
+    {
+      "path": "download/policies/ar/privacy/index.html",
+      "blob": "40b0c4699c43df0787be777938d82e1806e38cfb"
+    },
+    {
+      "path": "download/policies/ar/terms/index.html",
+      "blob": "57ea1b1eee4822da7db2b19ecce02b600e034574"
+    },
+    {
+      "path": "download/policies/ar/community/index.html",
+      "blob": "d6d092d9bd60ce9066af577ab6e9b63456d1917f"
+    },
+    {
+      "path": "download/policies/ar/child-safety/index.html",
+      "blob": "5074b372936ff01a9728534a3848376db608015f"
+    },
+    {
+      "path": "download/policies/ar/delete-account/index.html",
+      "blob": "d292d567a9a4d2b7f4511b4ef63c5a83971f8434"
+    },
+    {
+      "path": "download/policies/ar/complaints/index.html",
+      "blob": "a98fd8af36605f8dff11e7fe2f8048e3d4243b6d"
+    }
+  ],
+  "documents": [
+    {
+      "path": "download/policies/tr/privacy/index.html",
+      "language": "tr",
+      "slug": "privacy",
+      "sourceRef": "be16a5bfd2a0fd53c90927428633aa77865a0f2f",
+      "sourcePath": "download/policies/tr/privacy/index.html",
+      "sourceBlob": "38fc4306f27d74f72cc40c46a362e1bce61daec5",
+      "bodySha256": "b37be73cc7e9dfe499060b31fb611b4e72317b6cdc44ff9f617a9965b1a94680"
+    },
+    {
+      "path": "download/policies/tr/terms/index.html",
+      "language": "tr",
+      "slug": "terms",
+      "sourceRef": "be16a5bfd2a0fd53c90927428633aa77865a0f2f",
+      "sourcePath": "download/policies/tr/terms/index.html",
+      "sourceBlob": "176c71cbdc0ff5c2841a64889fad5630409192b7",
+      "bodySha256": "361594978ef0b88df5b392368c50cb68c133e2f1ac68119258538e4e8a587399"
+    },
+    {
+      "path": "download/policies/tr/community/index.html",
+      "language": "tr",
+      "slug": "community",
+      "sourceRef": "be16a5bfd2a0fd53c90927428633aa77865a0f2f",
+      "sourcePath": "download/policies/tr/community/index.html",
+      "sourceBlob": "89e8c10c0ed8e9ca6e0a2ab1ec93864783e3d137",
+      "bodySha256": "31f056d8001dff1f43cf2aaac17d89450a82bf40882dad1e364282faf6be0c3b"
+    },
+    {
+      "path": "download/policies/tr/child-safety/index.html",
+      "language": "tr",
+      "slug": "child-safety",
+      "sourceRef": "be16a5bfd2a0fd53c90927428633aa77865a0f2f",
+      "sourcePath": "download/policies/tr/child-safety/index.html",
+      "sourceBlob": "6763ea33c0ae82e7d6582a7670aa193ecf092d08",
+      "bodySha256": "71df25b46156e68c9052f0d6536268f9e1c35f5978dd1eb7a646d99b4912442a"
+    },
+    {
+      "path": "download/policies/tr/delete-account/index.html",
+      "language": "tr",
+      "slug": "delete-account",
+      "sourceRef": "be16a5bfd2a0fd53c90927428633aa77865a0f2f",
+      "sourcePath": "download/policies/tr/delete-account/index.html",
+      "sourceBlob": "d4937ecef508122558b5d0d0c5cf89a6d4223d6b",
+      "bodySha256": "d0d6ee4f27bc7f8f68153105c31488d415144c55ab710de9fba54b0a21a8d1f3"
+    },
+    {
+      "path": "download/policies/tr/complaints/index.html",
+      "language": "tr",
+      "slug": "complaints",
+      "sourceRef": "be16a5bfd2a0fd53c90927428633aa77865a0f2f",
+      "sourcePath": "download/policies/tr/complaints/index.html",
+      "sourceBlob": "98e7ea92fdb57ec297c342709dfb878e358743cb",
+      "bodySha256": "d243c1735843bbee52cc742b6ef34f5200bec31b7db99f2486cc713deb4be096"
+    },
+    {
+      "path": "download/policies/id/privacy/index.html",
+      "language": "id",
+      "slug": "privacy",
+      "sourceRef": "be16a5bfd2a0fd53c90927428633aa77865a0f2f",
+      "sourcePath": "download/policies/id/privacy/index.html",
+      "sourceBlob": "f3268ffa2d30301b5c0fb37c74c45eecd6c8b125",
+      "bodySha256": "907bbf07681e37e025cec5a2f763614cc631a5162cc4ebc4c0ba1cc57f22a692"
+    },
+    {
+      "path": "download/policies/id/terms/index.html",
+      "language": "id",
+      "slug": "terms",
+      "sourceRef": "be16a5bfd2a0fd53c90927428633aa77865a0f2f",
+      "sourcePath": "download/policies/id/terms/index.html",
+      "sourceBlob": "9976b561499f3df5cc0eb1008dcee463ed17b94b",
+      "bodySha256": "9c1ee1af9199c9331f3212ec815cb85b9102c48d95ada548310bf27d32ec8fcd"
+    },
+    {
+      "path": "download/policies/id/community/index.html",
+      "language": "id",
+      "slug": "community",
+      "sourceRef": "be16a5bfd2a0fd53c90927428633aa77865a0f2f",
+      "sourcePath": "download/policies/id/community/index.html",
+      "sourceBlob": "720b1e84ba25da3443f150ca2350df479b432520",
+      "bodySha256": "7691254d04e32fd8d0dff67bc1c8d11113c88a5561b87af32f85754b5d7eb508"
+    },
+    {
+      "path": "download/policies/id/child-safety/index.html",
+      "language": "id",
+      "slug": "child-safety",
+      "sourceRef": "be16a5bfd2a0fd53c90927428633aa77865a0f2f",
+      "sourcePath": "download/policies/id/child-safety/index.html",
+      "sourceBlob": "7397faaab0e6fc70b95cbb465e3d72f3628cad16",
+      "bodySha256": "399c080c1a8e56e738c7ed83211fa0bc441bfb82dcb3b439615d25602f7f2c46"
+    },
+    {
+      "path": "download/policies/id/delete-account/index.html",
+      "language": "id",
+      "slug": "delete-account",
+      "sourceRef": "be16a5bfd2a0fd53c90927428633aa77865a0f2f",
+      "sourcePath": "download/policies/id/delete-account/index.html",
+      "sourceBlob": "3f0839168a63910c203b8a79405cd79e8caa841f",
+      "bodySha256": "b956341bea57e0f29468866071eda5d5dcae2064e4e9f40ac2cec517243e3c7c"
+    },
+    {
+      "path": "download/policies/id/complaints/index.html",
+      "language": "id",
+      "slug": "complaints",
+      "sourceRef": "be16a5bfd2a0fd53c90927428633aa77865a0f2f",
+      "sourcePath": "download/policies/id/complaints/index.html",
+      "sourceBlob": "aa14c59cca8599137576da7e43bd5ddd2c781e50",
+      "bodySha256": "f2c74cea52776b8367d0c5d26ccbb33e2a4f6cae423a9b56476de9b39a2a330d"
+    },
+    {
+      "path": "download/policies/ur/privacy/index.html",
+      "language": "ur",
+      "slug": "privacy",
+      "sourceRef": "212a02a8be7612a1638f5db332efcdd3b9ed8a74",
+      "sourcePath": "download/policies/ur/privacy/index.html",
+      "sourceBlob": "38092c656875ed038498baed3a8b51bda0197c00",
+      "bodySha256": "5a4d3acf4efe96ab364a86d3c523ae67fc97714ba2dd77aaa3f929cb979991d7"
+    },
+    {
+      "path": "download/policies/ur/terms/index.html",
+      "language": "ur",
+      "slug": "terms",
+      "sourceRef": "212a02a8be7612a1638f5db332efcdd3b9ed8a74",
+      "sourcePath": "download/policies/ur/terms/index.html",
+      "sourceBlob": "ce586ed398cb25525f319c57a862560aca8bf8bf",
+      "bodySha256": "f98545191c1f2de9df40ecaba1aa2bb9ed64090d1a4b2d06ea6e5df71b7b024e"
+    },
+    {
+      "path": "download/policies/ur/community/index.html",
+      "language": "ur",
+      "slug": "community",
+      "sourceRef": "212a02a8be7612a1638f5db332efcdd3b9ed8a74",
+      "sourcePath": "download/policies/ur/community/index.html",
+      "sourceBlob": "f50ae6aa0363f6b3fc36a6977c06624d79d9a380",
+      "bodySha256": "109ee68fc6a2958be49cd3b85c770b7a1ea98427acc96f53ab2052df3db0240c"
+    },
+    {
+      "path": "download/policies/ur/child-safety/index.html",
+      "language": "ur",
+      "slug": "child-safety",
+      "sourceRef": "212a02a8be7612a1638f5db332efcdd3b9ed8a74",
+      "sourcePath": "download/policies/ur/child-safety/index.html",
+      "sourceBlob": "f53e6e600839c522fb3ececeae210b3828c70a04",
+      "bodySha256": "0aa1a2941e61073bd10a6ea6a3a38cacbb55ddca7ef5fb7255bbc2e601018f1b"
+    },
+    {
+      "path": "download/policies/ur/delete-account/index.html",
+      "language": "ur",
+      "slug": "delete-account",
+      "sourceRef": "212a02a8be7612a1638f5db332efcdd3b9ed8a74",
+      "sourcePath": "download/policies/ur/delete-account/index.html",
+      "sourceBlob": "931faaa4fdfe19cbc32e9dd8baac064da4ad4b28",
+      "bodySha256": "9d30eabe1d4e77afa908cf5a2ef051a5b161c5d8ddc44cbcf0304479fe811dab"
+    },
+    {
+      "path": "download/policies/ur/complaints/index.html",
+      "language": "ur",
+      "slug": "complaints",
+      "sourceRef": "212a02a8be7612a1638f5db332efcdd3b9ed8a74",
+      "sourcePath": "download/policies/ur/complaints/index.html",
+      "sourceBlob": "44a7fbfd63f46de9b185c8a836de73f4c6eaacc6",
+      "bodySha256": "a941dd7cff21f64f014948ab1da54beaff354a81005bb1be8667a97aaaa0afc1"
+    },
+    {
+      "path": "download/policies/bn/privacy/index.html",
+      "language": "bn",
+      "slug": "privacy",
+      "sourceRef": "212a02a8be7612a1638f5db332efcdd3b9ed8a74",
+      "sourcePath": "download/policies/bn/privacy/index.html",
+      "sourceBlob": "ae3c5d40b00e06212cbc6eaf04d8cd109ddc472c",
+      "bodySha256": "866b9c384418682643fe47d2f19c0a8e5551a1c1e10e8747e825a7a380ab658c"
+    },
+    {
+      "path": "download/policies/bn/terms/index.html",
+      "language": "bn",
+      "slug": "terms",
+      "sourceRef": "212a02a8be7612a1638f5db332efcdd3b9ed8a74",
+      "sourcePath": "download/policies/bn/terms/index.html",
+      "sourceBlob": "1bf85b22fc150dc5a71c0f3948abcfe444865d91",
+      "bodySha256": "136925b4ad226c5671f14c4cf6951f9333ba1a5692713169faf0ab9684b5e86c"
+    },
+    {
+      "path": "download/policies/bn/community/index.html",
+      "language": "bn",
+      "slug": "community",
+      "sourceRef": "212a02a8be7612a1638f5db332efcdd3b9ed8a74",
+      "sourcePath": "download/policies/bn/community/index.html",
+      "sourceBlob": "847b25292012bbf6725a59325245b0f2b3d75e86",
+      "bodySha256": "bff17b946271a12f54c0a9161edf352146defbaeda3b339645cdab5df3f0423b"
+    },
+    {
+      "path": "download/policies/bn/child-safety/index.html",
+      "language": "bn",
+      "slug": "child-safety",
+      "sourceRef": "212a02a8be7612a1638f5db332efcdd3b9ed8a74",
+      "sourcePath": "download/policies/bn/child-safety/index.html",
+      "sourceBlob": "d394bd760c8699c7d3994d1bf59fd6c24bf19d66",
+      "bodySha256": "c334080f4982453421c50d72cf0c8bdc00b65fb7e8ff7bc567356449c6368c17"
+    },
+    {
+      "path": "download/policies/bn/delete-account/index.html",
+      "language": "bn",
+      "slug": "delete-account",
+      "sourceRef": "212a02a8be7612a1638f5db332efcdd3b9ed8a74",
+      "sourcePath": "download/policies/bn/delete-account/index.html",
+      "sourceBlob": "3bac5f93754d1f930afae1795e5f2716d4fe5ec1",
+      "bodySha256": "7861efd0aec074bd88625e89ac6381d1795e9a4964a421a0f2c245b5c32e8a90"
+    },
+    {
+      "path": "download/policies/bn/complaints/index.html",
+      "language": "bn",
+      "slug": "complaints",
+      "sourceRef": "212a02a8be7612a1638f5db332efcdd3b9ed8a74",
+      "sourcePath": "download/policies/bn/complaints/index.html",
+      "sourceBlob": "1529d4f1374a7c908877cedc2775f0f6b158e30a",
+      "bodySha256": "b2a0a9834a36acba68f69474fa65f5ae6636fac815a5cfc6caf46ca9bc99308c"
+    },
+    {
+      "path": "download/policies/ja/privacy/index.html",
+      "language": "ja",
+      "slug": "privacy",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/th-ja/ja/privacy/index.html",
+      "sourceBlob": "604e08485a7ee6d9dd94880abd9417f6db01c4c2",
+      "bodySha256": "02f00ec210bce40867eb1bca37c65e30c3ceeaa7379cfe27b3ef8d7132b181f5"
+    },
+    {
+      "path": "download/policies/ja/terms/index.html",
+      "language": "ja",
+      "slug": "terms",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/th-ja/ja/terms/index.html",
+      "sourceBlob": "9acc4a34355317f4c0c2dc006dd306f7df2d0101",
+      "bodySha256": "ee3147149c6efe9e67fd9fee60c88b852c4f4ec55ca082536cca941c58d8e7fc"
+    },
+    {
+      "path": "download/policies/ja/community/index.html",
+      "language": "ja",
+      "slug": "community",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/th-ja/ja/community/index.html",
+      "sourceBlob": "0e646395f8ec9b8522370cd27fb127f74a6fee91",
+      "bodySha256": "f57032bdc2fd2dce0959b9f44853f7503d4779864e0edd42e311a7a40dc7cb94"
+    },
+    {
+      "path": "download/policies/ja/child-safety/index.html",
+      "language": "ja",
+      "slug": "child-safety",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/th-ja/ja/child-safety/index.html",
+      "sourceBlob": "4bcaeb136fd446fd3ddeb6b85ed8c19f7554840d",
+      "bodySha256": "c1c2fc12e75f3c23c5292f3638ca12c35571560e22c6ae3a2737fd8a5c9304fc"
+    },
+    {
+      "path": "download/policies/ja/delete-account/index.html",
+      "language": "ja",
+      "slug": "delete-account",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/th-ja/ja/delete-account/index.html",
+      "sourceBlob": "7bd51cdabeaf12d596e1e967dfdd8d996f8b7927",
+      "bodySha256": "38c3ecbdb34f7a2cd10e1701619fa0da79b2ef74a33119d1201dd3d3c841a69d"
+    },
+    {
+      "path": "download/policies/ja/complaints/index.html",
+      "language": "ja",
+      "slug": "complaints",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/th-ja/ja/complaints/index.html",
+      "sourceBlob": "ad084563cd36b997c501898e91f4c35be931b1e2",
+      "bodySha256": "6e68191ae134b03af2a4146862bc9086ada87dec0a994c2680f0b4bbfd4dfbd9"
+    },
+    {
+      "path": "download/policies/th/privacy/index.html",
+      "language": "th",
+      "slug": "privacy",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/th-ja/th/privacy/index.html",
+      "sourceBlob": "66bf506d59e7a8bb55a1bcea6cd06fc7d20067d7",
+      "bodySha256": "23e17a49d35663c24fc3d0141695b78fec52aefa7d83a9f2f7068d9625c46e82"
+    },
+    {
+      "path": "download/policies/th/terms/index.html",
+      "language": "th",
+      "slug": "terms",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/th-ja/th/terms/index.html",
+      "sourceBlob": "34fb55ecfe6ef90e929fcd9e8f183cd1cb7d8b9c",
+      "bodySha256": "039b3f37b0453b99ba31987304a6d072c1afabee3f64491596f7b57e746143cc"
+    },
+    {
+      "path": "download/policies/th/community/index.html",
+      "language": "th",
+      "slug": "community",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/th-ja/th/community/index.html",
+      "sourceBlob": "77d2bf172f7b7c5e36b5d3e2b87bab6c4aaac914",
+      "bodySha256": "27c14fb1f06c969e467030763217692e6e15a6f81b0054e6c2526061b94d5e56"
+    },
+    {
+      "path": "download/policies/th/child-safety/index.html",
+      "language": "th",
+      "slug": "child-safety",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/th-ja/th/child-safety/index.html",
+      "sourceBlob": "5de385fa68f3cdc4ee0cb7c335b7fa79c32b9254",
+      "bodySha256": "651456decf4ba162ac09d37be6420b0234070cced16c38445fdf436aca56b787"
+    },
+    {
+      "path": "download/policies/th/delete-account/index.html",
+      "language": "th",
+      "slug": "delete-account",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/th-ja/th/delete-account/index.html",
+      "sourceBlob": "b5a5e5bc709a6c9f2073085e86d96b333deb74d9",
+      "bodySha256": "86bd6048d7479b62574262e823400142c365e0007d2243b9e5be3783bfa7774e"
+    },
+    {
+      "path": "download/policies/th/complaints/index.html",
+      "language": "th",
+      "slug": "complaints",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/th-ja/th/complaints/index.html",
+      "sourceBlob": "d79a04eb036d25d5f9295bb8745d5f331b5b5e09",
+      "bodySha256": "6efd5e46dafa5edf4be92a15fb32e85a77fbb6ceabde87c3f9bbbd4bb29af570"
+    },
+    {
+      "path": "download/policies/cs/privacy/index.html",
+      "language": "cs",
+      "slug": "privacy",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/cs-vi/cs/privacy/index.html",
+      "sourceBlob": "36a7b296cecfebcbbeb08ce63ff827d2ec095b73",
+      "bodySha256": "2b7159eae1a480448338ee6e26086e5939a5de44d04ee5bb56ded75bafcb8fc4"
+    },
+    {
+      "path": "download/policies/cs/terms/index.html",
+      "language": "cs",
+      "slug": "terms",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/cs-vi/cs/terms/index.html",
+      "sourceBlob": "04ac3f717d16a5d115ad3bf6722a0de267892d6c",
+      "bodySha256": "d23b60e73705ba6375a49c55f4c9d0206f349c09cfcd9135396d551804295ace"
+    },
+    {
+      "path": "download/policies/cs/community/index.html",
+      "language": "cs",
+      "slug": "community",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/cs-vi/cs/community/index.html",
+      "sourceBlob": "6c13d175a74961f1b7f4ca439f5e737f1afaeeb7",
+      "bodySha256": "706439073f2185f245611886ea1fb804a634a90ab5ac09a7410a29d8c3247d2f"
+    },
+    {
+      "path": "download/policies/cs/child-safety/index.html",
+      "language": "cs",
+      "slug": "child-safety",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/cs-vi/cs/child-safety/index.html",
+      "sourceBlob": "28420f936b99815fbfbc139e2d44f28a86658f2a",
+      "bodySha256": "c4418617c80ad281ff7fc35c4dee391d01196f8547b654b48582f89d90212037"
+    },
+    {
+      "path": "download/policies/cs/delete-account/index.html",
+      "language": "cs",
+      "slug": "delete-account",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/cs-vi/cs/delete-account/index.html",
+      "sourceBlob": "3403dafc43a80adf954ef8cd6fc3efab6324307b",
+      "bodySha256": "c85a812b2707df71e64cf55df79dcbf1ef040795045414ced2da4fa4df99614d"
+    },
+    {
+      "path": "download/policies/cs/complaints/index.html",
+      "language": "cs",
+      "slug": "complaints",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/cs-vi/cs/complaints/index.html",
+      "sourceBlob": "c8c29e6990d50aac10eae7165de20cfdb04e40c3",
+      "bodySha256": "ab75dd6e36b832e36fc8d3d8fe1768d4b62665cb22348819792634bcbf2199eb"
+    },
+    {
+      "path": "download/policies/vi/privacy/index.html",
+      "language": "vi",
+      "slug": "privacy",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/cs-vi/vi/privacy/index.html",
+      "sourceBlob": "e49ae96f3f7551974adf052515fb3802cd6194e3",
+      "bodySha256": "0b38b488cf3bf828bb2139035a8d1918ad35e6af978126655f69a57fc4d61d39"
+    },
+    {
+      "path": "download/policies/vi/terms/index.html",
+      "language": "vi",
+      "slug": "terms",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/cs-vi/vi/terms/index.html",
+      "sourceBlob": "c37ded618730e0a14cfbdedf50e871fa8818d580",
+      "bodySha256": "da813f330a1a5dcd8f0c9fb843f73d404d2730ddf2d7a6abea4e1fb6d1dc80e6"
+    },
+    {
+      "path": "download/policies/vi/community/index.html",
+      "language": "vi",
+      "slug": "community",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/cs-vi/vi/community/index.html",
+      "sourceBlob": "dd6c2ad93d9a8b8860df538ecfe2d560d37bd2f4",
+      "bodySha256": "4ce081ae8ab3d31d45c4260e596cea60d2c637c0f8dc48b1261c89a91cf821dc"
+    },
+    {
+      "path": "download/policies/vi/child-safety/index.html",
+      "language": "vi",
+      "slug": "child-safety",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/cs-vi/vi/child-safety/index.html",
+      "sourceBlob": "93657d2a612723794e9c12525eeb102c32a16c20",
+      "bodySha256": "aaef147f8fab9b542454bd69435d254b0614cf3c140d9c55286125d65ad433af"
+    },
+    {
+      "path": "download/policies/vi/delete-account/index.html",
+      "language": "vi",
+      "slug": "delete-account",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/cs-vi/vi/delete-account/index.html",
+      "sourceBlob": "0de76d661bc5267bc9360055f7a8b0a63f64cae2",
+      "bodySha256": "90f3bb0c14696c0aca6ce11ffe5bc1b97a971db47e60ac6ec24e5de813381a6d"
+    },
+    {
+      "path": "download/policies/vi/complaints/index.html",
+      "language": "vi",
+      "slug": "complaints",
+      "sourceRef": "8e9c8d0d232c76e552bb96de4eea95ad5ba802c7",
+      "sourcePath": "reviews/legal-locales-dec21/cs-vi/vi/complaints/index.html",
+      "sourceBlob": "7c61ce04f26e780ecf57f50ff96642cf66467647",
+      "bodySha256": "2feb405a8ce6a9e035a86d4fe75af186f85763910e27c8c2d68c741cc2e3c5ee"
+    }
+  ]
+}
