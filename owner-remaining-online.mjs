@@ -1,7 +1,7 @@
-const keys=['roulette','jackpot','sun_moon','tiger_pick','buffalo_charge','burst_crystal','draw_guess','snake_ladder','lion_tiger','royal_battle','domino','jackaroo','color_cards','marble_race','trick_cards'];
+const keys=['roulette','jackpot','sun_moon','tiger_pick','buffalo_charge','burst_crystal','draw_guess','snake_ladder','lion_tiger','royal_battle','domino','jackaroo','color_cards','marble_race','trick_cards','ludo','dragon_tiger','crash_rush','pool'];
 const official=new Set(['https://zspcgyhchaqpiyujyxqp.supabase.co','https://supaxsiylqysvzutwjrw.supabase.co']);
 export function onlinePolicies(rows){
- if(!Array.isArray(rows)||rows.length!==15||new Set(rows.map(x=>x?.key)).size!==15||!rows.every(x=>keys.includes(x?.key)&&typeof x.name==='string'&&typeof x.active==='boolean'&&typeof x.status==='string'&&typeof x.enabled==='boolean'&&typeof x.configured==='boolean'&&Number.isInteger(x.revision)&&x.revision>=0&&Number.isInteger(x.timeout)&&x.timeout>=120&&x.timeout<=1800&&x.wallet===false&&(!x.enabled||x.configured)))throw Error('Unverified room game policy');
+ if(!Array.isArray(rows)||![15,19].includes(rows.length)||new Set(rows.map(x=>x?.key)).size!==rows.length||!keys.slice(0,15).every(k=>rows.some(r=>r?.key===k))||!rows.every(x=>keys.includes(x?.key)&&typeof x.name==='string'&&typeof x.active==='boolean'&&typeof x.status==='string'&&typeof x.enabled==='boolean'&&typeof x.configured==='boolean'&&Number.isInteger(x.revision)&&x.revision>=0&&Number.isInteger(x.timeout)&&x.timeout>=120&&x.timeout<=1800&&x.wallet===false&&(!x.enabled||x.configured)))throw Error('Unverified room game policy');
  return rows;
 }
 export function onlineSaveArgs(row,enabled,timeout,reason){
@@ -16,7 +16,7 @@ export async function showRemainingOnlineControls({client,document,isCurrent=()=
  const E=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
  const dialog=E('dialog'),shell=E('div'),list=E('div'),history=E('div'),status=E('p'),reload=E('button','Reload server controls'),close=E('button','Close');
  dialog.setAttribute('data-scoped-inspection','');dialog.setAttribute('aria-label','Room multiplayer controls');shell.className='dialog-card';status.setAttribute('role','status');reload.type=close.type='button';
- shell.append(E('h3','Original free room multiplayer'),E('p','15 original free room games. Configure each switch and absolute match timeout. Disabling ends active matches; a saved timeout applies only to new matches. The Color Drop alias shares one policy. Keep OFF until combined phone tests pass. No wallet.'),list,status,reload,E('h4','Latest 50 match records'),history,close);
+ shell.append(E('h3','Original free room multiplayer'),E('p','Original free room games (19 catalog controls after server update). Configure each switch and absolute match timeout. Disabling ends active matches; a saved timeout applies only to new matches. The Color Drop alias shares one policy. Keep OFF until combined phone tests pass. No wallet.'),list,status,reload,E('h4','Latest 50 match records'),history,close);
  dialog.append(shell);document.body.append(dialog);
  let alive=true,busy=false,actor=null,subscription=null,rows=[],needsRead=true,controller=null;
  const current=()=>alive&&isCurrent(),retire=()=>{if(!alive)return;alive=false;controller?.abort();subscription?.unsubscribe?.();dialog.remove();};
