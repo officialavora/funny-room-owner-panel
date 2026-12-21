@@ -1,4 +1,4 @@
-import {mountLandingLocale} from './landing-locale.mjs?v=20261221-no-host-counting-title';
+import {mountLandingLocale} from './landing-locale.mjs?v=20261221-cp-reward-details';
 import {inviteFromQuery} from './invite/invite.mjs';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar']);
