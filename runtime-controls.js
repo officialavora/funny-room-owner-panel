@@ -12,7 +12,8 @@ export async function showRuntimeControls({client,document,isCurrent=()=>true,de
  const save=E('button','Save verified switch'),reload=E('button','Reload server switches'),close=E('button','Close');
  save.type='submit';reload.type=close.type='button';
  form.append(field('Feature',key),field('Enabled',enabled),field('Audit reason (8–500 characters)',reason),save);
- shell.append(E('h3','Runtime controls'),E('p','Founder access required. Rocket OFF stops new gift accumulation; existing rounds and rewards remain. Lucky Gifts OFF stops sending. Popular countries OFF hides room-count summaries. Owner Center OFF hides only the app entry; staff rights, web access and services remain unchanged. Other settings and monetary rules are preserved.'),form,reload,status,close);dialog.append(shell);document.body.append(dialog);
+ const rocketLp=E('button','Rocket auto LP · amounts, timers, ON/OFF & records');rocketLp.type='button';rocketLp.onclick=async()=>{if(!current()||busy)return;try{const {showRocketLpControls}=await import('./owner-rocket-lp.mjs?v=20261221-auto-lp1');if(!current())return;await showRocketLpControls({client,document,isCurrent});}catch{if(current())status.textContent='Rocket LP controls could not load.';}};
+ shell.append(rocketLp,E('h3','Runtime controls'),E('p','Founder access required. Rocket OFF stops new gift accumulation; existing rounds and rewards remain. Lucky Gifts OFF stops sending. Popular countries OFF hides room-count summaries. Owner Center OFF hides only the app entry; staff rights, web access and services remain unchanged. Other settings and monetary rules are preserved.'),form,reload,status,close);dialog.append(shell);document.body.append(dialog);
  let live=true,busy=false,actor=null,subscription,snapshot=null,expired=false;
  const pending=new Set(),current=()=>live&&isCurrent(),cancel=()=>{for(const stop of [...pending])stop()};
  const retire=()=>{if(!live)return;live=false;cancel();subscription?.unsubscribe?.();dialog.remove()};
@@ -55,3 +56,4 @@ export async function showRuntimeControls({client,document,isCurrent=()=>true,de
  };
  reload.onclick=read;await read();
 }
+

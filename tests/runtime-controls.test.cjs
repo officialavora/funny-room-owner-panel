@@ -64,9 +64,10 @@ test('two rapid submits cannot overlap',async()=>{
  const h=await fixture({holdSave:true});h.change();const pending=h.submit();await new Promise(r=>setImmediate(r));await h.submit();assert.equal(h.calls.length,2);h.release();await pending;h.close();
 });
 test('Settings runtime card routes to the dedicated control instead of generic placeholder',()=>{
- const s=fs.readFileSync(path.resolve(__dirname,'../app.js'),'utf8');assert(s.includes("if(key==='runtime')return openRuntimeControls()"));assert(s.includes("import('./runtime-controls.js?v=20261220-owner-entry')"));
+ const s=fs.readFileSync(path.resolve(__dirname,'../app.js'),'utf8');assert(s.includes("if(key==='runtime')return openRuntimeControls()"));assert(s.includes("import('./runtime-controls.js?v=20261221-auto-lp1')"));
 });
 
 test('country-count switch preserves OFF on load and changes only that selected boolean',async()=>{const h=await fixture();h.change('popular_country_room_counts');assert.equal(h.calls.length,1);h.query('[name=enabled]').checked=true;await h.submit();assert.equal(h.calls[1].args.p_key,'popular_country_room_counts');assert.equal(h.calls[1].args.p_enabled,true);assert.equal(h.calls[1].args.p_config,undefined);h.close();});
 
 test('Owner Center visibility uses the dedicated presentation key and does not modify staff privileges',async()=>{const h=await fixture();h.change('owner_center_entry');await h.submit();assert.deepEqual(h.calls[1],{name:'owner_save_web_runtime_control_v3',args:{p_key:'owner_center_entry',p_enabled:false,p_expected_updated_at:revision,p_reason:'Temporarily pause this feature'}});assert.match(h.dom.window.document.body.textContent,/Owner Center OFF hides only the app entry/);h.close();});
+
