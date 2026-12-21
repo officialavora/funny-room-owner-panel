@@ -22,10 +22,10 @@
   <meta name="twitter:image:alt" content="Funny Room app logo">
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./styles.css?v=20261221-bdm-policy">
+  <link rel="stylesheet" href="./styles.css?v=20261221-public-catalogue">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261221-role-copy-cleanup"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261221-public-catalogue"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261221-role-copy-cleanup"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261221-role-copy-cleanup"></script>
 </head>
@@ -206,6 +206,20 @@
         <section class="policy-topic" id="policy-coin-seller" aria-labelledby="policy-coin-seller-title" tabindex="-1">
           <h3 class="policy-group-title" id="policy-coin-seller-title">Coin Seller / Merchant</h3>
           <p class="policy-copy">Use only the purchase options shown in Funny Room. If the app lists a seller, confirm the name and permanent ID before paying. Keep your receipt and check wallet history; if a payment is unclear, ask Support before retrying. Coin recharge and merchant inventory distribution are separate from withdrawals; neither promises cash redemption.</p>
+            <section class="policy-package-group" aria-labelledby="coin-seller-packages-caption">
+            <table class="policy-catalogue policy-package"><caption id="coin-seller-packages-caption">Normal Coin Seller packages</caption><thead><tr><th scope="col">Package $ (USD)</th><th scope="col">Base Coins</th><th scope="col">Bonus Coins (rate)</th><th scope="col">Total Coins</th></tr></thead><tbody>
+              <tr><th scope="row">$500</th><td>500,000,000</td><td>50,000,000 (10%)</td><td>550,000,000</td></tr>
+            </tbody></table>
+            </section>
+            <section class="policy-package-group" aria-labelledby="merchant-packages-caption">
+            <table class="policy-catalogue policy-package"><caption id="merchant-packages-caption">Merchant packages</caption><thead><tr><th scope="col">Package $ (USD)</th><th scope="col">Base Coins</th><th scope="col">Bonus Coins (rate)</th><th scope="col">Total Coins</th></tr></thead><tbody>
+              <tr><th scope="row">$1,000</th><td>1,000,000,000</td><td>150,000,000 (15%)</td><td>1,150,000,000</td></tr>
+              <tr><th scope="row">$2,000</th><td>2,000,000,000</td><td>360,000,000 (18%)</td><td>2,360,000,000</td></tr>
+              <tr><th scope="row">$3,000</th><td>3,000,000,000</td><td>600,000,000 (20%)</td><td>3,600,000,000</td></tr>
+              <tr><th scope="row">$5,000</th><td>5,000,000,000</td><td>1,150,000,000 (23%)</td><td>6,150,000,000</td></tr>
+              <tr><th scope="row">$10,000</th><td>10,000,000,000</td><td>2,500,000,000 (25%)</td><td>12,500,000,000</td></tr>
+            </tbody></table>
+            </section>
         </section>
         <section class="policy-topic" id="policy-tips" aria-labelledby="policy-tips-title" tabindex="-1">
           <h3 class="policy-group-title" id="policy-tips-title">Tips</h3>
@@ -231,6 +245,20 @@
           <section class="reward-room-entry" id="policy-room-rewards" aria-labelledby="policy-room-rewards-title" tabindex="-1">
             <h4 id="policy-room-rewards-title">Room Rewards</h4>
             <p class="policy-copy">Weekly Room Rewards recognize eligible room gift activity. Coin rewards follow completed milestones; rank frames are a separate award.</p>
+            <p class="policy-copy">When the program is enabled, only eligible, unreversed gifts in that week count. The reward is 10% of the highest fully completed tier, not the sum of tiers. Targets reset weekly; settlement follows the week's close.</p>
+            <table class="policy-catalogue policy-room"><caption>Weekly Room Reward tiers</caption><thead><tr><th scope="col">Tier</th><th scope="col">Weekly Gift Coins</th><th scope="col">Reward Coins</th></tr></thead><tbody>
+              <tr><th scope="row">1</th><td>10,000,000</td><td>1,000,000</td></tr>
+              <tr><th scope="row">2</th><td>20,000,000</td><td>2,000,000</td></tr>
+              <tr><th scope="row">3</th><td>30,000,000</td><td>3,000,000</td></tr>
+              <tr><th scope="row">4</th><td>40,000,000</td><td>4,000,000</td></tr>
+              <tr><th scope="row">5</th><td>50,000,000</td><td>5,000,000</td></tr>
+              <tr><th scope="row">6</th><td>100,000,000</td><td>10,000,000</td></tr>
+              <tr><th scope="row">7</th><td>200,000,000</td><td>20,000,000</td></tr>
+              <tr><th scope="row">8</th><td>300,000,000</td><td>30,000,000</td></tr>
+              <tr><th scope="row">9</th><td>400,000,000</td><td>40,000,000</td></tr>
+              <tr><th scope="row">10</th><td>500,000,000</td><td>50,000,000</td></tr>
+            </tbody></table>
+            <p class="policy-copy">Beyond 500 million, each additional full 100 million counts. For example, 550 million earns 50 million; 600 million earns 60 million.</p>
           </section>
           <section class="reward-room-entry" id="policy-reward-welcome" aria-labelledby="policy-reward-welcome-title" tabindex="-1">
             <h4 id="policy-reward-welcome-title">Welcome / Signup</h4>

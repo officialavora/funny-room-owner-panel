@@ -608,7 +608,19 @@ const definitions = [
     "Could not share. Use your browser’s Share option.",
     "साझा नहीं हो सका। अपने ब्राउज़र का «साझा करें» विकल्प इस्तेमाल करें।",
     "تعذّرت المشاركة. استخدم خيار المشاركة في متصفحك."
-  ]
+  ],
+  ["catalogue.seller.title","Normal Coin Seller packages","सामान्य कॉइन सेलर पैकेज","باقات بائع العملات العادي"],
+  ["catalogue.merchant.title","Merchant packages","मर्चेंट पैकेज","باقات التاجر"],
+  ["catalogue.pack.usd","Package $ (USD)","पैकेज $ (USD)","الباقة $ (USD)"],
+  ["catalogue.pack.base","Base Coins","बेस कॉइन","العملات الأساسية"],
+  ["catalogue.pack.bonus","Bonus Coins (rate)","बोनस कॉइन (दर)","العملات الإضافية (النسبة)"],
+  ["catalogue.pack.total","Total Coins","कुल कॉइन","إجمالي العملات"],
+  ["catalogue.room.catalogue","Weekly Room Reward tiers","साप्ताहिक रूम रिवॉर्ड के स्तर","شرائح مكافآت الغرف الأسبوعية"],
+  ["catalogue.room.tier","Tier","स्तर","الشريحة"],
+  ["catalogue.room.target","Weekly Gift Coins","साप्ताहिक गिफ्ट कॉइन","عملات الهدايا الأسبوعية"],
+  ["catalogue.room.reward","Reward Coins","इनाम के कॉइन","عملات المكافأة"],
+  ["catalogue.room.rules","When the program is enabled, only eligible, unreversed gifts in that week count. The reward is 10% of the highest fully completed tier, not the sum of tiers. Targets reset weekly; settlement follows the week's close.","कार्यक्रम चालू होने पर उसी हफ़्ते के पात्र गिफ्ट गिने जाते हैं, जो वापस नहीं लिए गए हों। इनाम सबसे ऊँचे पूरे किए गए स्तर का 10% है, सभी स्तरों का जोड़ नहीं। लक्ष्य हर हफ़्ते रीसेट होते हैं और हफ़्ता बंद होने के बाद निपटान होता है।","عند تفعيل البرنامج تُحتسب الهدايا المؤهلة التي لم تُعكس خلال الأسبوع نفسه. المكافأة 10% من أعلى شريحة مكتملة بالكامل، وليست مجموع الشرائح. تُعاد الأهداف أسبوعيًا وتتم التسوية بعد إغلاق الأسبوع."],
+  ["catalogue.room.extra","Beyond 500 million, each additional full 100 million counts. For example, 550 million earns 50 million; 600 million earns 60 million.","50 करोड़ के बाद हर अतिरिक्त पूरे 10 करोड़ गिने जाते हैं। उदाहरण: 55 करोड़ पर 5 करोड़ इनाम और 60 करोड़ पर 6 करोड़ इनाम।","بعد 500 مليون، تُحتسب كل 100 مليون إضافية مكتملة. مثلًا، 550 مليونًا تعطي 50 مليونًا؛ و600 مليون تعطي 60 مليونًا."]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));
