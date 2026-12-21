@@ -215,6 +215,16 @@ html[dir="rtl"] body.download-landing #policy-section-nav{direction:ltr}
 html[dir="rtl"] body.download-landing #policy-section-nav a{direction:rtl}
 body.download-landing:is([data-landing-locale="hi"],[data-landing-locale="ar"]) #android-download{flex-direction:column;gap:4px}
 html[dir="rtl"] body.download-landing .policy-share-row>*{direction:rtl}
+#policy-host .host-instant-salary{margin-block:1rem 0;border-block-start:1px solid var(--policy-control-border);padding-block-start:.85rem}
+#policy-host .host-instant-salary h4{margin:0;font-weight:800;color:var(--policy-ink)}
+#policy-host .host-instant-salary p{margin:.35rem 0 .65rem;line-height:1.5;color:var(--policy-ink)}
+#policy-host .host-instant-public-dates{font-size:.85em}
+#policy-host .host-instant-salary table{width:100%;border-collapse:collapse;table-layout:fixed;color:var(--policy-ink);font-size:clamp(.72rem,3vw,.95rem)}
+#policy-host .host-instant-salary :is(th,td){text-align:start;overflow-wrap:anywhere;border-block-end:1px solid var(--policy-control-border);padding:.4rem .25rem}
+#policy-host .host-instant-salary th:first-child{width:16%}
+#policy-host .host-instant-salary thead{background:var(--policy-navy-wash)}
+#policy-host .host-instant-salary td{font-variant-numeric:tabular-nums}
+
 /* Policy directory only: a quiet reading surface within the existing landing page. */
 #policies{
   color-scheme:light;
