@@ -456,3 +456,9 @@ body.download-landing :is(#invite-title,.policy-directory-title){font-weight:750
 body.download-landing :where(.share-download,.policy-close){font-weight:700}
 body:has(.policy-document){font-weight:600}
 body:has(.policy-document) .policy-links:not(.policy-languages) a{font-weight:700}
+
+/* Lighten only the public policy content surfaces; leave active and tier markers intact. */
+body.download-landing #policies :is(.policy-topic,.reward-room-entry){background-color:#fdfbf8}
+.policy-document{background-color:#f8f5ef;color:#20242a}
+.policy-document :is(h1,h2,h3,small,p,li){color:#20242a}
+.policy-document a{color:#16385c}
