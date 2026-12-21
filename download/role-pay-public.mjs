@@ -1,5 +1,5 @@
 // Role-specific public policy previews. Rates describe configuration, never account earnings.
-export const ROLE_PAY_PATHS=Object.freeze({agency:'./data/agency-commission-public.json',bd:'./data/bd-commission-public.json'});
+export const ROLE_PAY_PATHS=Object.freeze({agency:'./data/agency-commission-public.json',bd:'./data/bd-commission-public-examples.json'});
 const program=Object.freeze({agency:'agency_commission',bd:'bd_commission'});
 const MAX_AGE=86400000,MAX_BYTES=32768;
 const ISO=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
@@ -26,8 +26,11 @@ export function validateRolePaySnapshot(role,v,now=Date.now()){
  if(!Array.isArray(v.illustrations)||v.illustrations.length!==20)return null;
  const illustrations=[];
  for(const t of v.illustrations){
-  if(!exact(t,['targetCoins','commissionUsdMinor'])||!ni(t.targetCoins,1e12)||!(t.commissionUsdMinor===null||ni(t.commissionUsdMinor,1e8))||t.targetCoins<=(illustrations.at(-1)?.targetCoins??0))return null;
-  illustrations.push({targetCoins:t.targetCoins,commissionUsdMinor:t.commissionUsdMinor});
+  const below=t?.commissionUsdMinor===null,shown=below&&Object.hasOwn(t,'calculatedUsdMinor');
+  if(!exact(t,shown?['targetCoins','commissionUsdMinor','calculatedUsdMinor']:['targetCoins','commissionUsdMinor'])||!ni(t.targetCoins,1e12)||((!below||shown)&&!ni(below?t.calculatedUsdMinor:t.commissionUsdMinor,1e8))||t.targetCoins<=(illustrations.at(-1)?.targetCoins??0))return null;
+  const minimumCommission=Math.floor(v.minimumCompositeUsdMinor*v.rateBps/10000);
+  if(below?shown&&t.calculatedUsdMinor>minimumCommission:t.commissionUsdMinor<minimumCommission)return null;
+  illustrations.push({targetCoins:t.targetCoins,commissionUsdMinor:t.commissionUsdMinor,...(shown?{calculatedUsdMinor:t.calculatedUsdMinor}:{})});
  }
  return {role,validUntil:u,publishedAt:p,effectiveAt:e,revision:v.revision,minimumCompositeUsdMinor:v.minimumCompositeUsdMinor,rateBps:v.rateBps,illustrations};
 }
@@ -46,9 +49,9 @@ export async function readRolePaySnapshot(role,win,fetcher=win.fetch?.bind(win),
  }catch{return null;}
 }
 const words={
- en:{agency:'Agency commission',bd:'BD commission examples',missing:'Current public configuration could not be verified. No amounts are shown.',loading:'Checking the published configuration.',notice:'Configured policy only. These are not amounts earned, due, or paid to anyone.',tier:'Tier',target:'Target Coins',minimum:'Separate minimum on total Agency commission',floor:'The aggregate base is eligible Host gross salary plus earned Agency commission before the Agency minimum. The BD minimum applies to that combined base. The result is rounded down to cents.',minBase:'Minimum composite base',rate:'Configured rate',examples:'Each row illustrates one qualifying linked Host contribution. The coin targets are Host examples, not BD eligibility thresholds. A dash means this example does not meet the minimum.',below:'Below minimum in this example',published:'Last checked'},
- hi:{agency:'एजेंसी कमीशन',bd:'BD कमीशन के उदाहरण',missing:'मौजूदा सार्वजनिक कॉन्फ़िगरेशन की पुष्टि नहीं हुई। रकम नहीं दिखाई जा रही है।',loading:'प्रकाशित कॉन्फ़िगरेशन की जाँच हो रही है।',notice:'ये केवल तय नियम हैं। ये किसी की कमाई, देय या चुकाई गई रकम नहीं हैं।',tier:'Tier',target:'Target Coins',minimum:'कुल एजेंसी कमीशन की अलग न्यूनतम सीमा',floor:'पात्र होस्ट की कुल सैलरी और एजेंसी की अपनी न्यूनतम सीमा लगाने से पहले का अर्जित एजेंसी कमीशन मिलाकर आधार बनता है। BD की न्यूनतम सीमा इसी कुल पर लगती है। नतीजा पूरे सेंट तक नीचे की ओर लिया जाता है।',minBase:'न्यूनतम कुल आधार',rate:'तय दर',examples:'हर पंक्ति एक पात्र जुड़े हुए होस्ट का उदाहरण है। ये कॉइन लक्ष्य होस्ट के उदाहरण हैं, BD की पात्रता की सीमा नहीं। डैश का मतलब है कि उदाहरण न्यूनतम सीमा तक नहीं पहुँचा।',below:'इस उदाहरण में न्यूनतम सीमा से कम',published:'आख़िरी जाँच'},
- ar:{agency:'عمولة الوكالة',bd:'أمثلة على عمولة تطوير الأعمال (BD)',missing:'تعذّر التحقق من الإعدادات المنشورة الحالية. لا تُعرض أي مبالغ.',loading:'جارٍ التحقق من الإعدادات المنشورة.',notice:'هذه إعدادات السياسة فقط، وليست مبالغ مكتسبة أو مستحقة أو مدفوعة لأي شخص.',tier:'Tier',target:'Target Coins',minimum:'الحد الأدنى المنفصل لإجمالي عمولة الوكالة',floor:'الأساس الإجمالي هو أجر المضيف الإجمالي المؤهل مضافًا إليه عمولة الوكالة المكتسبة قبل تطبيق حدها الأدنى. ينطبق الحد الأدنى لعمولة BD على المجموع، وتُقرّب النتيجة نزولًا إلى أقرب سنت.',minBase:'الحد الأدنى للأساس الإجمالي',rate:'النسبة المحددة',examples:'يوضّح كل صف مساهمة مضيف مرتبط واحد ومستوفٍ للشروط. أهداف العملات أمثلة للمضيف وليست حدودًا لأهلية BD. تعني الشرطة أن المثال لم يبلغ الحد الأدنى.',below:'هذا المثال دون الحد الأدنى',published:'آخر تحقق'}
+ en:{agency:'Agency commission',bd:'BD commission examples',missing:'Current public configuration could not be verified. No amounts are shown.',loading:'Checking the published configuration.',notice:'Configured policy only. These are not amounts earned, due, or paid to anyone.',tier:'Tier',target:'Target Coins',minimum:'Separate minimum on total Agency commission',floor:'The aggregate base is eligible Host gross salary plus earned Agency commission before the Agency minimum. The BD minimum applies to that combined base. The result is rounded down to cents.',minBase:'Minimum composite base',rate:'Configured rate',examples:'Each row illustrates one qualifying linked Host contribution. The coin targets are Host examples, not BD eligibility thresholds. Where the minimum is not met, the table shows the calculated commission only; it is not payable.',below:'Below minimum; not payable',published:'Last checked'},
+ hi:{agency:'एजेंसी कमीशन',bd:'BD कमीशन के उदाहरण',missing:'मौजूदा सार्वजनिक कॉन्फ़िगरेशन की पुष्टि नहीं हुई। रकम नहीं दिखाई जा रही है।',loading:'प्रकाशित कॉन्फ़िगरेशन की जाँच हो रही है।',notice:'ये केवल तय नियम हैं। ये किसी की कमाई, देय या चुकाई गई रकम नहीं हैं।',tier:'Tier',target:'Target Coins',minimum:'कुल एजेंसी कमीशन की अलग न्यूनतम सीमा',floor:'पात्र होस्ट की कुल सैलरी और एजेंसी की अपनी न्यूनतम सीमा लगाने से पहले का अर्जित एजेंसी कमीशन मिलाकर आधार बनता है। BD की न्यूनतम सीमा इसी कुल पर लगती है। नतीजा पूरे सेंट तक नीचे की ओर लिया जाता है।',minBase:'न्यूनतम कुल आधार',rate:'तय दर',examples:'हर पंक्ति एक पात्र जुड़े हुए होस्ट का उदाहरण है। ये कॉइन लक्ष्य होस्ट के उदाहरण हैं, BD की पात्रता की सीमा नहीं। जहाँ न्यूनतम सीमा पूरी नहीं हुई, वहाँ सिर्फ़ हिसाब की रकम दिखाई गई है; वह देय नहीं है।',below:'न्यूनतम से कम; देय नहीं',published:'आख़िरी जाँच'},
+ ar:{agency:'عمولة الوكالة',bd:'أمثلة على عمولة تطوير الأعمال (BD)',missing:'تعذّر التحقق من الإعدادات المنشورة الحالية. لا تُعرض أي مبالغ.',loading:'جارٍ التحقق من الإعدادات المنشورة.',notice:'هذه إعدادات السياسة فقط، وليست مبالغ مكتسبة أو مستحقة أو مدفوعة لأي شخص.',tier:'Tier',target:'Target Coins',minimum:'الحد الأدنى المنفصل لإجمالي عمولة الوكالة',floor:'الأساس الإجمالي هو أجر المضيف الإجمالي المؤهل مضافًا إليه عمولة الوكالة المكتسبة قبل تطبيق حدها الأدنى. ينطبق الحد الأدنى لعمولة BD على المجموع، وتُقرّب النتيجة نزولًا إلى أقرب سنت.',minBase:'الحد الأدنى للأساس الإجمالي',rate:'النسبة المحددة',examples:'يوضّح كل صف مساهمة مضيف مرتبط واحد ومستوفٍ للشروط. أهداف العملات أمثلة للمضيف وليست حدودًا لأهلية BD. عندما لا يبلغ المثال الحد الأدنى، يُعرض المبلغ المحسوب فقط ولا يكون مستحقًا.',below:'دون الحد الأدنى؛ غير مستحق',published:'آخر تحقق'}
 };
 const language=v=>v==='hi'||v==='ar'?v:'en';
 export function renderRolePay(root,role,snapshot,{status='settled',lang='en',now=Date.now()}={}){
@@ -78,7 +81,11 @@ export function renderRolePay(root,role,snapshot,{status='settled',lang='en',now
   const head=el('thead'),hr=el('tr');for(const label of labels){const th=el('th',label);th.scope='col';if(label==='$')th.setAttribute('aria-label','USD');hr.appendChild(th);}head.appendChild(hr);table.appendChild(head);
   const body=el('tbody');for(const [i,row] of rows.entries()){
    const tr=el('tr'),th=el('th',fmtInt.format(i+1));th.scope='row';tr.appendChild(th);tr.appendChild(el('td',fmtInt.format(row.targetCoins)));
-   const amount=el('td',row.commissionUsdMinor===null?'—':'$'+money(row.commissionUsdMinor));amount.dir='ltr';if(row.commissionUsdMinor===null)amount.setAttribute('aria-label',tx.below);tr.appendChild(amount);body.appendChild(tr);
+   const below=role==='bd'&&row.commissionUsdMinor===null;
+   const amount=el('td',below?(row.calculatedUsdMinor===undefined?'—':'$'+money(row.calculatedUsdMinor)):'$'+money(row.commissionUsdMinor));amount.dir='ltr';
+   if(below&&row.calculatedUsdMinor!==undefined){amount.appendChild(el('br'));amount.appendChild(el('small',tx.below));}
+   else if(below)amount.setAttribute('aria-label',tx.below);
+   tr.appendChild(amount);body.appendChild(tr);
   }table.appendChild(body);region.appendChild(table);
  }
  root.replaceChildren(region);
