@@ -286,3 +286,9 @@ test('fine policy and reward text is darker and heavier without touching policy 
  assert.match(css,/\.policy-reward-types a\{font-size:14px;font-weight:750\}/);
  assert.match(css,/\.policy-intro-label\{color:var\(--policy-ink\);font-size:14px;font-weight:600\}/);
 });
+
+test('landing microcopy, footer and language control use consistent dark strong type',()=>{
+ assert.match(css, /\.site-header \.support-link[^}]*color:#20242a;font-size:14px;font-weight:700/);
+ assert.match(css, /\.footer-brand,\.footer-brand span,footer>a\)\{color:#20242a;font-size:13px;font-weight:750/);
+ assert.match(css, /\.policy-language-control select\{min-height:36px;color:var\(--policy-ink\);font-size:14px;font-weight:750/);
+});

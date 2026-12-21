@@ -191,6 +191,11 @@ body.download-landing .store-action p{margin:0}
 body.download-landing .store-action span{min-width:0}
 @media(max-width:360px){body.download-landing .store-action{gap:4px}body.download-landing .store-action .store-mark{flex-basis:22px;width:22px;height:22px}}
 
+body.download-landing :is(.site-header .support-link,.platform-identity p,.platform-footnote,.store-note,.download-heading-caption,.ios-notice p){color:#20242a;font-size:14px;font-weight:700;line-height:1.35}
+body.download-landing .main-policy-banner .policy-banner-subtitle{font-weight:750}
+body.download-landing :is(.footer-brand,.footer-brand span,footer>a){color:#20242a;font-size:13px;font-weight:750;line-height:1.35}
+body.download-landing footer .footer-brand{flex:1 1 auto;min-width:0}
+body.download-landing footer>a{flex:0 1 auto;min-width:0;max-inline-size:58%;text-align:end;overflow-wrap:anywhere}
 /* Policy directory only: a quiet reading surface within the existing landing page. */
 #policies{
   color-scheme:light;
@@ -291,7 +296,7 @@ body.download-landing .store-action span{min-width:0}
 #policies .policy-intro-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);gap:6px 8px;align-items:center}
 #policies .policy-intro-label{grid-area:1/1;margin:0;color:var(--policy-secondary);font-weight:700;font-size:12px}
 #policies .policy-intro-grid .policy-language-control{grid-area:1/2;justify-self:end;margin:0}
-#policies .policy-intro-grid .policy-language-control select{min-height:36px}
+#policies .policy-intro-grid .policy-language-control select{min-height:36px;color:var(--policy-ink);font-size:14px;font-weight:750}
 #policies .policy-intro-grid .policy-directory-title{grid-area:2/1;margin-block:0}
 #policies .policy-intro-grid .policy-quick-link{grid-area:2/2;justify-self:end}
 #policies .policy-quick-link{min-height:44px;display:inline-flex;align-items:center;padding:3px 10px;border:1px solid var(--policy-control-border);border-radius:8px;color:var(--policy-ink);background:var(--policy-white);font-size:14px;font-weight:800;text-decoration:none}
