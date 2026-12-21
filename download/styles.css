@@ -164,3 +164,9 @@ footer>a span{margin-left:8px;color:var(--gold)}
 #invite-details{display:none}
 main:has(#invite:target) #invite-details{display:block}
 #invite-details.is-invite-route{display:block}
+
+.policy-masthead{flex-wrap:wrap}
+.policy-close{min-height:44px;border:1px solid var(--line);border-radius:8px;background:#43244d;color:var(--text);padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
+.policy-close[hidden]{display:none}
+.policy-close:hover{background:#65416f}
+.policy-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
