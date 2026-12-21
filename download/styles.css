@@ -443,3 +443,8 @@ body:has(.policy-document) .policy-languages a{color:#fff8ff;font-weight:750}
 .policy-catalogue tbody :is(th,td){direction:ltr;text-align:start}
 .policy-catalogue:dir(rtl) tbody :is(th,td){text-align:right}
 @media(max-width:440px){.policy-catalogue :is(th,td){font-size:0.75rem;padding:0.4rem 0.18rem}}
+
+/* Slightly heavier policy text without changing table measurements or spacing. */
+.policy-catalogue thead th{font-weight:700}
+.policy-catalogue tbody :is(th,td){font-weight:650}
+#policies #policy-tips > .policy-copy{font-weight:700}
