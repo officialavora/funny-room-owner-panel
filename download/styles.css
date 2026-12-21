@@ -145,6 +145,9 @@ footer>a span{margin-left:8px;color:var(--gold)}
 .policy-topic{scroll-margin-top:76px;border-top:1px solid var(--line);padding:0 0 8px;margin-top:14px}
 .policy-topic:first-of-type{border-top:0}
 .policy-topic:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+body.download-landing .download-heading .download-title{color:#142847;font-family:Georgia,serif;font-size:clamp(23px,5.8vw,36px);font-weight:700;line-height:1.15}
+body.download-landing .platform-identity h3{color:#142847;font-size:clamp(16px,4.2vw,20px);font-weight:800;line-height:1.2;overflow-wrap:normal}
+body.download-landing .download-heading-caption{color:#142847;font-weight:700}
 @media(max-width:380px){.policy-language-control{font-size:10px;gap:5px}.policy-role-nav a{padding-inline:9px}}
 
 /* Preserve the independently verified 1536×750 Official banner composition ratio. */
@@ -215,7 +218,7 @@ main:has(#invite:target) #invite-details{display:block}
   scrollbar-color:var(--policy-control-border) var(--policy-paper);
   scroll-padding-inline:7px;
 }
-#policies .policy-role-nav a{color:var(--policy-ink)}
+#policies .policy-role-nav a{color:var(--policy-ink);font-size:clamp(14px,3.8vw,16px);font-weight:750}
 #policies .policy-role-nav a:hover{color:var(--policy-ink);background:#eef1f4}
 #policies .policy-role-nav a[aria-current="location"]{
   color:var(--policy-navy);

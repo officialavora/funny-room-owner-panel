@@ -245,3 +245,9 @@ test('App Rules keeps all six documents and the chooser in its own initially hid
  assert.match(css,/\.policy-support-last\{margin-inline-start:auto\}/);
  assert.match(css,/#policies > \.policy-topic,#policies > \.policy-role-disclaimer\{display:none\}/);
 });
+
+test('landing headings and policy buttons are dark, bold and sized to fit the same layout',()=>{
+ assert.match(css,/body\.download-landing \.download-heading \.download-title\{color:#142847;[^}]*font-size:clamp\(23px,5\.8vw,36px\);font-weight:700/);
+ assert.match(css,/body\.download-landing \.platform-identity h3\{color:#142847;[^}]*font-weight:800/);
+ assert.match(css,/#policies \.policy-role-nav a\{color:var\(--policy-ink\);[^}]*font-weight:750/);
+});
