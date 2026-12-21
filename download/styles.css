@@ -275,8 +275,9 @@ main:has(#invite:target) #invite-details{display:block}
 #policies > .policy-topic:target,#policies > .policy-topic.is-selected-policy{display:block}
 #policies > .policy-reward-directory:has(.reward-room-entry:target){display:block}
 #policies:has(> .policy-topic.is-selected-policy) > .policy-role-disclaimer{display:block}
-#policies .policy-app-rules-content .policy-language-control{margin-block:12px 4px}
-#policies .policy-app-rules-content .policy-support-last{margin-inline-start:auto}
+#policies .policy-masthead .policy-language-control{margin-inline-start:auto;justify-content:flex-end}
+#policies .policy-document-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.6vw,12px);align-items:stretch}
+#policies .policy-document-grid > a{width:100%;min-height:48px;padding:7px 4px;justify-content:center;text-align:center;font-size:clamp(11px,3vw,13px);line-height:1.25;overflow-wrap:anywhere}
 
 /* Whole download landing only. Legal-document pages keep the existing theme. */
 body.download-landing{

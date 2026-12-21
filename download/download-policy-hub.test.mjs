@@ -235,14 +235,19 @@ test('policy scrollspy ignores hidden Rewards geometry until a Rewards route ope
 });
 
 
-test('App Rules keeps all six documents and the chooser in its own initially hidden panel',()=>{
+test('App Rules shows six documents in a three-column grid; the chooser stays above the directory',()=>{
  const section=html.match(/<section class="policy-topic" id="policy-app-rules"[\s\S]*?<\/section>/)?.[0];
  assert.ok(section);
  assert.match(section,/id="policy-app-rules-title">App Rules<\/h3>/);
- assert.match(section,/id="policy-language"/);
+ assert.doesNotMatch(section,/id="policy-language"/);
+ const masthead=html.match(/<div class="policy-masthead">[\s\S]*?<\/div>/)?.[0];
+ assert.match(masthead,/id="policy-language"/);
+ assert.ok(html.indexOf('id="policy-language"') < html.indexOf('id="policy-title"'));
  assert.deepEqual([...section.matchAll(/data-policy-slug="([^"]+)"/g)].map(x=>x[1]),['privacy','terms','community','child-safety','delete-account','complaints']);
- assert.match(section,/class="policy-support-last" data-policy-slug="complaints"/);
- assert.match(css,/\.policy-support-last\{margin-inline-start:auto\}/);
+ assert.match(section,/class="policy-links policy-document-grid"/);
+ assert.match(css,/\.policy-document-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+ assert.match(css,/\.policy-masthead \.policy-language-control\{margin-inline-start:auto/);
+ assert.doesNotMatch(section,/policy-support-last/);
  assert.match(css,/#policies > \.policy-topic,#policies > \.policy-role-disclaimer\{display:none\}/);
 });
 
