@@ -71,7 +71,7 @@ test('valid invite opens the production deep link; generic and duplicate referen
 
 test('sticky policy anchors, honest role status, banner and default selection are explicit',()=>{
   const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
-  const keys=['app-rules','host','agency','bd','bdm','admin','super-admin','coin-seller','tips','rewards'].map(x=>'#policy-'+x);
+  const keys=['rewards','host','agency','bd','bdm','admin','super-admin','coin-seller','tips'].map(x=>'#policy-'+x);
   assert.deepEqual([...nav.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]),keys);
   assert.equal((nav.match(/aria-expanded="false"/g)||[]).length,keys.length);
   assert.match(html, /id="policy-title">Policy directory</);
@@ -199,14 +199,18 @@ test('verified policy summaries and Tips preserve original links without promisi
  assert.doesNotMatch(html,/guaranteed (?:payout|payment)|\$\d|\d+%/i);
 });
 
-test('Rewards is a distinct terminal category in the same row and former room link remains valid', () => {
+test('Rewards is the first category in the main row and former room link remains valid', () => {
  const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
- assert.match(nav, /href="#policy-rewards"[^>]* class="policy-category-link" data-policy-kind="rewards">Rewards<\/a>\s*<\/nav>/);
+ assert.match(nav, /<nav[^>]*>\s*<a href="#policy-rewards"[^>]*data-policy-kind="rewards">Rewards<\/a>/);
  assert.doesNotMatch(nav, /href="#policy-room-rewards"/);
  assert.match(html, /id="policy-rewards"[\s\S]*?id="policy-room-rewards"[\s\S]*?rank frames are a separate award/);
  const categories=html.match(/<nav class="policy-reward-types"[\s\S]*?<\/nav>/)?.[0];
  const subRoutes=[...categories.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]);
- assert.equal(subRoutes.length,10);
+ assert.equal(subRoutes.length,11);
+ assert.ok(subRoutes.indexOf('#policy-reward-cashback')===subRoutes.indexOf('#policy-reward-gifts')+1);
+ assert.equal((categories.match(/aria-expanded="false"/g)||[]).length,11);
+ assert.match(css,/\.reward-room-entry\{display:none;/);
+ assert.match(css,/\.reward-room-entry:target\{display:block\}/);
  assert.match(css,/#policies \.policy-reward-directory\{display:none\}/);
  assert.match(css,/\.policy-reward-directory:target,#policies \.policy-reward-directory\.is-rewards-route\{display:block\}/);
  assert.match(css,/\.policy-reward-directory:has\(\.reward-room-entry:target\)\{display:block\}/);
@@ -235,14 +239,19 @@ test('policy scrollspy ignores hidden Rewards geometry until a Rewards route ope
 });
 
 
-test('App Rules keeps all six documents and the chooser in its own initially hidden panel',()=>{
+test('App Rules shows six documents in a three-column grid; the chooser stays above the directory',()=>{
  const section=html.match(/<section class="policy-topic" id="policy-app-rules"[\s\S]*?<\/section>/)?.[0];
  assert.ok(section);
  assert.match(section,/id="policy-app-rules-title">App Rules<\/h3>/);
- assert.match(section,/id="policy-language"/);
+ assert.doesNotMatch(section,/id="policy-language"/);
+ const controls=html.match(/<div class="policy-intro-actions">[\s\S]*?<\/div>/)?.[0];
+ assert.ok(controls.indexOf('id="policy-language"')<controls.indexOf('data-policy-quick-link'));
+ assert.match(controls,/href="#policy-app-rules"/);
  assert.deepEqual([...section.matchAll(/data-policy-slug="([^"]+)"/g)].map(x=>x[1]),['privacy','terms','community','child-safety','delete-account','complaints']);
- assert.match(section,/class="policy-support-last" data-policy-slug="complaints"/);
- assert.match(css,/\.policy-support-last\{margin-inline-start:auto\}/);
+ assert.match(section,/class="policy-links policy-document-grid"/);
+ assert.match(css,/\.policy-document-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
+ assert.match(css,/\.policy-intro-actions\{[^}]*align-items:flex-end/);
+ assert.doesNotMatch(section,/policy-support-last/);
  assert.match(css,/#policies > \.policy-topic,#policies > \.policy-role-disclaimer\{display:none\}/);
 });
 
@@ -255,4 +264,13 @@ test('landing headings and policy buttons are dark, bold and sized to fit the sa
 test('role text matches the previous 16px heading size, and the labels read heavier',()=>{
  assert.match(css,/#policies \.policy-topic:not\(\.policy-reward-directory\) > \.policy-group-title\{font-size:16px;font-weight:800\}/);
  assert.match(css,/#policies \.policy-topic:not\(\.policy-reward-directory\) > \.policy-copy,.*\{font-size:16px;color:var\(--policy-ink\)\}/);
+});
+
+test('landing uses an actual local Google Play badge and truthful accessible action icons',()=>{
+ assert.match(html,/<img src="\.\/assets\/google-play-badge-en\.png" width="646" height="250" alt="Get it on Google Play">/);
+ const badge=readFileSync(new URL('./assets/google-play-badge-en.png',import.meta.url));
+ assert.equal(badge.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+ assert.match(html,/<div class="ios-notice store-action"><svg aria-hidden="true"[\s\S]*?iPhone version is not available yet/);
+ assert.doesNotMatch(html,/https:\/\/apps\.apple\.com|Download on the App Store/);
+ for(const action of ['invite','policies'])assert.match(html,new RegExp('class="download-button action-button store-action" href="#'+action+'"[^>]*><svg aria-hidden="true"'));
 });
