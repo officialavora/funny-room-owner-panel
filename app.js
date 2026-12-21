@@ -304,7 +304,7 @@ async function openRuntimeControls(){
  if(!authority?.is_founder||page!=='settings')return toast('Founder access is required for runtime controls.',true);
  const navigation=navigationRevision,session=bootRevision;
  const current=()=>navigation===navigationRevision&&session===bootRevision&&page==='settings'&&authority.is_founder;
- try{const {showRuntimeControls}=await import('./runtime-controls.js?v=20261220-owner-entry');if(!current())return;
+ try{const {showRuntimeControls}=await import('./runtime-controls.js?v=20261221-auto-lp1');if(!current())return;
   await showRuntimeControls({client:supabase,document,isCurrent:current});
  }catch(_error){if(current())toast('Runtime controls could not be opened.',true);}
 }
@@ -472,3 +472,4 @@ if(taskStageEnabled()){document.title='Funny Room • Staging Owner Command';doc
 $('#loginForm').onsubmit=async e=>{e.preventDefault();let b=$('#loginForm button[type=submit]');if(b.disabled)return;b.disabled=true;b.textContent='Verifying authority…';try{let response=await fetch(panelTarget.url+'/functions/v1/panel-login',{method:'POST',headers:{'Content-Type':'application/json','apikey':panelTarget.key},body:JSON.stringify({login_id:$('#email').value.trim(),password:$('#password').value})});let result=await response.json();if(!response.ok||!result.session)throw new Error(result.message||'Login failed');validateStagePanelSession(result.session);let{error}=await supabase.auth.setSession({access_token:result.session.access_token,refresh_token:result.session.refresh_token});if(error)throw error;$('#password').value='';hideLoginPassword();await boot()}catch(error){toast(error.message,true)}finally{b.disabled=false;b.textContent='Enter command center'}};
 $('#resetPassword').onclick=async()=>{let email=$('#email').value.trim();if(!email)return toast('Enter official email first',true);let{error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:taskStageEnabled()?new URL('./staging-recovery.html',location.href).href:location.origin+location.pathname});toast(error?error.message:'Password recovery email sent',!!error)};
 $('#logout').onclick=async()=>{await supabase.auth.signOut({scope:'local'});showLogin();toast('Signed out securely')};$('#menu').onclick=()=>$('.sidebar').classList.toggle('open');supabase.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT')return showLogin();const nextUser=session?.user?.id;if(nextUser&&activeSessionUser&&nextUser!==activeSessionUser){showLogin();setTimeout(()=>void boot(),0)}});boot();
+

@@ -141,3 +141,7 @@ jobs:
       - name: Verify independent shared music controls
         run: node --check shared-room-music.mjs && node --check shared-room-music-test.mjs && node --test tests/shared-room-music.test.mjs
 
+
+      - name: Verify Rocket automatic LP controls, receipts and session fences
+        run: node --check owner-rocket-lp.mjs && node --test owner-rocket-lp.test.mjs
+
