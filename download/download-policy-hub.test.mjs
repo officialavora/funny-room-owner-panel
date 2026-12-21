@@ -274,3 +274,10 @@ test('landing uses an actual local Google Play badge and truthful accessible act
  assert.doesNotMatch(html,/https:\/\/apps\.apple\.com|Download on the App Store/);
  for(const action of ['invite','policies'])assert.match(html,new RegExp('class="download-button action-button store-action" href="#'+action+'"[^>]*><svg aria-hidden="true"'));
 });
+
+test('fine policy and reward text is darker and heavier without touching policy documents',()=>{
+ assert.match(css,/\.policy-copy\{color:var\(--policy-ink\);font-size:16px;font-weight:600;line-height:1\.55\}/);
+ assert.match(css,/\.reward-room-entry h4\{color:var\(--policy-ink\);font-size:18px;font-weight:800/);
+ assert.match(css,/\.policy-reward-types a\{font-size:14px;font-weight:750\}/);
+ assert.match(css,/\.policy-intro-label\{color:var\(--policy-ink\);font-size:14px;font-weight:600\}/);
+});
