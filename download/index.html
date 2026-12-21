@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="./styles.css?v=20261221-download-heading-positions">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261221-remove-cd"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261221-certified-document-locales"></script>
 </head>
 <body>
   <a class="skip-link" href="#download">Skip to downloads</a>
@@ -125,11 +125,7 @@
           <div class="policy-wordmark">FUNNY ROOM</div>
           <button class="policy-close" id="policy-close" type="button" hidden>Close policies</button>
           <label id="policy-language-control" class="policy-language-control" hidden>Document language
-            <select id="policy-language" aria-label="Document language">
-              <option value="en" lang="en">English</option>
-              <option value="hi" lang="hi">हिन्दी</option>
-              <option value="ar" lang="ar">العربية</option>
-            </select>
+            <select id="policy-language" aria-label="Document language"></select>
           </label>
         </div>
         <h2 class="policy-directory-title" id="policy-title">Policy directory</h2>
@@ -149,7 +145,7 @@
         </nav>
         <section class="policy-topic" id="policy-app-rules" aria-labelledby="policy-app-rules-title" tabindex="-1">
         <h3 class="policy-group-title" id="policy-app-rules-title">App policies &amp; rules</h3>
-        <p class="policy-copy">The policy documents are available in English, हिन्दी and العربية. The language selection applies to the documents.</p>
+        <p class="policy-copy">The language selector applies to the linked documents only. Directory summaries are in English.</p>
         <nav class="policy-links" aria-label="App policies and support">
           <a data-policy-slug="privacy" href="./policies/privacy/">Privacy Policy</a>
           <a data-policy-slug="terms" href="./policies/terms/">Terms &amp; Conditions</a>
