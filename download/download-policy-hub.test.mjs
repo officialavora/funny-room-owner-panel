@@ -40,11 +40,14 @@ test('six documents remain reachable in all three published languages and role s
   for (const slug of ['privacy','terms','community','child-safety','delete-account','complaints']) {
     assert.ok(html.includes('href="./policies/' + slug + '/"'));
     const doc = read('./policies/' + slug + '/index.html');
-    for (const [lang,part] of [['en',''],['hi','hi/'],['ar','ar/']]) {
-      assert.ok(doc.includes('lang="'+lang+'" href="'+canonical+'policies/'+part+slug+'/"'));
+    for (const {language,folder,direction} of [{language:'en',folder:'',direction:'ltr'},{language:'hi',folder:'hi',direction:'ltr'},{language:'ar',folder:'ar',direction:'rtl'}]) {
+      const path = './policies/' + (folder ? folder + '/' : '') + slug + '/';
+      assert.ok(doc.includes('lang="'+language+'" href="'+canonical+path.slice(2)+'"'));
+      assert.match(read(path+'index.html'),new RegExp('<html lang="'+language+'" dir="'+direction+'">'));
     }
   }
-  assert.equal((html.match(/Separate public policy not available here/g)||[]).length, 8);
+  assert.doesNotMatch(html, /No separate role guidance is published in this directory/);
+  assert.doesNotMatch(html, /Separate public policy not available here/);
   assert.doesNotMatch(html, /id="policy-(?:cd|cs-leader|cs|event-manager)(?:-title)?"|href="#policy-(?:cd|cs-leader|cs|event-manager)"|>(?:CD|CS Leader|CS|Event Manager)</);
   assert.match(html, /href="#policy-agency">Agency Policy<\/a>/);
   assert.match(html, /id="policy-agency-title">Agency Policy<\/h3>/);
@@ -68,7 +71,7 @@ test('valid invite opens the production deep link; generic and duplicate referen
 
 test('sticky policy anchors, honest role status, banner and default selection are explicit',()=>{
   const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
-  const keys=['app-rules','host','agency','room-rewards','bd','bdm','admin','super-admin','coin-seller'].map(x=>'#policy-'+x);
+  const keys=['app-rules','host','agency','bd','bdm','admin','super-admin','coin-seller','tips','rewards'].map(x=>'#policy-'+x);
   assert.deepEqual([...nav.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]),keys);
   assert.match(nav,/aria-current="location"/);
   assert.match(html, /id="policy-title">Policy directory</);
@@ -97,7 +100,9 @@ test('main banner is a named policy link and the official address is visible onl
   assert.deepEqual([...html.matchAll(/mailto:([^"?#\s]+)/g)].map(match => match[1]),
     ['officialavora7@gmail.com']);
   assert.doesNotMatch(html, /Email Funny Room Support/);
-  assert.match(html, /href="\.\/policies\/complaints\/">Support &amp; Complaints/);
+  const rules = html.match(/<section class="policy-topic" id="policy-app-rules"[\s\S]*?<\/section>/)?.[0];
+  assert.match(rules, /data-policy-slug="complaints" href="\.\/policies\/complaints\/">Support &amp; Complaints/);
+  assert.equal((html.match(/data-policy-slug="complaints"/g)||[]).length,1);
 });
 
 test('landing and Invite exclude the directory; canonical and exact deep role links reveal it',()=>{
@@ -179,4 +184,40 @@ test('download heading replaces the middle promotion while the approved top bann
   assert.doesNotMatch(html, /id="device-note"/);
   assert.match(css, /\.download-heading\{display:grid;grid-template-columns:minmax\(0,1\.1fr\) minmax\(0,1fr\)/);
   assert.match(css, /\.download-heading-meta\{[^}]*text-align:right/);
+});
+
+test('verified policy summaries and Tips preserve original links without promising payouts', () => {
+ for(const id of ['host','agency','bd','bdm','admin','super-admin','coin-seller','tips']){
+   const start=html.indexOf('id="policy-'+id+'"');
+   assert.ok(start>=0,id);
+   const item=html.slice(start,html.indexOf('</section>',start));
+   assert.match(item,/class="policy-copy">[^<]{25,}/);
+   assert.doesNotMatch(item,/data-policy-slug="complaints"/);
+ }
+ assert.equal((html.match(/<select id="policy-language"/g)||[]).length,1);
+ assert.match(html,/selector changes the linked documents only/);
+ assert.doesNotMatch(html,/guaranteed (?:payout|payment)|\$\d|\d+%/i);
+});
+
+test('Rewards is a distinct terminal category in the same row and former room link remains valid', () => {
+ const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
+ assert.match(nav, /href="#policy-rewards" class="policy-category-link" data-policy-kind="rewards">Rewards<\/a>\s*<\/nav>/);
+ assert.doesNotMatch(nav, /href="#policy-room-rewards"/);
+ assert.match(html, /id="policy-rewards"[\s\S]*?id="policy-room-rewards"[\s\S]*?rank frames are a separate award/);
+ const categories=html.match(/<nav class="policy-reward-types"[\s\S]*?<\/nav>/)?.[0];
+ const subRoutes=[...categories.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]);
+ assert.equal(subRoutes.length,10);
+ assert.match(css,/#policies \.policy-reward-directory\{display:none\}/);
+ assert.match(css,/\.policy-reward-directory:target,#policies \.policy-reward-directory\.is-rewards-route\{display:block\}/);
+ assert.match(css,/\.policy-reward-directory:has\(\.reward-room-entry:target\)\{display:block\}/);
+ assert.doesNotMatch(categories,/\d|Enabled|Active|guaranteed/i);
+ for(const route of subRoutes){
+   assert.equal(policyRouteVisible(route,['#policy-rewards']),true);
+   assert.equal(selectedPolicySection(route,['#policy-rewards']),'#policy-rewards');
+   assert.ok(ids.includes(route.slice(1)));
+ }
+ assert.equal(policyRouteVisible('#policy-reward-unknown',['#policy-rewards']),false);
+ assert.equal(policyRouteVisible('#policy-room-rewards',['#policy-rewards']),true);
+ assert.equal(policyRouteVisible('#policy-room-rewards',['#policy-host']),false);
+ assert.equal(selectedPolicySection('#policy-room-rewards',['#policy-rewards']),'#policy-rewards');
 });
