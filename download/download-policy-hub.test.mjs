@@ -141,3 +141,16 @@ test('same control opens and closes while deep links, browser history and ref st
  assert.equal(policyCloseDestination(null,ref),'#invite');
  assert.match(html,/<button class="policy-close" id="policy-close"[^>]*>Close policies<\/button>/);
 });
+
+test('official app logo is shared by left header, native browser icon and social metadata', () => {
+  const social = new URL('./funny-room-icon.png', canonical).href;
+  assert.ok(html.includes(`property="og:image" content="${social}"`));
+  assert.ok(html.includes(`name="twitter:image" content="${social}"`));
+  assert.match(html, /rel="icon" type="image\/png" sizes="1024x1024" href="\.\/funny-room-icon\.png"/);
+  assert.match(html, /class="brand"[^>]*>\s*<img class="brand-icon" src="\.\/funny-room-icon\.png" width="34" height="34" alt="">\s*<span>FUNNY ROOM<\/span>/);
+  const logo = readFileSync(new URL('./funny-room-icon.png', import.meta.url));
+  assert.deepEqual([...logo.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+  assert.equal(logo.subarray(12, 16).toString(), 'IHDR');
+  assert.equal(logo.readUInt32BE(16), 1024);
+  assert.equal(logo.readUInt32BE(20), 1024);
+});
