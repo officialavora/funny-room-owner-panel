@@ -97,7 +97,8 @@ test('landing and Invite exclude the directory; canonical and exact deep role li
  assert.match(css, /#policies:target,#policies\.is-policy-route\{display:block\}/);
  assert.match(css, /#policies:has\(\.policy-topic:target\)\{display:block\}/);
  const footer=html.match(/<footer>[\s\S]*?<\/footer>/)?.[0];
- assert.doesNotMatch(footer, /Support|mailto:/);
+ assert.match(footer, /class="footer-brand">Funny Room<\/div>\s*<a href="mailto:officialavora7@gmail\.com">officialavora7@gmail\.com<\/a>/);
+ assert.doesNotMatch(footer, /Support|Room for a little more fun|Share|Policies/);
 });
 
 test('direct invite lands on the left card beside Policies; old chapter and Share are gone',()=>{
