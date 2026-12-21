@@ -1,7 +1,16 @@
 const keys=['roulette','jackpot','sun_moon','tiger_pick','buffalo_charge','burst_crystal','draw_guess','snake_ladder','lion_tiger','royal_battle','domino','jackaroo','color_cards','marble_race','trick_cards','ludo','dragon_tiger','crash_rush','pool'];
+const expectedModes=Object.freeze({ludo:{classic2:2,classic4:4,quick2:2,quick4:4,master2:2,master4:4},dragon_tiger:{duel:2,table4:4,table8:8},crash_rush:{duel:2,table4:4},pool:{eightball:2}});
+const modeLabel={classic2:'Classic · 2',classic4:'Classic · 4',quick2:'Quick · 2',quick4:'Quick · 4',master2:'Master · 2',master4:'Master · 4',duel:'Duel · 2',table4:'Table · 4',table8:'Table · 8',eightball:'8 Ball · 2'};
+export function modeReadback(row){
+ if(row?.modes===undefined)return null; // older upstream rollout: never invent modes
+ const actual=row.modes, expected=expectedModes[row.key]??{};
+ if(!actual||typeof actual!=='object'||Array.isArray(actual)||Object.keys(actual).length!==Object.keys(expected).length||!Object.entries(expected).every(([k,cap])=>actual[k]===cap))throw Error('Unverified game mode catalogue');
+ return Object.keys(expected).map(k=>modeLabel[k]);
+}
 const official=new Set(['https://zspcgyhchaqpiyujyxqp.supabase.co','https://supaxsiylqysvzutwjrw.supabase.co']);
 export function onlinePolicies(rows){
  if(!Array.isArray(rows)||![15,19].includes(rows.length)||new Set(rows.map(x=>x?.key)).size!==rows.length||!keys.slice(0,15).every(k=>rows.some(r=>r?.key===k))||!rows.every(x=>keys.includes(x?.key)&&typeof x.name==='string'&&typeof x.active==='boolean'&&typeof x.status==='string'&&typeof x.enabled==='boolean'&&typeof x.configured==='boolean'&&Number.isInteger(x.revision)&&x.revision>=0&&Number.isInteger(x.timeout)&&x.timeout>=120&&x.timeout<=1800&&x.wallet===false&&(!x.enabled||x.configured)))throw Error('Unverified room game policy');
+ for(const row of rows)modeReadback(row);
  return rows;
 }
 export function onlineSaveArgs(row,enabled,timeout,reason){
@@ -36,7 +45,7 @@ export async function showRemainingOnlineControls({client,document,isCurrent=()=
   if(!Array.isArray(data)||data.length>50||!data.every(r=>keys.includes(r?.game)&&['lobby','playing','finished'].includes(r.phase)&&typeof r.id==='string'&&typeof r.room_id==='string'&&Number.isFinite(Date.parse(r.created_at))))throw Error('Unverified room game history');
   history.replaceChildren();
   if(!data.length)history.append(E('p','No round records yet.'));
-  for(const r of data)history.append(E('p',r.game+' · '+r.phase+' · '+r.created_at+' · Room '+r.room_id+' · Round '+r.id+' · '+String(r.reason||'')));
+  for(const r of data)history.append(E('p',r.game+(r.mode?' · '+String(modeLabel[r.mode]||r.mode):'')+' · '+r.phase+' · '+r.created_at+' · Room '+r.room_id+' · Round '+r.id+' · '+String(r.reason||'')));
  }
  function render(){
   list.replaceChildren();
@@ -45,7 +54,7 @@ export async function showRemainingOnlineControls({client,document,isCurrent=()=
    enabled.type='checkbox';enabled.checked=row.configured;label.append(enabled);timeout.type='number';timeout.min='120';timeout.max='1800';timeout.step='1';timeout.value=String(row.timeout);timeoutLabel.append(timeout);
    reason.placeholder='Audit reason (8–500 characters)';reason.maxLength=500;save.type='submit';
    const locked=busy||needsRead||row.status!=='coming'||!row.active;enabled.disabled=timeout.disabled=reason.disabled=save.disabled=locked;
-   form.append(title,state,label,timeoutLabel,reason,save);
+   form.append(title,state);const modes=modeReadback(row);if(modes?.length)form.append(E('p','Server-admitted modes: '+modes.join(' | ')+' · One game-level switch covers these modes.'));else if(expectedModes[row.key])form.append(E('p','Server mode inventory unavailable; reload after backend update.'));form.append(label,timeoutLabel,reason,save);
    form.onsubmit=e=>{e.preventDefault();if(locked||busy||needsRead||!current())return;let args;try{args=onlineSaveArgs(row,enabled.checked,timeout.value,reason.value);}catch(err){status.textContent=err.message;return;}needsRead=true;status.textContent='Saving and verifying…';
     void task(async(rpc,check)=>{const receipt=await rpc('owner_remaining_online_save_v1',args);check();if(!onlineReceipt(receipt,args))throw Error('Receipt mismatch');const fetched=onlinePolicies(await rpc('owner_remaining_online_load_v1'));check();if(!onlineReceipt(fetched.find(x=>x.key===args.p_game),args))throw Error('Readback mismatch');displayHistory(await rpc('owner_remaining_online_history_v1'));check();rows=fetched;needsRead=false;status.textContent='Saved control verified.';});
    };
