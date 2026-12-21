@@ -41,7 +41,8 @@ test('six documents remain reachable in all three published languages and role s
     }
   }
   const roles = html.match(/<ul class="role-policy-list"[\s\S]*?<\/ul>/)?.[0];
-  assert.equal((roles.match(/Not published here/g)||[]).length, 8);
+  assert.equal((roles.match(/Not published here/g)||[]).length, 9);
+  assert.match(roles, /<li>CD <small>Not published here<\/small>/);
   assert.doesNotMatch(roles, /<a\s/);
 });
 test('valid invite opens the production deep link; generic and duplicate references never generate a link', async () => {
