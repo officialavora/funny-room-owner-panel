@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inviteFromQuery, legacyInviteDestination, mountInvite } from './invite/invite.mjs';
 
-import { policyDocumentHref, selectedPolicySection } from './policy-hub.mjs';
+import { inviteRouteVisible, policyDocumentHref, policyRouteVisible, selectedPolicySection } from './policy-hub.mjs';
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const html = read('./index.html');
@@ -24,7 +24,7 @@ test('official store and truthful iPhone availability are unchanged', () => {
   assert.ok(html.includes('id="android-download" href="' + play + '"'));
   assert.match(html, /iPhone version is not available yet/);
   assert.match(html, /<link rel="canonical" href="https:\/\/officialavora\.github\.io\/funny-room-owner-panel\/download\/">/);
-  assert.deepEqual([...new Set(html.match(/[\w.+-]+@[\w.-]+\.\w+/g))], ['officialavora7@gmail.com']);
+  assert.doesNotMatch(html, /mailto:/);
 });
 test('same-page destinations resolve without changing the query or breaking direct invite entry', () => {
   assert.equal(new URL('#invite', entry).href, entry);
@@ -81,5 +81,28 @@ test('main banner is a named policy link and support does not expose a raw addre
   assert.match(html, /<strong>Funny Room Policies<\/strong>/);
   assert.match(css, /\.main-policy-banner\{[^\n]*aspect-ratio:1536 \/ 750/);
   assert.doesNotMatch(html, />officialavora7@gmail\.com\s*</);
-  assert.match(html, /href="mailto:officialavora7@gmail\.com">Email Funny Room Support/);
+  assert.doesNotMatch(html, /Email Funny Room Support/);
+  assert.match(html, /href="\.\/policies\/complaints\/">Support &amp; Complaints/);
+});
+
+test('landing and Invite exclude the directory; canonical and exact deep role links reveal it',()=>{
+ const sections=['#policy-host','#policy-coin-seller'];
+ for(const x of ['','#invite','#download','#policy-missing'])assert.equal(policyRouteVisible(x,sections),false);
+ for(const x of ['#policies',...sections])assert.equal(policyRouteVisible(x,sections),true);
+ assert.match(css, /#policies\{display:none\}/);
+ assert.match(css, /#policies:target,#policies\.is-policy-route\{display:block\}/);
+ assert.match(css, /#policies:has\(\.policy-topic:target\)\{display:block\}/);
+ const footer=html.match(/<footer>[\s\S]*?<\/footer>/)?.[0];
+ assert.doesNotMatch(footer, /Support|mailto:/);
+});
+
+test('direct invite lands on the left card beside Policies; old chapter and Share are gone',()=>{
+ assert.match(html, /<article class="platform-card action-card" id="invite" aria-labelledby="invite-card-title"/);
+ assert.match(html, /<section class="invite-section" id="invite-details" aria-labelledby="invite-title"/);
+ assert.match(css, /#invite-details\{display:none\}/);
+ assert.match(css, /main:has\(#invite:target\) #invite-details\{display:block\}/);
+ assert.doesNotMatch(html, /Share Funny Room|id="share-download"|OFFICIAL WEBSITE · AVORA DIGITAL|FUNNY ROOM · AVORA DIGITAL|FUNNY ROOM · INVITE FRIENDS/);
+ assert.equal(inviteRouteVisible(new URL(entry)),true);
+ assert.equal(inviteRouteVisible(new URL(canonical+'?ref=ABCDEF1234')),true);
+ for(const x of ['','#policies','?ref=bad','?ref=ABCDEF1234#policies'])assert.equal(inviteRouteVisible(new URL(canonical+x)),false);
 });

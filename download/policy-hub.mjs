@@ -1,8 +1,15 @@
+import {inviteFromQuery} from './invite/invite.mjs';
 const languages=new Set(['en','hi','ar']);
 const documents=new Set(['privacy','terms','community','child-safety','delete-account','complaints']);
 export function policyDocumentHref(language,slug){
  if(!languages.has(language)||!documents.has(slug))return null;
  return './policies/'+(language==='en'?'':language+'/')+slug+'/';
+}
+export function inviteRouteVisible(url){
+ return url.hash==='#invite'||(!url.hash&&Boolean(inviteFromQuery(url.search)));
+}
+export function policyRouteVisible(hash,sections){
+ return hash==='#policies'||sections.includes(hash);
 }
 export function selectedPolicySection(hash,sections){
  return sections.includes(hash)?hash:'#policy-app-rules';
@@ -34,7 +41,20 @@ export function mountPolicyHub(doc,win){
   }
  };
  for(const a of links)a.addEventListener('click',()=>setCurrent(a.hash));
- const syncHash=()=>setCurrent(win.location.hash);
+ const directory=doc.getElementById('policies');
+ const inviteDetails=doc.getElementById('invite-details');
+ const destinations=entries.map(([hash])=>hash);
+ const syncHash=()=>{
+  const hash=win.location.hash;
+  const wasVisible=directory?.classList?.contains('is-policy-route');
+  const visible=policyRouteVisible(hash,destinations);
+  directory?.classList?.toggle('is-policy-route',visible);
+  inviteDetails?.classList?.toggle('is-invite-route',inviteRouteVisible(win.location));
+  setCurrent(hash);
+  if(visible&&!wasVisible&&destinations.includes(hash)&&win.CSS?.supports?.('selector(:has(*))')!==true){
+   win.requestAnimationFrame(()=>doc.getElementById(hash.slice(1))?.scrollIntoView());
+  }
+ };
  win.addEventListener('hashchange',syncHash);
  syncHash();
  let scheduled=false;
