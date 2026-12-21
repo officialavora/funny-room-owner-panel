@@ -1,3 +1,4 @@
+import {mountLandingLocale} from './landing-locale.mjs?v=20261221-full-ui-locale';
 import {inviteFromQuery} from './invite/invite.mjs';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar']);
@@ -82,7 +83,9 @@ export function mountPolicyHub(doc,win){
  const quickLink=doc.querySelector?.('[data-policy-quick-link]');
  if(quickLink)links.unshift(quickLink);
  const entries=links.map(a=>[a.getAttribute('href'),doc.getElementById(a.hash.slice(1))]).filter(([,s])=>s);
+ const landingLocale=mountLandingLocale({doc,win,picker});
  const syncLanguage=()=>{
+  landingLocale?.apply();
   for(const anchor of doc.querySelectorAll('a[data-policy-slug]')){
    const next=policyDocumentHref(picker.value,anchor.dataset.policySlug);
    if(next)anchor.setAttribute('href',next);
