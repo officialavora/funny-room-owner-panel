@@ -648,7 +648,7 @@ const definitions = [
   ["rewards.game","Game Rewards","गेम रिवॉर्ड","مكافآت الألعاب"],
   ["rewards.gameCopy","Practice modes do not award wallet prizes. Any separately offered game reward follows the rules shown in Funny Room.","प्रैक्टिस मोड में वॉलेट का इनाम नहीं मिलता। गेम का कोई अलग इनाम उपलब्ध हो तो उस पर Funny Room में दिखाए गए नियम लागू होते हैं।","لا تمنح أوضاع التدريب جوائز للمحفظة. تخضع أي مكافأة لعبة تُقدَّم بشكل منفصل للقواعد المعروضة في Funny Room."],
   ["role.hostCounting1","Normal Gift Counting: 100%.","सामान्य गिफ्ट गणना: 100%।","احتساب الهدايا العادية: 100%."],
-  ["role.hostCounting2","Lucky Gift Counting (from 1 Jan 2027): 10%","लकी गिफ्ट गणना (1 जनवरी 2027 से): 10%","احتساب هدايا الحظ (من 1 يناير 2027): 10%"],
+  ["role.hostCounting2","Lucky Gift Counting: 10%","लकी गिफ्ट गणना: 10%","احتساب هدايا الحظ: 10%"],
   ["role.hostCounting3","Diamond-to-Coin Exchange: 10%.","डायमंड-से-कॉइन एक्सचेंज: 10%।","تحويل الماس إلى عملات: 10%."],
   ["role.hostSalaryHeading","Host Salary","होस्ट सैलरी","أجر المضيف"],
   ["rewardDetail.cp.caption","Weekly CP rank rewards per partner","साप्ताहिक CP रैंक इनाम प्रति पार्टनर","مكافآت ترتيب CP الأسبوعية لكل شريك"],
