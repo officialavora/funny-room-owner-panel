@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inviteFromQuery, legacyInviteDestination, mountInvite } from './invite/invite.mjs';
 
-import { policyDocumentHref, policyRouteVisible, selectedPolicySection } from './policy-hub.mjs';
+import { inviteRouteVisible, policyDocumentHref, policyRouteVisible, selectedPolicySection } from './policy-hub.mjs';
 
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const html = read('./index.html');
@@ -94,4 +94,15 @@ test('landing and Invite exclude the directory; canonical and exact deep role li
  assert.match(css, /#policies:has\(\.policy-topic:target\)\{display:block\}/);
  const footer=html.match(/<footer>[\s\S]*?<\/footer>/)?.[0];
  assert.doesNotMatch(footer, /Support|mailto:/);
+});
+
+test('direct invite lands on the left card beside Policies; old chapter and Share are gone',()=>{
+ assert.match(html, /<article class="platform-card action-card" id="invite" aria-labelledby="invite-card-title"/);
+ assert.match(html, /<section class="invite-section" id="invite-details" aria-labelledby="invite-title"/);
+ assert.match(css, /#invite-details\{display:none\}/);
+ assert.match(css, /main:has\(#invite:target\) #invite-details\{display:block\}/);
+ assert.doesNotMatch(html, /Share Funny Room|id="share-download"|OFFICIAL WEBSITE · AVORA DIGITAL|FUNNY ROOM · AVORA DIGITAL|FUNNY ROOM · INVITE FRIENDS/);
+ assert.equal(inviteRouteVisible(new URL(entry)),true);
+ assert.equal(inviteRouteVisible(new URL(canonical+'?ref=ABCDEF1234')),true);
+ for(const x of ['','#policies','?ref=bad','?ref=ABCDEF1234#policies'])assert.equal(inviteRouteVisible(new URL(canonical+x)),false);
 });
