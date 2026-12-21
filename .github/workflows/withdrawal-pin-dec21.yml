@@ -1,0 +1,19 @@
+name: Withdrawal PIN reset source
+on:
+  pull_request:
+    paths:
+      - 'withdrawal-pin-reset.mjs'
+      - 'withdrawal-pin-reset.test.mjs'
+      - '.github/workflows/withdrawal-pin-dec21.yml'
+  push:
+    branches: ['review/withdrawal-pin-dec21']
+jobs:
+  reset-scope-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test withdrawal-pin-reset.test.mjs
+      - run: node --check withdrawal-pin-reset.mjs
