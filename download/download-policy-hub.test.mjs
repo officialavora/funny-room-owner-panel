@@ -44,8 +44,8 @@ test('six documents remain reachable in all three published languages and role s
       assert.ok(doc.includes('lang="'+lang+'" href="'+canonical+'policies/'+part+slug+'/"'));
     }
   }
-  assert.equal((html.match(/Separate public policy not available here/g)||[]).length, 11);
-  assert.doesNotMatch(html, /id="policy-cd(?:-title)?"|href="#policy-cd"|>CD</);
+  assert.equal((html.match(/Separate public policy not available here/g)||[]).length, 8);
+  assert.doesNotMatch(html, /id="policy-(?:cd|cs-leader|cs|event-manager)(?:-title)?"|href="#policy-(?:cd|cs-leader|cs|event-manager)"|>(?:CD|CS Leader|CS|Event Manager)</);
   assert.match(html, /href="#policy-agency">Agency Policy<\/a>/);
   assert.match(html, /id="policy-agency-title">Agency Policy<\/h3>/);
   assert.doesNotMatch(html, /Agency \/ Agent/);
@@ -68,15 +68,17 @@ test('valid invite opens the production deep link; generic and duplicate referen
 
 test('sticky policy anchors, honest role status, banner and default selection are explicit',()=>{
   const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
-  const keys=['app-rules','host','agency','room-rewards','bd','bdm','admin','super-admin','coin-seller','cs-leader','cs','event-manager'].map(x=>'#policy-'+x);
+  const keys=['app-rules','host','agency','room-rewards','bd','bdm','admin','super-admin','coin-seller'].map(x=>'#policy-'+x);
   assert.deepEqual([...nav.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]),keys);
   assert.match(nav,/aria-current="location"/);
   assert.match(html, /id="policy-title">Policy directory</);
   assert.equal((html.match(/class="policy-banner(?: |")/g) ?? []).length, 1);
   assert.doesNotMatch(html, /App rules, safety, support and role policies\./);
   assert.match(css,/\.policy-role-nav\{[^\n]*position:sticky;[^\n]*overflow-x:auto/);
-  assert.equal(policyRouteVisible('#policy-cd',keys),true);
-  assert.equal(selectedPolicySection('#policy-cd',keys),'#policy-app-rules');
+  for(const retired of ['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']){
+    assert.equal(policyRouteVisible(retired,keys),true);
+    assert.equal(selectedPolicySection(retired,keys),'#policy-app-rules');
+  }
   assert.equal(selectedPolicySection('#invite',keys),'#policy-app-rules');
   assert.equal(policyDocumentHref('hi','privacy'),'./policies/hi/privacy/');
   assert.equal(policyDocumentHref('ar','delete-account'),'./policies/ar/delete-account/');
