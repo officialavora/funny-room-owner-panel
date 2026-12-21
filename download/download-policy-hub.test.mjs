@@ -68,7 +68,9 @@ test('sticky policy anchors, honest role status, banner and default selection ar
   const keys=['app-rules','host','agency','room-rewards','bd','bdm','cd','admin','super-admin','coin-seller','cs-leader','cs','event-manager'].map(x=>'#policy-'+x);
   assert.deepEqual([...nav.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]),keys);
   assert.match(nav,/aria-current="location"/);
-  assert.match(html, /id="policy-title">Funny Room Policies</);
+  assert.match(html, /id="policy-title">Policy directory</);
+  assert.equal((html.match(/class="policy-banner(?: |")/g) ?? []).length, 1);
+  assert.doesNotMatch(html, /App rules, safety, support and role policies\./);
   assert.match(css,/\.policy-role-nav\{[^\n]*position:sticky;[^\n]*overflow-x:auto/);
   assert.equal(selectedPolicySection('#policy-cd',keys),'#policy-cd');
   assert.equal(selectedPolicySection('#invite',keys),'#policy-app-rules');
