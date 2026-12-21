@@ -635,7 +635,7 @@ const definitions = [
   ["rewards.agencyCopy","Agency Rewards are separate from regular agency commission. Agency ranking rewards apply only where an event publishes eligibility and prizes.","एजेंसी रिवॉर्ड नियमित एजेंसी कमीशन से अलग हैं। एजेंसी रैंकिंग का इनाम तभी लागू होता है जब इवेंट में पात्रता और इनाम प्रकाशित हों।","مكافآت الوكالة منفصلة عن العمولة العادية. تُطبّق مكافآت ترتيب الوكالات فقط عندما تنشر الفعالية شروط الأهلية والجوائز."],
   ["rewards.agencyLink","See Agency commission policy","एजेंसी कमीशन पॉलिसी देखें","عرض سياسة عمولة الوكالة"],
   ["rewards.bd","BD Rewards","BD रिवॉर्ड","مكافآت BD"],
-  ["rewards.bdCopy","No separate BD reward is currently listed. BD commission follows its own policy.","फ़िलहाल कोई अलग BD रिवॉर्ड सूची में नहीं है। BD कमीशन की अपनी पॉलिसी है।","لا تُعرض حاليًا مكافأة مستقلة لـ BD. تخضع عمولة BD لسياستها الخاصة."],
+  ["rewards.bdCopy","See BD Ranking in the app for any published rewards. BD commission follows its own policy.","प्रकाशित इनामों के लिए ऐप में BD Ranking देखें। BD कमीशन की अपनी पॉलिसी है।","راجع ترتيب BD في التطبيق لمعرفة أي مكافآت منشورة. تخضع عمولة BD لسياستها الخاصة."],
   ["rewards.bdLink","See BD commission policy","BD कमीशन पॉलिसी देखें","عرض سياسة عمولة BD"],
   ["rewards.pk","PK Rewards","PK रिवॉर्ड","مكافآت PK"],
   ["rewards.pkCopy","No separate PK reward is currently listed. Taking part in a Room PK challenge does not automatically earn a reward.","फ़िलहाल अलग PK रिवॉर्ड सूची में नहीं है। रूम PK चैलेंज में भाग लेने से अपने-आप इनाम नहीं मिलता।","لا تُعرض حاليًا مكافأة مستقلة لتحديات PK. المشاركة في تحدي PK داخل الغرفة لا تمنح مكافأة تلقائيًا."],
@@ -660,7 +660,8 @@ const definitions = [
   ["rewardDetail.rechargeRanking0","Monthly Recharge Ranking","मासिक रिचार्ज रैंकिंग","ترتيب الشحن الشهري"],
   ["rewardDetail.rechargeRanking1","Recharge Ranking counts eligible paid USD recharges credited during the month. Only the highest qualifying tier applies. Its percentage is applied to the credited Coins, not paid in USD.","रिचार्ज रैंकिंग में महीने के दौरान क्रेडिट हुए पात्र, भुगतान किए गए USD रिचार्ज गिने जाते हैं। केवल सबसे ऊँचा पात्र स्तर लागू होता है। उसका प्रतिशत क्रेडिट हुए कॉइन पर लगता है, USD में भुगतान नहीं होता।","يحتسب ترتيب الشحن عمليات الشحن المدفوعة بالدولار والمؤهلة التي أُضيفت خلال الشهر. تُطبّق أعلى شريحة مؤهلة فقط. وتُطبّق نسبتها على العملات المضافة، وليست دفعة بالدولار."],
   ["rewardDetail.rechargeRanking2","Eligible monthly recharge ($ USD)","पात्र मासिक रिचार्ज ($ USD)","الشحن الشهري المؤهّل ($ USD)"],
-  ["rewardDetail.rechargeRanking3","Reward (% of credited Coins)","इनाम (मिले कॉइन का %)","المكافأة (% من العملات المضافة)"]
+  ["rewardDetail.rechargeRanking3","Reward (% of credited Coins)","इनाम (मिले कॉइन का %)","المكافأة (% من العملات المضافة)"],
+  ["rewards.rankingRelatedLabel","Related ranking rewards","संबंधित रैंकिंग रिवॉर्ड","مكافآت الترتيب ذات الصلة"]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));
