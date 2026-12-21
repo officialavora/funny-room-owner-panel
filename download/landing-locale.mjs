@@ -626,7 +626,7 @@ const definitions = [
   ["rewards.family","Family Rewards","फ़ैमिली रिवॉर्ड","مكافآت العائلة"],
   ["rewards.familyCopy","When the monthly Family ranking applies, a family needs at least 10,000,000 in eligible Coin contribution to qualify. Rewards for the top 10 qualifying families are allocated by rank to the leader and up to three contributors. Family Check-In and the Family Bag are separate features.","मासिक फ़ैमिली रैंकिंग लागू होने पर पात्रता के लिए कम से कम 10,000,000 कॉइन का पात्र योगदान चाहिए। शीर्ष 10 पात्र फ़ैमिली में रैंक के मुताबिक इनाम लीडर और अधिकतम तीन योगदानकर्ताओं में बाँटे जाते हैं। फ़ैमिली चेक-इन और फ़ैमिली बैग अलग फ़ीचर हैं।","عند تطبيق ترتيب العائلات الشهري، يلزم 10,000,000 عملة على الأقل من المساهمات المؤهلة. توزّع مكافآت أفضل عشر عائلات مؤهلة حسب الترتيب على القائد وما يصل إلى ثلاثة مساهمين. تسجيل حضور العائلة وحقيبة العائلة ميزتان منفصلتان."],
   ["rewards.cp","CP Rewards","CP रिवॉर्ड","مكافآت CP"],
-  ["rewards.cpCopy","The weekly CP ranking considers the top 10 qualifying pairs with at least 10,000,000 eligible gift Coins. The configured 10% pair reward is split between partners. Badges, frames and VIP follow the published rank settings.","साप्ताहिक CP रैंकिंग में कम से कम 10,000,000 पात्र गिफ्ट कॉइन वाली शीर्ष 10 पात्र जोड़ियाँ गिनी जाती हैं। तय 10% जोड़ी इनाम दोनों पार्टनरों में बँटता है। बैज, फ़्रेम और VIP प्रकाशित रैंक सेटिंग के अनुसार मिलते हैं।","يأخذ ترتيب CP الأسبوعي في الاعتبار أفضل عشرة أزواج مؤهلة لديهم 10,000,000 عملة هدايا مؤهلة على الأقل. تُقسّم مكافأة الزوج المحددة بنسبة 10% بين الشريكين. تتبع الشارات والإطارات وVIP إعدادات الترتيب المنشورة."],
+  ["rewards.cpCopy","The weekly CP ranking covers the top 10 qualifying pairs with at least 10,000,000 eligible gift Coins. The 10% Coin reward is split equally. For example, a qualifying total of 10,000,000 Coins yields 500,000 Coins per partner.","साप्ताहिक CP रैंकिंग में कम से कम 10,000,000 पात्र गिफ्ट कॉइन वाली शीर्ष 10 जोड़ियाँ शामिल होती हैं। 10% कॉइन इनाम बराबर बँटता है। उदाहरण: 10,000,000 पात्र कॉइन पर हर पार्टनर को 500,000 कॉइन मिलते हैं।","يشمل ترتيب CP الأسبوعي أفضل عشرة أزواج مؤهلين لديهم ما لا يقل عن 10,000,000 عملة هدايا مؤهلة. تُقسَّم مكافأة العملات البالغة 10% بالتساوي. مثلًا، يمنح إجمالي مؤهّل قدره 10,000,000 عملة كل شريك 500,000 عملة."],
   ["rewardDetail.rocket0","Rocket Lucky Pocket levels","Rocket Lucky Pocket के स्तर","مستويات جيب حظ الصاروخ"],
   ["rewardDetail.rocket1","Rocket level","Rocket स्तर","مستوى الصاروخ"],
   ["rewardDetail.rocket2","Pool Coins","कुल कॉइन","إجمالي العملات"],
@@ -635,7 +635,7 @@ const definitions = [
   ["rewards.agencyCopy","Agency Rewards are separate from regular agency commission. Agency ranking rewards apply only where an event publishes eligibility and prizes.","एजेंसी रिवॉर्ड नियमित एजेंसी कमीशन से अलग हैं। एजेंसी रैंकिंग का इनाम तभी लागू होता है जब इवेंट में पात्रता और इनाम प्रकाशित हों।","مكافآت الوكالة منفصلة عن العمولة العادية. تُطبّق مكافآت ترتيب الوكالات فقط عندما تنشر الفعالية شروط الأهلية والجوائز."],
   ["rewards.agencyLink","See Agency commission policy","एजेंसी कमीशन पॉलिसी देखें","عرض سياسة عمولة الوكالة"],
   ["rewards.bd","BD Rewards","BD रिवॉर्ड","مكافآت BD"],
-  ["rewards.bdCopy","BD Rewards are separate from regular BD commission. A BD reward is available only when its own rules are published.","BD रिवॉर्ड नियमित BD कमीशन से अलग हैं। BD का इनाम तभी उपलब्ध होता है जब उसके अलग नियम प्रकाशित हों।","مكافآت BD منفصلة عن عمولة BD العادية. لا تتوفر مكافأة BD إلا عند نشر قواعدها الخاصة."],
+  ["rewards.bdCopy","No separate BD reward is currently listed. BD commission follows its own policy.","फ़िलहाल कोई अलग BD रिवॉर्ड सूची में नहीं है। BD कमीशन की अपनी पॉलिसी है।","لا تُعرض حاليًا مكافأة مستقلة لـ BD. تخضع عمولة BD لسياستها الخاصة."],
   ["rewards.bdLink","See BD commission policy","BD कमीशन पॉलिसी देखें","عرض سياسة عمولة BD"],
   ["rewards.pk","PK Rewards","PK रिवॉर्ड","مكافآت PK"],
   ["rewards.pkCopy","No separate PK reward is currently listed. Taking part in a Room PK challenge does not automatically earn a reward.","फ़िलहाल अलग PK रिवॉर्ड सूची में नहीं है। रूम PK चैलेंज में भाग लेने से अपने-आप इनाम नहीं मिलता।","لا تُعرض حاليًا مكافأة مستقلة لتحديات PK. المشاركة في تحدي PK داخل الغرفة لا تمنح مكافأة تلقائيًا."],
@@ -650,7 +650,13 @@ const definitions = [
   ["role.hostCounting1","Normal Gift Counting: 100%.","सामान्य गिफ्ट गणना: 100%।","احتساب الهدايا العادية: 100%."],
   ["role.hostCounting2","Lucky Gift Counting: 10% of the original value (upcoming).","लकी गिफ्ट गणना: मूल मूल्य का 10% (आगामी)।","احتساب هدايا الحظ: 10% من القيمة الأصلية (قريبًا)."],
   ["role.hostCounting3","Diamond-to-Coin Exchange: 10%.","डायमंड-से-कॉइन एक्सचेंज: 10%।","تحويل الماس إلى عملات: 10%."],
-  ["role.hostSalaryHeading","Host Salary","होस्ट सैलरी","أجر المضيف"]
+  ["role.hostSalaryHeading","Host Salary","होस्ट सैलरी","أجر المضيف"],
+  ["rewardDetail.cp.caption","Weekly CP rank rewards per partner","साप्ताहिक CP रैंक इनाम प्रति पार्टनर","مكافآت ترتيب CP الأسبوعية لكل شريك"],
+  ["rewardDetail.cp.points","VIP points","VIP पॉइंट","نقاط VIP"],
+  ["rewardDetail.cp.badge","Badge and frame","बैज और फ़्रेम","الشارة والإطار"],
+  ["rewardDetail.cp.vehicle","Vehicle","वाहन","المركبة"],
+  ["rewardDetail.cp.days","7 days","7 दिन","7 أيام"],
+  ["rewardDetail.cp.none","None","नहीं","لا توجد"]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));

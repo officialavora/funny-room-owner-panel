@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="./styles.css?v=20261221-rewards-directory">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261221-no-host-counting-title"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261221-cp-reward-details"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261221-role-copy-cleanup"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261221-neutral-host-tiers"></script>
 </head>
@@ -361,7 +361,11 @@
           </section>
           <section class="reward-room-entry" id="policy-reward-cp" aria-labelledby="policy-reward-cp-title" tabindex="-1">
             <h4 id="policy-reward-cp-title">CP Rewards</h4>
-            <p class="policy-copy">The weekly CP ranking considers the top 10 qualifying pairs with at least 10,000,000 eligible gift Coins. The configured 10% pair reward is split between partners. Badges, frames and VIP follow the published rank settings.</p>
+            <p class="policy-copy">The weekly CP ranking covers the top 10 qualifying pairs with at least 10,000,000 eligible gift Coins. The 10% Coin reward is split equally. For example, a qualifying total of 10,000,000 Coins yields 500,000 Coins per partner.</p>
+            <table class="policy-catalogue policy-reward-detail"><caption>Weekly CP rank rewards per partner</caption><thead><tr><th scope="col">Rank</th><th scope="col">VIP points</th><th scope="col">Badge and frame</th><th scope="col">Vehicle</th></tr></thead><tbody>
+              <tr><th scope="row">1–3</th><td>7</td><td>7 days</td><td>7 days</td></tr>
+              <tr><th scope="row">4–10</th><td>7</td><td>7 days</td><td>None</td></tr>
+            </tbody></table>
           </section>
           <section class="reward-room-entry" id="policy-reward-agency" aria-labelledby="policy-reward-agency-title" tabindex="-1">
             <h4 id="policy-reward-agency-title">Agency Rewards</h4>
@@ -376,7 +380,7 @@
           </section>
           <section class="reward-room-entry" id="policy-reward-bd" aria-labelledby="policy-reward-bd-title" tabindex="-1">
             <h4 id="policy-reward-bd-title">BD Rewards</h4>
-            <p class="policy-copy">BD Rewards are separate from regular BD commission. A BD reward is available only when its own rules are published.</p>
+            <p class="policy-copy">No separate BD reward is currently listed. BD commission follows its own policy.</p>
             <a class="policy-source-link" href="#policy-bd">See BD commission policy</a>
           </section>
           <section class="reward-room-entry" id="policy-reward-pk" aria-labelledby="policy-reward-pk-title" tabindex="-1">
