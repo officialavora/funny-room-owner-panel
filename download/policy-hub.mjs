@@ -67,6 +67,13 @@ export function enhancePolicyToggle({doc,win,sections,onRoute}){
  win.addEventListener('hashchange',sync);
  sync();
 }
+export function visiblePolicyScrollSection(entries,offset,hash){
+ return entries.filter(([destination,section])=>{
+  if(destination===rewardsDirectoryHash&&navigationHash(hash)!==rewardsDirectoryHash)return false;
+  if(!section.getClientRects().length)return false;
+  return section.getBoundingClientRect().top<=offset;
+ }).at(-1)?.[0]??null;
+}
 export function mountPolicyHub(doc,win){
  const nav=doc.getElementById('policy-section-nav');
  const picker=doc.getElementById('policy-language');
@@ -124,9 +131,11 @@ export function mountPolicyHub(doc,win){
   scheduled=true;
   win.requestAnimationFrame(()=>{
    scheduled=false;
+   const hash=win.location.hash;
+   if(!policyRouteVisible(hash,destinations)||!directory?.getClientRects().length)return;
    const offset=nav.offsetHeight+18;
-   const active=entries.filter(([,section])=>section.getBoundingClientRect().top<=offset).at(-1);
-   if(active)setCurrent(active[0]);
+   const active=visiblePolicyScrollSection(entries,offset,hash);
+   if(active)setCurrent(active);
    else if(nav.getBoundingClientRect().top>0)setCurrent('#policy-app-rules');
   });
  },{passive:true});
