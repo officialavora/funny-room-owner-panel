@@ -244,13 +244,16 @@ test('App Rules shows six documents in a three-column grid; the chooser stays ab
  assert.ok(section);
  assert.match(section,/id="policy-app-rules-title">App Rules<\/h3>/);
  assert.doesNotMatch(section,/id="policy-language"/);
- const controls=html.match(/<div class="policy-intro-actions">[\s\S]*?<\/div>/)?.[0];
- assert.ok(controls.indexOf('id="policy-language"')<controls.indexOf('data-policy-quick-link'));
+ const controls=html.match(/<div class="policy-intro-grid">[\s\S]*?<\/div>/)?.[0];
+ assert.ok(controls.indexOf('Choose Policy')<controls.indexOf('id="policy-language"'));
+ assert.ok(controls.indexOf('id="policy-language"')<controls.indexOf('id="policy-title"'));
+ assert.ok(controls.indexOf('id="policy-title"')<controls.indexOf('data-policy-quick-link'));
  assert.match(controls,/href="#policy-app-rules"/);
  assert.deepEqual([...section.matchAll(/data-policy-slug="([^"]+)"/g)].map(x=>x[1]),['privacy','terms','community','child-safety','delete-account','complaints']);
  assert.match(section,/class="policy-links policy-document-grid"/);
  assert.match(css,/\.policy-document-grid\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
- assert.match(css,/\.policy-intro-actions\{[^}]*align-items:flex-end/);
+ assert.match(css,/\.policy-intro-grid \.policy-language-control\{grid-area:1\/2;justify-self:end/);
+ assert.match(css,/\.policy-intro-grid \.policy-quick-link\{grid-area:2\/2/);
  assert.doesNotMatch(section,/policy-support-last/);
  assert.match(css,/#policies > \.policy-topic,#policies > \.policy-role-disclaimer\{display:none\}/);
 });
@@ -271,6 +274,8 @@ test('landing uses an actual local Google Play badge and truthful accessible act
  const badge=readFileSync(new URL('./assets/google-play-badge-en.png',import.meta.url));
  assert.equal(badge.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
  assert.match(html,/<div class="ios-notice store-action"><svg aria-hidden="true"[\s\S]*?iPhone version is not available yet/);
+ for(const key of ['ios','invite','policies'])assert.match(html,new RegExp('class="store-mark store-mark-'+key+'"'));
+ assert.match(css,/\.store-mark\{display:block;flex:0 0 28px/);
  assert.doesNotMatch(html,/https:\/\/apps\.apple\.com|Download on the App Store/);
  for(const action of ['invite','policies'])assert.match(html,new RegExp('class="download-button action-button store-action" href="#'+action+'"[^>]*><svg aria-hidden="true"'));
 });
@@ -280,4 +285,10 @@ test('fine policy and reward text is darker and heavier without touching policy 
  assert.match(css,/\.reward-room-entry h4\{color:var\(--policy-ink\);font-size:18px;font-weight:800/);
  assert.match(css,/\.policy-reward-types a\{font-size:14px;font-weight:750\}/);
  assert.match(css,/\.policy-intro-label\{color:var\(--policy-ink\);font-size:14px;font-weight:600\}/);
+});
+
+test('landing microcopy, footer and language control use consistent dark strong type',()=>{
+ assert.match(css, /\.site-header \.support-link[^}]*color:#20242a;font-size:14px;font-weight:700/);
+ assert.match(css, /\.footer-brand,\.footer-brand span,footer>a\)\{color:#20242a;font-size:13px;font-weight:750/);
+ assert.match(css, /\.policy-language-control select\{min-height:36px;color:var\(--policy-ink\);font-size:14px;font-weight:750/);
 });
