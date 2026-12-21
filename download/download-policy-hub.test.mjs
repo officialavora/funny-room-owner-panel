@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { inviteFromQuery, legacyInviteDestination, mountInvite } from './invite/invite.mjs';
 
+import { policyDocumentHref, selectedPolicySection } from './policy-hub.mjs';
+
 const read = name => readFileSync(new URL(name, import.meta.url), 'utf8');
 const html = read('./index.html');
 const css = read('./styles.css');
@@ -40,10 +42,8 @@ test('six documents remain reachable in all three published languages and role s
       assert.ok(doc.includes('lang="'+lang+'" href="'+canonical+'policies/'+part+slug+'/"'));
     }
   }
-  const roles = html.match(/<ul class="role-policy-list"[\s\S]*?<\/ul>/)?.[0];
-  assert.equal((roles.match(/Not published here/g)||[]).length, 9);
-  assert.match(roles, /<li>CD <small>Not published here<\/small>/);
-  assert.doesNotMatch(roles, /<a\s/);
+  assert.equal((html.match(/Separate public policy not available here/g)||[]).length, 9);
+  assert.match(html, /id="policy-cd-title">CD</);
 });
 test('valid invite opens the production deep link; generic and duplicate references never generate a link', async () => {
   assert.equal(inviteFromQuery(''), '');
@@ -59,4 +59,26 @@ test('valid invite opens the production deep link; generic and duplicate referen
   assert.equal(nodes['invite-code'].textContent,'ABCDEF1234');
   await nodes['copy-code'].click();
   assert.equal(nodes['copy-status'].textContent,'Invite code copied.');
+});
+
+test('sticky policy anchors, honest role status, banner and default selection are explicit',()=>{
+  const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
+  const keys=['app-rules','host','agency','room-rewards','bd','bdm','cd','admin','super-admin','coin-seller'].map(x=>'#policy-'+x);
+  assert.deepEqual([...nav.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]),keys);
+  assert.match(nav,/aria-current="location"/);
+  assert.match(html, /id="policy-title">Funny Room Policies</);
+  assert.match(css,/\.policy-role-nav\{[^\n]*position:sticky;[^\n]*overflow-x:auto/);
+  assert.equal(selectedPolicySection('#policy-cd',keys),'#policy-cd');
+  assert.equal(selectedPolicySection('#invite',keys),'#policy-app-rules');
+  assert.equal(policyDocumentHref('hi','privacy'),'./policies/hi/privacy/');
+  assert.equal(policyDocumentHref('ar','delete-account'),'./policies/ar/delete-account/');
+  assert.equal(policyDocumentHref('en','privacy'),'./policies/privacy/');
+  assert.equal(policyDocumentHref('en','../evil'),null);
+});
+
+test('main banner is a named policy link and support does not expose a raw address',()=>{
+  assert.match(html, /<a class="policy-banner main-policy-banner" href="#policies" aria-label="Funny Room Policies">/);
+  assert.match(html, /<strong>Funny Room Policies<\/strong>/);
+  assert.doesNotMatch(html, />officialavora7@gmail\.com\s*</);
+  assert.match(html, /href="mailto:officialavora7@gmail\.com">Email Funny Room Support/);
 });
