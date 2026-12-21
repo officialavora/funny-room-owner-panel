@@ -44,8 +44,8 @@ test('six documents remain reachable in all three published languages and role s
       assert.ok(doc.includes('lang="'+lang+'" href="'+canonical+'policies/'+part+slug+'/"'));
     }
   }
-  assert.equal((html.match(/Separate public policy not available here/g)||[]).length, 12);
-  assert.match(html, /id="policy-cd-title">CD</);
+  assert.equal((html.match(/Separate public policy not available here/g)||[]).length, 11);
+  assert.doesNotMatch(html, /id="policy-cd(?:-title)?"|href="#policy-cd"|>CD</);
   assert.match(html, /href="#policy-agency">Agency Policy<\/a>/);
   assert.match(html, /id="policy-agency-title">Agency Policy<\/h3>/);
   assert.doesNotMatch(html, /Agency \/ Agent/);
@@ -68,14 +68,15 @@ test('valid invite opens the production deep link; generic and duplicate referen
 
 test('sticky policy anchors, honest role status, banner and default selection are explicit',()=>{
   const nav=html.match(/<nav class="policy-role-nav"[\s\S]*?<\/nav>/)?.[0];
-  const keys=['app-rules','host','agency','room-rewards','bd','bdm','cd','admin','super-admin','coin-seller','cs-leader','cs','event-manager'].map(x=>'#policy-'+x);
+  const keys=['app-rules','host','agency','room-rewards','bd','bdm','admin','super-admin','coin-seller','cs-leader','cs','event-manager'].map(x=>'#policy-'+x);
   assert.deepEqual([...nav.matchAll(/href="(#[^"]+)"/g)].map(x=>x[1]),keys);
   assert.match(nav,/aria-current="location"/);
   assert.match(html, /id="policy-title">Policy directory</);
   assert.equal((html.match(/class="policy-banner(?: |")/g) ?? []).length, 1);
   assert.doesNotMatch(html, /App rules, safety, support and role policies\./);
   assert.match(css,/\.policy-role-nav\{[^\n]*position:sticky;[^\n]*overflow-x:auto/);
-  assert.equal(selectedPolicySection('#policy-cd',keys),'#policy-cd');
+  assert.equal(policyRouteVisible('#policy-cd',keys),true);
+  assert.equal(selectedPolicySection('#policy-cd',keys),'#policy-app-rules');
   assert.equal(selectedPolicySection('#invite',keys),'#policy-app-rules');
   assert.equal(policyDocumentHref('hi','privacy'),'./policies/hi/privacy/');
   assert.equal(policyDocumentHref('ar','delete-account'),'./policies/ar/delete-account/');
@@ -168,10 +169,12 @@ test('official app logo is shared by left header, native browser icon and social
 });
 
 test('download heading replaces the middle promotion while the approved top banner stays', () => {
-  assert.doesNotMatch(html, /class="hero"|class="app-tile"|id="page-title"|A LITTLE MORE FUN|Find your download|Make room<br>/);
+  assert.doesNotMatch(html, /class="hero"|class="app-tile"|id="page-title"|A LITTLE MORE FUN|Find your download|Make room<br>|GET FUNNY ROOM/);
   assert.equal((html.match(/<h1\b/g)??[]).length,1);
-  assert.match(html, /<h1 class="download-title" id="download-title">Download, invite &amp; policies\.<\/h1>/);
+  assert.match(html, /<h1 class="download-title" id="download-title">Get Funny Room<\/h1>/);
   assert.match(html, /class="main-policy-banner"|class="policy-banner main-policy-banner"/);
-  assert.match(css, /h2,\.download-title\{margin:0;font-size:28px/);
-  assert.match(css, /h2,\.download-title\{font-size:26px\}/);
+  assert.match(html, /<p class="download-heading-caption">Download, invite &amp; policies\.<\/p>/);
+  assert.doesNotMatch(html, /id="device-note"/);
+  assert.match(css, /\.download-heading\{display:grid;grid-template-columns:minmax\(0,1\.1fr\) minmax\(0,1fr\)/);
+  assert.match(css, /\.download-heading-meta\{[^}]*text-align:right/);
 });

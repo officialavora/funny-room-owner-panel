@@ -22,10 +22,10 @@
   <meta name="twitter:image:alt" content="Funny Room app logo">
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./styles.css?v=20261221-download-heading">
+  <link rel="stylesheet" href="./styles.css?v=20261221-download-heading-positions">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261221-inline-toggle"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261221-remove-cd"></script>
 </head>
 <body>
   <a class="skip-link" href="#download">Skip to downloads</a>
@@ -45,9 +45,11 @@
       </a>
 
       <section class="download-section" id="download" aria-labelledby="download-title">
-        <div class="section-heading">
-          <div><p class="eyebrow">GET FUNNY ROOM</p><h1 class="download-title" id="download-title">Download, invite &amp; policies.</h1></div>
-          <p id="device-note" class="device-note" role="status">Current download availability</p>
+        <div class="section-heading download-heading">
+          <h1 class="download-title" id="download-title">Get Funny Room</h1>
+          <div class="download-heading-meta">
+            <p class="download-heading-caption">Download, invite &amp; policies.</p>
+          </div>
         </div>
 
         <div class="platform-grid">
@@ -138,7 +140,6 @@
           <a href="#policy-room-rewards">Room Rewards</a>
           <a href="#policy-bd">BD</a>
           <a href="#policy-bdm">BDM</a>
-          <a href="#policy-cd">CD</a>
           <a href="#policy-admin">Admin</a>
           <a href="#policy-super-admin">Super Admin</a>
           <a href="#policy-coin-seller">Coin Seller / Merchant</a>
@@ -177,10 +178,6 @@
         </section>
         <section class="policy-topic" id="policy-bdm" aria-labelledby="policy-bdm-title" tabindex="-1">
           <h3 class="policy-group-title" id="policy-bdm-title">BDM</h3>
-          <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
-        </section>
-        <section class="policy-topic" id="policy-cd" aria-labelledby="policy-cd-title" tabindex="-1">
-          <h3 class="policy-group-title" id="policy-cd-title">CD</h3>
           <p class="policy-copy">Separate public policy not available here. For official questions, use <a data-policy-slug="complaints" href="./policies/complaints/">Support &amp; Complaints</a>.</p>
         </section>
         <section class="policy-topic" id="policy-admin" aria-labelledby="policy-admin-title" tabindex="-1">
