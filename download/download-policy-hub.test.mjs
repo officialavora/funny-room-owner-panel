@@ -166,3 +166,12 @@ test('official app logo is shared by left header, native browser icon and social
   assert.equal(logo.readUInt32BE(16), 1024);
   assert.equal(logo.readUInt32BE(20), 1024);
 });
+
+test('download heading replaces the middle promotion while the approved top banner stays', () => {
+  assert.doesNotMatch(html, /class="hero"|class="app-tile"|id="page-title"|A LITTLE MORE FUN|Find your download|Make room<br>/);
+  assert.equal((html.match(/<h1\b/g)??[]).length,1);
+  assert.match(html, /<h1 class="download-title" id="download-title">Download, invite &amp; policies\.<\/h1>/);
+  assert.match(html, /class="main-policy-banner"|class="policy-banner main-policy-banner"/);
+  assert.match(css, /h2,\.download-title\{margin:0;font-size:28px/);
+  assert.match(css, /h2,\.download-title\{font-size:26px\}/);
+});
