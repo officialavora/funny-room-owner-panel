@@ -648,9 +648,9 @@ const definitions = [
   ["rewards.game","Game Rewards","गेम रिवॉर्ड","مكافآت الألعاب"],
   ["rewards.gameCopy","Practice modes do not award wallet prizes. Any separately offered game reward follows the rules shown in Funny Room.","प्रैक्टिस मोड में वॉलेट का इनाम नहीं मिलता। गेम का कोई अलग इनाम उपलब्ध हो तो उस पर Funny Room में दिखाए गए नियम लागू होते हैं।","لا تمنح أوضاع التدريب جوائز للمحفظة. تخضع أي مكافأة لعبة تُقدَّم بشكل منفصل للقواعد المعروضة في Funny Room."],
   ["role.hostCounting0","Host Salary: what counts","होस्ट सैलरी: क्या गिना जाता है","أجر المضيف: ما الذي يُحتسب"],
-  ["role.hostCounting1","100% Gift Counting: Normal Gifts.","100% गिफ्ट गणना: सामान्य गिफ्ट।","احتساب الهدايا بنسبة 100%: الهدايا العادية."],
-  ["role.hostCounting2","Lucky Gift target counting: 10% (upcoming).","लकी गिफ्ट लक्ष्य में गणना: 10% (आगामी)।","احتساب هدايا الحظ ضمن الهدف: 10% (قريبًا)."],
-  ["role.hostCounting3","Diamond-to-Coin Exchange: 10%.","डायमंड-से-कॉइन एक्सचेंज: 10%।","تحويل الماس إلى عملات: 10%."]
+  ["role.hostCounting1","Host Gift Counting: Normal Gifts 100%; Lucky Gifts 10% (upcoming).","होस्ट गिफ्ट गणना: सामान्य गिफ्ट 100%; लकी गिफ्ट 10% (आगामी)।","احتساب الهدايا للمضيف: الهدايا العادية 100%، وهدايا الحظ 10% (قريبًا)."],
+  ["role.hostCounting2","Gift Diamond Reward: Receiver gets 100% of the Normal Gift value in Diamonds. Diamond-to-Coin Exchange: 10%.","गिफ्ट डायमंड रिवॉर्ड: सामान्य गिफ्ट पाने वाले को उसके मूल्य का 100% डायमंड में मिलता है। डायमंड-से-कॉइन एक्सचेंज: 10%।","مكافأة الألماس للهدايا: يحصل المستلم على 100% من قيمة الهدية العادية على شكل ألماس. تحويل الألماس إلى عملات: 10%."],
+  ["role.hostCounting3","Gift Coins Reward: Sender gets 10% Coins back on eligible Normal Gifts.","गिफ्ट कॉइन रिवॉर्ड: पात्र सामान्य गिफ्ट भेजने वाले को 10% कॉइन वापस मिलते हैं।","مكافأة عملات الهدايا: يسترد المرسل 10% على شكل عملات عند إرسال الهدايا العادية المؤهلة."]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));
