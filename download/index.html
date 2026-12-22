@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="./styles.css?v=20261223-reward-card-amounts">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs?v=20261222-play-invite"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261223-reward-dedup"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261223-monthly-recharge-fixed"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261221-role-copy-cleanup"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261221-neutral-host-tiers"></script>
 </head>
@@ -248,7 +248,7 @@
             <a href="#policy-reward-recharge" aria-controls="policy-reward-recharge" aria-expanded="false"><span class="reward-type-name">First Recharge Rewards</span><span class="reward-type-value">10,000–1,000,000 Coins</span></a>
             <a href="#policy-reward-invite" aria-controls="policy-reward-invite" aria-expanded="false"><span class="reward-type-name">Invite Rewards</span><span class="reward-type-value">Inviter link · sharing alone earns no Coins</span></a>
             <a href="#policy-reward-birthday" aria-controls="policy-reward-birthday" aria-expanded="false"><span class="reward-type-name">Birthday</span><span class="reward-type-value">Published events only</span></a>
-            <a href="#policy-reward-ranking" aria-controls="policy-reward-ranking" aria-expanded="false"><span class="reward-type-name">Recharge Ranking</span><span class="reward-type-value">1%–20% of credited Coins</span></a>
+            <a href="#policy-reward-ranking" aria-controls="policy-reward-ranking" aria-expanded="false"><span class="reward-type-name">Monthly Recharge Reward</span><span class="reward-type-value">1,000,000–100,000,000 Coins</span></a>
             <a href="#policy-reward-spin" aria-controls="policy-reward-spin" aria-expanded="false"><span class="reward-type-name">Daily Spin</span><span class="reward-type-value">Stars · one free spin per Saudi day where available</span></a>
             <a href="#policy-reward-rocket" aria-controls="policy-reward-rocket" aria-expanded="false"><span class="reward-type-name">Rocket Rewards</span><span class="reward-type-value">100,000–500,000 Coins shared pool</span></a>
             <a href="#policy-reward-family" aria-controls="policy-reward-family" aria-expanded="false"><span class="reward-type-name">Family Rewards</span><span class="reward-type-value">10% shared pool · top 10 qualifying families</span></a>
@@ -333,15 +333,20 @@
             <p class="policy-copy">Birthday rewards apply only when separately published. There is no standalone birthday reward currently shown. Purchasing a birthday banner is not a reward.</p>
           </section>
           <section class="reward-room-entry" id="policy-reward-ranking" aria-labelledby="policy-reward-ranking-title" tabindex="-1">
-            <h4 id="policy-reward-ranking-title">Recharge Ranking</h4>
-            <p class="policy-copy">Top Sender, Recharge and Weekly Star are rankings. Rank alone is not an award. Recharge Ranking is monthly and separate from First Recharge. Rewards follow the rules of the applicable active program or event.</p>
-            <p class="policy-copy">Recharge Ranking counts eligible paid USD recharges credited during the month. Only the highest qualifying tier applies. Its percentage is applied to the credited Coins, not paid in USD.</p>
-            <table class="policy-catalogue policy-reward-detail"><caption>Monthly Recharge Ranking</caption><thead><tr><th scope="col">Eligible monthly recharge ($ USD)</th><th scope="col">Reward (% of credited Coins)</th></tr></thead><tbody>
-              <tr><th scope="row">$100</th><td>1%</td></tr>
-              <tr><th scope="row">$500</th><td>5%</td></tr>
-              <tr><th scope="row">$1,000</th><td>10%</td></tr>
-              <tr><th scope="row">$1,500</th><td>15%</td></tr>
-              <tr><th scope="row">$2,000+</th><td>20%</td></tr>
+            <h4 id="policy-reward-ranking-title">Monthly Recharge Reward</h4>
+            <p class="policy-copy">This monthly reward is separate from First Recharge.</p>
+            <p class="policy-copy">Eligible paid USD recharges are added together for each calendar month (Riyadh time). The claim amount is the Coin reward for the highest qualifying tier minus any Coins already granted under this reward that month. Tiers do not stack.</p>
+            <table class="policy-catalogue policy-reward-detail"><caption>Monthly Recharge Reward tiers</caption><thead><tr><th scope="col">Eligible monthly recharge ($ USD)</th><th scope="col">Reward (Coins)</th></tr></thead><tbody>
+              <tr><th scope="row">$100</th><td>1,000,000</td></tr>
+              <tr><th scope="row">$200</th><td>2,000,000</td></tr>
+              <tr><th scope="row">$300</th><td>3,000,000</td></tr>
+              <tr><th scope="row">$500</th><td>5,000,000</td></tr>
+              <tr><th scope="row">$1,000</th><td>10,000,000</td></tr>
+              <tr><th scope="row">$2,000</th><td>20,000,000</td></tr>
+              <tr><th scope="row">$3,000</th><td>30,000,000</td></tr>
+              <tr><th scope="row">$5,000</th><td>50,000,000</td></tr>
+              <tr><th scope="row">$7,000</th><td>70,000,000</td></tr>
+              <tr><th scope="row">$10,000</th><td>100,000,000</td></tr>
             </tbody></table>
           </section>
           <section class="reward-room-entry" id="policy-reward-spin" aria-labelledby="policy-reward-spin-title" tabindex="-1">

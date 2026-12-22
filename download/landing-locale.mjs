@@ -477,12 +477,7 @@ const definitions = [
     "जन्मदिन",
     "عيد الميلاد"
   ],
-  [
-    "rewards.ranking",
-    "Recharge Ranking",
-    "रिचार्ज रैंकिंग",
-    "ترتيب الشحن"
-  ],
+  ["rewards.ranking","Monthly Recharge Reward","मासिक रिचार्ज रिवॉर्ड","مكافأة الشحن الشهرية"],
   [
     "rewards.roomCopy",
     "Weekly Room Rewards recognize eligible room gift activity. Coin rewards follow completed milestones; rank frames are a separate award.",
@@ -537,12 +532,7 @@ const definitions = [
     "जन्मदिन के इनाम तभी लागू होते हैं जब अलग से प्रकाशित किए जाएँ। फ़िलहाल कोई अलग जन्मदिन का इनाम नहीं दिखाया गया है। जन्मदिन का बैनर खरीदना इनाम नहीं है।",
     "تُطبق مكافآت عيد الميلاد فقط عند نشرها بصورة منفصلة. لا تُعرض حاليًا مكافأة مستقلة لعيد الميلاد. شراء لافتة عيد ميلاد ليس مكافأة."
   ],
-  [
-    "rewards.rankingCopy",
-    "Top Sender, Recharge and Weekly Star are rankings. Rank alone is not an award. Recharge Ranking is monthly and separate from First Recharge. Rewards follow the rules of the applicable active program or event.",
-    "Top Sender, Recharge और Weekly Star रैंकिंग हैं। सिर्फ़ रैंक मिलने से इनाम नहीं मिलता। Recharge Ranking मासिक है और First Recharge से अलग है। इनाम संबंधित चालू कार्यक्रम या इवेंट के नियमों के अनुसार मिलते हैं।",
-    "أفضل المرسلين والشحن ونجم الأسبوع قوائم ترتيب. المركز وحده لا يمنح مكافأة. ترتيب الشحن شهري ومنفصل عن الشحن الأول. تُطبّق المكافآت وفق قواعد البرنامج أو الفعالية النشطة المعنية."
-  ],
+  ["rewards.rankingCopy","This monthly reward is separate from First Recharge.","यह मासिक रिवॉर्ड First Recharge से अलग है।","هذه المكافأة الشهرية منفصلة عن مكافأة أول شحن."],
   [
     "footer.tagline",
     "Room for a little more fun.",
@@ -659,10 +649,10 @@ const definitions = [
   ["rewardDetail.cp.vehicle","Vehicle","वाहन","المركبة"],
   ["rewardDetail.cp.days","7 days","7 दिन","7 أيام"],
   ["rewardDetail.cp.none","None","नहीं","لا توجد"],
-  ["rewardDetail.rechargeRanking0","Monthly Recharge Ranking","मासिक रिचार्ज रैंकिंग","ترتيب الشحن الشهري"],
-  ["rewardDetail.rechargeRanking1","Recharge Ranking counts eligible paid USD recharges credited during the month. Only the highest qualifying tier applies. Its percentage is applied to the credited Coins, not paid in USD.","रिचार्ज रैंकिंग में महीने के दौरान क्रेडिट हुए पात्र, भुगतान किए गए USD रिचार्ज गिने जाते हैं। केवल सबसे ऊँचा पात्र स्तर लागू होता है। उसका प्रतिशत क्रेडिट हुए कॉइन पर लगता है, USD में भुगतान नहीं होता।","يحتسب ترتيب الشحن عمليات الشحن المدفوعة بالدولار والمؤهلة التي أُضيفت خلال الشهر. تُطبّق أعلى شريحة مؤهلة فقط. وتُطبّق نسبتها على العملات المضافة، وليست دفعة بالدولار."],
+  ["rewardDetail.rechargeRanking0","Monthly Recharge Reward tiers","मासिक रिचार्ज रिवॉर्ड के स्तर","شرائح مكافأة الشحن الشهرية"],
+  ["rewardDetail.rechargeRanking1","Eligible paid USD recharges are added together for each calendar month (Riyadh time). The claim amount is the Coin reward for the highest qualifying tier minus any Coins already granted under this reward that month. Tiers do not stack.","रियाद समय के हर कैलेंडर महीने में पात्र, भुगतान किए गए USD रिचार्ज जोड़े जाते हैं। क्लेम की रकम सबसे ऊँचे पात्र स्तर के कॉइन में से उसी महीने इस रिवॉर्ड में पहले मिले कॉइन घटाकर निकलती है। स्तरों के इनाम नहीं जुड़ते।","تُجمع عمليات الشحن المؤهلة المدفوعة بالدولار لكل شهر تقويمي بتوقيت الرياض. مبلغ المطالبة هو مكافأة أعلى شريحة مؤهلة بالعملات، بعد خصم ما مُنح مسبقًا من هذه المكافأة في الشهر نفسه. لا تُجمع مكافآت الشرائح."],
   ["rewardDetail.rechargeRanking2","Eligible monthly recharge ($ USD)","पात्र मासिक रिचार्ज ($ USD)","الشحن الشهري المؤهّل ($ USD)"],
-  ["rewardDetail.rechargeRanking3","Reward (% of credited Coins)","इनाम (मिले कॉइन का %)","المكافأة (% من العملات المضافة)"],
+  ["rewardDetail.rechargeRanking3","Reward (Coins)","इनाम (कॉइन)","المكافأة (عملات)"],
   ["rewards.rankingRelatedLabel","Related ranking rewards","संबंधित रैंकिंग रिवॉर्ड","مكافآت الترتيب ذات الصلة"],
   ["rewardCard.room-rewards","10% of highest completed tier","सबसे ऊँचे पूरे लक्ष्य का 10%","10% من أعلى شريحة مكتملة"],
   ["rewardCard.reward-welcome","10,000 Coins once","एक बार 10,000 कॉइन","10,000 عملة مرة واحدة"],
@@ -673,7 +663,7 @@ const definitions = [
   ["rewardCard.reward-recharge","10,000–1,000,000 Coins","10,000–1,000,000 कॉइन","10,000–1,000,000 عملة"],
   ["rewardCard.reward-invite","Inviter link · sharing alone earns no Coins","इनवाइट लिंक · केवल शेयर करने पर कॉइन नहीं","ربط الداعي · المشاركة وحدها لا تمنح عملات"],
   ["rewardCard.reward-birthday","Published events only","केवल प्रकाशित इवेंट","الفعاليات المنشورة فقط"],
-  ["rewardCard.reward-ranking","1%–20% of credited Coins","क्रेडिट हुए कॉइन का 1%–20%","1%–20% من العملات المضافة"],
+  ["rewardCard.reward-ranking","1,000,000–100,000,000 Coins","10 लाख–10 करोड़ कॉइन","1,000,000–100,000,000 عملة"],
   ["rewardCard.reward-spin","Stars · one free spin per Saudi day where available","स्टार्स · उपलब्ध होने पर प्रतिदिन एक मुफ़्त स्पिन","نجوم · دورة مجانية يوميًا بتوقيت السعودية عند التوفر"],
   ["rewardCard.reward-rocket","100,000–500,000 Coins shared pool","100,000–500,000 कॉइन का साझा पूल","رصيد مشترك 100,000–500,000 عملة"],
   ["rewardCard.reward-family","10% shared pool · top 10 qualifying families","10% साझा पूल · शीर्ष 10 पात्र फ़ैमिली","10% رصيد مشترك · أفضل 10 عائلات مؤهلة"],
