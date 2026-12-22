@@ -1,3 +1,4 @@
+import {createBabyProviderAdapter,mountBabyProviders} from './owner-baby-provider-routing.mjs?v=90d383416663';
 const ORIGINS={'https://supaxsiylqysvzutwjrw.supabase.co':'staging','https://zspcgyhchaqpiyujyxqp.supabase.co':'production'};
 const READ='owner_read_baby_room_window_v1',SET='owner_set_baby_room_window_v1',ALLOWED=[1,2,5,10];
 const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x);
@@ -39,7 +40,7 @@ export async function attachBabyRoomWindowPolicy({root,client,origin,actor,isCur
  const paint=val=>{x=val;select.value=String(x.roomWindowMinutes);
   detail.textContent=(x.roomConfigured?'Existing BABY room configured. ':'BABY room not verified. ')+(x.lobbyFlagEnabled?'Lobby feature flag is on. ':'Lobby feature flag is off. ')+
    'Current conversations keep their original time. The room owner is exempt from the timer, not the shared request cap. The old app path is unchanged.';
-  budget.textContent='UTC-day app admissions: '+x.todayUtcAdmittedRequests+' / 96 shared; up to 12 per non-owner, 8 seconds between requests. These are not provider charges. Provider plan, remaining quota, and spending are not verified here. This control cannot activate paid service or renew a plan.';
+  budget.textContent='UTC-day app admissions: '+x.todayUtcAdmittedRequests+' / 96 shared; up to 12 per non-owner, 8 seconds between requests. These are not provider charges. Any verified provider meter is shown separately below; it is not a spending statement. Duration cannot activate paid service or renew a plan.';
  };
  let busy=false;
  const act=async task=>{
@@ -61,5 +62,20 @@ export async function attachBabyRoomWindowPolicy({root,client,origin,actor,isCur
    if(live()){paint(current);reason.value='';status.textContent='Verified: new BABY conversations use '+min+' minutes. No billing changed.';}
   });
  };
- card.append(title,detail,budget,label,why,save,refresh,status);paint(x);root.append(card);return true;
+ card.append(title,detail,budget,label,why,save,refresh,status);paint(x);root.append(card);
+ const providerRpc=async(name,args)=>{
+  const token=await session();if(!token)throw Error('Founder session changed.');
+  const q=client.rpc(name,args);if(typeof q?.setHeader!=='function')throw Error('Verified transport required.');
+  const abort=new AbortController();let timer,expired=false;
+  try{return await Promise.race([(async()=>{
+   let request=q.setHeader('Authorization','Bearer '+token);
+   if(typeof request.abortSignal==='function')request=request.abortSignal(abort.signal);
+   const {data,error}=await request;
+   if(error||expired||await session()!==token)throw Error('Provider status unverified.');return data;
+  })(),new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;abort.abort();reject(Error('Provider outcome unverified; refresh before retry.'));},15000);})]);}
+  finally{clearTimeout(timer);abort.abort();}
+ };
+ const providers=el('div');card.append(providers);
+ mountBabyProviders({root:providers,adapter:createBabyProviderAdapter({rpc:providerRpc,lane,actor}),isCurrent:live,confirmSave});
+ return true;
 }
