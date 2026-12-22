@@ -47,6 +47,7 @@ export function mountFirstCommissionControls({anchor,rpc,live,environment,isPage
  const onoff=v=>v?'ON':'OFF';
  const validReason=(v,min,max)=>v.length>=min&&v.length<=max;
  let state=null,busy=false,uncertain=false;
+ const modeDrafts=mountCommissionModeDrafts({section,rpc,live:stillLive,environment,isPageBusy:()=>busy||isPageBusy()});
  function invalidateConfirmations(key){
   el(key,'switch-confirm').checked=false;el(key,'standard-confirm').checked=false;
  }
@@ -73,6 +74,7 @@ export function mountFirstCommissionControls({anchor,rpc,live,environment,isPage
    el(key,'standard-confirm').disabled=!stdOK||!validReason(el(key,'standard-reason').value.trim(),8,120);
    el(key,'standard-submit').disabled=el(key,'standard-confirm').disabled||!el(key,'standard-confirm').checked;
   }
+  modeDrafts.sync();
  }
  const read=async()=>{
   const result=parseFirstCommissionPolicy(await rpc(commissionReadRpc),environment);
@@ -137,7 +139,7 @@ export function mountFirstCommissionControls({anchor,rpc,live,environment,isPage
   }
  }
  sync();
- return {refresh,sync};
+ return {refresh:()=>Promise.all([refresh(),modeDrafts.refresh()]),sync:()=>{sync();modeDrafts.sync();}};
 }
 
 // Founder-only controls for the same versioned salary backend used by the app.
@@ -336,18 +338,53 @@ q('salaryCatalogueDraft').value=JSON.stringify(catalogue.draft||catalogue.catalo
  };
  q('usdScheduleSave').onclick=()=>editScopedSchedule(false);
  q('usdScheduleRemove').onclick=()=>editScopedSchedule(true);
+ const scheduleProjectionName='owner_preview_role_country_salary_schedule_v5';
+ const previewAsOf=document.createElement('input'),previewSample=document.createElement('input'),previewFacts=document.createElement('p');
+ previewAsOf.type='datetime-local';previewAsOf.id='usdSchedulePreviewAsOf';previewAsOf.setAttribute('aria-label','Preview date and local time');
+ previewSample.type='datetime-local';previewSample.id='usdSchedulePreviewEarningSample';previewSample.setAttribute('aria-label','Sample earning time for a rolling 24 hour illustration');
+ const asOfLabel=document.createElement('label');asOfLabel.append('Preview date (local time in selected zone) ',previewAsOf);
+ const sampleLabel=document.createElement('label');sampleLabel.append('Sample earning time (only for rolling 24h) ',previewSample);
+ previewFacts.setAttribute('role','status');previewFacts.id='usdScheduleProjectionStatus';
+ q('usdSchedulePreview').after(asOfLabel,sampleLabel,previewFacts);
+ let previewSeq=0;
+ const clearPreview=()=>{previewSeq++;previewFacts.textContent='';};
+ previewAsOf.oninput=clearPreview;previewSample.oninput=clearPreview;
+ const salaryPreviewTime=(iso,z)=>{const date=Date.parse(iso);if(!Number.isFinite(date))throw Error('Unverified date');return new Intl.DateTimeFormat('en-GB',{timeZone:z,dateStyle:'medium',timeStyle:'short'}).format(new Date(date));};
+ const projectionText=(x)=>{
+  const p=x.projection,d=x.effectiveDraft;
+  if(p?.kind==='no_draft'&&d===null)return 'No matching approved draft at the preview date.';
+  if(!d||!scopeOK(d.sourceScope)||typeof d.requestedEnabled!=='boolean'||typeof d.timeZone!=='string'||d.timeZone.length<1||d.timeZone.length>100)throw Error('Unverified draft scope.');
+  const base=(d.requestedEnabled?'Draft requested ON; not active. ':'Draft requested OFF. ')+d.sourceScope+' · '+d.timeZone+'. ';
+  const window=(label)=>{const a=Date.parse(p.from),b=Date.parse(p.until);if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)throw Error('Unverified bound.');return base+label+': '+salaryPreviewTime(p.from,d.timeZone)+' to '+salaryPreviewTime(p.until,d.timeZone)+' (end excluded).';};
+  if(p?.kind==='canonical_calendar'&&p.proposed===false&&['calendar_daily','weekly','monthly'].includes(d.cadence)&&p.from===d.calendarBounds?.start&&p.until===d.calendarBounds?.end)return window('Calendar window');
+  if(p?.kind==='rolling_24h_illustration'&&p.proposed===true&&d.cadence==='after_24_hours'&&Date.parse(p.until)-Date.parse(p.from)===86400000)return window('Proposed 24-hour illustration, not scheduled');
+  if(p?.kind==='anchored_local_days_illustration'&&p.proposed===true&&((d.cadence==='every_10_days'&&p.days===10)||(d.cadence==='every_15_days'&&p.days===15)))return window('Proposed '+p.days+'-local-day illustration, not scheduled');
+  if(p?.kind==='sample_earning_required'&&d.cadence==='after_24_hours')return base+'Enter a sample earning time to estimate a 24-hour window. No personal eligibility is checked.';
+  if(p?.kind==='sample_precedes_draft'&&d.cadence==='after_24_hours')return base+'The sample was earlier than the draft start.';
+  if(p?.kind==='instant_no_window'&&d.cadence==='instant')return base+'There is no closed-period window. This does not change Global Instant.';
+  if(p?.kind==='one_time_no_engine'&&d.cadence==='one_time')return base+'No one-time settlement engine is active for this draft.';
+  throw Error('Unverified schedule projection.');
+ };
  q('usdSchedulePreview').onclick=async()=>{
   if(scheduleMode==='legacy'){if(roleSelect.value==='host')return scheduleHostPreview();return;}
-  const selected=scheduleSelected,role=roleSelect.value,scope=scopeOf(),stamp=scheduleSeq,country=q('usdSchedulePreviewCountry').value.trim().toUpperCase();
+  const selected=scheduleSelected,role=roleSelect.value,scope=scopeOf(),stamp=scheduleSeq,country=q('usdSchedulePreviewCountry').value.trim().toUpperCase()||scope;
   if(!selected||selected.role!==role||selected.scope!==scope||!scopeOK(country)||!live())return;
+  const n=++previewSeq,livePreview=()=>live()&&stamp===scheduleSeq&&n===previewSeq&&scope===scopeOf()&&role===roleSelect.value;
   try{
-   const asOf=q('usdScheduleStarts').value?instantFromZone(q('usdScheduleStarts').value,q('usdScheduleZone').value.trim()):new Date().toISOString();
-   const x=await rpc(scheduleName,{p_role:role,p_scope:country,p_as_of:asOf});
-   if(!live()||stamp!==scheduleSeq||scope!==scopeOf()||role!==roleSelect.value)return;
-   if(!exactDraft(x,role,country,asOf))throw Error('Preview could not be verified.');
-   const d=x.effectiveDraft;
-   q('usdScheduleStatus').textContent=scheduleBlockCodes[x.activation.code]+(d?' '+d.sourceScope+' · '+d.cadence.replaceAll('_',' ')+' · '+(d.timeZone||'unverified time zone')+'.':'');
-  }catch(e){if(live()&&stamp===scheduleSeq)q('usdScheduleStatus').textContent='Preview unavailable. No payroll changed.';}
+   const tz=q('usdScheduleZone').value.trim()||'Asia/Riyadh';
+   const asOf=previewAsOf.value?instantFromZone(previewAsOf.value,tz):q('usdScheduleStarts').value?instantFromZone(q('usdScheduleStarts').value,tz):new Date().toISOString();
+   const sample=previewSample.value?instantFromZone(previewSample.value,tz):null;
+   const args={p_role:role,p_scope:country,p_as_of:asOf};let x;
+   try{x=await rpc(scheduleProjectionName,{...args,p_sample_earning_at:sample});}
+   catch(e){if(!livePreview())return;const absent=['PGRST202','42883'].includes(e?.code)&&String(e?.message||'').includes(scheduleProjectionName);if(!absent)throw e;
+    x=await rpc(scheduleName,args);if(!livePreview())return;if(!exactDraft(x,role,country,asOf)||(x.effectiveDraft&&x.effectiveDraft.sourceScope!=='*'&&x.effectiveDraft.sourceScope!==country))throw Error('Unverified fallback.');
+    const d=x.effectiveDraft,b=d?.calendarBounds;q('usdScheduleStatus').textContent=scheduleBlockCodes[x.activation.code];
+    previewFacts.textContent=b?.start&&b?.end?projectionText({...x,projection:{kind:'canonical_calendar',proposed:false,from:b.start,until:b.end}}):'Extended preview is not installed. No payroll changed.';return;
+   }
+   if(!livePreview())return;
+   if(x?.schemaVersion!==5||x.actor_id!==actorId||x.settlementScheduled!==false||x.participantEligibilityVerified!==false||!exactDraft({...x,schemaVersion:4,latest:null},role,country,asOf)||(x.effectiveDraft&&x.effectiveDraft.sourceScope!=='*'&&x.effectiveDraft.sourceScope!==country))throw Error('Unverified schedule preview.');
+   const safe=projectionText(x);q('usdScheduleStatus').textContent=scheduleBlockCodes[x.activation.code];previewFacts.textContent=safe+' Preview only; nothing scheduled or paid.';
+  }catch{if(livePreview()){q('usdScheduleStatus').textContent='Preview unavailable. No payroll changed.';previewFacts.textContent='';}}
  };
 
  q('salaryCatalogueSave').onclick=()=>{try{const draft=JSON.parse(q('salaryCatalogueDraft').value),reason=q('salaryCatalogueReason').value.trim();if(!draft||typeof draft!=='object'||Array.isArray(draft)||JSON.stringify(draft).length>24000||reason.length<8||reason.length>500)throw Error('Provide a JSON object and an 8–500 character reason.');return write('owner_save_salary_catalogue_draft_v1',{p_expected_revision:catalogueData.revision,p_draft:draft,p_reason:reason});}catch(e){q('salaryCatalogueStatus').textContent=e.message;}};
@@ -620,4 +657,227 @@ q('salaryCatalogueDraft').value=JSON.stringify(catalogue.draft||catalogue.catalo
 
  }
  await load();
+}
+
+const commissionModeOptions=Object.freeze([
+ ['ordinary','Ordinary minimum (no carry)'],['first_waiver','First-month minimum waiver'],
+ ['first_carry','Carry first-month earnings once'],['recurring_carry','Carry below-minimum earnings every month']
+]);
+const commissionModeGet='owner_read_commission_mode_draft_v1';
+const commissionModeSave='owner_save_commission_mode_draft_v1';
+export function mountCommissionModeDrafts({section,rpc,live,environment,isPageBusy}){
+ const anchor=section.querySelector('#firstCommissionProof');
+ anchor.insertAdjacentHTML('afterend','<p data-commission-modes-status role="status">Checking draft mode controls…</p>');
+ const proof=section.querySelector('[data-commission-modes-status]');
+ const modeRoles=[...firstCommissionRoles,['bd_leader','BDM (draft only)']];
+ section.insertAdjacentHTML('beforeend','<section data-modedraft-role="bd_leader"><h5>BDM • draft only</h5><p>No payable engine. Drafting a mode for BDM does not enable an amount or payout.</p><p data-bdm-mode-anchor></p></section>');
+ const target=key=> key==='bd_leader'?section.querySelector('[data-modedraft-role="bd_leader"]'):section.querySelector('[data-first-commission-role="'+key+'"]');
+ const el=(key,k)=>target(key).querySelector('[data-modedraft-'+k+']');
+ for(const [key,label] of modeRoles){
+  target(key).querySelector(key==='bd_leader'?'[data-bdm-mode-anchor]':'[data-result]').insertAdjacentHTML('beforebegin',
+   '<section data-modedraft-controls><h5>Minimum rule • draft for '+label+'</h5><p data-modedraft-state role="status"></p>'
+   +'<label>Draft mode <select data-modedraft-choice disabled><option value="">Select a draft mode</option>'
+   +commissionModeOptions.map(([id,title])=>'<option value="'+id+'">'+title+'</option>').join('')+'</select></label>'
+   +'<p>First-month carry: if the following Saudi month also misses the minimum, the amount stays held for a separate decision. Saving a draft does not apply it.</p>'
+   +'<label>Audit reason <input data-modedraft-reason minlength="8" maxlength="200" disabled></label>'
+   +'<label><input type="checkbox" data-modedraft-confirm disabled> Confirm draft only (no policy change or payout)</label>'
+   +'<button class="mini" type="button" data-modedraft-submit disabled>Save mode draft</button><p data-modedraft-result role="status"></p></section>');
+ }
+ let state=null,busy=false,held=false;
+ const modeAuthority=mountCommissionModeAuthority({section,rpc,live,environment,isPageBusy:()=>busy||isPageBusy(),getDraft:()=>state});
+ const modeOK=k=>commissionModeOptions.some(([x])=>x===k);
+ const validate=s=>s?.environment===environment&&s.draft_only===true&&s.payable===false&&s.policy_activated===false
+  &&s.scheduler_changed===false&&s.bd_leader_supported===false&&s.bd_leader_draft_only===true&&s.first_only_remaining_balance==='held_for_separate_decision'
+  &&Object.keys(s.roles||{}).length===3&&modeRoles.every(([k])=>{
+   const v=s.roles[k],n=commissionRevision(v?.revision);
+   return n!==null&&(n==='0'?v.mode===null&&v.draft_at===null:modeOK(v.mode)&&!!commissionTime(v.draft_at));
+  });
+ function sync(){
+  if(!live())return;
+  for(const [key] of modeRoles){
+   const locked=busy||held||isPageBusy()||!state;
+   const choice=el(key,'choice'),reason=el(key,'reason'),confirm=el(key,'confirm');
+   choice.disabled=locked;reason.disabled=locked||!modeOK(choice.value);
+   confirm.disabled=reason.disabled||reason.value.trim().length<8||reason.value.trim().length>200;
+   el(key,'submit').disabled=confirm.disabled||!confirm.checked;
+  }
+  modeAuthority.sync();
+ }
+ async function read(){
+  const payload=await rpc(commissionModeGet);
+  if(!live()||!validate(payload))throw Error('Unverified option draft');
+  return payload;
+ }
+ function render(s){
+  state=s;held=false;
+  proof.textContent='Draft choices only. Current rules and Scheduler are unchanged.';
+  for(const [key] of modeRoles){
+   const v=s.roles[key],mode=commissionModeOptions.find(([k])=>k===v.mode);
+   el(key,'state').textContent=mode?'Saved draft: '+mode[1]+' • revision '+v.revision+'. Not active.':'No draft saved for this role.';
+   el(key,'choice').value=v.mode||'';el(key,'reason').value='';el(key,'confirm').checked=false;
+  }
+  sync();
+ }
+ async function refresh(){
+  if(busy||!live())return;
+  busy=true;state=null;sync();
+  try{render(await read());}catch{if(live()){
+   held=true;proof.textContent='Draft mode controls unavailable or unverified. No live mode was changed.';
+  }}finally{busy=false;sync();}
+ }
+ async function save(key){
+  if(busy||held||isPageBusy()||!live())return;
+  sync();if(el(key,'submit').disabled)return;
+  const old=commissionRevision(state.roles[key].revision),mode=el(key,'choice').value,reason=el(key,'reason').value.trim();
+  busy=true;sync();
+  try{
+   const written=await rpc(commissionModeSave,{a_role:key,a_mode:mode,a_expected:old,a_reason:reason});
+   const observed=await read();
+   if(!validate(written)||written.roles[key].mode!==mode||observed.roles[key].mode!==mode
+    ||observed.roles[key].revision!==written.roles[key].revision||BigInt(observed.roles[key].revision)<=BigInt(old))throw Error('Unconfirmed draft');
+   render(observed);el(key,'result').textContent='Draft saved and verified. Current action and payments unchanged.';
+  }catch{if(live()){held=true;proof.textContent='Draft save unconfirmed. Refresh before trying again.';}}
+  finally{busy=false;sync();}
+ }
+ for(const [key] of modeRoles){
+  const changed=()=>{el(key,'confirm').checked=false;sync();};
+  el(key,'choice').onchange=changed;el(key,'reason').oninput=changed;el(key,'confirm').onchange=sync;
+  el(key,'submit').onclick=()=>save(key);
+ }
+ sync();
+ return {refresh:()=>Promise.all([refresh(),modeAuthority.refresh()]),sync:()=>{sync();modeAuthority.sync();}};
+}
+
+const commissionAuthorityGet='owner_get_commission_mode_authority_v1';
+const commissionAuthorityReview='owner_review_commission_mode_change_v1';
+const commissionAuthorityConfirm='owner_confirm_commission_mode_change_v1';
+const commissionAuthorityCancel='owner_cancel_future_commission_mode_v1';
+export function mountCommissionModeAuthority({section,rpc,live,environment,isPageBusy,getDraft}){
+ const names={ordinary:'Ordinary minimum',first_waiver:'First-month waiver',first_carry:'Carry first month once',recurring_carry:'Carry below minimum each month',paused:'Paused',existing_controls:'Existing controls'};
+ const title=m=>Object.hasOwn(names,m)?names[m]:null;
+ const rev=commissionRevision;
+ const isToken=v=>typeof v==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
+ const proof=section.querySelector('[data-commission-modes-status]');
+ proof.insertAdjacentHTML('afterend','<p data-authority-meta role="status">Reading active and future role authority…</p>');
+ const meta=section.querySelector('[data-authority-meta]');
+ const el=(k,x)=>section.querySelector('[data-first-commission-role="'+k+'"] [data-modeauth-'+x+']');
+ for(const [k,label] of firstCommissionRoles){
+  section.querySelector('[data-first-commission-role="'+k+'"] [data-modedraft-controls]').insertAdjacentHTML('afterend',
+   '<section data-modeauth-slot><h5>'+label+' • Active and future authority</h5><p data-modeauth-active role="status"></p><p data-modeauth-future role="status"></p><p data-modeauth-held role="status"></p>'
+   +'<label>Future action <select data-modeauth-action disabled><option value="">Select an action</option><option value="draft">Review the saved mode</option><option value="pause">Review pause from next Saudi month</option><option value="cancel">Cancel the existing future decision</option></select></label>'
+   +'<label><input type="checkbox" data-modeauth-preserve disabled> Preserve all unallocated held amounts for a separate decision</label>'
+   +'<label>Owner audit reason <input data-modeauth-reason minlength="8" maxlength="200" disabled></label>'
+   +'<button type="button" class="mini" data-modeauth-review disabled>Review future decision</button>'
+   +'<p data-modeauth-summary role="status"></p><label><input type="checkbox" data-modeauth-confirm disabled> Confirm the specific role, mode, date and held treatment shown</label>'
+   +'<button type="button" class="mini" data-modeauth-submit disabled>Confirm future decision</button><p data-modeauth-result role="status"></p></section>');
+ }
+ let state=null,busy=false,held=false;
+ const reviews=new Map();
+ const valid=s=>s?.environment===environment&&s.posted===false&&s.scheduler_changed===false&&s.bd_leader_supported===false
+  &&Object.keys(s.roles||{}).length===2&&firstCommissionRoles.every(([k])=>{
+   const r=s.roles[k];
+   return title(r?.current_mode)&&rev(r?.current_epoch)!==null&&rev(r?.latest_revision)!==null
+    &&(r.current_mode==='existing_controls'?r.current_effective===null:typeof r.current_effective==='boolean')
+    &&(r.future_mode===null?r.future_epoch===null&&r.future_from===null:!!title(r.future_mode)&&rev(r.future_epoch,{positive:true})!==null&&commissionSaudiMonthBoundary(r.future_from))
+    &&Number.isSafeInteger(r.unallocated?.count)&&r.unallocated.count>=0&&rev(r.unallocated?.amount)!==null;
+  });
+ function draft(k){const r=getDraft()?.roles?.[k];return title(r?.mode)&&rev(r?.revision,{positive:true})!==null?r:null;}
+ function clear(k){reviews.delete(k);el(k,'confirm').checked=false;el(k,'summary').textContent='';}
+ const reason=k=>el(k,'reason').value.trim();
+ const action=k=>el(k,'action').value;
+ function sync(){
+  if(!live())return;
+  for(const [k] of firstCommissionRoles){
+   const r=state?.roles[k],s=el(k,'action'),selected=action(k),locked=busy||held||isPageBusy()||!r,rv=reviews.get(k);
+   const d=draft(k), h=r?.unallocated?.count||0, n=reason(k).length;
+   const allowed=!locked&&(selected==='draft'&&!!d&&r.future_mode===null||selected==='pause'&&r.future_mode===null||selected==='cancel'&&r.future_mode!==null);
+   s.querySelector('[value="draft"]').disabled=locked||!d||r?.future_mode!==null;
+   s.querySelector('[value="pause"]').disabled=locked||r?.future_mode!==null;
+   s.querySelector('[value="cancel"]').disabled=locked||r?.future_mode===null;
+   s.disabled=locked;
+   el(k,'preserve').disabled=!allowed||h<=0||selected==='cancel';
+   el(k,'reason').disabled=!allowed;
+   el(k,'review').disabled=!allowed||n<8||n>200||(h>0&&selected!=='cancel'&&!el(k,'preserve').checked);
+   el(k,'confirm').disabled=!allowed||!rv||rv.expected!==r.latest_revision||rv.reason!==reason(k)||rv.action!==selected
+     ||(rv.preview&&Date.parse(rv.preview.expires_at)<=Date.now());
+   el(k,'submit').disabled=el(k,'confirm').disabled||!el(k,'confirm').checked;
+  }
+ }
+ const read=async()=>{
+  const s=await rpc(commissionAuthorityGet);
+  if(!live()||!valid(s))throw Error('Unverified future authority state');
+  return s;
+ };
+ function render(s){
+  state=s;held=false;
+  meta.textContent='Existing active rules stay in force until the confirmed Saudi-month boundary. No Scheduler or payout is controlled here.';
+  for(const [k] of firstCommissionRoles){
+   const r=s.roles[k];clear(k);
+   el(k,'action').value='';el(k,'reason').value='';el(k,'preserve').checked=false;
+   el(k,'active').textContent='Current: '+title(r.current_mode)+(r.current_effective===null?' (read existing waiver and ordinary controls above).':r.current_effective?' (effective).':' (held or paused).');
+   el(k,'future').textContent=r.future_mode?'Confirmed future: '+title(r.future_mode)+' from '+commissionRiyadh(r.future_from)+'.':'No confirmed future decision.';
+   const minor=BigInt(r.unallocated.amount);
+   el(k,'held').textContent='Unallocated custody: '+r.unallocated.count+' fact(s), USD '+(minor/100n).toString()+'.'+String(minor%100n).padStart(2,'0')+'. Not a spendable wallet balance.';
+  }
+  sync();
+ }
+ async function refresh(){
+  if(busy||!live())return;
+  busy=true;state=null;sync();
+  try{render(await read());}catch{if(live()){held=true;meta.textContent='Future decision controls are unavailable or unverified. Nothing changed.';}}
+  finally{busy=false;sync();}
+ }
+ async function review(k){
+  if(!live()||busy||held||isPageBusy())return;
+  sync();if(el(k,'review').disabled)return;
+  clear(k);
+  const selected=action(k), r=state.roles[k], why=reason(k), expected=r.latest_revision;
+  const data={action:selected,reason:why,expected};
+  if(selected==='cancel'){
+   if(r.future_epoch===null)return;
+   data.cancel=r.future_epoch;reviews.set(k,data);
+   el(k,'summary').textContent='Cancel only the confirmed '+title(r.future_mode)+' decision for '+commissionRiyadh(r.future_from)+'. Current rules and held amounts will stay unchanged.';sync();return;
+  }
+  const d=draft(k),mode=selected==='draft'?d?.mode:'paused';
+  if(!title(mode))return;
+  const disposition=r.unallocated.count>0?'preserve_for_review':'no_held_facts';
+  busy=true;sync();
+  try{
+   const result=await rpc(commissionAuthorityReview,{a_role:k,a_enable:selected==='draft',a_draft:selected==='draft'?d.revision:null,
+      a_expected_epoch:expected,a_disposition:disposition,a_reason:why});
+   if(!live()||result?.environment!==environment||result.role!==k||result.mode!==mode||result.expected_epoch!==expected
+    ||result.draft_revision!==(selected==='draft'?d.revision:null)||!isToken(result.review_token)||result.applied!==false||result.posted!==false
+    ||!commissionSaudiMonthBoundary(result.effective_from)||!commissionTime(result.expires_at)||Date.parse(result.expires_at)<=Date.now()
+    ||result.held_count!==r.unallocated.count||result.held_minor!==r.unallocated.amount||result.held_disposition!==disposition)throw Error('Invalid scope');
+   data.preview=result;reviews.set(k,data);
+   el(k,'summary').textContent='Review only: '+title(mode)+' from '+commissionRiyadh(result.effective_from)
+     +'. '+(result.held_count?'Existing held amounts stay sealed for review; no automatic transfer.':'No held amounts reported.')+' Current rules unchanged.';
+  }catch{if(live())el(k,'summary').textContent='Review not verified. Nothing was applied. Refresh if the role assumptions changed.';}
+  finally{busy=false;sync();}
+ }
+ async function submit(k){
+  if(!live()||busy||held||isPageBusy())return;
+  sync();if(el(k,'submit').disabled)return;
+  const prepared=reviews.get(k), before=state.roles[k];
+  busy=true;sync();
+  try{
+   const r=prepared.cancel?await rpc(commissionAuthorityCancel,{a_role:k,a_expected_epoch:prepared.cancel,a_reason:prepared.reason}):
+     await rpc(commissionAuthorityConfirm,{a_token:prepared.preview.review_token,a_confirm:true});
+   const observed=await read(), v=observed.roles[k];
+   if(!valid(r)||v.current_epoch!==before.current_epoch||v.current_mode!==before.current_mode
+      ||v.unallocated.count!==before.unallocated.count||v.unallocated.amount!==before.unallocated.amount)throw Error('Current or custody discrepancy');
+   if(prepared.cancel){
+    if(r.canceled!==true||r.epoch!==prepared.cancel||v.future_epoch!==null||r.roles[k].future_epoch!==null)throw Error('Unverified cancel');
+   }else if(r.applied!==true||r.roles[k].future_epoch!==r.epoch||v.future_epoch!==r.epoch||v.future_mode!==prepared.preview.mode
+    ||commissionTime(v.future_from)!==commissionTime(prepared.preview.effective_from))throw Error('Unverified future choice');
+   render(observed);el(k,'result').textContent='Verified. Current authority, held history and Scheduler were not changed.';
+  }catch{if(live()){held=true;meta.textContent='Future decision outcome unconfirmed. Refresh before trying again.';}}
+  finally{busy=false;sync();}
+ }
+ for(const [k] of firstCommissionRoles){
+  const changed=()=>{clear(k);sync();};
+  el(k,'action').onchange=changed;el(k,'reason').oninput=changed;el(k,'preserve').onchange=changed;
+  el(k,'confirm').onchange=sync;el(k,'review').onclick=()=>review(k);el(k,'submit').onclick=()=>submit(k);
+ }
+ sync();return{sync,refresh};
 }

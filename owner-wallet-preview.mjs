@@ -1,0 +1,264 @@
+// Detached controller for the existing Founder Finance workspace. No app.js or deployment change.
+const LANES=Object.freeze({'https://supaxsiylqysvzutwjrw.supabase.co':'staging','https://zspcgyhchaqpiyujyxqp.supabase.co':'production'});
+const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(x);
+const hex=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+const value=(v,max)=>typeof v==='string'&&/^[1-9][0-9]{0,18}$/.test(v)&&BigInt(v)<=max;
+const confirmRpc='owner_confirm_wallet_adjustment_command_v1',statusRpc='owner_wallet_adjustment_command_status_v1';
+export function createScopedWalletOwner({client,origin,actor,isCurrent,storage,locks,requestId=()=>crypto.randomUUID()}){
+ if(!Object.hasOwn(LANES,origin)||!uuid(actor)||!client?.auth?.getSession||typeof isCurrent!=='function')throw Error('Verified Founder context required');
+ const key='funnyroom:wallet-owner-command:v1:'+LANES[origin]+':'+actor;
+ const session=async()=>{const s=await client.auth.getSession(),a=s?.data?.session,t=a?.access_token;
+  if(!isCurrent()||String(client.supabaseUrl).replace(/\/$/,'')!==origin||s.error||a?.user?.id!==actor||typeof t!=='string')throw Error('Founder session changed');
+  const c=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+  if(c.sub!==actor||c.iss!==origin+'/auth/v1'||c.is_anonymous===true||c.is_anonymous==='true')throw Error('Founder project mismatch');
+  return t;};
+ const rpc=async(name,args={})=>{const t=await session(),r=await client.rpc(name,args).setHeader('Authorization','Bearer '+t);
+  if(await session()!==t)throw Error('Founder session changed; outcome not verified');
+  if(r.error)throw r.error;return r.data;};
+ const input=d=>{
+  if(!['COIN','DIAMOND'].includes(d?.asset)||!['add','deduct'].includes(d?.direction)||!value(d.units,1000000000000n)
+   ||typeof d.reason!=='string'||d.reason.trim().length<8||d.reason.trim().length>250||/[\x00-\x1f\x7f]/.test(d.reason))throw Error('Enter an exact asset, direction, whole amount and reason');
+  const scope=d.scope??'selected',payload={p_asset:d.asset,p_direction:d.direction,p_units:d.units,p_reason:d.reason.trim(),p_scope:scope,
+   p_public_ids:null,p_country:null,p_role:null};
+  if(scope==='selected'){
+   const arr=typeof d.publicIds==='string'?d.publicIds.trim().split(/[\s,]+/):d.publicIds;
+   if(!Array.isArray(arr)||arr.length<1||arr.length>20||new Set(arr).size!==arr.length||!arr.every(v=>value(v,9223372036854775807n)))throw Error('Enter 1–20 distinct Public IDs');
+   payload.p_public_ids=[...arr].sort((a,b)=>BigInt(a)<BigInt(b)?-1:1);
+  }else if(['country','role_country'].includes(scope)&&/^[A-Z]{2}$/.test(d.country||'')&&(scope==='country'||/^[a-z][a-z0-9_]{1,47}$/.test(d.role||''))){
+   payload.p_country=d.country;if(scope==='role_country')payload.p_role=d.role;
+  }else throw Error('Group-wide or unbounded execution is not available');
+  return payload;
+ };
+ const scopeMatches=(x,p)=>x?.schemaVersion===1&&x.actor_id===actor&&x.lane===LANES[origin]&&x.asset===p.p_asset&&x.direction===p.p_direction&&
+  x.exactUnits===p.p_units&&x.scope===p.p_scope&&x.posted===false&&x.country===p.p_country&&x.role===p.p_role&&Array.isArray(x.recipients)&&x.recipients.length<=20&&
+  x.recipients.every(v=>value(v,9223372036854775807n))&&Array.isArray(x.rows)&&x.rows.length<=20;
+ const capabilities=async()=>{const g=await rpc('owner_read_wallet_adjustment_gate_v1');
+  if(g?.actor_id!==actor||g.lane!==LANES[origin]||g.teamAndAllExecution!==false||g.reversalSupported!==false||
+   !['COIN','DIAMOND'].every(a=>typeof g.assets?.[a]?.enabled==='boolean'&&typeof g.assets?.[a]?.admitted==='boolean'&&/^(0|[1-9][0-9]{0,18})$/.test(g.assets?.[a]?.revision||'')))throw Error('Wallet controls could not be verified');
+  return g;};
+ const preview=async(d)=>{const p=input(d),x=await rpc('owner_preview_scoped_wallet_adjustment_v1',p);
+  if(!scopeMatches(x,p)||x.confirmAvailable!==false||x.readOnly!==true)throw Error('Read-only preview failed verification');return x;};
+ const candidate=async(d)=>{const p=input(d);if(p.p_scope!=='selected')throw Error('Review then reselect exact Public IDs');
+  const g=await capabilities();if(!g.assets[p.p_asset].admitted||!g.assets[p.p_asset].enabled)throw Error('Wallet execution is OFF or not admitted');
+  const {p_scope,p_country,p_role,...request}=p,x=await rpc('owner_prepare_wallet_adjustment_command_v1',request);
+  if(!scopeMatches(x,p)||x.confirmAvailable!==true||x.status!=='scope_verified_dry_run'||!uuid(x.previewId)||!hex(x.digest)||
+   Date.parse(x.expiresAt)<=Date.now()||JSON.stringify(x.recipients)!==JSON.stringify(p.p_public_ids))throw Error('Stored preview failed verification');
+  return x;};
+ const pending=()=>{const raw=storage?.getItem(key);if(!raw)return null;
+  const p=JSON.parse(raw);if(p.actor!==actor||p.origin!==origin||!uuid(p.previewId)||!uuid(p.commandKey)||!hex(p.digest)||
+   !['COIN','DIAMOND'].includes(p.asset)||!['add','deduct'].includes(p.direction)||!value(p.units,1000000000000n)||!Array.isArray(p.recipients)||p.recipients.length<1||p.recipients.length>20||
+   !p.recipients.every(v=>value(v,9223372036854775807n)))throw Error('Saved Owner command needs review');return p;};
+ const locked=job=>{if(!locks?.request||!storage?.getItem||!storage?.setItem||!storage?.removeItem)throw Error('Secure saved-command controls unavailable');return locks.request(key,job);};
+ const verifyReceipt=(r,p)=>r?.schemaVersion===1&&r.actorId===actor&&r.commandKey===p.commandKey&&r.previewId===p.previewId&&r.digest===p.digest&&r.asset===p.asset&&
+  r.direction===p.direction&&r.unitsPerRecipient===p.units&&uuid(r.commandId)&&r.outcome==='committed'&&r.reversalAvailable===false&&Array.isArray(r.rows)&&r.rows.length===p.recipients.length&&
+  JSON.stringify(r.rows.map(x=>x.publicId).sort((a,b)=>BigInt(a)<BigInt(b)?-1:1))===JSON.stringify(p.recipients)&&
+  r.rows.every(x=>uuid(x.walletEntryId)&&typeof x.before==='string'&&/^(0|[1-9][0-9]{0,18})$/.test(x.before)&&typeof x.after==='string'&&/^(0|[1-9][0-9]{0,18})$/.test(x.after)&&
+   x.delta===(p.direction==='add'?p.units:'-'+p.units)&&BigInt(x.before)+BigInt(x.delta)===BigInt(x.after)&&
+   (p.asset==='COIN'?value(x.financialLedgerId,9223372036854775807n):x.financialLedgerId===null));
+ const finish=(r,p)=>{if(!verifyReceipt(r,p)||!isCurrent()||JSON.stringify(pending())!==JSON.stringify(p))throw Error('Outcome unconfirmed. Recover the same saved command');
+  storage.removeItem(key);return r;};
+ const send=p=>rpc(confirmRpc,{p_preview_id:p.previewId,p_digest:p.digest,p_command_key:p.commandKey}).then(r=>finish(r,p));
+ return {capabilities,preview,candidate,pending,
+  submit:(x,exactPublicIdsConfirmed)=>locked(async()=>{
+   if(exactPublicIdsConfirmed!==true||!uuid(x?.previewId)||!hex(x?.digest)||x.confirmAvailable!==true||Date.parse(x.expiresAt)<=Date.now())throw Error('Confirm the exact unexpired selected-ID preview');
+   if(pending())throw Error('Recover the saved command before any new adjustment');
+   const p={origin,actor,previewId:x.previewId,digest:x.digest,commandKey:requestId(),asset:x.asset,direction:x.direction,units:x.exactUnits,recipients:x.recipients};
+   if(!uuid(p.commandKey))throw Error('Secure command key is unavailable');
+   await session();storage.setItem(key,JSON.stringify(p));if(JSON.stringify(pending())!==JSON.stringify(p))throw Error('Command could not be saved; no action sent');
+   return send(p);
+  }),
+  recover:(retryExact=false)=>locked(async()=>{
+   const p=pending();if(!p)return {outcome:'no_saved_command'};
+   const r=await rpc(statusRpc,{p_command_key:p.commandKey});
+   if(r?.actorId!==actor||r.commandKey!==p.commandKey)throw Error('Saved command status could not be verified');
+   if(r.outcome==='committed')return finish(r,p);
+   if(r.outcome!=='unknown_not_observed')throw Error('Saved command needs reconciliation');
+   if(retryExact===true)return send(p);
+   return r;
+  })};
+}
+
+// Read-only module for the existing Founder Finance & wallets route.
+const origins=Object.freeze({'https://supaxsiylqysvzutwjrw.supabase.co':'staging','https://zspcgyhchaqpiyujyxqp.supabase.co':'production'});
+const gateRpc='owner_read_wallet_adjustment_gate_v1',previewRpc='owner_preview_scoped_wallet_adjustment_v1';
+const gateSetRpc='owner_set_wallet_adjustment_gate_v1';
+const allowed=new Set([gateRpc,previewRpc,gateSetRpc]);
+const digits=(v,max,zero=false)=>typeof v==='string'&&(zero?/^(0|[1-9][0-9]{0,18})$/:/^[1-9][0-9]{0,18}$/).test(v)&&BigInt(v)<=max;
+const max=9223372036854775807n;
+const blocks=Object.freeze({recipient_scope_unavailable:'Recipient unavailable for this scope',wallet_held_or_unverified:'Wallet temporarily held or unverified',
+ canonical_wallet_unavailable:'Wallet unavailable',coin_mirror_reconciliation_required:'Coin ledger needs reconciliation',payment_risk_restricted:'Payment risk hold',
+ insufficient_balance_or_range:'Insufficient balance or amount outside range'});
+export function walletPreviewInput({asset,direction,units,scope,ids,country,role,reason}){
+ if(!['COIN','DIAMOND'].includes(asset)||!['add','deduct'].includes(direction)||!digits(units,1000000000000n)||
+  typeof reason!=='string'||reason.trim().length<8||reason.trim().length>250||/[\x00-\x1f\x7f]/.test(reason))throw Error('Enter a positive whole amount and a reason of 8–250 characters.');
+ const p={p_asset:asset,p_direction:direction,p_units:units,p_scope:scope,p_public_ids:null,p_country:null,p_role:null,p_reason:reason.trim()};
+ if(scope==='selected'){
+  const a=ids.trim().split(/[\s,]+/);
+  if(a.length<1||a.length>20||new Set(a).size!==a.length||!a.every(x=>digits(x,max)))throw Error('Enter 1–20 distinct Public IDs.');
+  p.p_public_ids=a.sort((a,b)=>BigInt(a)<BigInt(b)?-1:1);
+ }else if(['country','role_country'].includes(scope)){
+  if(!/^[A-Z]{2}$/.test(country)||scope==='role_country'&&!/^[a-z][a-z0-9_]{1,47}$/.test(role))throw Error('Enter a two-letter country code and the active role key when requested.');
+  p.p_country=country;if(scope==='role_country')p.p_role=role;
+ }else throw Error('Only selected IDs, country and role/country previews are available.');
+ return p;
+}
+function verifiedPreview(x,p,actor,lane){
+ if(x?.schemaVersion!==1||x.actor_id!==actor||x.lane!==lane||x.scope!==p.p_scope||x.asset!==p.p_asset||x.direction!==p.p_direction||
+ x.country!==p.p_country||x.role!==p.p_role||x.exactUnits!==p.p_units||x.readOnly!==true||x.confirmAvailable!==false||x.posted!==false||
+ !Array.isArray(x.recipients)||x.recipients.length>20||!x.recipients.every(v=>digits(v,max))||new Set(x.recipients).size!==x.recipients.length||
+ !Array.isArray(x.rows)||x.rows.length>20)throw Error('Preview could not be verified. No changes were made.');
+ if(p.p_scope==='selected'&&JSON.stringify(x.recipients)!==JSON.stringify(p.p_public_ids))throw Error('Recipient IDs did not match the request.');
+ if(x.status==='sample_only_select_explicit_ids'){
+  if(p.p_scope==='selected'||x.recipients.length!==20||x.rows.length!==0||x.matchedAtLeast!==21||x.dryRunFingerprint!=null)throw Error('Country sample could not be verified.');
+  return x;
+ }
+ if(x.status==='no_exact_recipients'){
+  if(x.recipients.length!==0||x.rows.length!==0||x.dryRunFingerprint!=null)throw Error('Empty scope could not be verified.');
+  return x;
+ }
+ if(!['scope_verified_dry_run','at_least_one_recipient_blocked'].includes(x.status)||x.recipientCount!==x.recipients.length||
+ !x.rows.length||JSON.stringify(x.rows.map(r=>r?.publicId))!==JSON.stringify(x.recipients))throw Error('Canonical preview rows could not be verified.');
+ const delta=(p.p_direction==='add'?1n:-1n)*BigInt(p.p_units);
+ let blocked=0;
+ for(const r of x.rows){
+  if(r.status==='preview_only'){
+   if(!digits(r.before,max,true)||!digits(r.after,max,true)||BigInt(r.before)+delta!==BigInt(r.after))throw Error('Balance preview arithmetic could not be verified.');
+  }else{
+   if(!Object.hasOwn(blocks,r.status)||r.before!==null||r.after!==null)throw Error('Held row could not be verified.');blocked++;
+  }
+ }
+ if(x.blockedCount!==blocked||(blocked>0?x.status!=='at_least_one_recipient_blocked'||x.dryRunFingerprint!==null:x.status!=='scope_verified_dry_run'||!hex(x.dryRunFingerprint)))throw Error('Preview authority could not be verified.');
+ return x;
+}
+export function mountFounderWalletGuarded({root,client,actor,origin,isCurrent}){
+ if(!Object.hasOwn(origins,origin)||!actor||typeof isCurrent!=='function'||!isCurrent())return;
+ const lane=origins[origin],d=root.ownerDocument;
+ const live=()=>root.isConnected&&isCurrent();
+ const getSession=async()=>{
+  const r=await client.auth.getSession(),session=r.data?.session,t=session?.access_token;
+  if(r.error||!live()||String(client.supabaseUrl).replace(/\/$/,'')!==origin||session?.user?.id!==actor||typeof t!=='string'||t.split('.').length!==3)throw Error('Founder session changed.');
+  const claims=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+  if(claims.iss!==origin+'/auth/v1'||claims.sub!==actor||claims.is_anonymous===true||claims.is_anonymous==='true')throw Error('Founder project was not verified.');
+  return t;
+ };
+ const call=async(name,args={})=>{
+  if(!allowed.has(name))throw Error('Read-only wallet endpoint required.');
+  const token=await getSession(),res=await client.rpc(name,args).setHeader('Authorization','Bearer '+token);
+  if(await getSession()!==token||res.error)throw Error('Wallet readback was not verified.');
+  return res.data;
+ };
+ const el=(tag,text)=>{const n=d.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
+ const section=el('section');section.className='card section';section.setAttribute('aria-label','Coin and Diamond adjustment preview');
+ const gate=el('p','Reading the server gates…'),status=el('p'),results=el('div'),form=el('form'),future=el('fieldset');
+ gate.setAttribute('role','status');status.setAttribute('role','status');
+ section.append(el('h3','Coin and Diamond adjustment preview'),el('p','A preview does not change a balance. An admitted command requires a separate confirmation. USD stays in its existing control.'),gate,form,status,results,future);
+ const field=(label,o)=>{const l=el('label',label);l.append(o);form.append(l);return o;};
+ const pick=(label,options)=>{const e=el('select');for(const [v,t] of options){const o=el('option',t);o.value=v;e.append(o);}return field(label,e);};
+ const input=(label,limit,mode='text')=>{const i=el('input');i.maxLength=limit;i.inputMode=mode;return field(label,i);};
+ const asset=pick('Asset',[['COIN','Coin'],['DIAMOND','Diamond']]),direction=pick('Action',[['add','Add'],['deduct','Deduct']]);
+ const scope=pick('Scope',[['selected','Selected Public IDs'],['country','Country'],['role_country','Role and country']]);
+ const units=input('Whole units per person',13,'numeric'),ids=input('Public IDs (1–20)',420),country=input('Country code',2),role=input('Active role key',48),reason=input('Audit reason',250);
+ const run=el('button','Preview only');run.type='submit';run.className='mini';form.append(run);
+ let generation=0,busy=false,gates=null,prepared=null,lastPreview=null,switchBusy=false,switchHeld=false,commandBusy=false,gateEpoch=0;
+ const refreshFields=()=>{
+  ids.parentElement.hidden=scope.value!=='selected';country.parentElement.hidden=scope.value==='selected';role.parentElement.hidden=scope.value!=='role_country';
+ };
+ for(const i of [asset,direction,scope,units,ids,country,role,reason])i.oninput=()=>{generation++;results.replaceChildren();status.textContent='';prepared=null;lastPreview=null;reviewBox.checked=false;gateReview.checked=false;refreshFields();updateFuture();};
+
+ let storage=null;try{storage=d.defaultView?.localStorage||null;}catch{}
+ const locks=d.defaultView?.navigator?.locks;
+ const controller=createScopedWalletOwner({client,origin,actor,isCurrent:live,storage,locks});
+ future.append(el('legend','Guarded wallet controls'));
+ const futureStatus=el('p','Future commands require independent server admission and exact selected IDs.');futureStatus.setAttribute('role','status');future.append(futureStatus);
+ const make=(tag,name)=>{const f=el(tag);const l=el('label',name);l.append(f);future.append(l);return f;};
+ const gateIntent=make('select','Command gate change');
+ for(const [v,l] of [['','Choose gate action'],['enable','Enable admitted asset'],['disable','Disable asset commands']]){const o=el('option',l);o.value=v;gateIntent.append(o);}
+ const gateRef=make('input','Independent admission reference'),gateReason=make('input','Gate audit reason'),gateReview=make('input','I reviewed this exact gate change');
+ gateRef.maxLength=200;gateReason.maxLength=250;gateReview.type='checkbox';
+ const button=t=>{const b=el('button',t);b.type='button';b.className='mini';future.append(b);return b;};
+ const switchGate=button('Save gate change'),refreshGate=button('Refresh gate readback'),prepare=button('Prepare exact selected command');
+ const reviewBox=make('input','I reviewed the exact selected IDs and amounts');reviewBox.type='checkbox';
+ const confirm=button('Confirm selected adjustment'),recover=button('Check saved command');
+ const credentials=()=>Boolean(storage&&locks?.request);
+ const assetGate=()=>gates?.assets?.[asset.value];
+ const auditText=(s,min,max)=>(s.trim().length>=min&&s.trim().length<=max&&!/[\x00-\x1f\x7f]/.test(s));
+ const verifiedGate=g=>g?.actor_id===actor&&g.lane===lane&&g.teamAndAllExecution===false&&g.reversalSupported===false&&
+  ['COIN','DIAMOND'].every(a=>typeof g.assets?.[a]?.enabled==='boolean'&&typeof g.assets?.[a]?.admitted==='boolean'&&digits(g.assets?.[a]?.revision,max,true));
+ const readGate=async()=>{const g=await call(gateRpc);if(!verifiedGate(g))throw Error('Gate shape not verified');return g;};
+ const setGate=g=>{
+  gates=g;const fmt=a=>g.assets[a].enabled?(g.assets[a].admitted?'ON':'ON · admission unverified'):(g.assets[a].admitted?'OFF · admitted':'OFF · held');
+  gate.textContent='Server commands: Coin '+fmt('COIN')+' · Diamond '+fmt('DIAMOND')+'.';
+ };
+ const canPrepare=()=>Boolean(assetGate()?.enabled&&assetGate()?.admitted&&credentials()&&lastPreview?.status==='scope_verified_dry_run'&&scope.value==='selected');
+ const canSwitch=()=>Boolean(!switchHeld&&!switchBusy&&!commandBusy&&assetGate()&&gateReview.checked&&auditText(gateReason.value,8,250)&&
+  (gateIntent.value==='enable'&&!assetGate().enabled&&assetGate().admitted&&auditText(gateRef.value,8,200)||
+   gateIntent.value==='disable'&&assetGate().enabled));
+ const updateFuture=()=>{
+  switchGate.disabled=!canSwitch();refreshGate.disabled=switchBusy||commandBusy;
+  gateIntent.disabled=switchHeld||!assetGate()||switchBusy;gateReview.disabled=gateIntent.disabled;
+  prepare.disabled=commandBusy||switchBusy||busy||!canPrepare();
+  reviewBox.disabled=!prepared||commandBusy;confirm.disabled=!prepared||!reviewBox.checked||!canPrepare()||commandBusy||switchBusy;
+  recover.disabled=!credentials()||commandBusy||switchBusy;
+ };
+ const inputs=()=>({asset:asset.value,direction:direction.value,scope:scope.value,units:units.value.trim(),publicIds:ids.value,country:country.value.trim().toUpperCase(),role:role.value.trim(),reason:reason.value});
+ const refreshGateState=async()=>{const epoch=++gateEpoch;try{const g=await readGate();if(live()&&epoch===gateEpoch){setGate(g);switchHeld=false;}}catch{if(live()&&epoch===gateEpoch){gates=null;switchHeld=true;gate.textContent='Server command status could not be verified. Preview remains available.';}}finally{if(live()&&epoch===gateEpoch)updateFuture();}};
+ for(const control of [gateIntent,gateRef,gateReason])control.oninput=()=>{gateReview.checked=false;updateFuture();};
+ gateReview.onchange=updateFuture;reviewBox.onchange=updateFuture;
+ refreshGate.onclick=()=>{if(!live()||switchBusy||commandBusy)return;gateReview.checked=false;return refreshGateState();};
+ switchGate.onclick=async()=>{
+  if(!live()||!canSwitch())return;
+  const selected=asset.value,before=assetGate(),next=gateIntent.value==='enable',epoch=++gateEpoch;switchBusy=true;gateReview.checked=false;prepared=null;updateFuture();
+  try{
+   const r=await call(gateSetRpc,{p_asset:selected,p_expected:before.revision,p_enabled:next,p_review_ref:next?gateRef.value.trim():null,p_reason:gateReason.value.trim()});
+   const observed=await readGate(),want=(BigInt(before.revision)+1n).toString();
+   const matches=v=>verifiedGate(v)&&v.assets[selected].enabled===next&&v.assets[selected].revision===want&&(!next||v.assets[selected].admitted===true);
+   if(!live()||epoch!==gateEpoch||!matches(r)||!matches(observed))throw Error('Gate readback mismatch');
+   setGate(observed);futureStatus.textContent='Gate change verified. No balances changed.';
+  }catch{if(live()){switchHeld=true;futureStatus.textContent='Gate result unconfirmed. Refresh before trying again.';}}
+  finally{switchBusy=false;if(live())updateFuture();}
+ };
+ prepare.onclick=async()=>{
+  if(!live()||!canPrepare()||prepare.disabled)return;const t=generation;commandBusy=true;prepared=null;reviewBox.checked=false;updateFuture();
+  try{const q=await controller.candidate(inputs());if(live()&&t===generation){
+   const delta=(q.direction==='add'?1n:-1n)*BigInt(q.exactUnits);
+   if(q.rows.length!==q.recipients.length||JSON.stringify(q.rows.map(r=>r.publicId))!==JSON.stringify(q.recipients)
+    ||!q.rows.every(r=>r.status==='preview_only'&&digits(r.before,max,true)&&digits(r.after,max,true)&&BigInt(r.before)+delta===BigInt(r.after)))throw Error('Stored command balances changed.');
+   prepared=q;results.replaceChildren();
+   const uniform=el('ul');for(const r of q.rows)uniform.append(el('li',r.publicId+' · '+r.before+' → '+r.after));
+   results.append(uniform);futureStatus.textContent='Exact selected command prepared: '+q.recipients.join(', ')+' · '+q.exactUnits+' per ID. No balances changed yet.';
+  }}
+  catch{if(live()&&t===generation)futureStatus.textContent='Command preparation blocked or unavailable. No balance change was verified.';}
+  finally{commandBusy=false;if(live())updateFuture();}
+ };
+ confirm.onclick=async()=>{
+  if(!live()||confirm.disabled||!prepared||!reviewBox.checked||!canPrepare())return;const q=prepared;prepared=null;reviewBox.checked=false;commandBusy=true;updateFuture();
+  try{const r=await controller.submit(q,true);if(live())futureStatus.textContent='Verified canonical receipt: '+r.commandId+'.';}
+  catch{if(live())futureStatus.textContent='Outcome unconfirmed. Check the saved command before sending a different one.';}
+  finally{commandBusy=false;if(live())updateFuture();}
+ };
+ recover.onclick=async()=>{
+  if(!live()||recover.disabled)return;commandBusy=true;updateFuture();
+  try{const r=await controller.recover(false);if(live())futureStatus.textContent=r.outcome==='committed'?'Verified canonical receipt: '+r.commandId+'.':r.outcome==='no_saved_command'?'No saved command.':'Saved command not yet observed. No replacement was sent.';}
+  catch{if(live())futureStatus.textContent='Saved command could not be verified.';}
+  finally{commandBusy=false;if(live())updateFuture();}
+ };
+ refreshFields();root.replaceChildren(section);updateFuture();void refreshGateState();
+ form.onsubmit=async e=>{
+  e.preventDefault();if(!live()||busy)return;const t=++generation;let p;
+  try{p=walletPreviewInput({asset:asset.value,direction:direction.value,scope:scope.value,units:units.value.trim(),ids:ids.value,country:country.value.trim().toUpperCase(),role:role.value.trim(),reason:reason.value});}
+  catch(err){status.textContent=err.message;return;}
+  busy=true;lastPreview=null;prepared=null;reviewBox.checked=false;run.disabled=true;updateFuture();results.replaceChildren();status.textContent='Checking exact wallets and permissions…';
+  try{
+   const x=verifiedPreview(await call(previewRpc,p),p,actor,lane);if(!live()||t!==generation)return;lastPreview=x;
+   if(x.status==='no_exact_recipients'){status.textContent='No matching recipients. No balances changed.';return;}
+   if(x.status==='sample_only_select_explicit_ids'){
+    results.append(el('p','At least 21 match. Sample IDs only: '+x.recipients.join(', ')+'. Select exact IDs for individual balance previews.'));
+    status.textContent='No group adjustment is available here. No balances changed.';return;
+   }
+   const list=el('ul');for(const r of x.rows)list.append(el('li',r.publicId+' · '+(r.status==='preview_only'?r.before+' → '+r.after:blocks[r.status])));
+   results.append(list);
+   status.textContent=x.blockedCount?'Some rows are held. No balances changed.':'Preview verified. No balances changed.';
+  }catch{if(live()&&t===generation)status.textContent='Preview could not be verified. No balances changed.';}
+  finally{busy=false;if(live()){run.disabled=false;updateFuture();}}
+ };
+}

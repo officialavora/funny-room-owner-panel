@@ -6,7 +6,7 @@ const jwt=(origin,actor,nonce='first')=>'synthetic.'+Buffer.from(JSON.stringify(
 // mounting surface without adding network, browser packages, or runtime switches.
 function salaryDomFixture(){
  const make=()=>{const nodes=new Map();const el={value:'',checked:false,disabled:false,textContent:'',children:[],isConnected:true,
-  append(...members){this.children.push(...members);},before(){},replaceChildren(...members){this.children=[...members];},
+  append(...members){this.children.push(...members);},before(){},after(){},replaceChildren(...members){this.children=[...members];},
   get options(){return this.children;},
   querySelector(sel){if(!nodes.has(sel))nodes.set(sel,make());return nodes.get(sel);},
   setAttribute(){},
