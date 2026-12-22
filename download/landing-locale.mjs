@@ -461,9 +461,9 @@ const definitions = [
   ],
   [
     "rewards.recharge",
-    "Recharge Rewards",
-    "रिचार्ज के इनाम",
-    "مكافآت الشحن"
+    "First Recharge Rewards",
+    "पहले रिचार्ज के इनाम",
+    "مكافآت الشحن الأول"
   ],
   [
     "rewards.invite",
@@ -479,9 +479,9 @@ const definitions = [
   ],
   [
     "rewards.ranking",
-    "Ranking Rewards",
-    "रैंकिंग के इनाम",
-    "مكافآت التصنيف"
+    "Recharge Ranking",
+    "रिचार्ज रैंकिंग",
+    "ترتيب الشحن"
   ],
   [
     "rewards.roomCopy",
@@ -643,7 +643,7 @@ const definitions = [
   ["rewards.agencyWeeklyCaption","Weekly Agency ranking rewards","साप्ताहिक एजेंसी रैंकिंग इनाम","مكافآت ترتيب الوكالات الأسبوعي"],
   ["rewards.agencyWeeklyRank","Rank","रैंक","الترتيب"],
   ["rewards.follow","Follow Rewards","फ़ॉलो रिवॉर्ड","مكافآت المتابعة"],
-  ["rewards.followCopy","Following someone does not itself earn a reward. See Tasks & Missions for the qualifying task based on gaining followers.","किसी को फ़ॉलो करने से अपने-आप इनाम नहीं मिलता। फ़ॉलोअर पाने वाले पात्र टास्क के लिए Tasks & Missions देखें।","متابعة شخص لا تمنح مكافأة بحد ذاتها. راجع المهام والتحديات لمعرفة المهمة المؤهلة التي تعتمد على اكتساب متابعين."],
+  ["rewards.followCopy","Following someone does not itself earn a reward.","किसी को फ़ॉलो करने से अपने-आप इनाम नहीं मिलता।","متابعة شخص لا تمنح مكافأة بحد ذاتها."],
   ["rewards.followLink","See the followers task","फ़ॉलोअर वाला टास्क देखें","عرض مهمة المتابعين"],
   ["rewards.game","Game Rewards","गेम रिवॉर्ड","مكافآت الألعاب"],
   ["rewards.gameCopy","Practice modes do not award wallet prizes. Any separately offered game reward follows the rules shown in Funny Room.","प्रैक्टिस मोड में वॉलेट का इनाम नहीं मिलता। गेम का कोई अलग इनाम उपलब्ध हो तो उस पर Funny Room में दिखाए गए नियम लागू होते हैं।","لا تمنح أوضاع التدريب جوائز للمحفظة. تخضع أي مكافأة لعبة تُقدَّم بشكل منفصل للقواعد المعروضة في Funny Room."],
@@ -663,7 +663,25 @@ const definitions = [
   ["rewardDetail.rechargeRanking1","Recharge Ranking counts eligible paid USD recharges credited during the month. Only the highest qualifying tier applies. Its percentage is applied to the credited Coins, not paid in USD.","रिचार्ज रैंकिंग में महीने के दौरान क्रेडिट हुए पात्र, भुगतान किए गए USD रिचार्ज गिने जाते हैं। केवल सबसे ऊँचा पात्र स्तर लागू होता है। उसका प्रतिशत क्रेडिट हुए कॉइन पर लगता है, USD में भुगतान नहीं होता।","يحتسب ترتيب الشحن عمليات الشحن المدفوعة بالدولار والمؤهلة التي أُضيفت خلال الشهر. تُطبّق أعلى شريحة مؤهلة فقط. وتُطبّق نسبتها على العملات المضافة، وليست دفعة بالدولار."],
   ["rewardDetail.rechargeRanking2","Eligible monthly recharge ($ USD)","पात्र मासिक रिचार्ज ($ USD)","الشحن الشهري المؤهّل ($ USD)"],
   ["rewardDetail.rechargeRanking3","Reward (% of credited Coins)","इनाम (मिले कॉइन का %)","المكافأة (% من العملات المضافة)"],
-  ["rewards.rankingRelatedLabel","Related ranking rewards","संबंधित रैंकिंग रिवॉर्ड","مكافآت الترتيب ذات الصلة"]
+  ["rewards.rankingRelatedLabel","Related ranking rewards","संबंधित रैंकिंग रिवॉर्ड","مكافآت الترتيب ذات الصلة"],
+  ["rewardCard.room-rewards","10% of highest completed tier","सबसे ऊँचे पूरे लक्ष्य का 10%","10% من أعلى شريحة مكتملة"],
+  ["rewardCard.reward-welcome","10,000 Coins once","एक बार 10,000 कॉइन","10,000 عملة مرة واحدة"],
+  ["rewardCard.reward-check-in","500–10,000 Coins","500–10,000 कॉइन","500–10,000 عملة"],
+  ["rewardCard.reward-tasks","Followers: 10 Coins · Other tasks: 100–2,000 Coins, Chat Card or Football","फ़ॉलोअर: 10 कॉइन · अन्य टास्क: 100–2,000 कॉइन, चैट कार्ड या फ़ुटबॉल","المتابعون: 10 عملات · مهام أخرى: 100–2,000 عملة أو بطاقة دردشة أو كرة قدم"],
+  ["rewardCard.reward-gifts","Active event rules · amount varies","चालू इवेंट के नियम · रकम अलग","قواعد الفعالية النشطة · يختلف المقدار"],
+  ["rewardCard.reward-cashback","10% in Coins on eligible normal gifts","पात्र सामान्य गिफ्ट पर 10% कॉइन","10% عملات على الهدايا العادية المؤهلة"],
+  ["rewardCard.reward-recharge","10,000–1,000,000 Coins","10,000–1,000,000 कॉइन","10,000–1,000,000 عملة"],
+  ["rewardCard.reward-invite","Inviter link · sharing alone earns no Coins","इनवाइट लिंक · केवल शेयर करने पर कॉइन नहीं","ربط الداعي · المشاركة وحدها لا تمنح عملات"],
+  ["rewardCard.reward-birthday","Published events only","केवल प्रकाशित इवेंट","الفعاليات المنشورة فقط"],
+  ["rewardCard.reward-ranking","1%–20% of credited Coins","क्रेडिट हुए कॉइन का 1%–20%","1%–20% من العملات المضافة"],
+  ["rewardCard.reward-spin","Stars · one free spin per Saudi day where available","स्टार्स · उपलब्ध होने पर प्रतिदिन एक मुफ़्त स्पिन","نجوم · دورة مجانية يوميًا بتوقيت السعودية عند التوفر"],
+  ["rewardCard.reward-rocket","100,000–500,000 Coins shared pool","100,000–500,000 कॉइन का साझा पूल","رصيد مشترك 100,000–500,000 عملة"],
+  ["rewardCard.reward-family","10% shared pool · top 10 qualifying families","10% साझा पूल · शीर्ष 10 पात्र फ़ैमिली","10% رصيد مشترك · أفضل 10 عائلات مؤهلة"],
+  ["rewardCard.reward-cp","10% split equally between partners","10% दोनों पार्टनर में बराबर","10% مقسمة بالتساوي بين الشريكين"],
+  ["rewardCard.reward-agency","Rank 1–3: 10M / 5M / 2M Coins","रैंक 1–3: 10M / 5M / 2M कॉइन","المراكز 1–3: 10M / 5M / 2M عملة"],
+  ["rewardCard.reward-bd","See published BD Ranking rewards in app","ऐप में प्रकाशित BD Ranking इनाम देखें","راجع مكافآت ترتيب BD المنشورة في التطبيق"],
+  ["rewardCard.reward-pk","No separate reward currently listed","अलग इनाम अभी सूची में नहीं","لا تُعرض مكافأة مستقلة حاليًا"],
+  ["rewardCard.reward-game","Practice: no wallet prizes","प्रैक्टिस: वॉलेट इनाम नहीं","التدريب: لا جوائز للمحفظة"]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));

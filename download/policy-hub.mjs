@@ -1,4 +1,4 @@
-import {mountLandingLocale} from './landing-locale.mjs?v=20261222-role-headings';
+import {mountLandingLocale} from './landing-locale.mjs?v=20261223-reward-dedup';
 import {inviteFromQuery} from './invite/invite.mjs';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar']);
@@ -140,6 +140,12 @@ export function mountPolicyHub(doc,win){
 
  const syncHash=()=>{
   const hash=win.location.hash;
+  // Preserve old Follow bookmarks while keeping a single canonical Task reward section.
+  if(hash==='#policy-reward-follow'){
+   if(typeof win.location.replace==='function')win.location.replace('#policy-reward-tasks');
+   else win.location.hash='#policy-reward-tasks';
+   return;
+  }
   const wasVisible=directory?.classList?.contains('is-policy-route');
   const visible=policyRouteVisible(hash,destinations);
   const rewardsVisible=navigationHash(hash)===rewardsDirectoryHash;

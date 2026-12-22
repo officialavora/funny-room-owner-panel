@@ -467,3 +467,10 @@ body.download-landing #policies :is(.policy-topic,.reward-room-entry){background
 /* Keep the full Rewards directory readable without horizontal scrolling. */
 #policies .policy-reward-directory .policy-reward-types{flex-wrap:wrap;overflow-x:visible}
 #policies .policy-reward-directory .policy-reward-types a{max-inline-size:100%;min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
+
+/* Public Rewards: one card per canonical type; current approved amount visible before opening details. */
+#policies .policy-reward-directory .policy-reward-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;overflow:visible}
+#policies .policy-reward-directory .policy-reward-types a{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:4px;min-height:74px;padding:9px 10px;white-space:normal;overflow-wrap:anywhere;text-align:start}
+#policies .policy-reward-types .reward-type-name{font-weight:800;font-size:14px;line-height:1.3}
+#policies .policy-reward-types .reward-type-value{font-weight:600;font-size:12px;line-height:1.35;color:#263f58}
+#policies .policy-reward-types a[aria-current="location"] .reward-type-value{text-decoration:none}
