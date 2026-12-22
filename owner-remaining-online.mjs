@@ -1,3 +1,4 @@
+import {gameFreeModeCopy} from './owner-game-free-mode-copy.mjs?v=20261222-mode-copy-775b359c04ce';
 import {FREE_ODDS_KEYS,freeOdds} from './free-mode-odds.mjs?v=20261221-free-mode-odds';
 const keys=['roulette','jackpot','sun_moon','tiger_pick','buffalo_charge','burst_crystal','draw_guess','snake_ladder','lion_tiger','royal_battle','domino','jackaroo','color_cards','marble_race','trick_cards','ludo','dragon_tiger','crash_rush','pool'];
 const expectedModes=Object.freeze({ludo:{classic2:2,classic4:4,quick2:2,quick4:4,master2:2,master4:4},dragon_tiger:{duel:2,table4:4,table8:8},crash_rush:{duel:2,table4:4},pool:{eightball:2}});
@@ -101,10 +102,11 @@ export async function showRemainingOnlineControls({client,document,isCurrent=()=
    };
    list.append(form);
    if(modes)for(const mode of modes){
-    const mf=E('form'),head=E('h5',mode.label),ms=E('p','Configured '+(mode.configured?'ON':'OFF')+' · Effective '+(mode.enabled?'ON':'OFF')+' · Revision '+mode.revision),ml=E('label','Enable only this mode '),me=E('input'),why=E('textarea'),commit=E('button','Save mode');
+    const copy=row.wallet===false?gameFreeModeCopy(row.key,mode.key):null;
+    const mf=E('form'),head=E('h5',copy?.label??mode.label),ms=E('p','Configured '+(mode.configured?'ON':'OFF')+' · Effective '+(mode.enabled?'ON':'OFF')+' · Revision '+mode.revision),ml=E('label','Enable only this mode '),me=E('input'),why=E('textarea'),commit=E('button','Save mode');
     me.type='checkbox';me.checked=mode.configured;ml.append(me);why.placeholder='Audit reason (8–500 characters)';why.maxLength=500;commit.type='submit';
     me.disabled=why.disabled=commit.disabled=locked;
-    mf.setAttribute('data-game-mode',row.key+':'+mode.key);mf.append(head,ms,ml,why,commit);
+    mf.setAttribute('data-game-mode',row.key+':'+mode.key);mf.append(head,ms);if(copy)mf.append(E('p',copy.flow));mf.append(ml,why,commit);
     mf.onsubmit=e=>{e.preventDefault();if(locked||busy||needsRead||!current())return;let args;try{args=modeSaveArgs(row,mode.key,me.checked,why.value);}catch(err){status.textContent=err.message;return;}
      needsRead=true;status.textContent='Saving and verifying mode…';
      void task(async(rpc,check)=>{const receipt=await rpc('owner_remaining_online_mode_save_v1',args);check();if(!modeReceipt(receipt,args,row))throw Error('Mode receipt mismatch');

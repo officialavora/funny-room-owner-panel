@@ -82,7 +82,8 @@ export function createScopedWalletOwner({client,origin,actor,isCurrent,storage,l
 const origins=Object.freeze({'https://supaxsiylqysvzutwjrw.supabase.co':'staging','https://zspcgyhchaqpiyujyxqp.supabase.co':'production'});
 const gateRpc='owner_read_wallet_adjustment_gate_v1',previewRpc='owner_preview_scoped_wallet_adjustment_v1';
 const gateSetRpc='owner_set_wallet_adjustment_gate_v1';
-const allowed=new Set([gateRpc,previewRpc,gateSetRpc]);
+const manifestCreateRpc='owner_create_wallet_batch_manifest_v1',manifestReadRpc='owner_read_wallet_batch_manifest_v1',manifestAuthStatusRpc='owner_wallet_batch_authorization_status_v1';
+const allowed=new Set([gateRpc,previewRpc,gateSetRpc,manifestCreateRpc,manifestReadRpc,manifestAuthStatusRpc]);
 const digits=(v,max,zero=false)=>typeof v==='string'&&(zero?/^(0|[1-9][0-9]{0,18})$/:/^[1-9][0-9]{0,18}$/).test(v)&&BigInt(v)<=max;
 const max=9223372036854775807n;
 const blocks=Object.freeze({recipient_scope_unavailable:'Recipient unavailable for this scope',wallet_held_or_unverified:'Wallet temporarily held or unverified',
@@ -156,8 +157,8 @@ export function mountFounderWalletGuarded({root,client,actor,origin,isCurrent}){
  const pick=(label,options)=>{const e=el('select');for(const [v,t] of options){const o=el('option',t);o.value=v;e.append(o);}return field(label,e);};
  const input=(label,limit,mode='text')=>{const i=el('input');i.maxLength=limit;i.inputMode=mode;return field(label,i);};
  const asset=pick('Asset',[['COIN','Coin'],['DIAMOND','Diamond']]),direction=pick('Action',[['add','Add'],['deduct','Deduct']]);
- const scope=pick('Scope',[['selected','Selected Public IDs'],['country','Country'],['role_country','Role and country']]);
- const units=input('Whole units per person',13,'numeric'),ids=input('Public IDs (1–20)',420),country=input('Country code',2),role=input('Active role key',48),reason=input('Audit reason',250);
+ const scope=pick('Scope',[['selected','Selected Public IDs'],['country','Country'],['role_country','Role and country'],['agency','Agency'],['team','Agency team'],['all','All active non-Founder IDs']]);
+ const units=input('Whole units per person',13,'numeric'),ids=input('Public IDs (1–20 preview; up to 100 manifest)',2100),country=input('Country code',2),role=input('Active role key',48),reason=input('Audit reason',250);
  const run=el('button','Preview only');run.type='submit';run.className='mini';form.append(run);
  let generation=0,busy=false,gates=null,prepared=null,lastPreview=null,switchBusy=false,switchHeld=false,commandBusy=false,gateEpoch=0;
  const refreshFields=()=>{
@@ -242,9 +243,114 @@ export function mountFounderWalletGuarded({root,client,actor,origin,isCurrent}){
   catch{if(live())futureStatus.textContent='Saved command could not be verified.';}
   finally{commandBusy=false;if(live())updateFuture();}
  };
+
+ const batchPanel=el('section');batchPanel.setAttribute('aria-label','Immutable batch preview');batchPanel.append(el('h4','Batch manifest preview'));
+ batchPanel.append(el('p','Uses the same values above. Up to 100 exact IDs, 20 per page. A larger scope returns sampled IDs only. This panel does not authorize or dispatch batches.'));
+ const agencyLabel=el('label','Agency owner Public ID'), agencyOwner=el('input');agencyOwner.inputMode='numeric';agencyOwner.maxLength=19;agencyLabel.append(agencyOwner);form.insertBefore(agencyLabel,run);
+ const batchCreate=el('button','Save immutable batch preview'),batchOpen=el('button','Read saved manifest');
+ const prevPage=el('button','Previous chunk'),nextPage=el('button','Next chunk');
+ for(const b of [batchCreate,batchOpen,prevPage,nextPage])b.type='button';
+ const manifestInput=el('input');manifestInput.maxLength=36;manifestInput.setAttribute('aria-label','Manifest ID');
+ const batchStatus=el('p'),batchReport=el('div'),batchAuthority=el('p','Batch authorization and dispatch are held. This section is read-only.');
+ batchStatus.setAttribute('role','status');batchAuthority.setAttribute('role','status');
+ batchPanel.append(batchCreate,manifestInput,batchOpen,prevPage,nextPage,batchStatus,batchReport,batchAuthority);section.append(batchPanel);
+ let batchBusy=false,plan=null,pageno=1,batchRun=0;
+ const batchInput=()=>{
+  const a=asset.value,dir=direction.value,unit=units.value.trim(),mode=scope.value,r=reason.value.trim(),owner=agencyOwner.value.trim();
+  if(!['COIN','DIAMOND'].includes(a)||!['add','deduct'].includes(dir)||!digits(unit,1000000000000n)||r.length<8||r.length>250||/[\x00-\x1f\x7f]/.test(r))throw Error('Enter exact whole units and an audit reason.');
+  const p={p_asset:a,p_direction:dir,p_units:unit,p_scope:mode,p_public_ids:null,p_country:null,p_role:null,p_agency_public_id:null,p_reason:r};
+  if(mode==='selected'){
+   const list=ids.value.trim().split(/[\s,]+/);
+   if(list.length<1||list.length>100||new Set(list).size!==list.length||!list.every(v=>digits(v,max)))throw Error('Enter 1–100 distinct Public IDs for the manifest.');
+   p.p_public_ids=list.sort((a,b)=>BigInt(a)<BigInt(b)?-1:1);
+  }else if(mode==='country'||mode==='role_country'){
+   const cc=country.value.trim().toUpperCase(),rk=role.value.trim();
+   if(!/^[A-Z]{2}$/.test(cc)||mode==='role_country'&&!/^[a-z][a-z0-9_]{1,47}$/.test(rk))throw Error('Country or role key is invalid.');
+   p.p_country=cc;if(mode==='role_country')p.p_role=rk;
+  }else if(mode==='agency'||mode==='team'){
+   if(!digits(owner,max))throw Error('Enter the exact active agency owner Public ID.');
+   p.p_agency_public_id=owner;
+  }else if(mode!=='all')throw Error('Unsupported manifest scope.');
+  return p;
+ };
+ const count=n=>Number.isInteger(n)&&n>=0&&n<=100;
+ const wide=s=>typeof s==='string'&&/^(0|[1-9][0-9]{0,24})$/.test(s);
+ const validPlan=p=>{
+  const t=p?.totals,i=p?.intent,d=Math.ceil((t?.recipientCount||0)/20);
+  if(p?.schemaVersion!==1||p.actorId!==actor||p.lane!==lane||p.confirmAvailable!==false||p.posted!==false||!uuid(p.manifestId)||!hex(p.digest)||
+   !t||!i||!['COIN','DIAMOND'].includes(i.asset)||!['add','deduct'].includes(i.direction)||!digits(i.unitsPerUser,1000000000000n)||
+   ![t.recipientCount,t.eligibleCount,t.blockedCount,t.chunkCount].every(count)||t.recipientCount<1||t.eligibleCount+t.blockedCount!==t.recipientCount||t.chunkCount!==d||
+   ![t.requestedUnits,t.eligibleAdjustmentUnits,t.eligibleBeforeBalance,t.eligibleAfterBalance].every(wide))return false;
+  const u=BigInt(i.unitsPerUser),sign=i.direction==='add'?1n:-1n;
+  return BigInt(t.requestedUnits)===u*BigInt(t.recipientCount)&&BigInt(t.eligibleAdjustmentUnits)===u*BigInt(t.eligibleCount)&&
+   BigInt(t.eligibleAfterBalance)-BigInt(t.eligibleBeforeBalance)===sign*BigInt(t.eligibleAdjustmentUnits);
+ };
+ const navBatch=()=>{
+  const group=scope.value==='agency'||scope.value==='team';
+  agencyLabel.hidden=!group;run.disabled=busy||group||scope.value==='all';
+  prevPage.disabled=batchBusy||!plan||pageno<=1;nextPage.disabled=batchBusy||!plan||pageno>=plan.totals.chunkCount;
+  batchCreate.disabled=batchBusy;batchOpen.disabled=batchBusy;
+ };
+ const renderBatch=(x,page)=>{
+  const p=x?.page,t=x.totals;
+  if(!p||p.chunk!==page||!Array.isArray(p.rows)||!Array.isArray(p.publicIds)||p.publicIds.length<1||p.publicIds.length>20||
+   p.rows.length!==p.publicIds.length||new Set(p.publicIds).size!==p.publicIds.length||!p.publicIds.every(v=>digits(v,max))||
+   JSON.stringify(p.rows.map(r=>r?.publicId))!==JSON.stringify(p.publicIds)||!Array.isArray(x.progress)||x.progress.length!==t.chunkCount||
+   !x.progress.every((v,i)=>v.chunk===i+1&&['not_started','blocked_dry_run','committed','reconciliation_required'].includes(v.state)))
+   throw Error('Exact chunk could not be verified.');
+  const delta=BigInt(x.intent.unitsPerUser)*(x.intent.direction==='add'?1n:-1n);
+  if(!p.rows.every(r=>r.status==='preview_only'?digits(r.before,max,true)&&digits(r.after,max,true)&&BigInt(r.after)-BigInt(r.before)===delta:
+    Object.hasOwn(blocks,r.status)&&r.before===null&&r.after===null))throw Error('Chunk balances could not be verified.');
+  batchReport.replaceChildren(el('p','Manifest '+x.manifestId+' · '+t.recipientCount+' exact IDs across '+t.chunkCount+' chunks.'),
+   el('p','Requested '+t.requestedUnits+' units · preview-eligible '+t.eligibleAdjustmentUnits+' · '+t.blockedCount+' blocked.'),
+   el('p','Eligible balances: '+t.eligibleBeforeBalance+' → '+t.eligibleAfterBalance+'. No adjustment authorized here.'),
+   el('p','Chunk '+page+' of '+t.chunkCount+' · '+p.state.replaceAll('_',' ')));
+  const list=el('ul');for(const r of p.rows)list.append(el('li',r.publicId+' · '+(r.status==='preview_only'?r.before+' → '+r.after:blocks[r.status])));
+  batchReport.append(list);if(x.expired)batchReport.append(el('p','This manifest is expired for authorization; history remains readable.'));
+ };
+ const readBatch=async(id,page,stamp)=>{
+  const x=await call(manifestReadRpc,{p_manifest:id,p_page:page});if(!live()||stamp!==batchRun)return;
+  if(!validPlan(x)||x.manifestId!==id||x.batchAuthority!=='not_admitted')throw Error('Manifest response could not be verified.');
+  renderBatch(x,page);plan=x;pageno=page;manifestInput.value=id;batchStatus.textContent='Verified immutable manifest. No balances changed.';
+  batchAuthority.textContent='Batch authorization and dispatch are held on this screen.';
+  try{
+   const z=await call(manifestAuthStatusRpc,{p_manifest:id});if(!live()||stamp!==batchRun)return;
+   if(z?.schemaVersion!==1||z.actorId!==actor||z.lane!==lane||z.manifestId!==id||z.digest!==x.digest||z.automaticExecution!==false||
+    typeof z.independentlyAdmitted!=='boolean'||typeof z.authorized!=='boolean')throw Error('Authority response could not be verified.');
+   batchAuthority.textContent=(z.independentlyAdmitted?'Independent backend admission recorded.':'Independent backend admission is held.')+
+    (z.authorized?' An explicit authorization is recorded.':' No batch authorization recorded.')+' This section never dispatches.';
+  }catch{if(live()&&stamp===batchRun)batchAuthority.textContent='Batch authorization unavailable or unverified. This section never dispatches.';}
+ };
+ const operate=async work=>{
+  if(!live()||batchBusy)return;const stamp=++batchRun;batchBusy=true;navBatch();try{await work(stamp);}
+  catch(e){if(live()&&stamp===batchRun)batchStatus.textContent=(e instanceof Error?e.message:'Manifest unavailable.')+' No balance change was requested.';}
+  finally{batchBusy=false;if(live())navBatch();}
+ };
+ batchCreate.onclick=()=>operate(async stamp=>{
+  const supplied=batchInput(),x=await call(manifestCreateRpc,supplied);if(!live()||stamp!==batchRun)return;
+  if(x?.schemaVersion!==1||x.actorId!==actor||x.lane!==lane||x.confirmAvailable!==false||x.posted!==false||x.scope?.kind!==supplied.p_scope||
+   x.intent?.asset!==supplied.p_asset||x.intent?.direction!==supplied.p_direction||x.intent?.unitsPerUser!==supplied.p_units||
+   x.scope?.country!==supplied.p_country||x.scope?.role!==supplied.p_role||x.scope?.agencyPublicId!==supplied.p_agency_public_id)
+  throw Error('Manifest scope could not be verified.');
+  if(x.manifestAvailable===true){
+   if(!validPlan(x)||x.batchAuthority!=='not_admitted')throw Error('Complete plan could not be verified.');
+   await readBatch(x.manifestId,1,stamp);if(plan?.digest!==x.digest&&live()&&stamp===batchRun){plan=null;batchReport.replaceChildren();throw Error('Stored manifest digest changed.');}return;
+  }
+  plan=null;batchReport.replaceChildren();
+  if(x.status==='over_capacity_select_smaller_scope'&&x.totals===null&&Array.isArray(x.samplePublicIds)&&x.samplePublicIds.length<=20&&x.samplePublicIds.every(v=>digits(v,max))){
+   batchStatus.textContent='Scope exceeds the bounded manifest. Sample IDs only, no complete totals: '+x.samplePublicIds.join(', ')+'. Narrow your selection.';
+  }else if(x.status==='no_recipients'&&x.totals===null)batchStatus.textContent='No exact recipients found. No balances changed.';
+  else throw Error('Manifest availability could not be verified.');
+ });
+ batchOpen.onclick=()=>operate(stamp=>{const id=manifestInput.value.trim();if(!uuid(id))throw Error('Enter a valid manifest ID.');return readBatch(id,1,stamp);});
+ prevPage.onclick=()=>operate(stamp=>plan&&pageno>1?readBatch(plan.manifestId,pageno-1,stamp):undefined);
+ nextPage.onclick=()=>operate(stamp=>plan&&pageno<plan.totals.chunkCount?readBatch(plan.manifestId,pageno+1,stamp):undefined);
+ for(const control of [scope,agencyOwner])control.addEventListener('input',navBatch);
+ navBatch();
+
  refreshFields();root.replaceChildren(section);updateFuture();void refreshGateState();
  form.onsubmit=async e=>{
-  e.preventDefault();if(!live()||busy)return;const t=++generation;let p;
+  e.preventDefault();if(!live()||busy||run.disabled)return;const t=++generation;let p;
   try{p=walletPreviewInput({asset:asset.value,direction:direction.value,scope:scope.value,units:units.value.trim(),ids:ids.value,country:country.value.trim().toUpperCase(),role:role.value.trim(),reason:reason.value});}
   catch(err){status.textContent=err.message;return;}
   busy=true;lastPreview=null;prepared=null;reviewBox.checked=false;run.disabled=true;updateFuture();results.replaceChildren();status.textContent='Checking exact wallets and permissions…';
@@ -259,6 +365,6 @@ export function mountFounderWalletGuarded({root,client,actor,origin,isCurrent}){
    results.append(list);
    status.textContent=x.blockedCount?'Some rows are held. No balances changed.':'Preview verified. No balances changed.';
   }catch{if(live()&&t===generation)status.textContent='Preview could not be verified. No balances changed.';}
-  finally{busy=false;if(live()){run.disabled=false;updateFuture();}}
+  finally{busy=false;if(live()){navBatch();updateFuture();}}
  };
 }

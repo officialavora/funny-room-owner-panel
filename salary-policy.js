@@ -772,6 +772,7 @@ export function mountCommissionModeAuthority({section,rpc,live,environment,isPag
    +'<button type="button" class="mini" data-modeauth-submit disabled>Confirm future decision</button><p data-modeauth-result role="status"></p></section>');
  }
  let state=null,busy=false,held=false;
+ const scheduler=mountCommissionEpochScheduler({section,rpc,live,environment,isPageBusy:()=>busy||isPageBusy(),getAuthority:()=>state});
  const reviews=new Map();
  const valid=s=>s?.environment===environment&&s.posted===false&&s.scheduler_changed===false&&s.bd_leader_supported===false
   &&Object.keys(s.roles||{}).length===2&&firstCommissionRoles.every(([k])=>{
@@ -802,6 +803,7 @@ export function mountCommissionModeAuthority({section,rpc,live,environment,isPag
      ||(rv.preview&&Date.parse(rv.preview.expires_at)<=Date.now());
    el(k,'submit').disabled=el(k,'confirm').disabled||!el(k,'confirm').checked;
   }
+  scheduler.sync();
  }
  const read=async()=>{
   const s=await rpc(commissionAuthorityGet);
@@ -878,6 +880,112 @@ export function mountCommissionModeAuthority({section,rpc,live,environment,isPag
   const changed=()=>{clear(k);sync();};
   el(k,'action').onchange=changed;el(k,'reason').oninput=changed;el(k,'preserve').onchange=changed;
   el(k,'confirm').onchange=sync;el(k,'review').onclick=()=>review(k);el(k,'submit').onclick=()=>submit(k);
+ }
+ sync();return{sync:()=>{sync();scheduler.sync();},refresh:()=>Promise.all([refresh(),scheduler.refresh()])};
+}
+
+const epochSchedulerGet='owner_get_commission_scheduler_v1';
+const epochSchedulerSet='owner_set_commission_scheduler_v1';
+const epochSchedulerAdmissionGet='owner_get_commission_scheduler_admission_v2';
+const epochSchedulerAdmit='owner_admit_and_arm_commission_epoch_v2';
+export function mountCommissionEpochScheduler({section,rpc,live,environment,isPageBusy,getAuthority}){
+ const labels={ordinary:'Ordinary minimum',first_waiver:'First-month waiver',first_carry:'First-month carry',recurring_carry:'Recurring carry'};
+ const named=m=>Object.hasOwn(labels,m)?labels[m]:null;
+ const at=(key,tag)=>section.querySelector('[data-first-commission-role="'+key+'"] [data-epochcron-'+tag+']');
+ const entry=section.querySelector('[data-authority-meta]');
+ entry.insertAdjacentHTML('afterend','<p data-epochcron-proof role="status">Reading the separately authorized, mode-bound runner…</p>');
+ const proof=section.querySelector('[data-epochcron-proof]');
+ for(const [key,label] of firstCommissionRoles){
+  section.querySelector('[data-first-commission-role="'+key+'"] [data-modeauth-slot]').insertAdjacentHTML('afterend',
+   '<section data-epochcron-area><h5>'+label+' • Automatic closed-month runner</h5>'
+   +'<p data-epochcron-state role="status"></p><p data-epochcron-epoch role="status"></p>'
+   +'<label>Runner action <select data-epochcron-action disabled><option value="">Select an action</option><option value="admit">Admit existing inactive timer and arm exact mode</option><option value="arm">Arm exactly the confirmed mode</option><option value="off">Pause the armed runner now</option></select></label>'
+   +'<label>Audit reason <input data-epochcron-reason minlength="8" maxlength="200" disabled></label>'
+   +'<label><input type="checkbox" data-epochcron-confirm disabled> Confirm this action and exact mode revision</label><button type="button" class="mini" data-epochcron-submit disabled>Save runner setting</button><p data-epochcron-result role="status"></p></section>');
+ }
+ let state=null,admission=null,busy=false,held=false;
+ const rev=commissionRevision;
+ const valid=s=>s?.environment===environment&&s.posted===false&&typeof s.explicit_mode_selected==='boolean'
+  &&typeof s.verified_cron==='boolean'&&typeof s.backend_ready==='boolean'
+  &&Object.keys(s.roles||{}).length===2&&firstCommissionRoles.every(([key])=>{
+   const r=s.roles[key];
+   return typeof r?.requested_on==='boolean'&&typeof r.effective_on==='boolean'&&typeof r.armed_for_future==='boolean'
+    &&rev(r.revision)!==null&&!(r.effective_on&&r.armed_for_future)
+    &&(r.effective_on||r.armed_for_future? r.requested_on&&s.verified_cron&&s.backend_ready&&s.explicit_mode_selected:true)
+    &&(r.armed_epoch===null?r.armed_mode===null&&!r.requested_on:rev(r.armed_epoch,{positive:true})!==null&&!!named(r.armed_mode)&&!!commissionTime(r.authorized_at))
+    &&(r.choice_epoch===null?r.choice_mode===null&&r.choice_from===null:rev(r.choice_epoch,{positive:true})!==null&&!!named(r.choice_mode)&&commissionSaudiMonthBoundary(r.choice_from));
+  });
+ function sync(){
+  if(!live())return;
+  const p=getAuthority();
+  for(const [k] of firstCommissionRoles){
+   const r=state?.roles[k], a=p?.roles[k], field=at(k,'action'), selection=field.value, locked=busy||held||isPageBusy()||!r;
+   const choiceMatches=!!r&&!!a&&(r.choice_epoch===a.future_epoch||r.choice_epoch===a.current_epoch);
+   const canArm=!!r&&choiceMatches&&r.choice_epoch!==null&&state.backend_ready&&state.verified_cron&&state.explicit_mode_selected
+      &&(!r.requested_on||r.armed_epoch!==r.choice_epoch||(!r.effective_on&&!r.armed_for_future));
+   const canAdmit=!!r&&choiceMatches&&r.choice_epoch!==null&&state.backend_ready&&!state.verified_cron&&state.explicit_mode_selected
+      &&r.revision==='0'&&admission?.inactive_verified===true&&admission.roles[k]?.available===true
+      &&admission.roles[k]?.choice_epoch===r.choice_epoch;
+   const canOff=r?.requested_on===true;
+   field.querySelector('[value="admit"]').disabled=!canAdmit;
+   field.querySelector('[value="arm"]').disabled=!canArm;field.querySelector('[value="off"]').disabled=!canOff;
+   field.disabled=locked||!canArm&&!canAdmit&&!canOff;
+   at(k,'reason').disabled=locked||!(selection==='arm'&&canArm||selection==='admit'&&canAdmit||selection==='off'&&canOff);
+   const n=at(k,'reason').value.trim().length;
+   at(k,'confirm').disabled=at(k,'reason').disabled||n<8||n>200;
+   at(k,'submit').disabled=at(k,'confirm').disabled||!at(k,'confirm').checked;
+  }
+ }
+ const goodAdmission=a=>a?.environment===environment&&a.posted===false&&typeof a.inactive_verified==='boolean'
+   &&typeof a.verified_cron==='boolean'&&typeof a.choice_required==='boolean'&&Object.keys(a.roles||{}).length===2
+   &&firstCommissionRoles.every(([k])=>typeof a.roles[k]?.available==='boolean'
+      &&(a.roles[k].choice_epoch===null||rev(a.roles[k].choice_epoch,{positive:true})!==null));
+ async function readAdmission(){
+   try{const a=await rpc(epochSchedulerAdmissionGet);return live()&&goodAdmission(a)?a:null;}catch{return null;}
+ }
+ function render(s,a){
+  state=s;admission=a?.verified_cron===s.verified_cron?a:null;held=false;
+  proof.textContent=s.explicit_mode_selected?(s.verified_cron?'Exact dedicated runner verified.':admission?.inactive_verified?'Exact inactive timer verified.':'Exact dedicated runner not yet verified.')+' Nothing runs for a role until its confirmed epoch is separately armed.':'No eligible confirmed mode yet; no commission runner can be prepared or armed.';
+  for(const [k] of firstCommissionRoles){
+   const r=s.roles[k];at(k,'confirm').checked=false;at(k,'reason').value='';at(k,'action').value='';
+   at(k,'state').textContent='Requested '+(r.requested_on?'ON':'OFF')+' • '+(r.effective_on?'Effective ON':r.armed_for_future?'Armed for future boundary':'Effective OFF')+' • scheduler revision '+r.revision+'.';
+   at(k,'epoch').textContent=r.choice_epoch?'Eligible choice: '+named(r.choice_mode)+' #'+r.choice_epoch+' from '+commissionRiyadh(r.choice_from)+'.'+(r.armed_epoch?' Armed reference #'+r.armed_epoch+'.':''):
+    r.armed_epoch?'Previous arm #'+r.armed_epoch+' has no currently eligible mode. It can still be paused.':'No eligible confirmed epoch for this role.';
+  }
+  sync();
+ }
+ async function read(){
+  const s=await rpc(epochSchedulerGet);if(!live()||!valid(s))throw Error('Unverified cron state');return s;
+ }
+ async function refresh(){
+  if(busy||!live())return;
+  busy=true;state=null;admission=null;sync();
+  try{render(...await Promise.all([read(),readAdmission()]));}catch{if(live()){
+   held=true;proof.textContent='Automatic runner controls unavailable or unverified. Nothing changed.';
+  }}finally{busy=false;sync();}
+ }
+ async function save(k){
+  if(busy||held||!live()||isPageBusy())return;
+  sync();if(at(k,'submit').disabled)return;
+  const before=state.roles[k],kind=at(k,'action').value,on=kind!=='off',expected=before.revision,e=on?before.choice_epoch:before.armed_epoch;
+  const reason=at(k,'reason').value.trim();busy=true;sync();
+  try{
+   const receipt=kind==='admit'
+    ? await rpc(epochSchedulerAdmit,{a_role:k,a_epoch:e,a_expected_scheduler_revision:expected,a_explicit_confirm:true,a_reason:reason})
+    : await rpc(epochSchedulerSet,{a_role:k,a_enabled:on,a_expected:expected,a_epoch:e,a_reason:reason});
+   const [observed,a]=await Promise.all([read(),readAdmission()]),current=observed.roles[k],r=receipt?.roles?.[k];
+   if(kind==='admit'&&(receipt?.admitted_and_armed!==true||!observed.verified_cron))throw Error('Unverified first admission');
+   if(!valid(receipt)||r.revision!==current.revision||current.requested_on!==on||r.requested_on!==on
+    ||current.armed_epoch!==e||r.armed_epoch!==e||current.effective_on!==r.effective_on||current.armed_for_future!==r.armed_for_future
+    ||(!on&&current.effective_on)||BigInt(current.revision)<=BigInt(expected))throw Error('Unverified switch');
+   render(observed,a);at(k,'result').textContent='Verified runner setting. No mode changed and no payment was posted by this control.';
+  }catch{if(live()){held=true;proof.textContent='Runner setting unconfirmed. Refresh before changing it again.';}}
+  finally{busy=false;sync();}
+ }
+ for(const [k] of firstCommissionRoles){
+  const changed=()=>{at(k,'confirm').checked=false;sync();};
+  at(k,'action').onchange=changed;at(k,'reason').oninput=changed;at(k,'confirm').onchange=sync;
+  at(k,'submit').onclick=()=>save(k);
  }
  sync();return{sync,refresh};
 }

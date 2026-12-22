@@ -1,0 +1,88 @@
+// Existing Founder Withdrawal page; use exactly its current Supabase actor, project and TLS origin.
+export function createWithdrawalReadinessPanelRpc({client,actorId,origin,environment,isCurrent}){
+ const domains={staging:'https://supaxsiylqysvzutwjrw.supabase.co',production:'https://zspcgyhchaqpiyujyxqp.supabase.co'};
+ if(!client?.auth?.getSession||!actorId||typeof isCurrent!=='function'||!Object.hasOwn(domains,environment)||origin!==domains[environment])throw Error('Protected Withdrawal panel session missing');
+ const valid=s=>{try{
+  if(s?.user?.id!==actorId||typeof s.access_token!=='string')return false;
+  const raw=s.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+  const c=JSON.parse(atob(raw));return c.sub===actorId&&c.iss===origin+'/auth/v1'&&c.role==='authenticated'&&c.is_anonymous!==true;
+ }catch{return false;}};
+ return async(name,args)=>{
+  if(!isCurrent()||name!=='owner_withdrawal_route_readiness_v1'||args?.p_environment!==environment||
+   Object.keys(args).sort().join(',')!=='p_environment,p_merchant_public_id')throw Error('Read outside current Founder Withdrawal page');
+  let timer,expired=false;const abort=new AbortController();
+  try{return await Promise.race([(async()=>{
+   const before=await client.auth.getSession(),s=before.data?.session;
+   if(before.error||!valid(s)||!isCurrent()||expired)throw Error('Account or panel changed');
+   let q=client.rpc(name,args).setHeader('Authorization','Bearer '+s.access_token);
+   if(typeof q.abortSignal==='function')q=q.abortSignal(abort.signal);
+   const result=await q,after=await client.auth.getSession();
+   if(after.error||!valid(after.data?.session)||!isCurrent()||expired)throw Error('Account or panel changed');
+   if(result.error)throw result.error;return result.data;
+  })(),new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;abort.abort();reject(Error('Withdrawal readiness timed out'));},15000);})]);}
+  finally{clearTimeout(timer);}
+ };
+}
+// Read-only companion inside existing Owner Withdrawal, not a new wallet or route.
+export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent}){
+ if(!root||typeof rpc!=='function'||!['staging','production'].includes(environment)||typeof isCurrent!=='function')throw Error('Protected Panel context required');
+ const d=root.ownerDocument;const el=(name,text='')=>{const n=d.createElement(name);n.textContent=text;return n;};
+ const box=el('section');box.className='section card';const title=el('h3','Withdrawal route readiness'),lead=el('p','Read only. Internal USD-to-Coin conversion is not cash withdrawal.');
+ const label=el('label','Optional Merchant public ID');const id=el('input');id.inputMode='numeric';id.maxLength=19;label.append(id);
+ const check=el('button','Check current withdrawal routes');check.type='button';const status=el('p');status.setAttribute('role','status');const lines=el('ul');
+ box.append(title,lead,label,check,status,lines);root.replaceChildren(box);
+ let serial=0,closed=false;const current=i=>!closed&&serial===i&&box.isConnected&&isCurrent();
+ const n=x=>Number.isSafeInteger(x)&&x>=0;
+ const num=x=>typeof x==='string'&&/^(0|[1-9][0-9]{0,18})$/.test(x);
+ const dollars=x=>{const b=BigInt(x);return '$'+String(b/100n)+'.'+String(b%100n).padStart(2,'0');};
+ const flag=x=>typeof x==='boolean';const on=x=>x?'ON':'OFF';
+ const holds={
+  no_explicit_active_merchant:'No explicit active Merchant role',wallet_held:'Wallet under hold',
+  public_wallet_missing:'Public coin wallet missing',coin_mirror_missing:'Private coin mirror missing',coin_mirror_disagrees:'Wallet and mirror disagree',
+  withdrawal_profile_missing_or_inactive:'Withdrawal profile missing or inactive',matching_wallet_not_certified:'Wallets match but certification is absent',
+  certified_mirror_observed:'Certified mirror observed; no request authorized by this check'
+ };
+ id.oninput=()=>{serial++;check.disabled=false;status.textContent='';lines.replaceChildren();};
+ check.onclick=async()=>{
+  if(!isCurrent()||closed||check.disabled)return;const value=id.value.trim(),i=++serial;
+  if(value&&(!/^[1-9][0-9]{0,18}$/.test(value)||BigInt(value)>9223372036854775807n)){
+   status.textContent='Enter the exact Merchant public ID.';return;
+  }
+  check.disabled=true;status.textContent='Checking current server controls…';lines.replaceChildren();
+  try{
+   const r=await rpc('owner_withdrawal_route_readiness_v1',{p_environment:environment,p_merchant_public_id:value||null});
+   if(!current(i))return;if(r?.error)throw Error('Could not check');
+   const x=(r&&Object.hasOwn(r,'data'))?r.data:r;
+   const o=x?.ordinary,m=x?.merchant_internal,c=x?.company_external,p=x?.pin;
+   const e=x?.merchant_external,u=x?.urgent_external;
+   if(x?.environment!==environment||x?.read_only!==true||x?.route_status_schema!==1
+    ||![o?.enabled,o?.merchant,o?.official,o?.coin,o?.diamond,o?.seller,m?.enabled,c?.request_enabled,c?.request_admitted,c?.settlement_enabled,c?.settlement_admitted].every(flag)
+    ||m?.external_cash!==false||m?.effect!=='reserved_usd_to_merchant_coins'||!num(m.min_minor)||!num(m.coins_per_usd)||!num(c.min_minor)
+    ||!n(m.fee_bps)||m.fee_bps>10000||!n(c.fee_bps)||c.fee_bps>10000
+    ||!n(m.actual_active_roles)||!n(m.wallets_with_mirror_equality)||!n(m.certified_with_equal_wallets)
+    ||m.wallets_with_mirror_equality>m.actual_active_roles||m.certified_with_equal_wallets>m.wallets_with_mirror_equality
+    ||!n(p?.legacy_nonpin_client_paths)||p?.legacy_nonpin_client_paths>4||p?.required_for_current_protected_wrappers!==true
+    ||c?.workflow!=='manual_proof_attestation_not_provider_connector'||e?.status!=='provider_settlement_not_attested'||u?.status!=='no_verified_urgent_contract_or_policy')throw Error('Unexpected route state');
+   const ordinary=x=>o.enabled&&o.mode==='enabled'&&o.merchant&&x;
+   const desc=[
+    'Ordinary Merchant withdrawal • Coin '+on(ordinary(o.coin))+' • Diamond '+on(ordinary(o.diamond))+' • Seller balance '+on(ordinary(o.seller)),
+    'Legacy Company route: '+on(o.enabled&&o.mode==='enabled'&&o.official),
+    'Merchant USD → Coins: '+on(m.enabled)+' • min '+dollars(m.min_minor)+' • fee '+(m.fee_bps/100)+'% • '+m.coins_per_usd+' Coins/USD. No external payout.',
+    'Merchant readiness: '+m.certified_with_equal_wallets+' certified / '+m.actual_active_roles+' explicitly active • '+m.wallets_with_mirror_equality+' matching wallets.',
+    'Company external USD: requests '+on(c.request_enabled&&c.request_admitted)+' • settlement '+on(c.settlement_enabled&&c.settlement_admitted)+' • min '+dollars(c.min_minor)+' • fee '+(c.fee_bps/100)+'%. Manual proof, not provider-connected.',
+    'External Merchant cash: no verified provider settlement.',
+    'Urgent cash withdrawal: no verified contract or policy delivered.',
+    p.legacy_nonpin_client_paths?'Older PIN-less server routes still available: '+p.legacy_nonpin_client_paths+'. Current wrappers require PIN.':'PIN required for all current user withdrawal submission routes.'
+   ];
+   if(value){
+    const selected=m.selected_profile;
+    if(selected?.merchant_public_id!==value||!Object.hasOwn(holds,selected.status))throw Error('Merchant status did not match the selected ID');
+    desc.push('Merchant '+value+': '+holds[selected.status]+(selected.limits_active===true&&num(selected.minimum_units)&&num(selected.maximum_units)
+      ?' • profile limit '+selected.minimum_units+'–'+selected.maximum_units+' units':''));
+   }
+   for(const item of desc)lines.append(el('li',item));status.textContent='Current server policy verified. No changes sent.';
+  }catch{if(current(i))status.textContent='Route readiness could not be verified. No changes sent.';}
+  finally{if(current(i))check.disabled=false;}
+ };
+ return ()=>{closed=true;serial++;box.remove();};
+}
