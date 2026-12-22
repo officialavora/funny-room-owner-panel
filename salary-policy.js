@@ -254,7 +254,7 @@ q('salaryCatalogueDraft').value=JSON.stringify(catalogue.draft||catalogue.catalo
  q('usdSchedulePreview').onclick=async()=>{try{const scope=q('usdScheduleScope').value.trim().toUpperCase(),country=q('usdSchedulePreviewCountry').value.trim().toUpperCase(),asOf=q('usdScheduleStarts').value?instantFromZone(q('usdScheduleStarts').value,q('usdScheduleZone').value.trim()):new Date().toISOString();if(!/^(\*|[A-Z]{2})$/.test(scope)||!(/^[A-Z]{2}$/.test(country)))throw Error('Use a valid two-letter preview country code.');const result=await rpc('owner_preview_usd_salary_schedule_v2',{p_country:country,p_as_of:asOf});if(result?.activates_payroll!==false)throw Error('Preview response cannot be verified as draft-only.');q('usdScheduleStatus').textContent='Draft preview only: '+JSON.stringify(result);}catch(e){q('usdScheduleStatus').textContent='Preview unavailable: '+e.message;}};
  
  const scheduleRoleLabels={host:'Host',agency_owner:'Agency',bd:'BD',bdm:'BDM',cs:'CS',cs_leader:'CS Leader',event_manager:'Event Manager'};
- const scopeOf=()=>q('usdScheduleScope').value.trim().toUpperCase()||'*';
+ const scopeOf=()=>q('usdScheduleScope').value.trim().toUpperCase();
  const scopeOK=v=>/^(\*|[A-Z]{2})$/.test(v);
  const roleLabel=document.createElement('label'),roleSelect=document.createElement('select');
  roleSelect.id='usdScheduleRole';roleLabel.append('Role ',roleSelect);q('usdScheduleScope').closest('label').before(roleLabel);
@@ -292,7 +292,7 @@ q('salaryCatalogueDraft').value=JSON.stringify(catalogue.draft||catalogue.catalo
  const loadPurpose=async()=>{
   const seq=++purposeRead,role=roleSelect.value,scope=scopeOf();purposeData=null;purposeUnavailable=false;
   repaintPurpose();
-  if(!scopeOK(scope)||!Object.hasOwn(scheduleRoleLabels,role))return;
+  if(!scopeOK(scope)||!Object.hasOwn(scheduleRoleLabels,role)){purposeState.textContent='Enter a two-letter country code, or explicitly enter * for the global draft.';return;}
   purposeState.textContent='Reading separate future drafts…';
   try{
    const x=await rpc('owner_read_role_country_cadence_purposes_v6',{p_role:role,p_scope:scope});
@@ -311,7 +311,8 @@ q('salaryCatalogueDraft').value=JSON.stringify(catalogue.draft||catalogue.catalo
   let fn,args;
   try{
    if(action==='capture'){
-    const zone=q('usdScheduleZone').value.trim(),cadence=q('usdScheduleCadence').value,at=instantFromZone(q('usdScheduleStarts').value,zone);
+    const zone=q('usdScheduleZone').value.trim(),cadence=q('usdScheduleCadence').value,wall=q('usdScheduleStarts').value,stored=s.draft;
+    const at=stored&&stored.timeZone===zone&&localAtZone(stored.startsAt,zone)===wall?stored.startsAt:instantFromZone(wall,zone);
     const readAmount=id=>{const v=q(id).value.trim();if(!/^[1-9][0-9]{0,14}$/.test(v)||BigInt(v)>900000000000000n)throw Error('Use exact whole target and cents.');return v;};
     const amounts=purpose==='earning_window'&&role==='host'&&Boolean(q('usdScheduleTarget').value.trim()||q('usdScheduleSalary').value.trim());
     args={...base,p_expected_v4:x.v4Revision,p_cadence:cadence,p_requested_enabled:q('usdScheduleEnabled').checked,
@@ -321,7 +322,7 @@ q('salaryCatalogueDraft').value=JSON.stringify(catalogue.draft||catalogue.catalo
     args={...base,p_action:action,p_v4_revision:null};fn='owner_write_role_country_cadence_purpose_v6';
    }
   }catch(e){purposeState.textContent=e.message;return;}
-  if(!globalThis.confirm((action==='capture'?'Save':action==='archive'?'Archive':'Restore')+' this specific draft? Payroll will not change.'))return;
+  if(!globalThis.confirm((action==='capture'?'Save':action==='archive'?'Archive':'Restore')+' '+scheduleRoleLabels[role]+' / '+(scope==='*'?'Global (*)':scope)+' / '+(purpose==='release_only'?'release timing':'earning window')+(action==='capture'?' starting '+args.p_starts_at+' ('+args.p_time_zone+')':'')+'? Payroll will not change.'))return;
   purposeBusy=true;repaintPurpose();
   try{
    const reply=await rpc(fn,args);
