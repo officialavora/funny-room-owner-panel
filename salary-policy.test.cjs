@@ -1,15 +1,19 @@
-const fs=require('fs'),assert=require('node:assert/strict');
+const fs=require('fs'),assert=require('node:assert/strict'),{createHash}=require('node:crypto');
+const blobPrefix=src=>createHash('sha1').update('blob '+Buffer.byteLength(src)+'\0').update(src).digest('hex').slice(0,12);
+const stage='https://supaxsiylqysvzutwjrw.supabase.co',prod='https://zspcgyhchaqpiyujyxqp.supabase.co';
+const jwt=(origin,actor,nonce='first')=>'synthetic.'+Buffer.from(JSON.stringify({iss:origin+'/auth/v1',sub:actor,nonce})).toString('base64url')+'.placeholder';
 (async()=>{
  const src=fs.readFileSync(__dirname+'/salary-policy.js','utf8');
- const app=fs.readFileSync(__dirname+'/app.js','utf8');const html=fs.readFileSync(__dirname+'/index.html','utf8');const releaseEntries=[...html.matchAll(/<script\b[^>]*type="module"[^>]*src="([^"]+)"/g)];assert.equal(releaseEntries.length,1);const releaseEntry=new URL(releaseEntries[0][1],'https://officialavora.github.io/funny-room-owner-panel/');assert.equal(releaseEntry.pathname,'/funny-room-owner-panel/app.js');const releaseTag=releaseEntry.searchParams.get('v')||'';assert.match(releaseTag,/^\d{8}-[a-z0-9-]+$/);assert(releaseTag.slice(0,8)>='20261220','Current module entry must invalidate the older cached panel');assert.match(app,/import\('\.\/salary-policy\.js\?v=20261222-current-lucky-1'\)/);
+ const app=fs.readFileSync(__dirname+'/app.js','utf8');const html=fs.readFileSync(__dirname+'/index.html','utf8');const releaseEntries=[...html.matchAll(/<script\b[^>]*type="module"[^>]*src="([^"]+)"/g)];assert.equal(releaseEntries.length,1);const releaseEntry=new URL(releaseEntries[0][1],'https://officialavora.github.io/funny-room-owner-panel/');assert.equal(releaseEntry.pathname,'/funny-room-owner-panel/app.js');const releaseTag=releaseEntry.searchParams.get('v')||'';assert.match(releaseTag,/^\d{8}-[a-z0-9-]+$/);assert(releaseTag.slice(0,8)>='20261220','Current module entry must invalidate the older cached panel');assert.equal(releaseTag,'20261222-production-staff-'+blobPrefix(app));const imports=[...app.matchAll(/import\('\.\/salary-policy\.js\?v=([^']+)'\)/g)];assert.equal(imports.length,1);assert.equal(imports[0][1],'20261222-production-staff-'+blobPrefix(src));
  const mod=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
  const programs=[{id:'program-historical',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2025-10-01T00:00:00Z',active:true,policy:{tiers:[{n:1,target:5000000,host_usd:4.5,agent_usd:.5}],lucky_percent:10,time_requirement_enabled:false}},{id:'program-current',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2026-12-01T00:00:00Z',active:true,policy:{tiers:[{n:1,target:5000000,host_usd:2.5,agent_usd:.5}],lucky_percent:20,time_requirement_enabled:false}},{id:'program-future',country_scope:'*',cycle:'monthly',timezone:'Asia/Riyadh',effective_at:'2099-01-01T00:00:00Z',active:true,policy:{tiers:[{n:1,target:5000000,host_usd:3,agent_usd:.6}],lucky_percent:25,time_requirement_enabled:false}}];
- function fixture({admitted=false,emptyCatalogue=false,emptyRevision=0}={}){
-  let connected=true,actor='owner',calls=[],bdVersions=[],catalogueRevision=1,scheduleRevision=0,scheduleDrafts=[],instantGate={admitted,panel_enabled:false,worker:'usd-instant-host-v1',queue:{pending:0,posted:0,blocked:0}},periodGate={ready:false,panel_enabled:false,runner:'usd-period-v1',period_count:0,release_count:0},usdRoutePolicy={revision:0,enabled:false,coins_per_usd:1000000,bonus_bps:0,min_amount_minor:100,max_amount_minor:900000000000000},catalogueDraft={scope:'*',timezone:'Asia/Riyadh',cycle:'instant',tiers:[{target:'5000000',hostCents:'250'}],staff:[{key:'bd',rateBps:500,qualifiedBaseMinimumCents:'30000'}],agencyRateBps:2000,agencyReleaseMinimumCents:'0',normalGiftTargetBps:10000,luckyGiftTargetBps:1000};
-  const controls=new Map(),root={isConnected:true,innerHTML:'',querySelector(selector){if(!controls.has(selector))controls.set(selector,{value:'',checked:false,disabled:false,textContent:'',children:[],replaceChildren(){this.children=[]},append(x){this.children.push(x)}});return controls.get(selector)}};
-  const client={auth:{getSession:async()=>({data:{session:{user:{id:actor},access_token:'synthetic-'+actor}}})},rpc(name,args={}){
+ function fixture({admitted=false,emptyCatalogue=false,emptyRevision=0,origin=stage,issuer=origin}={}){
+  let connected=true,actor='owner',calls=[],agency={version:1,enabled:true,minimum_usd:100,effective_from:'2026-12-01T00:00:00Z'},bdVersions=[],catalogueRevision=1,scheduleRevision=0,scheduleDrafts=[],instantGate={admitted,panel_enabled:false,worker:'usd-instant-host-v1',queue:{pending:0,posted:0,blocked:0}},periodGate={ready:false,panel_enabled:false,runner:'usd-period-v1',period_count:0,release_count:0},usdRoutePolicy={revision:0,enabled:false,coins_per_usd:1000000,bonus_bps:0,min_amount_minor:100,max_amount_minor:900000000000000},catalogueDraft={scope:'*',timezone:'Asia/Riyadh',cycle:'instant',tiers:[{target:'5000000',hostCents:'250'}],staff:[{key:'bd',rateBps:500,qualifiedBaseMinimumCents:'30000'}],agencyRateBps:2000,agencyReleaseMinimumCents:'0',normalGiftTargetBps:10000,luckyGiftTargetBps:1000};
+  const controls=new Map(),root={isConnected:true,innerHTML:'',querySelector(selector){if(!controls.has(selector))controls.set(selector,{value:'',checked:false,disabled:false,textContent:'',children:[],replaceChildren(){this.children=[]},append(x){this.children.push(x)},get options(){return this.children},closest(){return {insertAdjacentHTML(){}}}});return controls.get(selector)}};
+  const client={supabaseUrl:origin,auth:{getSession:async()=>({data:{session:{user:{id:actor},access_token:jwt(issuer,actor)}}})},rpc(name,args={}){
    return {setHeader:async(key,value)=>{
-    assert.equal(key,'Authorization');assert(value.startsWith('Bearer synthetic-'));calls.push({name,args});
+    assert.equal(key,'Authorization');assert.equal(value,'Bearer '+jwt(issuer,actor));calls.push({name,args});
+    if(name==='owner_agency_commission_release_rule_v2'){if(args.p_expected_version!==null){assert.equal(args.p_expected_version,agency.version);agency={...agency,version:agency.version+1,enabled:args.p_enabled,minimum_usd:args.p_minimum_usd};}return {data:{actor_id:actor,current:agency}};}
     if(name==='owner_salary_programs_v1'&&!args.p_policy)return {data:programs};
     if(name==='owner_salary_auto_release_v1')return {data:{enabled:false,interval_minutes:5,completed:0,errors:0}};
     if(name==='owner_host_agency_salary_policy_v1')return {data:{enabled:true,versions:[{effective_month:'2026-12-01',policy:{tiers:[{target:5000000,host_usd:2.5,agent_usd:.5}]}}]}};
@@ -33,7 +37,7 @@ const fs=require('fs'),assert=require('node:assert/strict');
   }};
   return {root,calls,run:()=>mod.showSalaryPolicy({root,client,isCurrent:()=>connected,toast(){}}),setConnected:v=>connected=v,setActor:v=>actor=v,q:id=>root.querySelector('#'+id)};
  }
- global.document={createElement:()=>({})};let checks=0;
+ global.document={createElement:()=>({})};global.confirm=()=>true;let checks=0;
  let h=fixture();await h.run();
  assert.equal(h.q('salaryTemplate').value,'program-current');assert(h.q('salaryJson').value.includes('"host_usd": 2.5'));assert.equal(h.q('salaryLuckyPercent').value,'20');checks++;
  assert(h.q('salaryCurrentPolicy').textContent.includes('5,000,000 eligible coins = Host $2.50'));
@@ -59,20 +63,28 @@ const fs=require('fs'),assert=require('node:assert/strict');
  h=fixture();h.setConnected(false);await h.run();assert.equal(h.root.innerHTML,'');assert.equal(h.calls.length,0);checks++;
  h=fixture({emptyCatalogue:true});await h.run();assert(h.q('salaryCatalogueStatus').textContent.includes('No salary catalogue saved yet'));assert(!h.q('salaryStatus').textContent.includes('unavailable'));assert.equal(h.q('salaryPause').disabled,false);assert.equal(h.q('salaryAuto').disabled,true);assert.equal(h.calls.filter(x=>/^(owner_set_|owner_update_|owner_save_)/.test(x.name)).length,0);checks++;
  h=fixture({emptyCatalogue:true,emptyRevision:2});await h.run();assert(h.q('salaryStatus').textContent.includes('unavailable'));assert.equal(h.q('salaryPause').disabled,true);checks++;
+ for(const origin of [stage,prod]){
+  h=fixture({origin});await h.run();assert.equal(h.q('agencySave').disabled,false);h.q('agencyMin').value='125';await h.q('agencySave').onclick();assert.equal(h.calls.filter(x=>x.name==='owner_agency_commission_release_rule_v2'&&x.args.p_expected_version!==null).length,0);
+  h.q('agencyConfirm').checked=true;await h.q('agencySave').onclick();const saved=h.calls.find(x=>x.name==='owner_agency_commission_release_rule_v2'&&x.args.p_expected_version!==null);assert.deepEqual(saved.args,{p_minimum_usd:125,p_enabled:true,p_expected_version:1});assert.match(h.q('agencyStatus').textContent,/Revision 2/);checks++;
+  h.q('usdScheduleScope').value='US';h.q('usdScheduleCadence').value='weekly';h.q('usdScheduleStarts').value='2090-01-01T00:00';h.q('usdScheduleZone').value='Asia/Riyadh';h.q('usdScheduleTarget').value='5000000';h.q('usdScheduleSalary').value='250';h.q('usdScheduleReason').value='Reviewed draft only';
+  global.confirm=()=>false;await h.q('usdScheduleSave').onclick();assert(!h.calls.some(x=>x.name==='owner_save_usd_salary_schedule_draft_v2'));global.confirm=()=>true;await h.q('usdScheduleSave').onclick();assert(h.calls.some(x=>x.name==='owner_save_usd_salary_schedule_draft_v2'&&x.args.p_starts_at==='2089-12-31T21:00:00.000Z'));checks++;
+ }
+ h=fixture({origin:prod,issuer:stage});await h.run();assert.equal(h.calls.length,0);assert.equal(h.root.innerHTML,'');checks++;
+ h=fixture({origin:'https://other.example'});await h.run();assert.equal(h.calls.length,0);assert.equal(h.root.innerHTML,'');checks++;
  console.log((await (async ({showSalaryPolicy})=>{
  const id='00000000-0000-4000-8000-000000000002',mk=(tail,date,scope='*')=>({id:id.slice(0,-1)+tail,country_scope:scope,cycle:'monthly',active:true,effective_at:date,policy:{lucky_percent:20}});
  const base={program_id:id,scope:'*',editable_now:true,revision:'9007199254740993',effective_at:'2026-01-01T00:00:00Z',lucky_percent:10,normal_percent:100};
  const T=async(mode)=>{
   const calls=[],els=new Map();const el=key=>{if(!els.has(key))els.set(key,{value:'',disabled:true,append(){},replaceChildren(){}});return els.get(key);};
-  const root={querySelector:sel=>el(sel.slice(1))};let token='mock-session',x={...base};
-  const client={auth:{getSession:async()=>({data:{session:{user:{id:'fake-founder'},access_token:token}}})},rpc:(name,args)=>({setHeader:async(header,bearer)=>{
-   calls.push([name,args]);if(header!=='Authorization'||bearer!=='Bearer mock-session')throw Error('missing mock session binding');
+  const root={querySelector:sel=>el(sel.slice(1))};let token=jwt(stage,'fake-founder'),x={...base};
+  const client={supabaseUrl:stage,auth:{getSession:async()=>({data:{session:{user:{id:'fake-founder'},access_token:token}}})},rpc:(name,args)=>({setHeader:async(header,bearer)=>{
+   calls.push([name,args]);if(header!=='Authorization'||bearer!=='Bearer '+jwt(stage,'fake-founder'))throw Error('missing mock session binding');
    if(name==='owner_salary_programs_v1')return {data:[mk('1','2022-01-01'),mk('2','2023-01-01'),mk('3','2999-01-01'),mk('4','2024-01-01','SA')]};
    if(name==='owner_read_salary_lucky_rate_v1')return mode==='denied'?{error:{message:'denied'}}:{data:{...x,...(mode==='bad-id'?{program_id:'wrong'}:{}),...(mode==='readonly'?{editable_now:false}:{})}};
    if(name==='owner_set_salary_lucky_rate_v1'){
     if(mode==='stale')return {error:{message:'stale'}};
     const result={...x,lucky_percent:args.p_percent,revision:'9007199254741000',effective_at:'2026-02-01T00:00:00Z'};
-    if(mode==='session')token='changed';
+    if(mode==='session')token=jwt(stage,'fake-founder','rotated');
     if(mode!=='mismatch')x=result;
     return {data:result};
    }
@@ -99,6 +111,6 @@ const fs=require('fs'),assert=require('node:assert/strict');
  }
  return count;
 })(mod))+'/10 salary-center integration checks passed');
- delete global.document;console.log(JSON.stringify({passed:checks,scope:'Owner salary UI mock; instant USD gates, coin-release lock, future timing save, BD policy version save, actor and navigation containment. No live financial call.'}));
+ delete global.document;delete global.confirm;console.log(JSON.stringify({passed:checks,scope:'Owner salary UI mock; instant USD gates, coin-release lock, future timing save, BD policy version save, actor and navigation containment. No live financial call.'}));
 })().catch(error=>{console.error(error);process.exitCode=1});
 
