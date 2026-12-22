@@ -2,6 +2,7 @@
 const LIST='owner_team_relationship_consent_list_v1';
 const PREVIEW='owner_team_relationship_consent_preview_v1';
 const CONFIRM='owner_confirm_initial_agency_bd_consent_v1';
+const BDM_V3='owner_bdm_scope_consent_v3';
 const confirmArgs=(x,reason,key)=>({p_consent:x.requestKey,p_accepted_hash:x.acceptedHash,p_canonical_request:key,p_reason:reason});
 const confirmVersion=x=>x?.linkVersion;
 const validConfirmReceipt=(r,x,key)=>uuid(key)&&['canonical_link_recorded','already_recorded'].includes(r?.status)&&
@@ -12,7 +13,7 @@ const publicId=x=>typeof x==='string'&&/^[1-9][0-9]{0,18}$/.test(x)&&BigInt(x)<=
 const derivedAt=x=>typeof x==='string'&&Number.isFinite(Date.parse(x));
 const scopes=['agencyPublicId','bdPublicId','bdmPublicId','senderPublicId','recipientPublicId'];
 const relation={agency_bd:'Agency → BD',bd_bdm:'BD → BDM'};
-const states={pending:'Pending',accepted:'Accepted',declined:'Declined',cancelled:'Cancelled',revoked:'Revoked',expired:'Expired'};
+const states={pending:'Pending',accepted:'Accepted',declined:'Declined',rejected:'Rejected',cancelled:'Cancelled',revoked:'Revoked',expired:'Expired'};
 const previewCodes={...states,consumed:'Consent already used for a canonical link.',consent_only:'Consent only. There is no BD → BDM confirmation control here.',
  initial_link_ready:'The initial Agency → BD link is eligible for a separate Founder confirmation. Nothing was linked here.',
  accepted_held:'Consent accepted. The link is held for further eligibility checks.'};
@@ -20,6 +21,14 @@ const validBase=x=>x&&uuid(x.requestKey)&&Object.hasOwn(relation,x.relation)&&Ob
  k==='bdmPublicId'&&x.relation==='agency_bd'?x[k]===null:publicId(x[k]))&&
  (x.effectiveMonth===null||typeof x.effectiveMonth==='string'&&/^20\d{2}-(0[1-9]|1[0-2])-01$/.test(x.effectiveMonth))&&
  typeof x.consumed==='boolean'&&derivedAt(x.expiresAt);
+const v3Row=r=>r?.consentVersion===3&&r.relation==='bd_bdm'&&r.effectiveMonth===null&&derivedAt(r.effectiveAtUtc);
+const validBdmV3=(x,r)=>x?.schemaVersion===3&&x.requestKey===r.requestKey&&scopes.every(k=>x[k]===r[k])&&
+ Object.hasOwn(states,x.state)&&x.readOnly===true&&x.paid===false&&x.scopeGrain==='entire_agency_owner_team'&&
+ derivedAt(x.effectiveAtUtc)&&Date.parse(x.effectiveAtUtc)===Date.parse(r.effectiveAtUtc)&&
+ /^\d{4}-\d{2}-01$/.test(x.effectiveSaudiMonth)&&derivedAt(x.expiresAt)&&typeof x.confirmAvailable==='boolean'&&typeof x.consumed==='boolean'&&
+ (x.acceptedHash===null||/^[a-f0-9]{64}$/.test(x.acceptedHash))&&
+ (x.consumed?uuid(x.canonicalPreviewToken)&&x.decisionRevision==='1'&&x.confirmAvailable===false:x.canonicalPreviewToken===null&&x.decisionRevision===null)&&
+ (!x.confirmAvailable||x.state==='accepted'&&x.acceptedHash!==null);
 const cursor=r=>({at:r.createdAt,key:r.requestKey});
 const textScope=x=>'Agency ID '+x.agencyPublicId+' • BD ID '+x.bdPublicId+(x.bdmPublicId?' • BDM ID '+x.bdmPublicId:'');
 const timeKey=s=>{
@@ -30,7 +39,7 @@ const timeKey=s=>{
 const order=(a,b)=>{const x=timeKey(a.at),y=timeKey(b.at);return x===y?a.key.localeCompare(b.key):x<y?-1:1;};
 const validList=(x,before)=>x?.schemaVersion===1&&x.readOnly===true&&x.founderOnly===true&&Array.isArray(x.requests)&&
  x.requests.length<=limit&&new Set(x.requests.map(y=>y?.requestKey)).size===x.requests.length&&
- x.requests.every((r,i)=>validBase(r)&&r.mustReadExactPreview===true&&derivedAt(r.createdAt)&&
+ x.requests.every((r,i)=>validBase(r)&&(r.consentVersion!==3||v3Row(r))&&r.mustReadExactPreview===true&&derivedAt(r.createdAt)&&
  (i===0?(!before||order(cursor(r),before)<0):order(cursor(r),cursor(x.requests[i-1]))<0));
 const same=(a,b)=>a.requestKey===b.requestKey&&a.relation===b.relation&&a.effectiveMonth===b.effectiveMonth&&scopes.every(k=>a[k]===b[k]);
 const validPreview=(x,row)=>validBase(x)&&same(x,row)&&x.schemaVersion===1&&x.readOnly===true&&x.linked===false&&x.paid===false&&
@@ -81,7 +90,7 @@ export async function attachTeamConsentPreview({root,client,actor,isCurrent,comm
  if(!first||!current()||root.querySelector('[data-founder-team-consent-preview]'))return false;
  const doc=root.ownerDocument,el=(tag,text)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
  const card=el('section');card.className='card';card.setAttribute('data-founder-team-consent-preview','');
- const heading=el('h3','Agency–BD–BDM consent requests'),intro=el('p','Consent does not by itself link a team, change a role or release salary. Only an eligible initial Agency → BD link can be separately confirmed.');
+ const heading=el('h3','Agency–BD–BDM consent requests'),intro=el('p','Consent does not by itself link a team, change a role or release salary. Only an exact eligible initial link or an explicitly accepted initial BDM whole-Agency scope can be separately confirmed.');
  const rows=el('ul'),status=el('p'),details=el('div'),refresh=el('button','Refresh team consent'),more=el('button','Load older team consent');
  refresh.type=more.type='button';status.setAttribute('role','status');details.setAttribute('role','status');
  let serial=0,last=null,busyConfirm=false;const seen=new Set();
@@ -132,16 +141,67 @@ export async function attachTeamConsentPreview({root,client,actor,isCurrent,comm
    finally{busyConfirm=false;if(active(n)){refresh.disabled=false;more.disabled=!last;if(root.contains(controls))confirm.disabled=false;}}
   };
  };
+ const mountBdmV3Confirm=(selected,row,n)=>{
+  if(!selected.confirmAvailable||selected.consumed||!project)return;
+  const controls=el('div'),label=el('label','Founder audit reason'),reason=el('input'),confirm=el('button','Confirm exact initial BDM team');
+  reason.type='text';reason.maxLength=500;confirm.type='button';label.append(reason);controls.append(label,confirm);details.append(controls);
+  const fresh=()=>read(BDM_V3,{p_action:'preview',p_request:row.requestKey},x=>validBdmV3(x,row)&&x.confirmAvailable&&!x.consumed&&
+   x.acceptedHash===selected.acceptedHash&&Date.parse(x.effectiveAtUtc)===Date.parse(selected.effectiveAtUtc));
+  confirm.onclick=async()=>{
+   if(!active(n)||busyConfirm||!root.contains(controls))return;
+   const note=reason.value.trim(),locks=commandLocks??globalThis.navigator?.locks,cryptoApi=commandCrypto??globalThis.crypto;
+   if(note.length<8||note.length>500){status.textContent='Enter an audit reason of 8–500 characters.';return;}
+   if(!locks?.request||typeof cryptoApi?.randomUUID!=='function'||typeof cryptoApi?.subtle?.digest!=='function'){
+    status.textContent='Secure command storage is unavailable. No BDM decision was sent.';return;}
+   busyConfirm=true;confirm.disabled=true;refresh.disabled=true;more.disabled=true;
+   let attempted=false;
+   try{
+    const exact=await fresh();if(!active(n)||!root.contains(controls))return;
+    if(!exact){details.replaceChildren();status.textContent='The BDM scope changed. Review the request again.';return;}
+    if(confirmLink('Confirm the entire specified Agency team ('+textScope(exact)+') for BDM, effective '+new Date(exact.effectiveAtUtc).toISOString()+' UTC? No salary is paid by this action.')!==true)return;
+    const key=durableCommandKey(project,actor,'bdm-v3/'+exact.requestKey);
+    await locks.request(key,async()=>{
+     if(!active(n)||!root.contains(controls))return;
+     const now=await fresh();if(!active(n)||!root.contains(controls))return;
+     if(!now){details.replaceChildren();status.textContent='The BDM scope changed. Check canonical history.';return;}
+     const localKey=await getExactDurableCommand({storage:commandStorage??globalThis.localStorage,cryptoApi,key,reason:note,
+      snapshot:[now.requestKey,now.effectiveAtUtc,now.scopeGrain,now.acceptedHash,...scopes.map(k=>now[k])]});
+     if(!active(n)||!root.contains(controls)||!await verify())return;
+     attempted=true;
+     const {data,error}=await client.rpc(BDM_V3,{p_action:'confirm',p_request:now.requestKey,p_accepted_hash:now.acceptedHash,p_confirmation_key:localKey,p_reason:note});
+     if(!active(n))return;
+     if(error||!['canonical_future_team_recorded','already_recorded'].includes(data?.status)||!uuid(data.canonicalPreviewToken)||
+      data.decisionRevision!=='1'||data.scopeGrain!=='entire_agency_owner_team'||data.paid!==false||Date.parse(data.effectiveAtUtc)!==Date.parse(now.effectiveAtUtc))throw Error('Canonical decision receipt could not be verified.');
+     const receipt=await read(BDM_V3,{p_action:'preview',p_request:now.requestKey},x=>validBdmV3(x,row)&&x.consumed&&!x.confirmAvailable&&
+      x.acceptedHash===now.acceptedHash&&x.canonicalPreviewToken===data.canonicalPreviewToken&&x.decisionRevision===data.decisionRevision);
+     if(!active(n))return;
+     if(!receipt)throw Error('Canonical BDM readback could not be verified.');
+     details.replaceChildren();details.textContent='Exact initial BDM decision verified for '+new Date(receipt.effectiveAtUtc).toISOString()+' UTC. No salary was paid.';
+     status.textContent='Canonical BDM decision receipt verified.';
+    });
+   }catch{if(active(n)){details.replaceChildren();status.textContent=attempted?'Confirmation unverified. Check canonical history and retry only the same exact command.':'Secure BDM confirmation could not be prepared.';}}
+   finally{busyConfirm=false;if(active(n)){refresh.disabled=false;more.disabled=!last;if(root.contains(controls))confirm.disabled=false;}}
+  };
+ };
  const draw=reply=>{
   const chunk=reply.requests;
   for(const r of chunk){
    if(seen.has(r.requestKey))continue;seen.add(r.requestKey);
    const item=el('li',relation[r.relation]+' • '+states[r.state]+' • '+textScope(r)+
-     (r.effectiveMonth?' • Requested effective month '+r.effectiveMonth.slice(0,7):' • No effective month specified'));
+     (v3Row(r)?' • Exact effective UTC time '+new Date(r.effectiveAtUtc).toISOString():r.effectiveMonth?' • Requested effective month '+r.effectiveMonth.slice(0,7):' • Legacy consent only, no effective date'));
    const check=el('button','Review exact team consent');check.type='button';
    check.onclick=async()=>{
     if(busyConfirm)return;const n=++serial;check.disabled=true;more.disabled=true;details.textContent='Checking exact consent scope…';
     try{
+     if(v3Row(r)){
+      const x=await read(BDM_V3,{p_action:'preview',p_request:r.requestKey},y=>validBdmV3(y,r));
+      if(active(n))details.textContent=x?'BD → BDM • '+textScope(x)+' • Entire specified Agency team • '+states[x.state]+
+       ' • Effective UTC '+new Date(x.effectiveAtUtc).toISOString()+' • Saudi month '+x.effectiveSaudiMonth+
+       (x.consumed?' • Canonical decision recorded, revision '+x.decisionRevision:x.confirmAvailable?' • Exact scope verified for a separate Founder confirmation.':' • Consent only / scope held.'):
+       'Exact BDM consent could not be verified. No action was taken.';
+      if(x&&active(n))mountBdmV3Confirm(x,r,n);
+      return;
+     }
      const x=await read(PREVIEW,{p_request:r.requestKey},y=>validPreview(y,r));
      if(!active(n))return;
      details.textContent=x?relation[x.relation]+' • '+textScope(x)+' • '+states[x.state]+' • '+previewCodes[x.confirmationState]:
