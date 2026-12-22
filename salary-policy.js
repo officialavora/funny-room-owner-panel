@@ -6,6 +6,140 @@ export function instantHostControls(gate){
 }
 const minorToUsd=value=>{const n=BigInt(value||0);return String(n/100n)+'.'+String(n%100n).padStart(2,'0');};
 const parseUsdMinorInput=value=>{if(typeof value!=='string'||!/^(0|[1-9]\d{0,12})(\.\d{1,2})?$/.test(value))return null;const [whole,fraction='']=value.split('.');const n=BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'));return n>0n&&n<=900000000000000n?n.toString():null;};
+// Embedded in the existing Owner Salary staff-workspace cluster. No financial posting RPCs.
+const firstCommissionRoles=Object.freeze([['agency_owner','Agency'],['bd','BD']]);
+const commissionReadRpc='owner_get_first_month_commission_policy_v1';
+const commissionSwitchRpc='owner_set_first_month_commission_policy_v1';
+const commissionStandardRpc='owner_prepare_standard_commission_from_next_month_v1';
+const commissionRevision=(v,{positive=false}={})=>{
+ const s=typeof v==='number'&&Number.isSafeInteger(v)?String(v):v;
+ return typeof s==='string'&&/^(0|[1-9][0-9]{0,18})$/.test(s)&&BigInt(s)<=9223372036854775807n&&(!positive||s!=='0')?s:null;
+};
+const commissionTime=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/.test(v)&&Number.isFinite(Date.parse(v))?new Date(v).toISOString():null;
+const commissionSaudiMonthBoundary=v=>{
+ const at=commissionTime(v),local=at&&new Date(Date.parse(at)+10800000);
+ return !!local&&local.getUTCDate()===1&&local.getUTCHours()===0&&local.getUTCMinutes()===0&&local.getUTCSeconds()===0&&local.getUTCMilliseconds()===0;
+};
+const commissionRiyadh=v=>new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'}).format(new Date(v))+' Saudi time';
+export function parseFirstCommissionPolicy(v,expectedEnvironment){
+ if(!['staging','production'].includes(expectedEnvironment)||v?.environment!==expectedEnvironment||typeof v.backend_ready!=='boolean'||typeof v.january_successor_attested!=='boolean'||v.bd_leader?.supported!==false||v.bd_leader?.effective_on!==false||v.bd_leader?.reason!=='no_payable_engine'||!v.roles||Object.keys(v.roles).length!==2)return null;
+ const adopted=v.adopted_host_revision==null?null:commissionRevision(v.adopted_host_revision,{positive:true});
+ if(v.adopted_host_revision!=null&&adopted===null)return null;
+ const roles={};
+ for(const [key] of firstCommissionRoles){
+  if(!Object.hasOwn(v.roles,key))return null;
+  const r=v.roles[key],rev=commissionRevision(r?.switch_version),host=r?.host_revision==null?null:commissionRevision(r.host_revision,{positive:true});
+  if(typeof r?.requested_on!=='boolean'||typeof r?.effective_on!=='boolean'||rev===null||r.host_revision!=null&&host===null||r.last_change!=null&&!commissionTime(r.last_change)||r.ordinary_release_from!=null&&!commissionSaudiMonthBoundary(r.ordinary_release_from)
+   ||(rev==='0'&&(r.last_change!=null||host!==null||r.requested_on))||(rev!=='0'&&(host===null||!commissionTime(r.last_change)))
+   ||(r.effective_on&&(!r.requested_on||!v.backend_ready||!v.january_successor_attested||(adopted!==null&&host!==adopted))))return null;
+  roles[key]={requested:r.requested_on,effective:r.effective_on,revision:rev,hostRevision:host,ordinarySince:commissionTime(r.ordinary_release_from)};
+ }
+ return {environment:expectedEnvironment,ready:v.backend_ready,january:v.january_successor_attested,adopted,roles};
+}
+export function mountFirstCommissionControls({anchor,rpc,live,environment,isPageBusy}){
+ if(!anchor||anchor.parentElement?.querySelector('#firstCommissionPolicyControls'))throw Error('Expected exactly one staff Salary anchor');
+ anchor.insertAdjacentHTML('afterend','<section id="firstCommissionPolicyControls" class="salary-attendance" aria-labelledby="firstCommissionHeading"><h4 id="firstCommissionHeading">Agency and BD • First approved Saudi month</h4><p id="firstCommissionProof" role="status">Reading verified backend policy…</p><p>The waiver applies only to qualifying activity in the first approved Saudi calendar month, after the rule is enabled. It does not apply to previous approvals or restart on rejoining.</p><p>BDM: not available. No payout engine is installed.</p>'+firstCommissionRoles.map(([key,label])=>'<fieldset data-first-commission-role="'+key+'"><legend>'+label+'</legend><p data-role-state role="status"></p><label>First-month waiver action <select data-switch-action disabled><option value="">Select an action</option><option value="on">Turn waiver ON</option><option value="off">Turn waiver OFF</option></select></label><label>Waiver audit reason <input data-switch-reason minlength="5" maxlength="250" disabled></label><label><input type="checkbox" data-switch-confirm disabled> Confirm this waiver change for '+label+'</label><button class="mini" type="button" data-switch-submit disabled>Save waiver change</button><p data-ordinary-state role="status"></p><label>Separate ordinary release audit reason <input data-standard-reason minlength="8" maxlength="120" disabled></label><label><input type="checkbox" data-standard-confirm disabled> Authorize this role from the next full Saudi month at its usual minimum</label><button class="mini" type="button" data-standard-submit disabled>Authorize ordinary release</button><p data-result role="status"></p></fieldset>').join('')+'</section>');
+ const section=anchor.nextElementSibling, proof=section.querySelector('#firstCommissionProof');
+ const row=key=>section.querySelector('[data-first-commission-role="'+key+'"]');
+ const el=(key,k)=>row(key).querySelector('[data-'+k+']');
+ const stillLive=()=>typeof live==='function'&&live()&&section.isConnected;
+ const text=(key,k,m)=>{el(key,k).textContent=m;};
+ const onoff=v=>v?'ON':'OFF';
+ const validReason=(v,min,max)=>v.length>=min&&v.length<=max;
+ let state=null,busy=false,uncertain=false;
+ function invalidateConfirmations(key){
+  el(key,'switch-confirm').checked=false;el(key,'standard-confirm').checked=false;
+ }
+ function setDefaults(key){
+  el(key,'switch-action').value='';el(key,'switch-reason').value='';el(key,'standard-reason').value='';
+  invalidateConfirmations(key);
+ }
+ function sync(){
+  if(!stillLive())return;
+  for(const [key] of firstCommissionRoles){
+   const r=state?.roles[key],blocked=busy||uncertain||!r||isPageBusy();
+   const action=el(key,'switch-action'), choice=action.value;
+   const canOn=!!r&&!r.effective&&state.ready&&state.january;
+   const canOff=!!r&&r.requested;
+   action.querySelector('[value="on"]').disabled=!canOn;
+   action.querySelector('[value="off"]').disabled=!canOff;
+   const switchOK=!blocked&&((choice==='on'&&canOn)||(choice==='off'&&canOff));
+   const stdOK=!blocked&&state.ready&&state.january&&state.adopted!==null&&r.ordinarySince===null;
+   action.disabled=blocked||!(canOn||canOff);
+   el(key,'switch-reason').disabled=!switchOK;
+   el(key,'switch-confirm').disabled=!switchOK||!validReason(el(key,'switch-reason').value.trim(),5,250);
+   el(key,'switch-submit').disabled=el(key,'switch-confirm').disabled||!el(key,'switch-confirm').checked;
+   el(key,'standard-reason').disabled=!stdOK;
+   el(key,'standard-confirm').disabled=!stdOK||!validReason(el(key,'standard-reason').value.trim(),8,120);
+   el(key,'standard-submit').disabled=el(key,'standard-confirm').disabled||!el(key,'standard-confirm').checked;
+  }
+ }
+ const read=async()=>{
+  const result=parseFirstCommissionPolicy(await rpc(commissionReadRpc),environment);
+  if(!stillLive()||!result)throw Error('Commission readback could not be bound to this Owner Panel.');
+  return result;
+ };
+ function render(s){
+  state=s;uncertain=false;
+  proof.textContent='Backend '+(s.ready?'ready':'held')+' • January successor '+(s.january?'verified':'not verified')+'. '+(!s.january?'ON and ordinary authorization are unavailable. ':'')+'Asia/Riyadh.';
+  for(const [key] of firstCommissionRoles){
+   const r=s.roles[key];setDefaults(key);
+   text(key,'role-state','Requested '+onoff(r.requested)+' • Effective '+onoff(r.effective)+' • Switch revision '+r.revision+'.');
+   text(key,'ordinary-state',r.ordinarySince?'Ordinary release authorized from '+commissionRiyadh(r.ordinarySince)+'. Usual minimum applies.':s.adopted===null?'Ordinary release unverified: active Host revision is unavailable.':'Ordinary release not authorized. Waiver ON does not authorize it.');
+  }
+  sync();
+ }
+ async function refresh(){
+  if(busy||!stillLive())return;
+  busy=true;state=null;
+  for(const [key] of firstCommissionRoles){setDefaults(key);text(key,'result','');}
+  sync();
+  try{render(await read());}
+  catch{if(stillLive()){
+   uncertain=true;proof.textContent='Commission settings unavailable or unverified. No change was sent.';
+   for(const [key] of firstCommissionRoles){text(key,'role-state','Requested and effective state unverified.');text(key,'ordinary-state','Ordinary authorization unverified.');}
+  }}finally{busy=false;sync();}
+ }
+ async function save(key,kind){
+  if(!stillLive()||busy||uncertain||isPageBusy()||!firstCommissionRoles.some(([role])=>role===key))return;
+  sync();
+  if(el(key,kind+'-submit').disabled||!state)return;
+  const before=state,requested=el(key,'switch-action').value==='on',rid=before.roles[key].revision;
+  const reason=el(key,kind+'-reason').value.trim();
+  busy=true;sync();
+  try{
+   if(!stillLive())return;
+   if(kind==='switch'){
+    const response=parseFirstCommissionPolicy(await rpc(commissionSwitchRpc,{a_role:key,a_enabled:requested,a_expected:rid,a_reason:reason}),environment);
+    const observed=await read();
+    const projection=s=>s&&s.roles[key].requested===requested&&(!requested?!s.roles[key].effective:true)&&BigInt(s.roles[key].revision)>BigInt(rid)&&s.roles[key].ordinarySince===before.roles[key].ordinarySince;
+    if(!projection(response)||!projection(observed)||response.roles[key].revision!==observed.roles[key].revision||response.roles[key].effective!==observed.roles[key].effective)throw Error('Unverified change');
+    render(observed);text(key,'result','Waiver verified: requested '+onoff(requested)+', effective '+onoff(observed.roles[key].effective)+'.');
+   }else if(kind==='standard'){
+    const receipt=await rpc(commissionStandardRpc,{a_role:key,a_expected_host_revision:before.adopted,a_reason:reason});
+    const observed=await read(),at=commissionTime(receipt?.effective_from);
+    if(receipt?.status!=='prepared_role_authority'||receipt.role!==key||receipt.paid!==false||!at||!commissionSaudiMonthBoundary(at)||observed.roles[key].ordinarySince!==at||observed.adopted!==before.adopted||observed.roles[key].revision!==rid)throw Error('Unverified authorization');
+    render(observed);text(key,'result','Ordinary release authorization verified for '+commissionRiyadh(at)+'. No amount posted by this control.');
+   }
+  }catch{if(stillLive()){
+   uncertain=true;invalidateConfirmations(key);
+   proof.textContent='Outcome unconfirmed. Refresh to verify before making another change.';
+   text(key,'result','Do not retry from the prior values.');
+  }}finally{busy=false;sync();}
+ }
+ for(const [key] of firstCommissionRoles){
+  for(const kind of ['switch','standard']){
+   const listener=()=>{el(key,kind+'-confirm').checked=false;sync();};
+   el(key,kind+'-reason').oninput=listener;
+   el(key,kind+'-confirm').onchange=sync;
+   el(key,kind+'-submit').onclick=()=>save(key,kind);
+   if(kind==='switch')el(key,'switch-action').onchange=listener;
+  }
+ }
+ sync();
+ return {refresh,sync};
+}
+
 // Founder-only controls for the same versioned salary backend used by the app.
 export async function showSalaryPolicy({root,client,isCurrent,toast}){
  const origin=client?.supabaseUrl?.replace(/\/$/,'');
@@ -26,7 +160,7 @@ export async function showSalaryPolicy({root,client,isCurrent,toast}){
  root.innerHTML='<section class="card"><h3>Host &amp; Agency Salary</h3><p>Normal gifts count 100%; Lucky gift counting is editable by policy. Salary uses the highest fully completed target. Paid records are retained.</p><p id="salaryStatus" role="status">Loading policy…</p><div class="actions"><button id="salaryReload" class="mini">Refresh</button><button id="salaryAuto" class="mini" disabled>Automatic release</button><button id="salaryPause" class="mini" disabled>Salary operations</button></div><p id="salaryCurrentPolicy" class="salary-current-policy" role="status">Loading current effective rate…</p><fieldset class="salary-attendance"><legend>Current Global Monthly Lucky gift counting</legend><p>Forward only. Normal gifts stay at 100%. This changes new eligible events only; it does not change payout gates, earlier records, or future policy templates.</p><label>Effective Lucky counting (%)<input id="salaryLuckyNow" type="number" min="0" max="100" step="0.01" disabled></label><label>Audit reason<input id="salaryLuckyReason" minlength="3" maxlength="300" disabled></label><button id="salaryLuckySave" class="primary" disabled>Save rate for new activity</button><p id="salaryLuckyStatus" role="status">Loading effective Lucky rate…</p></fieldset><fieldset class="salary-attendance"><legend>Agency commission release minimum</legend><p>Applies to aggregate earned Agency commission. A new rule applies to periods ending after its server timestamp, including the open period; it does not rewrite closed periods or posted receipts.</p><p id="agencyStatus" role="status">Reading Agency rule…</p><label>Aggregate minimum in USD<input id="agencyMin" type="number" min="0" max="1000000000000" step="0.01" disabled></label><label><input id="agencyOn" type="checkbox" disabled> Enforce minimum</label><label><input id="agencyConfirm" type="checkbox" disabled> Confirm audited change for this environment</label><button id="agencySave" class="primary" disabled>Save Agency rule</button></fieldset><h4>Schedule a future policy</h4><p>Global monthly is the current launch policy. Country, daily and weekly rules can be scheduled for future periods. Editing never rewrites paid history.</p><label>Existing program template<select id="salaryTemplate" disabled></select></label><label>Country code (* = global)<input id="salaryCountry" value="*" disabled></label><label>Cycle<select id="salaryCycle" disabled><option value="monthly">Monthly</option><option value="weekly">Weekly</option><option value="daily">Daily</option></select></label><label>Timezone<input id="salaryZone" value="Asia/Riyadh" disabled></label><label>Future effective date<input id="salaryDate" type="date" disabled></label><label>Country rule active<select id="salaryActive" disabled><option value="true">Active</option><option value="false">Inactive: inherit global</option></select></label><label>Policy: targets, salaries and optional future conditions<textarea id="salaryJson" rows="18" spellcheck="false" disabled></textarea></label><label>Lucky gift counting (%)<input id="salaryLuckyPercent" type="number" min="0" max="100" step="0.01" value="20" disabled></label><p>Normal gifts remain 100%. Lucky gifts use this policy percentage.</p><fieldset class="salary-attendance"><legend>Salary eligibility timing • future policy</legend><label><input id="salaryTimeEnabled" type="checkbox" disabled> Require room-time eligibility before salary is earned</label><div class="salary-attendance-grid"><label>Timing rule<select id="salaryTimeMode" disabled><option value="daily_minimum">Minimum time each qualifying day</option><option value="total_minutes">Total qualifying time in the period</option></select></label><label>Qualifying days required<input id="salaryMinDays" type="number" min="1" max="31" value="15" disabled></label><label>Minimum minutes each day<input id="salaryMinDayMinutes" type="number" min="1" max="1440" value="60" disabled></label><label>Total minutes required<input id="salaryMinTotalMinutes" type="number" min="0" max="44640" value="0" disabled></label><label>Room scope<select id="salaryRoomScope" disabled><option value="any">Own and other rooms</option><option value="own_room">Own room only</option><option value="other_rooms">Other rooms only</option></select></label><label>Count presence<select id="salaryMuteScope" disabled><option value="any">Muted and unmuted</option><option value="unmuted">Unmuted only</option><option value="muted">Muted only</option></select></label></div><p>Example: in a monthly cycle, 15 qualifying days × 120 minutes = 30 hours, or 15 × 60 minutes = 15 hours. Total-time mode can require 1,800 minutes across those 15 days. Server room/mute tracking starts when deployed; older time is not reconstructed.</p></fieldset><fieldset class="salary-attendance"><legend>BD commission • future policy</legend><div class="salary-attendance-grid"><label>Effective month<input id="bdMonth" type="month" disabled></label><label>BD rate (%)<input id="bdRate" type="number" min="0" max="100" step="0.0001" value="5" disabled></label><label>Minimum BD amount (USD)<input id="bdMinimum" type="number" min="0" step="0.01" value="300" disabled></label><label>Apply minimum to<select id="bdMinimumBasis" disabled><option value="bd_commission">BD commission amount</option><option value="agency_commission">Eligible base amount</option></select></label><label>Agency commission source<select id="bdSource" disabled><option value="earned_before_minimum">Earned before agency minimum</option><option value="agency_payout">Agency payout only</option></select></label><label><input id="bdEnabled" type="checkbox" disabled> Enable BD calculation for this future month</label></div><p>BD base follows eligible Host salary plus earned Agency commission. USD release stays separate from the legacy coin payout gate.</p><button id="bdSave" class="primary" disabled>Save future BD policy</button><p id="bdStatus" role="status">Load a future month to edit BD settings.</p></fieldset><fieldset class="salary-attendance"><legend>Role and target catalogue • Founder draft</legend><p>Manage supported salary roles, host targets, USD amounts, cadence, and percentage rules here. The server currently marks this catalogue payable=false, so saving records a versioned draft and does not release income.</p><label>Role / salary catalogue JSON<textarea id="salaryCatalogueDraft" rows="14" spellcheck="false" disabled></textarea></label><label>Reason for this version<input id="salaryCatalogueReason" maxlength="500" disabled></label><button id="salaryCatalogueSave" class="primary" disabled>Save catalogue draft</button><p id="salaryCatalogueStatus" role="status">Loading versioned catalogue…</p><p>Server validation presently accepts up to 40 target tiers and 11 staff roles, with rate fields up to 100%. These are backend schema bounds, not per-user restrictions; unsupported role keys or values outside those bounds need a separately reviewed server schema change.</p></fieldset><fieldset class="salary-attendance"><legend>USD salary → Merchant coin withdrawal</legend><p>Uses only released My Income. The server reserves USD once per request. Merchant CREDIT COINS credits the saved coin rate and bonus; reject/cancel refunds the held USD.</p><label><input id="usdMerchantEnabled" type="checkbox" disabled> Allow USD → Merchant coin withdrawal</label><div class="salary-attendance-grid"><label>Coins per $1<input id="usdMerchantRate" type="number" min="1" max="900000000000000" step="1" value="1000000" disabled></label><label>Merchant bonus (%)<input id="usdMerchantBonus" type="number" min="0" max="100" step="0.01" value="0" disabled></label><label>Minimum USD<input id="usdMerchantMin" type="number" min="0.01" step="0.01" value="1.00" disabled></label><label>Maximum USD<input id="usdMerchantMax" type="number" min="0.01" step="0.01" value="9000000000000.00" disabled></label></div><label>Reason for this change<input id="usdMerchantReason" maxlength="500" disabled></label><button id="usdMerchantSave" class="primary" disabled>Save USD withdrawal route</button><p id="usdMerchantStatus" role="status">Loading USD withdrawal policy…</p></fieldset><fieldset class="salary-attendance"><legend>USD instant Host salary • live gate</legend><p>Eligible non-refunded Host gifts are queued by the server and, at configured target tiers, posted as USD to My Income. This audited gate is separate from legacy coin salary. Staging/Production remain OFF until their runner and policy are verified.</p><label><input id="usdInstantEnabled" type="checkbox" disabled> Enable automatic USD Host earnings</label><label>Audit reason<input id="usdInstantReason" minlength="5" maxlength="250" disabled></label><button id="usdInstantToggle" class="primary" disabled>Save USD Host earning gate</button><p id="usdInstantStatus" role="status">Loading USD Host gate…</p></fieldset><fieldset class="salary-attendance"><legend>USD closed-period payroll • Agency / BD</legend><p>Closed-cycle Host/Agency/BD salary records use the USD payroll ledger. Host amounts already posted by the instant route are reconciled as advances to prevent duplicate credit.</p><label><input id="usdPeriodEnabled" type="checkbox" disabled> Enable automatic USD period materialization and release</label><label>Audit reason<input id="usdPeriodReason" minlength="5" maxlength="250" disabled></label><button id="usdPeriodToggle" class="primary" disabled>Save USD period release gate</button><p id="usdPeriodStatus" role="status">Loading USD period gate…</p></fieldset><fieldset class="salary-attendance"><legend>USD salary schedule • versioned draft</legend><p>The current server API saves and previews future USD salary schedule drafts only. It returns activates_payroll=false; this control cannot create periods or release salary.</p><label>Schedule scope (* = global; country = ISO code)<input id="usdScheduleScope" value="*" maxlength="2" disabled></label><label>Cycle<select id="usdScheduleCadence" disabled><option value="instant">Instant</option><option value="after_24_hours">After 24 hours</option><option value="weekly">Weekly</option><option value="every_10_days">Every 10 days</option><option value="every_15_days">Every 15 days</option><option value="monthly">Monthly</option><option value="one_time">One time</option></select></label><label>Enabled for future draft<input id="usdScheduleEnabled" type="checkbox" disabled></label><label>Starts at<input id="usdScheduleStarts" type="datetime-local" disabled></label><label>Timezone<input id="usdScheduleZone" value="Asia/Riyadh" disabled></label><label>Host eligible coin target<input id="usdScheduleTarget" type="number" min="1" max="900000000000000" disabled></label><label>Host salary in cents<input id="usdScheduleSalary" type="number" min="1" max="900000000000000" step="1" disabled></label><label>Preview country<input id="usdSchedulePreviewCountry" value="SA" maxlength="2" disabled></label><label>Reason<input id="usdScheduleReason" minlength="3" maxlength="250" disabled></label><div class="actions"><button id="usdScheduleSave" class="primary" disabled>Save USD schedule draft</button><button id="usdScheduleRemove" class="mini" disabled>Remove future schedule</button><button id="usdSchedulePreview" class="mini" disabled>Preview match</button></div><p id="usdScheduleStatus" role="status">Loading USD schedule drafts…</p></fieldset><div class="actions"><button id="salarySave" class="primary" disabled>Save future policy</button><button id="salaryRemove" class="mini" disabled>Remove selected future program</button></div></section>';
  const q=id=>root.querySelector('#'+id),status=q('salaryStatus');let busy=false,uncertain=false,programs=[],auto=null,ops=null,bdData=null,catalogueData=null,bdSelectedVersion=0,usdScheduleData=null,usdScheduleDrafts=[],usdRouteData=null,usdRouteReady=false,instantGateData=null,instantGateReady=false,periodGateData=null,periodGateReady=false;
  const ids=['salaryPause','salaryTemplate','salaryCountry','salaryCycle','salaryZone','salaryDate','salaryActive','salaryJson','salaryLuckyPercent','salaryTimeEnabled','salaryTimeMode','salaryMinDays','salaryMinDayMinutes','salaryMinTotalMinutes','salaryRoomScope','salaryMuteScope','bdMonth','bdRate','bdMinimum','bdMinimumBasis','bdSource','bdEnabled','bdSave','salaryCatalogueDraft','salaryCatalogueReason','salaryCatalogueSave','usdScheduleScope','usdScheduleCadence','usdScheduleEnabled','usdScheduleStarts','usdScheduleZone','usdScheduleTarget','usdScheduleSalary','usdSchedulePreviewCountry','usdScheduleReason','usdScheduleSave','usdScheduleRemove','usdSchedulePreview','usdMerchantEnabled','usdMerchantRate','usdMerchantBonus','usdMerchantMin','usdMerchantMax','usdMerchantReason','usdMerchantSave','usdInstantEnabled','usdInstantReason','usdInstantToggle','usdPeriodEnabled','usdPeriodReason','usdPeriodToggle','salarySave','salaryRemove'];
- const disable=()=>{syncStaffButtons();syncCutover();agencyIds.forEach(id=>{q(id).disabled=!agencyAllowed||busy||uncertain||!agency;});luckyIds.forEach(id=>{q(id).disabled=busy||uncertain||!lucky?.editable_now;});ids.forEach(id=>{q(id).disabled=busy||uncertain||!auto;});['usdInstantEnabled','usdInstantReason','usdInstantToggle'].forEach(id=>{q(id).disabled=busy||uncertain||!auto||!instantGateReady;});['usdPeriodEnabled','usdPeriodReason','usdPeriodToggle'].forEach(id=>{q(id).disabled=busy||uncertain||!auto||!periodGateReady;});q('salaryReload').disabled=busy;['usdMerchantEnabled','usdMerchantRate','usdMerchantBonus','usdMerchantMin','usdMerchantMax','usdMerchantReason','usdMerchantSave'].forEach(id=>{q(id).disabled=busy||uncertain||!auto||!usdRouteReady;});q('salaryRemove').disabled=busy||uncertain||!programs.some(p=>p.id===q('salaryTemplate').value&&Date.parse(p.effective_at)>Date.now());const d=usdScheduleDrafts.find(x=>x.scope===q('usdScheduleScope').value.trim().toUpperCase());q('usdScheduleRemove').disabled=busy||uncertain||!auto||!d||d.removed||!d.starts_at||Date.parse(d.starts_at)<=Date.now();};
+ const disable=()=>{syncStaffButtons();syncCutover();agencyIds.forEach(id=>{q(id).disabled=!agencyAllowed||busy||uncertain||!agency;});luckyIds.forEach(id=>{q(id).disabled=busy||uncertain||!lucky?.editable_now;});ids.forEach(id=>{q(id).disabled=busy||uncertain||!auto;});['usdInstantEnabled','usdInstantReason','usdInstantToggle'].forEach(id=>{q(id).disabled=busy||uncertain||!auto||!instantGateReady;});['usdPeriodEnabled','usdPeriodReason','usdPeriodToggle'].forEach(id=>{q(id).disabled=busy||uncertain||!auto||!periodGateReady;});q('salaryReload').disabled=busy;['usdMerchantEnabled','usdMerchantRate','usdMerchantBonus','usdMerchantMin','usdMerchantMax','usdMerchantReason','usdMerchantSave'].forEach(id=>{q(id).disabled=busy||uncertain||!auto||!usdRouteReady;});q('salaryRemove').disabled=busy||uncertain||!programs.some(p=>p.id===q('salaryTemplate').value&&Date.parse(p.effective_at)>Date.now());const d=usdScheduleDrafts.find(x=>x.scope===q('usdScheduleScope').value.trim().toUpperCase());q('usdScheduleRemove').disabled=busy||uncertain||!auto||!d||d.removed||!d.starts_at||Date.parse(d.starts_at)<=Date.now();gateScheduleWidgets();};
  const renderCurrentPolicy=()=>{const parts=Object.fromEntries(new Intl.DateTimeFormat('en',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));const month=parts.year+'-'+parts.month+'-01';const versions=Array.isArray(ops?.versions)?ops.versions:[];const current=versions.filter(x=>typeof x.effective_month==='string'&&x.effective_month<=month).sort((a,b)=>a.effective_month.localeCompare(b.effective_month)).at(-1);const tier=current?.policy?.tiers?.find(x=>Number(x.target)===5000000);const usd=String.fromCharCode(36);q('salaryCurrentPolicy').textContent=tier?'Current effective '+current.effective_month+': 5,000,000 eligible coins = Host '+usd+Number(tier.host_usd).toFixed(2)+' • Agency '+usd+Number(tier.agent_usd).toFixed(2)+' • '+(ops.enabled?'salary operations ON':'salary operations OFF')+'. Automatic release remains '+(auto?.enabled?'ON':'OFF')+'.':'Current effective USD salary rate unavailable; refresh or inspect the backend.';};
  const template=()=>{const p=programs.find(x=>x.id===q('salaryTemplate').value);if(!p)return;q('salaryCountry').value=p.country_scope;q('salaryCycle').value=p.cycle;q('salaryZone').value=p.timezone;q('salaryActive').value=String(p.active);q('salaryJson').value=JSON.stringify(p.policy,null,2);q('salaryLuckyPercent').value=String(p.policy?.lucky_percent??20);const a=p.policy?.attendance_rule||{};q('salaryTimeEnabled').checked=Boolean(p.policy?.time_requirement_enabled);q('salaryTimeMode').value=['daily_minimum','total_minutes'].includes(a.mode)?a.mode:'daily_minimum';q('salaryMinDays').value=String(a.minimum_qualifying_days??15);q('salaryMinDayMinutes').value=String(a.minimum_minutes_per_day??60);q('salaryMinTotalMinutes').value=String(a.minimum_total_minutes??0);q('salaryRoomScope').value=['own_room','other_rooms','any'].includes(a.room_scope)?a.room_scope:'any';q('salaryMuteScope').value=['muted','unmuted','any'].includes(a.mute_scope)?a.mute_scope:'any';disable();};
  const luckyIds=['salaryLuckyNow','salaryLuckyReason','salaryLuckySave'];
@@ -75,7 +209,8 @@ export async function showSalaryPolicy({root,client,isCurrent,toast}){
   }catch{if(live()){agency=null;agencyStatus.textContent='Save outcome unconfirmed. Refresh the server rule before retrying.';}}
   finally{busy=false;if(live())disable();}
  };
- const load=async()=>{if(busy||!live())return;busy=true;lucky=null;disable();
+ let firstCommission={refresh:async()=>{},sync:()=>{}};
+ const load=async()=>{if(busy||!live())return;busy=true;lucky=null;disable();const commissionLoad=firstCommission.refresh();
   const agencyLoad=loadAgency(),staffLoad=readStaff(),cutoverLoad=loadCutover();
   const readPrograms=rpc('owner_salary_programs_v1'), luckyLoad=readPrograms.then(readLucky,()=>readLucky(null));
   try{
@@ -88,7 +223,7 @@ export async function showSalaryPolicy({root,client,isCurrent,toast}){
 q('salaryCatalogueDraft').value=JSON.stringify(catalogue.draft||catalogue.catalogue||{},null,2);q('salaryCatalogueReason').value='';q('salaryCatalogueStatus').textContent=catalogue.draft||catalogue.catalogue?`Revision ${catalogue.revision}; saved catalogue is draft-only and not payable.`:'No salary catalogue saved yet. Enter a complete draft to create the first version. Existing salary policies remain separate.';
   const select=q('salaryTemplate');select.replaceChildren();for(const item of p){const option=document.createElement('option');option.value=item.id;option.textContent=`${item.country_scope} / ${item.cycle} / ${item.effective_at}`;select.append(option);}const now=Date.now(),ordered=[...p].sort((x,y)=>Date.parse(y.effective_at)-Date.parse(x.effective_at));const currentGlobal=ordered.find(x=>x.country_scope==='*'&&x.active&&Number.isFinite(Date.parse(x.effective_at))&&Date.parse(x.effective_at)<=now);const currentAny=ordered.find(x=>x.active&&Number.isFinite(Date.parse(x.effective_at))&&Date.parse(x.effective_at)<=now);const defaultProgram=currentGlobal||currentAny||ordered.find(x=>x.country_scope==='*')||ordered[0];if(defaultProgram)select.value=defaultProgram.id;
   template();q('salaryAuto').textContent=`Legacy coin salary release: ${a.enabled?'ON — must be OFF for USD-only salary':'OFF (locked)'}`;q('salaryAuto').disabled=true;q('salaryPause').textContent=`Salary operations: ${o.enabled?'ON':'PAUSED'}`;status.textContent=`Processing every ${a.interval_minutes} minutes after period close. Completed batches: ${a.completed}; errors: ${a.errors}.`;syncBd();syncUsdSchedule();
- }catch(e){if(live()){auto=null;status.textContent=e.message;}}finally{await Promise.all([luckyLoad,agencyLoad,staffLoad,cutoverLoad]);busy=false;if(live())disable();}};
+ }catch(e){if(live()){auto=null;status.textContent=e.message;}}finally{await Promise.all([luckyLoad,agencyLoad,staffLoad,cutoverLoad ,commissionLoad]);busy=false;if(live()){disable();firstCommission.sync();}}};
  const write=async(name,args)=>{if(busy||uncertain||!auto||!live())return;busy=true;disable();try{const receipt=await rpc(name,args);if(!live())return;if(name==='owner_save_usd_salary_schedule_draft_v2'&&(receipt?.draft_saved!==true||receipt.activates_payroll!==false||receipt.scope!==args.p_scope||receipt.revision!==args.p_expected+1||receipt.removed!==args.p_remove))throw Error('Draft receipt did not match.');status.textContent='Saved. Reloading authoritative state.';toast('Salary policy saved');}catch(e){if(live()){uncertain=true;status.textContent='Save outcome unconfirmed: '+e.message+' Refresh and verify before another change.';}}finally{busy=false;if(live()){disable();if(!uncertain)await load();}}};
  q('salaryReload').onclick=load;q('salaryTemplate').onchange=template;
  q('usdMerchantSave').onclick=()=>{try{
@@ -110,11 +245,111 @@ q('salaryCatalogueDraft').value=JSON.stringify(catalogue.draft||catalogue.catalo
   if(candidates.length!==1)throw Error('That local time occurs twice in the selected timezone. Choose an unambiguous time.');
   return new Date(candidates[0]).toISOString();
  };
- const syncUsdSchedule=()=>{if(!usdScheduleData)return;const scope=q('usdScheduleScope').value.trim().toUpperCase()||'*',d=usdScheduleDrafts.find(x=>x.scope===scope);q('usdScheduleScope').value=scope;q('usdScheduleCadence').value=d?.cadence||'instant';q('usdScheduleEnabled').checked=Boolean(d?.requested_enabled);q('usdScheduleZone').value=d?.time_zone||'Asia/Riyadh';q('usdScheduleStarts').value=d?.starts_at?localAtZone(d.starts_at,q('usdScheduleZone').value):'';q('usdSchedulePreviewCountry').value=scope==='*'?'SA':scope;q('usdScheduleTarget').value=d?.host_target_units||'';q('usdScheduleSalary').value=d?.host_salary_minor||'';q('usdScheduleReason').value='';q('usdScheduleStatus').textContent=d?'Revision '+d.revision+'; '+(d.removed?'removed':'saved')+'; draft only; payroll activation is false.':'No saved USD schedule for this scope; draft only; payroll activation is false.';q('usdScheduleRemove').disabled=busy||uncertain||!d||d.removed||!d.starts_at||Date.parse(d.starts_at)<=Date.now();};
- q('usdScheduleScope').onchange=syncUsdSchedule;
+ const syncLegacyUsdSchedule=()=>{if(!usdScheduleData)return;const scope=q('usdScheduleScope').value.trim().toUpperCase()||'*',d=usdScheduleDrafts.find(x=>x.scope===scope);q('usdScheduleScope').value=scope;q('usdScheduleCadence').value=d?.cadence||'instant';q('usdScheduleEnabled').checked=Boolean(d?.requested_enabled);q('usdScheduleZone').value=d?.time_zone||'Asia/Riyadh';q('usdScheduleStarts').value=d?.starts_at?localAtZone(d.starts_at,q('usdScheduleZone').value):'';q('usdSchedulePreviewCountry').value=scope==='*'?'SA':scope;q('usdScheduleTarget').value=d?.host_target_units||'';q('usdScheduleSalary').value=d?.host_salary_minor||'';q('usdScheduleReason').value='';q('usdScheduleStatus').textContent=d?'Revision '+d.revision+'; '+(d.removed?'removed':'saved')+'; draft only; payroll activation is false.':'No saved USD schedule for this scope; draft only; payroll activation is false.';q('usdScheduleRemove').disabled=busy||uncertain||!d||d.removed||!d.starts_at||Date.parse(d.starts_at)<=Date.now();};
+ q('usdScheduleScope').onchange=syncLegacyUsdSchedule;
  q('usdScheduleSave').onclick=()=>{try{const scope=q('usdScheduleScope').value.trim().toUpperCase(),cadence=q('usdScheduleCadence').value,reason=q('usdScheduleReason').value.trim(),starts=q('usdScheduleStarts').value,zone=q('usdScheduleZone').value.trim(),target=q('usdScheduleTarget').value,salary=q('usdScheduleSalary').value,d=usdScheduleDrafts.find(x=>x.scope===scope);if(!/^(\*|[A-Z]{2})$/.test(scope)||!['instant','after_24_hours','weekly','every_10_days','every_15_days','monthly','one_time'].includes(cadence)||reason.length<3||reason.length>250||!starts||!zone||!/^[1-9][0-9]{0,14}$/.test(target)||Number(target)>900000000000000||!/^[1-9][0-9]{0,14}$/.test(salary)||Number(salary)>900000000000000)throw Error('Check scope, cadence, future start, timezone, positive target/salary cents and reason.');const instant=instantFromZone(starts,zone);if(!globalThis.confirm('Save an audited future draft for '+environment+'? This does not activate payroll.'))return;return write('owner_save_usd_salary_schedule_draft_v2',{p_scope:scope,p_expected:d?.revision||0,p_cadence:cadence,p_requested_enabled:q('usdScheduleEnabled').checked,p_remove:false,p_reason:reason,p_starts_at:instant,p_time_zone:zone,p_host_target_units:Number(target),p_host_salary_minor:Number(salary)});}catch(e){q('usdScheduleStatus').textContent=e.message;}};
  q('usdScheduleRemove').onclick=()=>{const scope=q('usdScheduleScope').value.trim().toUpperCase(),d=usdScheduleDrafts.find(x=>x.scope===scope),reason=q('usdScheduleReason').value.trim();if(!d||d.removed||!d.starts_at||Date.parse(d.starts_at)<=Date.now()||reason.length<3){q('usdScheduleStatus').textContent='Only a future saved draft can be removed; provide a reason of at least 3 characters.';return;}if(!globalThis.confirm('Archive this audited future draft for '+environment+'? Payroll is not changed.'))return;return write('owner_save_usd_salary_schedule_draft_v2',{p_scope:scope,p_expected:d.revision,p_cadence:null,p_requested_enabled:false,p_remove:true,p_reason:reason,p_starts_at:null,p_time_zone:null,p_host_target_units:null,p_host_salary_minor:null});};
  q('usdSchedulePreview').onclick=async()=>{try{const scope=q('usdScheduleScope').value.trim().toUpperCase(),country=q('usdSchedulePreviewCountry').value.trim().toUpperCase(),asOf=q('usdScheduleStarts').value?instantFromZone(q('usdScheduleStarts').value,q('usdScheduleZone').value.trim()):new Date().toISOString();if(!/^(\*|[A-Z]{2})$/.test(scope)||!(/^[A-Z]{2}$/.test(country)))throw Error('Use a valid two-letter preview country code.');const result=await rpc('owner_preview_usd_salary_schedule_v2',{p_country:country,p_as_of:asOf});if(result?.activates_payroll!==false)throw Error('Preview response cannot be verified as draft-only.');q('usdScheduleStatus').textContent='Draft preview only: '+JSON.stringify(result);}catch(e){q('usdScheduleStatus').textContent='Preview unavailable: '+e.message;}};
+ 
+ const scheduleRoleLabels={host:'Host',agency_owner:'Agency',bd:'BD',bdm:'BDM',cs:'CS',cs_leader:'CS Leader',event_manager:'Event Manager'};
+ const scheduleBlockCodes={no_matching_draft:'No future draft matches this role and country.',matching_draft_off:'Matching draft is OFF.',
+ rolling_24h_engine_unavailable:'Draft only. No rolling 24-hour settlement engine is active.',
+ anchored_interval_engine_unavailable:'Draft only. This interval needs an approved anchor and real settlement support.',
+ one_time_engine_unavailable:'Draft only. One-time settlement is not connected.',
+ existing_global_instant_only:'Draft only. The existing Global Instant Host control stays separate.',
+ global_instant_exclusive:'Draft only. Global Instant Host prevents a competing release.',
+ shared_host_agency_bd_cutover_required:'Draft only. Calendar transition needs a reviewed shared Host, Agency and BD cutover.',
+ role_specific_settlement_unavailable:'Draft only. This role has no eligible settlement authority for this window.'};
+ const scheduleHostSave=q('usdScheduleSave').onclick,scheduleHostArchive=q('usdScheduleRemove').onclick,scheduleHostPreview=q('usdSchedulePreview').onclick;
+ const roleLabel=document.createElement('label'),roleSelect=document.createElement('select');
+ roleSelect.id='usdScheduleRole';roleSelect.disabled=true;roleLabel.append('Role ');roleLabel.append(roleSelect);q('usdScheduleScope').closest('label').before(roleLabel);
+ for(const [value,label] of Object.entries(scheduleRoleLabels)){const o=document.createElement('option');o.value=value;o.textContent=label;roleSelect.append(o);}
+ const cadenceOption=document.createElement('option');cadenceOption.value='calendar_daily';cadenceOption.textContent='Calendar daily (local midnight)';q('usdScheduleCadence').append(cadenceOption);
+ let scheduleSelected=null,scheduleMode='checking',scheduleSeq=0,scheduleMutationBusy=false;
+ const scheduleName='owner_read_role_country_salary_schedule_v4';
+ const missingV4=e=>['PGRST202','42883'].includes(e?.code)&&String(e?.message||'').includes(scheduleName);
+ const scopeOf=()=>q('usdScheduleScope').value.trim().toUpperCase()||'*';
+ const scopeOK=v=>/^(\*|[A-Z]{2})$/.test(v);
+ const exactDraft=(x,role,scope,asOf)=>x?.schemaVersion===4&&x?.lane===environment.toLowerCase()&&x?.role===role&&x?.scope===scope&&
+  x.activatesPayroll===false&&x.activation?.allowed===false&&Object.hasOwn(scheduleBlockCodes,x.activation.code)&&
+  Date.parse(x.asOf)===Date.parse(asOf)&&typeof x.draftRevision==='string'&&/^(0|[1-9][0-9]{0,18})$/.test(x.draftRevision)&&
+  (x.latest===null||(x.latest?.revision===x.draftRevision&&typeof x.latest.archived==='boolean'&&typeof x.latest.requestedEnabled==='boolean'));
+ const gateScheduleWidgets=()=>{const unavailable=busy||uncertain||scheduleMutationBusy||!auto;
+  roleSelect.disabled=unavailable||scheduleMode!=='typed';cadenceOption.disabled=scheduleMode!=='typed';
+  q('usdScheduleSave').disabled=unavailable||(!scheduleSelected&&scheduleMode!=='legacy');
+  const legacyDraft=usdScheduleDrafts.find(x=>x.scope===scopeOf());
+  q('usdScheduleRemove').disabled=unavailable||(scheduleMode==='legacy'&&(!legacyDraft||legacyDraft.removed||!legacyDraft.starts_at||Date.parse(legacyDraft.starts_at)<=Date.now()))||(scheduleMode==='typed'&&(!scheduleSelected?.latest||scheduleSelected.latest.archived||!scheduleSelected.latest.startsAt||Date.parse(scheduleSelected.latest.startsAt)<=Date.now()))||(!scheduleSelected&&scheduleMode!=='legacy');
+  q('usdSchedulePreview').disabled=unavailable||(!scheduleSelected&&scheduleMode!=='legacy');
+  if(scheduleMode==='typed'){q('usdScheduleTarget').disabled=unavailable||roleSelect.value!=='host';q('usdScheduleSalary').disabled=unavailable||roleSelect.value!=='host';}
+ };
+ const showSelectedSchedule=(x,role)=>{
+  const d=x.latest;
+  q('usdScheduleCadence').value=d?.cadence||'instant';q('usdScheduleEnabled').checked=Boolean(d?.requestedEnabled);
+  q('usdScheduleStarts').value=d?.startsAt&&d?.timeZone?localAtZone(d.startsAt,d.timeZone):'';
+  q('usdScheduleZone').value=d?.timeZone||'';q('usdScheduleTarget').value=role==='host'?(d?.hostTargetUnits||''):'';
+  q('usdScheduleSalary').value=role==='host'?(d?.hostSalaryMinor||''):'';
+  q('usdScheduleReason').value='';q('usdSchedulePreviewCountry').value=scopeOf()==='*'?'':scopeOf();
+  q('usdScheduleStatus').textContent=(d?'Revision '+d.revision+(d.archived?' · archived. ':' · saved. '):'No saved draft. ')+scheduleBlockCodes[x.activation.code];
+ };
+ const loadScopedSchedule=async()=>{
+  if(!usdScheduleData||!live())return;
+  const stamp=++scheduleSeq,role=roleSelect.value,scope=scopeOf(),asOf=new Date().toISOString();scheduleSelected=null;
+  if(!scopeOK(scope)||!Object.hasOwn(scheduleRoleLabels,role)){q('usdScheduleStatus').textContent='Choose an exact role and country.';gateScheduleWidgets();return;}
+  const current=()=>live()&&stamp===scheduleSeq&&role===roleSelect.value&&scope===scopeOf();
+  gateScheduleWidgets();
+  try{
+   const x=await rpc(scheduleName,{p_role:role,p_scope:scope,p_as_of:asOf});
+   if(!current())return;
+   if(!exactDraft(x,role,scope,asOf))throw Error('Role/country schedule response could not be verified.');
+   scheduleMode='typed';scheduleSelected=x;showSelectedSchedule(x,role);
+  }catch(e){
+   if(!current())return;
+   if(missingV4(e)){scheduleMode='legacy';roleSelect.value='host';syncLegacyUsdSchedule();}
+   else{scheduleMode='blocked';q('usdScheduleStatus').textContent='Schedule could not be verified. Refresh before editing.';}
+  }finally{if(current()||(live()&&stamp===scheduleSeq))gateScheduleWidgets();}
+ };
+ const syncUsdSchedule=()=>{syncLegacyUsdSchedule();void loadScopedSchedule();};
+ roleSelect.onchange=()=>loadScopedSchedule();
+ q('usdScheduleScope').oninput=()=>{++scheduleSeq;scheduleSelected=null;gateScheduleWidgets();};
+ q('usdScheduleScope').onchange=()=>loadScopedSchedule();
+ const editScopedSchedule=async(archive)=>{
+  if(scheduleMode==='legacy'){if(roleSelect.value==='host')(archive?scheduleHostArchive:scheduleHostSave)();return;}
+  const role=roleSelect.value,scope=scopeOf(),selected=scheduleSelected;
+  if(!selected||selected.role!==role||selected.scope!==scope||busy||uncertain||scheduleMutationBusy||!live())return;
+  try{
+   const reason=q('usdScheduleReason').value.trim(),cadence=q('usdScheduleCadence').value,zone=q('usdScheduleZone').value.trim();
+   const amount=id=>{const raw=q(id).value.trim();if(!/^[1-9][0-9]{0,14}$/.test(raw)||BigInt(raw)>900000000000000n)throw Error('Use an exact positive whole amount.');return raw;};
+   if(reason.length<8||reason.length>250)throw Error('Enter an audit reason of 8–250 characters.');
+   if(archive&&(!selected.latest?.startsAt||selected.latest.archived||Date.parse(selected.latest.startsAt)<=Date.now()))throw Error('Only a saved future draft can be archived.');
+   const starts=archive?null:instantFromZone(q('usdScheduleStarts').value,zone);
+   const wantsAmounts=!archive&&role==='host'&&(q('usdScheduleTarget').value.trim()||q('usdScheduleSalary').value.trim());
+   const a={p_role:role,p_scope:scope,p_expected:selected.draftRevision,p_cadence:archive?null:cadence,p_requested_enabled:!archive&&q('usdScheduleEnabled').checked,p_archive:archive,
+    p_reason:reason,p_starts_at:starts,p_time_zone:archive?null:zone,p_host_target_units:wantsAmounts?amount('usdScheduleTarget'):null,p_host_salary_minor:wantsAmounts?amount('usdScheduleSalary'):null};
+   if(!globalThis.confirm((archive?'Archive':'Save')+' '+scheduleRoleLabels[role]+' draft for '+scope+'? Payroll will not change.'))return;
+   scheduleMutationBusy=true;gateScheduleWidgets();
+   const x=await rpc('owner_save_role_country_salary_draft_v4',a);
+   if(!live())return;
+   if(x?.schemaVersion!==4||x.role!==role||x.scope!==scope||x.draftSaved!==true||x.archived!==archive||x.activatesPayroll!==false||x.revision!==(BigInt(selected.draftRevision)+1n).toString())throw Error('Schedule save not verified.');
+   await loadScopedSchedule();
+  }catch(e){if(live()){scheduleSelected=null;q('usdScheduleStatus').textContent='Draft outcome not verified. Refresh before retrying.';}}
+  finally{scheduleMutationBusy=false;if(live())gateScheduleWidgets();}
+ };
+ q('usdScheduleSave').onclick=()=>editScopedSchedule(false);
+ q('usdScheduleRemove').onclick=()=>editScopedSchedule(true);
+ q('usdSchedulePreview').onclick=async()=>{
+  if(scheduleMode==='legacy'){if(roleSelect.value==='host')return scheduleHostPreview();return;}
+  const selected=scheduleSelected,role=roleSelect.value,scope=scopeOf(),stamp=scheduleSeq,country=q('usdSchedulePreviewCountry').value.trim().toUpperCase();
+  if(!selected||selected.role!==role||selected.scope!==scope||!scopeOK(country)||!live())return;
+  try{
+   const asOf=q('usdScheduleStarts').value?instantFromZone(q('usdScheduleStarts').value,q('usdScheduleZone').value.trim()):new Date().toISOString();
+   const x=await rpc(scheduleName,{p_role:role,p_scope:country,p_as_of:asOf});
+   if(!live()||stamp!==scheduleSeq||scope!==scopeOf()||role!==roleSelect.value)return;
+   if(!exactDraft(x,role,country,asOf))throw Error('Preview could not be verified.');
+   const d=x.effectiveDraft;
+   q('usdScheduleStatus').textContent=scheduleBlockCodes[x.activation.code]+(d?' '+d.sourceScope+' · '+d.cadence.replaceAll('_',' ')+' · '+(d.timeZone||'unverified time zone')+'.':'');
+  }catch(e){if(live()&&stamp===scheduleSeq)q('usdScheduleStatus').textContent='Preview unavailable. No payroll changed.';}
+ };
+
  q('salaryCatalogueSave').onclick=()=>{try{const draft=JSON.parse(q('salaryCatalogueDraft').value),reason=q('salaryCatalogueReason').value.trim();if(!draft||typeof draft!=='object'||Array.isArray(draft)||JSON.stringify(draft).length>24000||reason.length<8||reason.length>500)throw Error('Provide a JSON object and an 8–500 character reason.');return write('owner_save_salary_catalogue_draft_v1',{p_expected_revision:catalogueData.revision,p_draft:draft,p_reason:reason});}catch(e){q('salaryCatalogueStatus').textContent=e.message;}};
  q('usdInstantToggle').onclick=()=>{const reason=q('usdInstantReason').value.trim();if(q('usdInstantEnabled').checked&&!instantHostControls(instantGateData).allowOn){q('usdInstantStatus').textContent='ON requires backend admission. Refresh the server gate.';return;}if(!instantGateReady||reason.length<5||reason.length>250){q('usdInstantStatus').textContent='Refresh the server gate and provide a 5–250 character audit reason.';return;}return write('owner_set_usd_instant_salary_gate_v1',{p_enabled:q('usdInstantEnabled').checked,p_reason:reason});};q('usdPeriodToggle').onclick=()=>{const reason=q('usdPeriodReason').value.trim();if(!periodGateReady||reason.length<5||reason.length>250){q('usdPeriodStatus').textContent='Refresh the server gate and provide a 5–250 character audit reason.';return;}return write('owner_set_usd_period_release_gate_v1',{p_enabled:q('usdPeriodEnabled').checked,p_reason:reason});};q('salaryAuto').onclick=null;
  q('salaryPause').onclick=()=>write('owner_host_agency_salary_policy_v1',{p_enabled:!ops.enabled});
@@ -172,16 +407,17 @@ q('salaryCatalogueDraft').value=JSON.stringify(catalogue.draft||catalogue.catalo
  const validStaffState=s=>s?.actor_id===actorId&&typeof s.enabled==='boolean'&&typeof s.admitted==='boolean'&&(!s.enabled||s.admitted)&&Array.isArray(s.availableActions)&&new Set(s.availableActions).size===s.availableActions.length&&s.availableActions.every(a=>a==='publish'||Object.hasOwn(gateSpecs,a))&&s.availableActions.includes('publish')&&s.availableActions.includes('enable')===(s.admitted&&!s.enabled)&&s.availableActions.includes('disable')===s.enabled&&s.availableActions.includes('revokeAdmission')===s.admitted&&(!s.availableActions.includes('previewAdmission')||!s.admitted)&&s.assetAvailability?.COIN==='available'&&s.assetAvailability?.DIAMOND==='draft_only'&&s.assetAvailability?.USD==='draft_only'&&staffInteger(s.stateRevision,9223372036854775807n)&&Array.isArray(s.availableCurrencies)&&s.availableCurrencies.length===1&&s.availableCurrencies[0]==='COIN'&&staffInteger(s.coinRate,900000000000000n)&&s.coinRate!=='0'&&Array.isArray(s.terms)&&s.terms.length<=3&&s.terms.every(t=>validStaffRow(t)&&typeof t.published==='boolean')&&new Set(s.terms.map(t=>t.role)).size===s.terms.length;
  const staffAnchor=q('salaryCatalogueSave').closest('fieldset');
  staffAnchor.insertAdjacentHTML('afterend','<fieldset class="salary-attendance" id="staffPayrollWorkspace" hidden><legend>Fixed monthly staff salary</legend><p id="staffPayrollState" role="status">Reading verified staff terms…</p><ul id="staffPayrollTerms"></ul><label>Position <select id="staffPayrollRole">'+staffKeys.map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('')+'</select></label><label>Future Saudi month <input type="month" id="staffPayrollMonth"></label><label>Monthly USD reference <input id="staffPayrollUsd" inputmode="decimal"></label><label>Settlement asset <select id="staffPayrollAsset" disabled><option value="COIN">Coin</option><option value="DIAMOND" disabled>Diamond</option><option value="USD" disabled>USD</option></select></label><label id="staffPayrollRateRow" hidden>Direct Diamonds per USD <input id="staffPayrollDirectRate" inputmode="numeric" disabled></label><p id="staffTypedStatus" role="status"></p><p>Published terms (separate from prepared terms)</p><ul id="staffPublishedTerms"></ul><label>Audit reason <input id="staffPayrollReason" maxlength="500"></label><button type="button" id="staffPayrollPreview" disabled>Preview terms</button><p id="staffPayrollQuote" role="status"></p><label><input type="checkbox" id="staffPayrollConfirm" disabled> Confirm prepare only; no payment</label><button type="button" id="staffPayrollSave" disabled>Prepare future terms</button><section id="staffPayrollPublishSection" hidden><h4>Publish prepared terms</h4><p id="staffPayrollPublishSelection"></p><label>Publish audit reason <input id="staffPayrollPublishReason" maxlength="500"></label><label><input type="checkbox" id="staffPayrollPublishConfirm"> Confirm publication only; payroll stays OFF</label><button type="button" id="staffPayrollPublish" disabled>Publish selected terms</button><p id="staffPayrollPublishStatus" role="status"></p></section><section id="staffGateControls" hidden><h4>Production payroll gate</h4><p id="staffGateStatus" role="status"></p><label>Action <select id="staffGateAction"></select></label><button type="button" id="staffGateReview" hidden>Review Production admission</button><p id="staffAdmissionReview" role="status"></p><label>Separate gate audit reason <input id="staffGateReason" maxlength="500"></label><label><input type="checkbox" id="staffGateConfirm"> Confirm this action at the displayed revision</label><button type="button" id="staffGateSubmit" disabled>Apply selected gate action</button></section></fieldset>');
+ firstCommission=mountFirstCommissionControls({anchor:q('staffPayrollTerms').closest('fieldset'),rpc,live,environment:environment.toLowerCase(),isPageBusy:()=>busy||uncertain});
  const staffInputs=['staffPayrollRole','staffPayrollMonth','staffPayrollUsd','staffPayrollReason'];
  const staffPublishRow=()=>staffState?.availableActions.includes('publish')&&staffState.terms.find(t=>t.role===q('staffPayrollRole').value&&!t.published&&typedPublishAllowed(t.currency)&&(t.currency!=='COIN'||t.rate===staffState.coinRate));
- syncStaffButtons=()=>{const locked=busy||staffHold||!staffState;syncPay();syncTyped();for(const id of [...staffInputs,'staffPayrollPreview'])q(id).disabled=locked;q('staffPayrollConfirm').disabled=locked||!staffPreview;q('staffPayrollSave').disabled=locked||!staffPreview||!q('staffPayrollConfirm').checked;const row=staffPublishRow();q('staffPayrollPublishSection').hidden=!row;q('staffPayrollPublishSelection').textContent=row?'Revision '+row.revision+' • '+row.effectiveMonth+' • USD '+minorToUsd(row.usdMinor):'';q('staffPayrollPublish').disabled=locked||!row||!q('staffPayrollPublishConfirm').checked;q('staffGateSubmit').disabled=locked||!staffGateArm||!q('staffGateConfirm').checked;q('staffGateReview').disabled=locked||q('staffGateAction').value!=='previewAdmission';q('staffGateReview').hidden=q('staffGateAction').value!=='previewAdmission';};
+ syncStaffButtons=()=>{syncAppointment();const locked=busy||staffHold||!staffState;syncPay();syncTyped();for(const id of [...staffInputs,'staffPayrollPreview'])q(id).disabled=locked;q('staffPayrollConfirm').disabled=locked||!staffPreview;q('staffPayrollSave').disabled=locked||!staffPreview||!q('staffPayrollConfirm').checked;const row=staffPublishRow();q('staffPayrollPublishSection').hidden=!row;q('staffPayrollPublishSelection').textContent=row?'Revision '+row.revision+' • '+row.effectiveMonth+' • USD '+minorToUsd(row.usdMinor):'';q('staffPayrollPublish').disabled=locked||!row||!q('staffPayrollPublishConfirm').checked;q('staffGateSubmit').disabled=locked||!staffGateArm||!q('staffGateConfirm').checked;q('staffGateReview').disabled=locked||q('staffGateAction').value!=='previewAdmission';q('staffGateReview').hidden=q('staffGateAction').value!=='previewAdmission';};
  const invalidateStaffPreview=()=>{staffPreview=null;q('staffPayrollQuote').textContent='';q('staffPayrollConfirm').checked=false;q('staffPayrollPublishConfirm').checked=false;syncStaffButtons();};
  const clearGateArm=()=>{staffGateArm=null;q('staffGateConfirm').checked=false;syncStaffButtons();};
  const renderGate=s=>{const select=q('staffGateAction');select.replaceChildren();for(const a of s.availableActions.filter(x=>Object.hasOwn(gateSpecs,x))){const opt=document.createElement('option');opt.value=a;opt.textContent=gateSpecs[a][0];select.append(opt);}q('staffGateControls').hidden=select.options.length===0;admissionReview=null;q('staffAdmissionReview').textContent='';clearGateArm();q('staffGateStatus').textContent='Admission '+(s.admitted?'YES':'NO')+' • Payroll '+(s.enabled?'ON':'OFF')+' • State revision '+s.stateRevision+'. No payment is sent from this screen.';};
  const renderStaff=s=>{q('staffPayrollWorkspace').hidden=false;staffState=s;staffHold=false;invalidateStaffPreview();const list=q('staffPayrollTerms');list.replaceChildren();
   for(const [key,label] of staffKeys){const row=s.terms.find(t=>t.role===key),item=document.createElement('li');item.textContent=row?label+' • USD '+minorToUsd(row.usdMinor)+' • '+row.currency+' • from '+row.effectiveMonth+' • revision '+row.revision+(row.published?' • published':' • prepared'):label+' • No prepared terms';list.append(item);}
   renderGate(s);selectPayRevision();void refreshTyped(s);q('staffPayrollState').textContent='Payroll '+(s.enabled?'ON':'OFF')+'. This screen manages terms only. Diamond and USD are draft-only on the server.';};
- readStaff=async()=>{staffState=null;typedCap=null;typedSerial++;admissionReview=null;q('staffPayrollWorkspace').hidden=true;clearGateArm();q('staffGateControls').hidden=true;invalidateStaffPreview();try{const s=await rpc('owner_read_staff_payroll_terms_v1');if(!validStaffState(s)||!live())throw Error();renderStaff(s);}catch{if(live()){q('staffPayrollTerms').replaceChildren();q('staffPayrollState').textContent='Staff payroll settings unavailable or unverified on this server. No changes were made.';}}};
+ readStaff=async()=>{if(q('staffAppointmentScope'))clearAppointment();staffState=null;typedCap=null;typedSerial++;admissionReview=null;q('staffPayrollWorkspace').hidden=true;clearGateArm();q('staffGateControls').hidden=true;invalidateStaffPreview();try{const s=await rpc('owner_read_staff_payroll_terms_v1');if(!validStaffState(s)||!live())throw Error();renderStaff(s);}catch{if(live()){q('staffPayrollTerms').replaceChildren();q('staffPayrollState').textContent='Staff payroll settings unavailable or unverified on this server. No changes were made.';}}};
  const staffArguments=()=>{const role=q('staffPayrollRole').value, month=q('staffPayrollMonth').value+'-01', reason=q('staffPayrollReason').value.trim(),amount=parseUsdMinorInput(q('staffPayrollUsd').value),existing=staffState?.terms.find(t=>t.role===role);
   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   if(!staffState||!staffKeys.some(([k])=>k===role)||!staffMonth(month)||month<=today||(existing&&month<=existing.effectiveMonth)||amount===null||!staffInteger(amount,100000000000n)||reason.length<8||reason.length>500)throw Error('Choose a later Saudi month, valid monthly USD amount and audit reason (8–500 characters).');
@@ -234,11 +470,94 @@ q('salaryCatalogueDraft').value=JSON.stringify(catalogue.draft||catalogue.catalo
   finally{busy=false;if(live())disable();}
  };
 
+
+ const labelsAppointment={trial_only:'Trial only · not payable',paid_permanent:'Paid permanent appointment',paid_fixed_term:'Paid fixed-term appointment'};
+ const endpointAppointmentRead='owner_read_staff_payroll_appointment_v1',endpointAppointmentSave='owner_confirm_staff_payroll_appointment_designation_v1';
+ let appointmentQuote=null,appointmentSerial=0,appointmentBusy=false;
+ function syncAppointment(){
+  if(!q('staffAppointmentScope'))return;
+  const locked=!staffState||staffHold||busy||appointmentBusy||!live();
+  for(const id of ['staffAppointmentId','staffAppointmentRole','staffAppointmentRead'])q(id).disabled=locked;
+  for(const id of ['staffAppointmentMode','staffAppointmentReason','staffAppointmentConfirm'])q(id).disabled=locked||!appointmentQuote;
+  q('staffAppointmentSave').disabled=locked||!appointmentQuote||!q('staffAppointmentConfirm').checked;
+ }
+ const appointmentScope=()=>{const id=q('staffAppointmentId').value,role=q('staffAppointmentRole').value;
+  return staffInteger(id,9223372036854775807n)&&id!=='0'&&staffKeys.some(([k])=>k===role)?{id,role}:null;
+ };
+ const validAppointment=(x,scope)=>x?.schemaVersion===1&&x.actor_id===actorId&&x.lane===environment.toLowerCase()&&x.publicId===scope.id&&x.role===scope.role&&
+  x.activatesPayroll===false&&x.timeZone==='Asia/Riyadh'&&staffMonth(x.effectiveMonth)&&['available','not_available','later_designation_exists'].includes(x.status)&&
+  x.options&&typeof x.options==='object'&&!Array.isArray(x.options)&&Object.keys(x.options).every(k=>Object.hasOwn(labelsAppointment,k)&&typeof x.options[k]==='string'&&/^[a-f0-9]{64}$/.test(x.options[k]))&&
+  !Object.hasOwn(x,'assignmentId')&&!Object.hasOwn(x,'recipientId')&&(x.status!=='available'||(staffInteger(x.revision,9223372036854775807n)&&typeof x.coversFullMonth==='boolean'&&(!Object.hasOwn(x.options,'paid_fixed_term')||Number.isFinite(Date.parse(x.fixedUntil)))&&Number.isFinite(Date.parse(x.periodStart))&&Date.parse(x.periodEnd)>Date.parse(x.periodStart)));
+ const clearAppointment=()=>{appointmentSerial++;appointmentQuote=null;q('staffAppointmentConfirm').checked=false;q('staffAppointmentPreview').textContent='';q('staffAppointmentMode').replaceChildren();syncAppointment();};
+ const renderAppointment=()=>{
+  const mode=q('staffAppointmentMode').value,quote=appointmentQuote;
+  q('staffAppointmentConfirm').checked=false;
+  const end=quote?.fixedUntil?new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(quote.fixedUntil)):'';
+  if(quote&&Object.hasOwn(quote.options,mode))q('staffAppointmentPreview').textContent=
+    labelsAppointment[mode]+'. Effective '+quote.effectiveMonth+' (Saudi month). '+(mode==='paid_fixed_term'?'Paid term ends '+end+' Saudi time. ':'')+
+    'Appointment only; no salary is paid now.';
+  syncAppointment();
+ };
+ const mountAppointment=()=>{
+  const anchor=q('staffPayrollTerms').parentElement;
+  if(!anchor||q('staffAppointmentScope'))return;
+  anchor.insertAdjacentHTML('beforeend','<section id="staffAppointmentScope"><h4>Staff appointment</h4><label>Public ID <input id="staffAppointmentId" inputmode="numeric" maxlength="19"></label><label>Position <select id="staffAppointmentRole"></select></label><button type="button" id="staffAppointmentRead">Check appointment</button><p id="staffAppointmentStatus" role="status">No appointment selected.</p><label>Designation <select id="staffAppointmentMode" disabled></select></label><p id="staffAppointmentPreview"></p><label>Audit reason <input id="staffAppointmentReason" maxlength="500" disabled></label><label><input type="checkbox" id="staffAppointmentConfirm" disabled> Review this exact future designation</label><button type="button" id="staffAppointmentSave" disabled>Save designation</button></section>');
+  for(const [value,label] of staffKeys){const o=document.createElement('option');o.value=value;o.textContent=label;q('staffAppointmentRole').append(o);}
+  for(const id of ['staffAppointmentId','staffAppointmentRole'])q(id).oninput=()=>{clearAppointment();q('staffAppointmentReason').value='';q('staffAppointmentStatus').textContent='Check the selected appointment before changing it.';};
+  q('staffAppointmentMode').onchange=renderAppointment;
+  q('staffAppointmentReason').oninput=()=>{q('staffAppointmentConfirm').checked=false;syncAppointment();};
+  q('staffAppointmentConfirm').onchange=syncAppointment;
+  const read=(scope)=>rpc(endpointAppointmentRead,{p_public_id:scope.id,p_role:scope.role});
+  const exact=scope=>{const current=appointmentScope();return live()&&scope?.id===current?.id&&scope?.role===current?.role;};
+  q('staffAppointmentRead').onclick=async()=>{
+   if(!live()||!staffState||staffHold||busy||appointmentBusy)return;
+   clearAppointment();const stamp=appointmentSerial,scope=appointmentScope();
+   if(!scope){q('staffAppointmentStatus').textContent='Enter an exact staff Public ID and role.';return;}
+   appointmentBusy=true;syncAppointment();
+   try{
+    const x=await read(scope);
+    if(!exact(scope)||stamp!==appointmentSerial)return;
+    if(!validAppointment(x,scope))throw Error('Appointment response could not be verified.');
+    if(x.status!=='available'){
+     q('staffAppointmentStatus').textContent=x.status==='later_designation_exists'?'A later appointment designation is already saved.':'No single eligible appointment found for this Public ID and role.';return;
+    }
+    appointmentQuote=x;
+    q('staffAppointmentStatus').textContent='Current: '+(labelsAppointment[x.currentDesignation]||'Not designated')+'. Latest revision '+x.revision+'. Next review month: '+x.effectiveMonth+'.';
+    const blank=document.createElement('option');blank.value='';blank.textContent='Choose designation';q('staffAppointmentMode').append(blank);
+    for(const key of Object.keys(x.options)){const o=document.createElement('option');o.value=key;o.textContent=labelsAppointment[key];q('staffAppointmentMode').append(o);}
+   }catch(e){if(exact(scope)&&stamp===appointmentSerial)q('staffAppointmentStatus').textContent='Appointment controls could not be verified. Nothing changed.';}
+   finally{appointmentBusy=false;if(live())syncAppointment();}
+  };
+  q('staffAppointmentSave').onclick=async()=>{
+   const scope=appointmentScope(),x=appointmentQuote,mode=q('staffAppointmentMode').value,reason=q('staffAppointmentReason').value.trim(),stamp=appointmentSerial;
+   if(!scope||!exact(scope)||!x||!validAppointment(x,scope)||!Object.hasOwn(x.options,mode)||!q('staffAppointmentConfirm').checked||
+    !staffState||staffHold||busy||appointmentBusy||reason.length<8||reason.length>500)return;
+   appointmentBusy=true;syncAppointment();
+   try{
+    const p=await rpc(endpointAppointmentSave,{p_public_id:scope.id,p_role:scope.role,p_designation:mode,p_effective_month:x.effectiveMonth,
+      p_expected_revision:x.revision,p_material_proof:x.options[mode],p_reason:reason});
+    if(!exact(scope)||stamp!==appointmentSerial)return;
+    const rev=(BigInt(x.revision)+1n).toString();
+    if(p?.schemaVersion!==1||p.role!==scope.role||p.publicId!==scope.id||p.designation!==mode||p.effectiveMonth!==x.effectiveMonth||p.revision!==rev||p.posted!==false||p.activatesPayroll!==false)
+     throw Error('Appointment save was not verified.');
+    const observed=await read(scope);
+    if(!exact(scope)||stamp!==appointmentSerial)return;
+    if(!validAppointment(observed,scope)||observed.revision!==rev||observed.latestDesignation!==mode||observed.latestEffectiveMonth!==x.effectiveMonth)
+     throw Error('Appointment readback did not match.');
+    clearAppointment();q('staffAppointmentReason').value='';
+    q('staffAppointmentStatus').textContent='Designation saved and verified. No payout or balance change.';
+   }catch(e){if(exact(scope)&&stamp===appointmentSerial){clearAppointment();q('staffAppointmentStatus').textContent='Save not confirmed. Check the appointment again before retrying.';}}
+   finally{appointmentBusy=false;if(live())syncAppointment();}
+  };
+  syncAppointment();
+ };
+
  const payout=()=>{
   const anchor=q('staffPayrollTerms').parentElement;if(!anchor)return;
   anchor.insertAdjacentHTML('beforeend','<section id="staffPayoutScope" hidden><h4>Closed-month staff payout</h4><p>Look up one exact Public ID for one completed Saudi month. Preview does not credit Coins. Only confirm after checking the exact result.</p><label>Recipient Public ID <input id="staffPayoutId" inputmode="numeric" maxlength="19" autocomplete="off"></label><label>Position <select id="staffPayoutRole">'+staffKeys.map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></label><label>Payout asset <select id="staffPayoutAsset"><option value="COIN">Coin</option><option value="DIAMOND" disabled>Diamond</option><option value="USD" disabled>USD</option></select></label><label>Closed Saudi month <input id="staffPayoutMonth" type="month"></label><label>Published terms revision <input id="staffPayoutRevision" inputmode="numeric" maxlength="19"></label><button type="button" id="staffPayoutPreview">Verify closed-month preview</button><p id="staffPayoutResult" role="status"></p><label>Payout audit reason <input id="staffPayoutReason" maxlength="500"></label><label><input type="checkbox" id="staffPayoutConfirm"> Confirm one exact asset and amount</label><button type="button" id="staffPayoutCommit" disabled>Post verified staff payout</button></section>');
  };
  payout();
+ mountAppointment();
  let payProof=null,payHold=false;
  let typedCap=null,typedSerial=0;
  const typedAllowed=asset=>(asset==='USD'||asset==='DIAMOND')&&typedCap&&staffState&&typedCap.stateRevision===staffState.stateRevision&&typedCap.assets[asset].mayPublishFuture===true;
