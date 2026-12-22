@@ -83,7 +83,7 @@ const origins=Object.freeze({'https://supaxsiylqysvzutwjrw.supabase.co':'staging
 const gateRpc='owner_read_wallet_adjustment_gate_v1',previewRpc='owner_preview_scoped_wallet_adjustment_v1';
 const gateSetRpc='owner_set_wallet_adjustment_gate_v1';
 const manifestCreateRpc='owner_create_wallet_batch_manifest_v1',manifestReadRpc='owner_read_wallet_batch_manifest_v1',manifestAuthStatusRpc='owner_wallet_batch_authorization_status_v1';
-const allowed=new Set([gateRpc,previewRpc,gateSetRpc,manifestCreateRpc,manifestReadRpc,manifestAuthStatusRpc]);
+const allowed=new Set([gateRpc,previewRpc,gateSetRpc,manifestCreateRpc,manifestReadRpc,manifestAuthStatusRpc,'owner_preview_wallet_bd_roster_v1']);
 const digits=(v,max,zero=false)=>typeof v==='string'&&(zero?/^(0|[1-9][0-9]{0,18})$/:/^[1-9][0-9]{0,18}$/).test(v)&&BigInt(v)<=max;
 const max=9223372036854775807n;
 const blocks=Object.freeze({recipient_scope_unavailable:'Recipient unavailable for this scope',wallet_held_or_unverified:'Wallet temporarily held or unverified',
@@ -254,6 +254,34 @@ export function mountFounderWalletGuarded({root,client,actor,origin,isCurrent}){
  const batchStatus=el('p'),batchReport=el('div'),batchAuthority=el('p','Batch authorization and dispatch are held. This section is read-only.');
  batchStatus.setAttribute('role','status');batchAuthority.setAttribute('role','status');
  batchPanel.append(batchCreate,manifestInput,batchOpen,prevPage,nextPage,batchStatus,batchReport,batchAuthority);section.append(batchPanel);
+ // Read-only BD lookup is deliberately not a manifest scope or a selector shortcut.
+ const bdRoster=el('section');bdRoster.setAttribute('aria-label','BD roster preview');
+ const bdInput=el('input');bdInput.inputMode='numeric';bdInput.setAttribute('aria-label','BD Public ID');
+ const bdButton=el('button','Preview approved BD roster');bdButton.type='button';
+ const bdOut=el('p');bdOut.setAttribute('role','status');
+ bdRoster.append(el('h4','BD roster'),el('p','Shows current approved Agency links. This does not select recipients, save a manifest, or change a balance.'),bdInput,bdButton,bdOut);
+ batchPanel.append(bdRoster);
+ let bdSequence=0;
+ bdInput.oninput=()=>{bdSequence++;bdOut.textContent='';bdButton.disabled=false;};
+ bdButton.onclick=async()=>{
+  const id=bdInput.value.trim(),seq=++bdSequence;
+  if(!/^[1-9][0-9]{0,18}$/.test(id)||BigInt(id)>9223372036854775807n){bdOut.textContent='Enter the exact BD Public ID.';return;}
+  bdButton.disabled=true;bdOut.textContent='Checking approved links…';
+  try{
+   const x=await call('owner_preview_wallet_bd_roster_v1',{p_bd_public_id:id});if(!live()||seq!==bdSequence)return;
+   if(x?.schemaVersion!==1||x.actorId!==actor||x.lane!==lane||x.bdPublicId!==id||x.scope!=='approved_bd_agency_roster'||
+    x.readOnly!==true||x.posted!==false||x.manifestAvailable!==false||x.authorizationAvailable!==false||
+    !/^\d{4}-\d{2}-01$/.test(x.month)||!Number.isSafeInteger(x.agencyCount)||x.agencyCount<0||
+    !Array.isArray(x.publicIds)||x.publicIds.length>100||!x.publicIds.every(i=>typeof i==='string'&&/^[1-9][0-9]{0,18}$/.test(i))||
+    new Set(x.publicIds).size!==x.publicIds.length||!['roster_verified','no_approved_agency_links','roster_held','over_capacity'].includes(x.status)||
+    (x.status==='roster_verified'?(x.recipientCount!==x.publicIds.length||x.agencyCount<1):x.publicIds.length!==0))
+      throw Error('The BD roster could not be verified.');
+   bdOut.textContent=x.status==='roster_verified'?x.month+' · '+x.agencyCount+' agencies · '+x.recipientCount+' verified IDs: '+x.publicIds.join(', '):
+    x.status==='no_approved_agency_links'?'No approved Agency links for this BD.':
+    x.status==='over_capacity'?'More than 100 verified IDs; no recipient list is shown.':'The roster is held because Agency or membership evidence is inconsistent.';
+  }catch{if(live()&&seq===bdSequence)bdOut.textContent='The BD roster could not be verified. No balance changed.';}
+  finally{if(live()&&seq===bdSequence)bdButton.disabled=false;}
+ };
  let batchBusy=false,plan=null,pageno=1,batchRun=0;
  const batchInput=()=>{
   const a=asset.value,dir=direction.value,unit=units.value.trim(),mode=scope.value,r=reason.value.trim(),owner=agencyOwner.value.trim();
