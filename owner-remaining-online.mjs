@@ -1,4 +1,5 @@
 import {FREE_ODDS_KEYS,freeOdds} from './free-mode-odds.mjs?v=20261221-free-mode-odds';
+import {gameModePresentation,gameModeLabel} from './game-mode-presentation.mjs?v=20261222-1';
 const keys=['roulette','jackpot','sun_moon','tiger_pick','buffalo_charge','burst_crystal','draw_guess','snake_ladder','lion_tiger','royal_battle','domino','jackaroo','color_cards','marble_race','trick_cards','ludo','dragon_tiger','crash_rush','pool'];
 const expectedModes=Object.freeze({ludo:{classic2:2,classic4:4,quick2:2,quick4:4,master2:2,master4:4},dragon_tiger:{duel:2,table4:4,table8:8},crash_rush:{duel:2,table4:4},pool:{eightball:2}});
 const modeLabel={standard:'Standard · 2',classic2:'Classic · 2',classic4:'Classic · 4',quick2:'Quick · 2',quick4:'Quick · 4',master2:'Master · 2',master4:'Master · 4',duel:'Duel · 2',table4:'Table · 4',table8:'Table · 8',eightball:'8 Ball · 2'};
@@ -16,12 +17,12 @@ export function modeControls(row){
   const item=actual[k],chance=Object.hasOwn(FREE_ODDS_KEYS,row.key);
   if(item.odds!==undefined&&item.odds!==null&&!chance)throw Error('Unexpected skill-game odds');
   const odds=chance&&item.odds!=null?freeOdds(row.key,item.odds):null;
-  return {key:k,label:modeLabel[k],capacity:cap,configured:item.configured,enabled:item.enabled,revision:item.revision,odds};
+  return {key:k,label:gameModeLabel(row.key,k),capacity:cap,configured:item.configured,enabled:item.enabled,revision:item.revision,odds};
  });
 }
 export function modeSaveArgs(row,mode,enabled,reason){
  const current=modeControls(row)?.find(x=>x.key===mode),why=String(reason??'').trim();
- if(!current||!keys.includes(row.key)||row.active!==true||row.status!=='coming'||row.wallet!==false||typeof enabled!=='boolean'||enabled===current.configured||why.length<8||why.length>500)throw Error('Choose a changed mode and enter an audit reason.');
+ if(!current||(enabled===true&&Object.hasOwn(FREE_ODDS_KEYS,row.key)&&!current.odds)||!keys.includes(row.key)||row.active!==true||row.status!=='coming'||row.wallet!==false||typeof enabled!=='boolean'||enabled===current.configured||why.length<8||why.length>500)throw Error('Choose a changed mode and enter an audit reason.');
  return {p_game:row.key,p_mode:mode,p_enabled:enabled,p_revision:current.revision,p_reason:why};
 }
 export function modeReceipt(r,args,row){
@@ -38,7 +39,6 @@ export function oddsSaveArgs(row,mode,weights,reason){
 export function oddsReceipt(r,args){
  return r?.game===args.p_game&&r.mode===args.p_mode&&r.revision===args.p_revision+1&&sameWeights(r.weights,args.p_weights);
 }
-const oddsDescription={roulette:'Color revealed',jackpot:'Stars in chest',sun_moon:'Symbol revealed',tiger_pick:'Trail marker',buffalo_charge:'Obstacle lane (pick another lane to win)',burst_crystal:'Crystal burst threshold'};
 const official=new Set(['https://zspcgyhchaqpiyujyxqp.supabase.co','https://supaxsiylqysvzutwjrw.supabase.co']);
 export function onlinePolicies(rows){
  if(!Array.isArray(rows)||![15,19].includes(rows.length)||new Set(rows.map(x=>x?.key)).size!==rows.length||!keys.slice(0,15).every(k=>rows.some(r=>r?.key===k))||!rows.every(x=>keys.includes(x?.key)&&typeof x.name==='string'&&typeof x.active==='boolean'&&typeof x.status==='string'&&typeof x.enabled==='boolean'&&typeof x.configured==='boolean'&&Number.isInteger(x.revision)&&x.revision>=0&&Number.isInteger(x.timeout)&&x.timeout>=120&&x.timeout<=1800&&x.wallet===false&&(!x.enabled||x.configured)))throw Error('Unverified room game policy');
@@ -77,7 +77,7 @@ export async function showRemainingOnlineControls({client,document,isCurrent=()=
   if(!Array.isArray(data)||data.length>50||!data.every(r=>keys.includes(r?.game)&&['lobby','playing','finished'].includes(r.phase)&&typeof r.id==='string'&&typeof r.room_id==='string'&&Number.isFinite(Date.parse(r.created_at))))throw Error('Unverified room game history');
   history.replaceChildren();
   if(!data.length)history.append(E('p','No round records yet.'));
-  for(const r of data)history.append(E('p',r.game+(r.mode?' · '+String(modeLabel[r.mode]||r.mode):'')+' · '+r.phase+' · '+r.created_at+' · Room '+r.room_id+' · Round '+r.id+(Number.isInteger(r.mode_policy_revision)?' · Mode revision '+r.mode_policy_revision:'')+(Number.isInteger(r.odds?.revision)?' · Odds version '+r.odds.revision:'')+' · '+String(r.reason||'')));
+  for(const r of data)history.append(E('p',r.game+(' · '+gameModeLabel(r.game,r.mode??null))+' · '+r.phase+' · '+r.created_at+' · Room '+r.room_id+' · Round '+r.id+(Number.isInteger(r.mode_policy_revision)?' · Mode revision '+r.mode_policy_revision:'')+(Number.isInteger(r.odds?.revision)?' · Odds version '+r.odds.revision:'')+' · '+String(r.reason||'')));
  }
  async function refreshHistory(rpc,check,fetched){
   displayHistory(await rpc('owner_remaining_online_history_v1'));check();
@@ -86,7 +86,7 @@ export async function showRemainingOnlineControls({client,document,isCurrent=()=
   const items=await rpc('owner_remaining_online_mode_audit_v1');check();
   if(!Array.isArray(items)||items.length>50||!items.every(x=>keys.includes(x?.game)&&typeof x.mode==='string'&&typeof x.reason==='string'&&(x.kind==='game.remaining_online_fixed_odds'?Object.hasOwn(FREE_ODDS_KEYS,x.game)&&!!freeOdds(x.game,x.saved):typeof x.saved?.configured==='boolean')&&Number.isInteger(x.saved.revision)&&Number.isFinite(Date.parse(x.created_at))))throw Error('Unverified mode audit');
   if(!items.length)audit.append(E('p','No mode changes yet.'));
-  for(const x of items)audit.append(E('p',x.game+' · '+(modeLabel[x.mode]??x.mode)+' · '+(x.kind==='game.remaining_online_fixed_odds'?'Odds '+JSON.stringify(x.saved.weights):(x.saved.configured?'ON':'OFF'))+' · Revision '+x.saved.revision+' · '+x.created_at+' · '+x.reason));
+  for(const x of items)audit.append(E('p',x.game+' · '+gameModeLabel(x.game,x.mode)+' · '+(x.kind==='game.remaining_online_fixed_odds'?'Odds '+JSON.stringify(x.saved.weights):(x.saved.configured?'ON':'OFF'))+' · Revision '+x.saved.revision+' · '+x.created_at+' · '+x.reason));
  }
  function render(){
   list.replaceChildren();
@@ -101,10 +101,11 @@ export async function showRemainingOnlineControls({client,document,isCurrent=()=
    };
    list.append(form);
    if(modes)for(const mode of modes){
-    const mf=E('form'),head=E('h5',mode.label),ms=E('p','Configured '+(mode.configured?'ON':'OFF')+' · Effective '+(mode.enabled?'ON':'OFF')+' · Revision '+mode.revision),ml=E('label','Enable only this mode '),me=E('input'),why=E('textarea'),commit=E('button','Save mode');
+    const presentation=gameModePresentation(row.key,mode.key);
+    const mf=E('form'),head=E('h5',row.name+' · '+mode.label),ms=E('p','Configured '+(mode.configured?'ON':'OFF')+' · Effective '+(mode.enabled?'ON':'OFF')+' · Revision '+mode.revision),ml=E('label','Enable only this mode '),me=E('input'),why=E('textarea'),commit=E('button','Save mode');
     me.type='checkbox';me.checked=mode.configured;ml.append(me);why.placeholder='Audit reason (8–500 characters)';why.maxLength=500;commit.type='submit';
     me.disabled=why.disabled=commit.disabled=locked;
-    mf.setAttribute('data-game-mode',row.key+':'+mode.key);mf.append(head,ms,ml,why,commit);
+    mf.setAttribute('data-game-mode',row.key+':'+mode.key);mf.append(head,ms);if(presentation)mf.append(E('p',presentation.flow),E('p',presentation.odds));mf.append(ml,why,commit);
     mf.onsubmit=e=>{e.preventDefault();if(locked||busy||needsRead||!current())return;let args;try{args=modeSaveArgs(row,mode.key,me.checked,why.value);}catch(err){status.textContent=err.message;return;}
      needsRead=true;status.textContent='Saving and verifying mode…';
      void task(async(rpc,check)=>{const receipt=await rpc('owner_remaining_online_mode_save_v1',args);check();if(!modeReceipt(receipt,args,row))throw Error('Mode receipt mismatch');
@@ -114,8 +115,8 @@ export async function showRemainingOnlineControls({client,document,isCurrent=()=
      });
     };list.append(mf);
     if(mode.odds){
-     const of=E('form'),oh=E('h5','Fixed free outcome odds · '+oddsDescription[row.key]),inputs={},summary=E('p'),or=E('textarea'),os=E('button','Save odds for new free matches');
-     of.setAttribute('data-game-odds',row.key+':'+mode.key);of.append(oh,E('p','Published version '+mode.odds.revision+'. Both players receive the same disclosed distribution. Existing matches keep their original version. Relative weights 1–10,000; no wallet or payout.'));
+     const of=E('form'),oh=E('h5',row.name+' · '+mode.label+' · Fixed free outcome odds'),inputs={},summary=E('p'),or=E('textarea'),os=E('button','Save odds for new free matches');
+     of.setAttribute('data-game-odds',row.key+':'+mode.key);of.append(oh,E('p','Published version '+mode.odds.revision+'. Both players receive the same disclosed distribution. Existing matches keep their original version. Relative weights 1–10,000; no wallet or payout.'),E('p',presentation?.odds??''));
      for(const [k,w] of Object.entries(mode.odds.weights)){
       const ol=E('label',k+' weight '),oi=E('input');oi.type='number';oi.min='1';oi.max='10000';oi.step='1';oi.value=String(w);oi.disabled=locked;inputs[k]=oi;ol.append(oi);of.append(ol);
      }
