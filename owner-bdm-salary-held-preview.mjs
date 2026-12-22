@@ -42,21 +42,26 @@ export function mountBdmSalaryHeldPreview(node,{rpc,environment,isFounder}){
   try{
    const r=await rpc('owner_bdm_salary_review_status_v1',{p_environment:environment,p_bdm_public_id:actor,p_period_date:period+'-01'});
    if(closed||serial!==request||stamp()!==original)return;
-   if(r?.error)throw Error(r.error.message||'Review could not be checked');
+   if(r?.error)throw Error('Review could not be checked');
    const s=(r&&Object.hasOwn(r,'data'))?r.data:r;
    if(s?.environment!==environment||s.bdm_public_id!==actor||s.period_date!==period+'-01'||s.role!=='bd_leader'||s.mode!=='draft_preview_only'
    ||s.paid!==false||s.payable!==false||s.release_enabled!==false||!Array.isArray(s.holds)||s.holds.length>20
+   ||s.holds.some(code=>typeof code!=='string'||!/^[a-z0-9_]{1,90}$/.test(code))||new Set(s.holds).size!==s.holds.length
    ||!Number.isSafeInteger(s.teams_in_scope)||!Number.isSafeInteger(s.teams_with_earned_attestation)||s.teams_in_scope<0
    ||s.teams_with_earned_attestation<0||s.teams_with_earned_attestation>s.teams_in_scope)throw Error('Protected draft status could not be verified.');
+   let receiptText='';
+   if(s.receipt!==null){
+    const b=s.receipt,h=micros(b?.host_gross_micros),a=micros(b?.agency_earned_micros),t=micros(b?.base_micros);
+    if(b?.paid!==false||b?.payable!==false||typeof b?.first_month_waiver!=='boolean'||!h||!a||!t
+      ||BigInt(b.host_gross_micros)+BigInt(b.agency_earned_micros)!==BigInt(b.base_micros))
+       throw Error('Nonposting receipt could not be verified.');
+    receiptText='Nonpayable receipt only: original Host '+h+' + original earned Agency '+a+' = '+t+'.'
+      +(b.first_month_waiver?' First Saudi month minimum waived.':'');
+   }
    status.textContent='BDM payout OFF. '+s.teams_with_earned_attestation+' of '+s.teams_in_scope+' whole teams have reviewed Agency evidence.';
    for(const code of s.holds)held.append(e('li',Object.hasOwn(REASONS,code)?REASONS[code]:'Additional source review is required.'));
-   if(s.receipt!==null){
-    const b=s.receipt,h=micros(b.host_gross_micros),a=micros(b.agency_earned_micros),t=micros(b.base_micros);
-    if(b.paid!==false||b.payable!==false||!h||!a||!t)throw Error('Nonposting receipt could not be verified.');
-    receipt.textContent='Nonpayable receipt only: original Host '+h+' + original earned Agency '+a+' = '+t+'.'
-      +(b.first_month_waiver===true?' First Saudi month minimum waived.':'');
-   }
-  }catch(x){if(!closed&&serial===request){status.textContent=x.message;held.replaceChildren();receipt.textContent='';}}
+   receipt.textContent=receiptText;
+  }catch{if(!closed&&serial===request){status.textContent='BDM draft review unavailable or not verified. Nothing was paid.';held.replaceChildren();receipt.textContent='';}}
   finally{if(!closed&&serial===request)check.disabled=false;}
  };
  return ()=>{closed=true;request++;node.replaceChildren();};
