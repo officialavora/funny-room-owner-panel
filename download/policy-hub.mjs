@@ -178,7 +178,8 @@ export function mountPolicyHub(doc,win){
    if(selected){
     link.setAttribute('aria-current','location');
     const b=link.getBoundingClientRect(),n=nav.getBoundingClientRect();
-    if(b.top<n.top)nav.scrollTop+=b.top-n.top-8;
+    const top=Math.max(n.top,nav.querySelector('.policy-category-link')?.getBoundingClientRect().bottom||n.top);
+    if(b.top<top)nav.scrollTop+=b.top-top-4;
     else if(b.bottom>n.bottom)nav.scrollTop+=b.bottom-n.bottom+8;
    }else link.removeAttribute('aria-current');
   }

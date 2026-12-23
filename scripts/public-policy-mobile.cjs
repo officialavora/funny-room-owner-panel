@@ -10,7 +10,7 @@ const ORIGIN='https://officialavora.github.io';
 const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
-const revision='20261223-rewards-nav-v1';
+const revision='20261223-rewards-sticky-v3';
 const results=[];
 const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
 fs.mkdirSync(shots,{recursive:true});
@@ -169,6 +169,8 @@ async function testViewport(browser,w,h,mobile,full){
    if(hash==='#policy-reward-lucky-gift'){const copy=await page.locator(hash).innerText();assert.match(copy,/10%.*90%/s);assert.match(copy,/do not award Diamonds/);assert.match(copy,/not 100%/);assert.match(copy,/No win or specific return is guaranteed/);}
    const layout=await page.evaluate(h=>{const a=document.querySelector('#policy-section-nav').getBoundingClientRect(),b=document.querySelector(h).getBoundingClientRect();return a.right<=b.left+1||b.right<=a.left+1;},hash);
    assert.ok(layout,'Reward detail must remain alongside sidebar');
+   const pinned=await page.evaluate(()=>{const n=document.querySelector('#policy-section-nav').getBoundingClientRect(),a=document.querySelector('.policy-category-link').getBoundingClientRect(),child=document.querySelector('#policy-rewards [aria-current=location]').getBoundingClientRect();return a.top>=n.top-2&&a.bottom<=n.bottom+2&&child.top>=a.bottom-2;});
+   assert.ok(pinned,'Expanded Rewards parent must remain visible and not obstruct selected child');
   }
   // Tap the already-selected reward to return to its directory, then role toggle.
   await action(page,'.policy-reward-types a[href="'+rewards.at(-1)+'"]',mobile);
@@ -228,8 +230,8 @@ async function testViewport(browser,w,h,mobile,full){
   await action(page,'#invite-close',mobile);
   if(full && !process.env.POLICY_SKIP_DOCS)await checkDocs(page,w,mobile);
   assert.deepEqual(errors,[],'Unexpected page JS errors');
-  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:9,rewardNames:18,languageChoices:3,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
-  console.log('PASS',w+'x'+h, '9 role tabs, 18 reward names, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
+  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:9,rewardNames:rewards.length,languageChoices:3,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
+  console.log('PASS',w+'x'+h, '9 role tabs, '+rewards.length+' reward names, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
  }catch(e){await page.screenshot({path:path.join(shots,prefix+'-FAILED.png'),fullPage:false}).catch(()=>{});throw e;}
  finally{await ctx.close();}
 }
