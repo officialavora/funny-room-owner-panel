@@ -28,7 +28,8 @@
   <link rel="stylesheet" href="./landing.css?v=20261223-public-rewards-live">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs?v=20261223-inviter-v1"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261223-rank-weekly-star"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261223-agency-invite-game-current"></script>
+  <script type="module" src="./agency-reward-current.mjs?v=20261223-agency-current-v1"></script>
   <script type="module" src="./sender-cashback-public.mjs?v=20261223-live-marginal-epoch"></script>
   <script type="module" src="./svip-rewards-public.mjs?v=20261223-public-current-only-v1"></script>
   <script type="module" src="./rank-reward-window-public.mjs?v=20261223-rank-current-window"></script>
@@ -356,7 +357,7 @@
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-invite" aria-labelledby="policy-reward-invite-title" tabindex="-1">
             <h4 id="policy-reward-invite-title">Invite Rewards</h4>
-            <p class="policy-copy">Open Invite Friends in Funny Room to find your own invite code, Who Invited You and Invited by You. An eligible new account can link to its inviter once. Sharing a code alone does not grant Coins. When published, the invite-sharing task awards one noncash Football per day after review; a new direct member who links within 24 hours and verifies email within three days qualifies for two free Stars spins; a direct member linked within 24 hours who completes 15 continuous verified microphone minutes in a public unlocked room within three days qualifies for one free Stars spin. These are separate task rewards, available only when their task is active. No current invite Coin reward amount is listed here.</p>
+            <p class="policy-copy">Open Invite Friends in Funny Room to find your invite code, if available, Who Invited You and Invited by You. An eligible new account can link to an inviter once. Sharing an invite alone does not grant Coins. Only individual active tasks shown in the app can grant their stated rewards; no separate Invite Coin reward is currently published.</p>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-birthday" aria-labelledby="policy-reward-birthday-title" tabindex="-1">
             <h4 id="policy-reward-birthday-title">Birthday</h4>
@@ -402,12 +403,7 @@
         <section class="policy-topic reward-room-entry" id="policy-reward-agency" aria-labelledby="policy-reward-agency-title" tabindex="-1">
             <h4 id="policy-reward-agency-title">Agency Rewards</h4>
             <p class="policy-copy">Agency Rewards are separate from regular agency commission. Agency ranking rewards apply only where an event publishes eligibility and prizes.</p>
-            <p class="policy-copy">The published weekly Agency ranking requires at least 250,000,000 qualifying score. The listed rank rewards are not automatic payments.</p>
-            <div class="policy-table-scroll"><table class="policy-catalogue policy-reward-detail"><caption>Weekly Agency ranking rewards</caption><thead><tr><th scope="col">Rank</th><th scope="col">Reward Coins</th></tr></thead><tbody>
-              <tr><th scope="row">1</th><td>10,000,000</td></tr>
-              <tr><th scope="row">2</th><td>5,000,000</td></tr>
-              <tr><th scope="row">3</th><td>2,000,000</td></tr>
-            </tbody></table></div>
+            <div id="agency-policy-current"><p class="policy-copy" role="status">Checking current Agency ranking rewards…</p></div>
             <a class="policy-source-link" href="#policy-agency">See Agency commission policy</a>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-bd" aria-labelledby="policy-reward-bd-title" tabindex="-1">
@@ -421,7 +417,7 @@
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-game" aria-labelledby="policy-reward-game-title" tabindex="-1">
             <h4 id="policy-reward-game-title">Game Rewards</h4>
-            <p class="policy-copy">Open Games in Funny Room to find available practice modes. Practice modes do not award wallet prizes. A separate game reward is available only under a published reward programme that states the eligibility and amount. No separate game prize amount is currently listed here.</p>
+            <p class="policy-copy">Open Games in Funny Room to find available free practice modes. Practice points are not wallet Coins and cannot be transferred or withdrawn. No separate Game Reward is currently published.</p>
         </section>
       </section>
     </main>
