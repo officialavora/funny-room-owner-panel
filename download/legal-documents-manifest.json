@@ -1,0 +1,567 @@
+{
+  "schema": 1,
+  "languages": {
+    "en": "English",
+    "hi": "हिन्दी",
+    "ar": "العربية",
+    "ur": "اردو",
+    "bn": "বাংলা",
+    "fr": "Français",
+    "ru": "Русский",
+    "es": "Español",
+    "pt": "Português",
+    "zh": "简体中文",
+    "ja": "日本語",
+    "id": "Bahasa Indonesia",
+    "tr": "Türkçe"
+  },
+  "documents": [
+    {
+      "locale": "en",
+      "slug": "privacy",
+      "sections": 11,
+      "source_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407",
+      "translation_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407"
+    },
+    {
+      "locale": "en",
+      "slug": "terms",
+      "sections": 7,
+      "source_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435",
+      "translation_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435"
+    },
+    {
+      "locale": "en",
+      "slug": "community",
+      "sections": 6,
+      "source_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f",
+      "translation_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f"
+    },
+    {
+      "locale": "en",
+      "slug": "child-safety",
+      "sections": 6,
+      "source_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8",
+      "translation_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8"
+    },
+    {
+      "locale": "en",
+      "slug": "delete-account",
+      "sections": 5,
+      "source_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462",
+      "translation_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462"
+    },
+    {
+      "locale": "en",
+      "slug": "complaints",
+      "sections": 3,
+      "source_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961",
+      "translation_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961"
+    },
+    {
+      "locale": "hi",
+      "slug": "privacy",
+      "sections": 7,
+      "source_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407",
+      "translation_main_sha256": "b154147662d6209c91dd626642b4678a221c7e307431fb07c2716d2b0152abae"
+    },
+    {
+      "locale": "hi",
+      "slug": "terms",
+      "sections": 4,
+      "source_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435",
+      "translation_main_sha256": "2ae45ef60b7314623da5abc4f908092aa886d942832f3f2f8f0b6c249b738612"
+    },
+    {
+      "locale": "hi",
+      "slug": "community",
+      "sections": 3,
+      "source_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f",
+      "translation_main_sha256": "d1dcf3b19a7b30964b39d96caef198d48ca2dc2208f5587e58067080510cbf62"
+    },
+    {
+      "locale": "hi",
+      "slug": "child-safety",
+      "sections": 5,
+      "source_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8",
+      "translation_main_sha256": "3692b19e499e1b4f3beb6e5d45d702c7f6e523aded2ca7acc13e0759c7b4dcde"
+    },
+    {
+      "locale": "hi",
+      "slug": "delete-account",
+      "sections": 4,
+      "source_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462",
+      "translation_main_sha256": "57949f27a290ebda87e0998a04eb36f6340503b20c87acbe3a4d7c34e5047695"
+    },
+    {
+      "locale": "hi",
+      "slug": "complaints",
+      "sections": 3,
+      "source_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961",
+      "translation_main_sha256": "a89295d98c2d382caa3d56ad7c17c031b4af693f347c13f5cdb607a1de056506"
+    },
+    {
+      "locale": "ar",
+      "slug": "privacy",
+      "sections": 7,
+      "source_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407",
+      "translation_main_sha256": "d8e7c26d84f63d5519caa553310d56389c5983452e09e22bf62b7645e4c37c24"
+    },
+    {
+      "locale": "ar",
+      "slug": "terms",
+      "sections": 4,
+      "source_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435",
+      "translation_main_sha256": "c5d0f273497a1d998504db269f0b88390506474152cff71de0e757c15e396d6e"
+    },
+    {
+      "locale": "ar",
+      "slug": "community",
+      "sections": 3,
+      "source_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f",
+      "translation_main_sha256": "2b83fb485efdd5df3119f55c871ed96ca013633b341812ec4f643b456ec2cb55"
+    },
+    {
+      "locale": "ar",
+      "slug": "child-safety",
+      "sections": 5,
+      "source_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8",
+      "translation_main_sha256": "f6e3ebc797c130448ca34125780c49c9a13ea6fb2420efd6b7caa617e60e62f5"
+    },
+    {
+      "locale": "ar",
+      "slug": "delete-account",
+      "sections": 4,
+      "source_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462",
+      "translation_main_sha256": "08e42073820a30dcc479e14e66c47d88bba48928585c9e07824e9895329e5442"
+    },
+    {
+      "locale": "ar",
+      "slug": "complaints",
+      "sections": 3,
+      "source_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961",
+      "translation_main_sha256": "4d83391cf50d314070f73ffa43c1bc051a3cc13334da7dc7b1e59545d6757831"
+    },
+    {
+      "locale": "ur",
+      "slug": "privacy",
+      "sections": 11,
+      "source_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407",
+      "translation_main_sha256": "6e2431190036805b4166861fc4b6b6db6013ae0c2e0d8d116e78fb4b7931c105"
+    },
+    {
+      "locale": "ur",
+      "slug": "terms",
+      "sections": 7,
+      "source_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435",
+      "translation_main_sha256": "bb9906adebb9b29463b2e166d56f2a714312f9545676693e2e27ae243cc4ddb1"
+    },
+    {
+      "locale": "ur",
+      "slug": "community",
+      "sections": 6,
+      "source_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f",
+      "translation_main_sha256": "ee9a581574b4503aede4bbf9a5447930a91a7f37500e1bb8a250cdfa4cdbe93f"
+    },
+    {
+      "locale": "ur",
+      "slug": "child-safety",
+      "sections": 6,
+      "source_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8",
+      "translation_main_sha256": "904e22703010da89fda48d62335305ff55e31e2fd4a50564b3976871ca81c466"
+    },
+    {
+      "locale": "ur",
+      "slug": "delete-account",
+      "sections": 5,
+      "source_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462",
+      "translation_main_sha256": "af8ed0c6f33e68aae961251989f3941d304a5e5e4eac61946087766035852bcd"
+    },
+    {
+      "locale": "ur",
+      "slug": "complaints",
+      "sections": 3,
+      "source_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961",
+      "translation_main_sha256": "446035e3e93c404bcb452247f8c7faf1e1e7ffd6fe856c52cc0b68c126415c41"
+    },
+    {
+      "locale": "bn",
+      "slug": "privacy",
+      "sections": 11,
+      "source_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407",
+      "translation_main_sha256": "6459661478d435a3ef5d9e9066ae4e303fda07c9bdc61574ed68830e482a5a3d"
+    },
+    {
+      "locale": "bn",
+      "slug": "terms",
+      "sections": 7,
+      "source_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435",
+      "translation_main_sha256": "1eaa049ab078e41f8a44e037ca6322c1798b6224f070f03aa45d892574f07080"
+    },
+    {
+      "locale": "bn",
+      "slug": "community",
+      "sections": 6,
+      "source_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f",
+      "translation_main_sha256": "9999693cdad20d989a69d1be56a6ce90878623131c8c085f7216e3aa3fd9116d"
+    },
+    {
+      "locale": "bn",
+      "slug": "child-safety",
+      "sections": 6,
+      "source_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8",
+      "translation_main_sha256": "b2f1a05b79c611f5bcb011c6b612fa85d8d369103d71fbb34eaf77883a0ad309"
+    },
+    {
+      "locale": "bn",
+      "slug": "delete-account",
+      "sections": 5,
+      "source_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462",
+      "translation_main_sha256": "ac6c4556c3f0d3bb6b4a51b638ce668931afbb1b8de38d06a6a035979af03630"
+    },
+    {
+      "locale": "bn",
+      "slug": "complaints",
+      "sections": 3,
+      "source_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961",
+      "translation_main_sha256": "6bb93724f04984ff379580b8c32a701b26c0f7564cf67b0836f73e612c69ca12"
+    },
+    {
+      "locale": "fr",
+      "slug": "privacy",
+      "sections": 11,
+      "source_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407",
+      "translation_main_sha256": "6122db0ea9fe2bc36caef49602596a0b486082c4db91919a862c88e595e7d747"
+    },
+    {
+      "locale": "fr",
+      "slug": "terms",
+      "sections": 7,
+      "source_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435",
+      "translation_main_sha256": "43bdb130ba6bfe1d8937925529c4bb5857cb059efa42668896eb8bca9fd3711e"
+    },
+    {
+      "locale": "fr",
+      "slug": "community",
+      "sections": 6,
+      "source_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f",
+      "translation_main_sha256": "c5d05e48fd31a3cdafe3d4e00aea0e6fcc48c5d2a8d54c9d73f9c2cf248550cf"
+    },
+    {
+      "locale": "fr",
+      "slug": "child-safety",
+      "sections": 6,
+      "source_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8",
+      "translation_main_sha256": "888584e3c41e1591059f60f51558609ccf65adc4865b1e3d32daa95c8fb18171"
+    },
+    {
+      "locale": "fr",
+      "slug": "delete-account",
+      "sections": 5,
+      "source_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462",
+      "translation_main_sha256": "8b220964a0f728069dccd21449178226b790eb1248c9cd1a899f87a3412f7455"
+    },
+    {
+      "locale": "fr",
+      "slug": "complaints",
+      "sections": 3,
+      "source_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961",
+      "translation_main_sha256": "afee6c9c0917d606461bd8f93253a4f7a6b663795ea0a5a95df1993ba362aa4f"
+    },
+    {
+      "locale": "ru",
+      "slug": "privacy",
+      "sections": 11,
+      "source_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407",
+      "translation_main_sha256": "70889dfa89404522f9ab9a358e79fa98bbd292299ae23eb314e8cb0aab81180b"
+    },
+    {
+      "locale": "ru",
+      "slug": "terms",
+      "sections": 7,
+      "source_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435",
+      "translation_main_sha256": "8a614d66f029d7bacbf5bc882b129ed7e3175763a1d3f0e21f5baedb969ed167"
+    },
+    {
+      "locale": "ru",
+      "slug": "community",
+      "sections": 6,
+      "source_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f",
+      "translation_main_sha256": "d6b47e7ecae1e71889802d67e5c9f78e5955de1a3e86e365ed341c40420ee44e"
+    },
+    {
+      "locale": "ru",
+      "slug": "child-safety",
+      "sections": 6,
+      "source_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8",
+      "translation_main_sha256": "8f7d32328d4dfe89edb566516a63ab85d3238e855426e41c57cc07ee158ecf3d"
+    },
+    {
+      "locale": "ru",
+      "slug": "delete-account",
+      "sections": 5,
+      "source_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462",
+      "translation_main_sha256": "5bf4fecd55d17eb962249fcd6a8694341617612feaa12aad74f7ba28570e3f56"
+    },
+    {
+      "locale": "ru",
+      "slug": "complaints",
+      "sections": 3,
+      "source_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961",
+      "translation_main_sha256": "66a2de1b1618cef9eccbc55accad8b852534c6017b7bf471ef97245e855555c6"
+    },
+    {
+      "locale": "es",
+      "slug": "privacy",
+      "sections": 11,
+      "source_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407",
+      "translation_main_sha256": "3cea0807dbd2ae1173ca862c8f56a71925d3b6a51fe67291b94c9717fad8434f"
+    },
+    {
+      "locale": "es",
+      "slug": "terms",
+      "sections": 7,
+      "source_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435",
+      "translation_main_sha256": "a51efb0c5cb1d8a98baf614d7f0055fd85e352c08269ef04b10a593afea14ee4"
+    },
+    {
+      "locale": "es",
+      "slug": "community",
+      "sections": 6,
+      "source_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f",
+      "translation_main_sha256": "c13e96573f3ddc2687ba8d3cdd9ac80aed52b9358f612a15ea94f21055558fef"
+    },
+    {
+      "locale": "es",
+      "slug": "child-safety",
+      "sections": 6,
+      "source_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8",
+      "translation_main_sha256": "6710f535bd55f010ca3b8d5352b26edcd26bfc2c899a9b9ce194c0890f174c7b"
+    },
+    {
+      "locale": "es",
+      "slug": "delete-account",
+      "sections": 5,
+      "source_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462",
+      "translation_main_sha256": "34bba11edaf63051de47133aff468d2e8b5ef7b825be3463c0b0484bb5e7da10"
+    },
+    {
+      "locale": "es",
+      "slug": "complaints",
+      "sections": 3,
+      "source_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961",
+      "translation_main_sha256": "cd7d5bf291356ba0f9113c70991389834730e38f5485a39a2d2d28257da8525f"
+    },
+    {
+      "locale": "pt",
+      "slug": "privacy",
+      "sections": 11,
+      "source_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407",
+      "translation_main_sha256": "0c6c9d58de7de0894889b7a82403bbc93a16e69c998459580ed6f2f378fdcb17"
+    },
+    {
+      "locale": "pt",
+      "slug": "terms",
+      "sections": 7,
+      "source_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435",
+      "translation_main_sha256": "cb89adca3387d72e6f5ca1e20952f9c9a933af614d26900afcb8d978f267f73c"
+    },
+    {
+      "locale": "pt",
+      "slug": "community",
+      "sections": 6,
+      "source_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f",
+      "translation_main_sha256": "7835c85590cbe69a76fddcc472a19930fa53b2ba460895d039d8f8acd7677dfc"
+    },
+    {
+      "locale": "pt",
+      "slug": "child-safety",
+      "sections": 6,
+      "source_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8",
+      "translation_main_sha256": "baba3711b0831ad84a8f2793684aa09837167ecf3530f7aa933542f413b61da3"
+    },
+    {
+      "locale": "pt",
+      "slug": "delete-account",
+      "sections": 5,
+      "source_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462",
+      "translation_main_sha256": "40db99d90609c62b768dac7d935161e446002863957ae68c7f4b4d0c35058fb8"
+    },
+    {
+      "locale": "pt",
+      "slug": "complaints",
+      "sections": 3,
+      "source_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961",
+      "translation_main_sha256": "fa513c43216148d1d66d0ced659e95d2f6f229bf48c06e022b888554b3ebbb76"
+    },
+    {
+      "locale": "zh",
+      "slug": "privacy",
+      "sections": 11,
+      "source_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407",
+      "translation_main_sha256": "9c6289d632a36e829057b3ced4c080c357b8285d6d43d65b30ea68978f7e22af"
+    },
+    {
+      "locale": "zh",
+      "slug": "terms",
+      "sections": 7,
+      "source_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435",
+      "translation_main_sha256": "6a9a3d5f38995eac777fe2863da9e0b01a59f7aa81455adf9a19a7879444c63b"
+    },
+    {
+      "locale": "zh",
+      "slug": "community",
+      "sections": 6,
+      "source_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f",
+      "translation_main_sha256": "cf032fd5a0da6e50530dd864464152301cec3d5175afc01d03237331a13172c2"
+    },
+    {
+      "locale": "zh",
+      "slug": "child-safety",
+      "sections": 6,
+      "source_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8",
+      "translation_main_sha256": "2719331a4bcf8045b64ee636e62f9cae136abab3e04ae9182bdfe85751b7fd30"
+    },
+    {
+      "locale": "zh",
+      "slug": "delete-account",
+      "sections": 5,
+      "source_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462",
+      "translation_main_sha256": "5775869bed58cf266bde723e9422b09b2d477b250645786f086724f3b598b2d8"
+    },
+    {
+      "locale": "zh",
+      "slug": "complaints",
+      "sections": 3,
+      "source_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961",
+      "translation_main_sha256": "5837ad8f2cbd34f805365a016eff90b054d8026ebb6a34e905713d268b34290f"
+    },
+    {
+      "locale": "ja",
+      "slug": "privacy",
+      "sections": 11,
+      "source_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407",
+      "translation_main_sha256": "fe49dc217d63afa9a9945e3cffaf356e1daa40c2a9bf8bbc1acb32981c63c30a"
+    },
+    {
+      "locale": "ja",
+      "slug": "terms",
+      "sections": 7,
+      "source_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435",
+      "translation_main_sha256": "edbe90bd668c5fb115775a411cd47cfa79280125b537f7eb733efbba5a9dcd8b"
+    },
+    {
+      "locale": "ja",
+      "slug": "community",
+      "sections": 6,
+      "source_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f",
+      "translation_main_sha256": "1ef0684593486f2dfedab3766710d8f6496dcaec50ac879cd1d6c4ef5dce73f7"
+    },
+    {
+      "locale": "ja",
+      "slug": "child-safety",
+      "sections": 6,
+      "source_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8",
+      "translation_main_sha256": "3a44e381d5af95a6bdcf54ecd28d4bfc9491400eac9a1020193b7a3e7669eb0f"
+    },
+    {
+      "locale": "ja",
+      "slug": "delete-account",
+      "sections": 5,
+      "source_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462",
+      "translation_main_sha256": "ccc6ee6829ed8e02c24b2c1a5458e76f28ae530aa477a63e17d3f991774424c9"
+    },
+    {
+      "locale": "ja",
+      "slug": "complaints",
+      "sections": 3,
+      "source_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961",
+      "translation_main_sha256": "fa7b84f5505307431308e7c803dd6661a42910ea71af939b728d6b516d651ef8"
+    },
+    {
+      "locale": "id",
+      "slug": "privacy",
+      "sections": 11,
+      "source_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407",
+      "translation_main_sha256": "9ad75018393efc168216e671831ea64fc8c12e75629cdaa18ad9772aad6e89c6"
+    },
+    {
+      "locale": "id",
+      "slug": "terms",
+      "sections": 7,
+      "source_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435",
+      "translation_main_sha256": "1b58cfb868bfa9f5c6ce4be1a6757910c261d50a8551c18cff25a61bb955528f"
+    },
+    {
+      "locale": "id",
+      "slug": "community",
+      "sections": 6,
+      "source_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f",
+      "translation_main_sha256": "15199257d6e87c09404f5b532ab83dca50b2c3f98af3c977b3053488268eebfb"
+    },
+    {
+      "locale": "id",
+      "slug": "child-safety",
+      "sections": 6,
+      "source_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8",
+      "translation_main_sha256": "6a778872f36a5bbeeee58ca3cbf4a761d9e0b4f35de4e6d4e816482c9f73711e"
+    },
+    {
+      "locale": "id",
+      "slug": "delete-account",
+      "sections": 5,
+      "source_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462",
+      "translation_main_sha256": "1143d13df51a50f0a7ffebeb92cc6269416d35f29611f7cbaf79dc3421096b4f"
+    },
+    {
+      "locale": "id",
+      "slug": "complaints",
+      "sections": 3,
+      "source_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961",
+      "translation_main_sha256": "ab68947b85a5871c9afabf29de4a11ed8396b95ece85449b7241881e4f7a7835"
+    },
+    {
+      "locale": "tr",
+      "slug": "privacy",
+      "sections": 11,
+      "source_main_sha256": "4d3083f396259f92bfe00c5d45538f93be53f27167bffcb101ecdb46f5402407",
+      "translation_main_sha256": "96684adcf59cff32c6a2c8c42ae5a3dc626a5169d6b0a3f0b3a1ca6666a92059"
+    },
+    {
+      "locale": "tr",
+      "slug": "terms",
+      "sections": 7,
+      "source_main_sha256": "bbb016433db5f2ca41daec9f8113b957e4903a6ed50d50ebd1407c6ffc87d435",
+      "translation_main_sha256": "f0ccaa4c1c7db5621fc50b6f456a55c7723704b74c213a6cfa41b60ed6863b0d"
+    },
+    {
+      "locale": "tr",
+      "slug": "community",
+      "sections": 6,
+      "source_main_sha256": "cf04c579abd29e9a4fa3eb3482ebd1019e7da519c32ad93c04cd08ce98703d1f",
+      "translation_main_sha256": "b685da1a2cb508b3bec60cbf1ae75fa3e38b5c5653f4d20e99791589b20ce045"
+    },
+    {
+      "locale": "tr",
+      "slug": "child-safety",
+      "sections": 6,
+      "source_main_sha256": "369e3799c01210792da9f7041d2b77d9f8277ce4cacf6d3c97aea3d0999b5bc8",
+      "translation_main_sha256": "0d64d2474c63b1776d57db176f47d92e7550ac45aa59882ab02373caec417ee3"
+    },
+    {
+      "locale": "tr",
+      "slug": "delete-account",
+      "sections": 5,
+      "source_main_sha256": "4e7d2857e5fa3bfca4e0ea96069605ffd314a34e6d133781856bf82b1b75e462",
+      "translation_main_sha256": "46bada25fd50b28f280a4e6a410545547dacd8e0b52f84fd0961960134e76ae8"
+    },
+    {
+      "locale": "tr",
+      "slug": "complaints",
+      "sections": 3,
+      "source_main_sha256": "43b703ca1bba78b45eed45cdd58855f82dd74a77b1a0d1f2b303015e71b34961",
+      "translation_main_sha256": "88c2ca503229f975a9db751e526c684c7a1a0edb54d950eb276d998e4b422c45"
+    }
+  ],
+  "note": "Full translations preserve original policy structure and source meaning; independent local legal review not performed for new locales."
+}

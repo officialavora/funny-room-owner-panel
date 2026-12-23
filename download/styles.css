@@ -1,6 +1,6 @@
 /* Public policy documents share the same clean, first-party Funny Room palette.
    The previous dark/beige stylesheet is replaced, not layered. No legal copy is changed. */
-@import url("./landing.css?v=20261224-mobile-readable-v3");
+@import url("./landing.css?v=20261224-legal-readable-v4");
 
 body:has(.policy-document) .page-shell { max-width: 970px; }
 body:has(.policy-document) .site-header { margin-block-end: 14px; }
@@ -38,4 +38,10 @@ body:has(.policy-document) .policy-languages { padding-block-end: 12px; border-b
   .policy-document { padding: 16px; font-size: 17px; }
   .policy-document h1 { font-size: 29px; }
   .policy-document h2 { font-size: 23px; }
+}
+
+.policy-translation-note { color: var(--muted); font-size: 14.5px; font-weight: 550; line-height: 1.55; border-inline-start: 3px solid var(--accent); background: var(--surface-soft); border-radius: 7px; padding: 8px 10px; }
+@media (max-width:540px) {
+  body:has(.policy-document) .policy-links.policy-languages { flex-wrap: nowrap; overflow-x: auto; max-inline-size:100%; scrollbar-color:var(--accent) var(--accent-pale); overscroll-behavior-inline:contain; }
+  body:has(.policy-document) .policy-links.policy-languages a { flex:0 0 auto; white-space:nowrap; }
 }
