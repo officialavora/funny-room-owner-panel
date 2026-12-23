@@ -1,4 +1,4 @@
-import {mountLandingLocale} from './landing-locale.mjs?v=20261223-recurring-period-only-v1';
+import {mountLandingLocale} from './landing-locale.mjs?v=20261223-all-policy-rewards-v1';
 import {inviteFromQuery} from './invite/invite.mjs?v=20261223-inviter-v1';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar']);
@@ -167,6 +167,7 @@ export function mountPolicyHub(doc,win){
   const wasRewardsVisible=rewardsDirectory?.classList?.contains('is-rewards-route');
   rewardsDirectory?.classList?.toggle('is-rewards-route',rewardsVisible);
   directory?.classList?.toggle('is-policy-route',visible);
+  directory?.classList?.toggle('is-all-policy-route',hash==='#policy-all');
   for(const [destination,panel] of entries)panel.classList.toggle('is-selected-policy',destination===hash);
   for(const link of rewardLinks)doc.getElementById(link.hash.slice(1))?.classList.toggle('is-selected-policy',link.hash===hash);
   directory?.classList?.toggle('has-selected-policy',destinations.includes(navigationHash(hash)));
@@ -190,4 +191,5 @@ export function mountPolicyHub(doc,win){
 
 }
 if(typeof document!=='undefined')mountPolicyHub(document,window);
+
 

@@ -250,3 +250,10 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
 .svip-view:disabled { color:var(--muted); background:var(--surface-soft); cursor:default; font-size:11px; }
 .svip-media-preview img,.svip-media-preview video { width:min(100%,360px); max-height:360px; display:block; object-fit:contain; margin:8px auto; }
 @media(max-width:540px){.svip-asset-row{grid-template-columns:minmax(0,1fr)}.svip-view{justify-self:start}.svip-tier-card{padding:8px}}
+
+
+/* All Policy & Rewards: the original sections in one responsive document, no copies. */
+#policies.is-all-policy-route > .policy-topic {display:block;grid-column:1/-1;grid-row:auto;min-width:0;}
+#policies:has(> #policy-all:target) > .policy-topic {display:block;grid-column:1/-1;grid-row:auto;min-width:0;}
+#policies.is-all-policy-route > .policy-role-disclaimer {grid-row:auto;}
+#policies.is-all-policy-route #policy-rewards {display:none;}

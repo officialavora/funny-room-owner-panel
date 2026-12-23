@@ -96,15 +96,17 @@ export function mountRolePay(doc,win){
  const render=s=>renderRolePay(s.node,s.role,s.value,{status:s.status,lang:doc.documentElement.lang});
  const renderAll=()=>states.forEach(render);
  const visit=()=>{
-  const s=states.find(s=>win.location.hash==='#policy-'+s.role);if(!s)return;
-  render(s);if(s.started)return;s.started=true;s.status='loading';render(s);
+  for(const s of states.filter(s=>win.location.hash==='#policy-'+s.role||(win.location.hash==='#policy-all'&&doc.getElementById('policy-'+s.role)?.getClientRects?.().length))){
+  render(s);if(s.started)continue;s.started=true;s.status='loading';render(s);
   readRolePaySnapshot(s.role,win).then(result=>{
    s.value=result;s.status='settled';render(s);
    if(result)s.timer=win.setTimeout(()=>{s.value=null;render(s);},Math.max(0,result.validUntil-Date.now()));
   });
+  }
  };
  if(typeof win.MutationObserver==='function')new win.MutationObserver(renderAll).observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
  win.addEventListener('hashchange',visit);doc.addEventListener('visibilitychange',renderAll);
  renderAll();visit();
 }
 if(typeof document!=='undefined')mountRolePay(document,window);
+

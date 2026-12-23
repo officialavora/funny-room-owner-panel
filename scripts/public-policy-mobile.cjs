@@ -10,7 +10,7 @@ const ORIGIN='https://officialavora.github.io';
 const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
-const revision='20261223-public-rewards-live';
+const revision='20261223-all-policy-rewards-v1';
 const results=[];
 const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
 fs.mkdirSync(shots,{recursive:true});
@@ -141,7 +141,7 @@ async function testViewport(browser,w,h,mobile,full){
   await selectedRoleVisible(page);
   await page.screenshot({path:path.join(shots,prefix+'-room.png')});
   // All role views, selected indicator, and original merchant table content.
-  const tabOrder=await page.locator('#policy-role-tabs > a').evaluateAll(as=>as.map(a=>a.hash));assert.deepEqual(tabOrder,['#policy-rewards','#policy-host','#policy-agency','#policy-bd','#policy-bdm','#policy-admin','#policy-super-admin','#policy-coin-seller','#policy-tips']);
+  const tabOrder=await page.locator('#policy-role-tabs > a').evaluateAll(as=>as.map(a=>a.hash));assert.deepEqual(tabOrder,['#policy-rewards','#policy-host','#policy-agency','#policy-bd','#policy-bdm','#policy-admin','#policy-super-admin','#policy-coin-seller','#policy-tips','#policy-all']);
   const horizontalRow=await page.locator('#policy-role-tabs').evaluate(n=>{const a=[...n.children].map(x=>x.getBoundingClientRect());return a.every(b=>Math.abs(b.top-a[0].top)<2);});assert.ok(horizontalRow,'Primary role tabs must stay on the same row');
   const roles=['policy-host','policy-agency','policy-bd','policy-bdm','policy-admin','policy-super-admin','policy-coin-seller','policy-tips','policy-rewards'];
   for(const id of roles){
@@ -159,6 +159,8 @@ async function testViewport(browser,w,h,mobile,full){
     await page.screenshot({path:path.join(shots,prefix+'-seller.png')});
    }
   }
+  await action(page,'#policy-section-nav a[href="#policy-all"]',mobile);await waitRoute(page,'#policy-all');await selectedRoleVisible(page);assert.equal(await page.locator('#policies > .policy-topic:visible').count(),31);assert.ok(await page.locator('#policy-host').isVisible());assert.ok(await page.locator('#policy-agency').isVisible());assert.ok(await page.locator('#policy-bd').isVisible());assert.ok(await page.locator('#policy-room-rewards').isVisible());await noOverflow(page,w,'all policy');
+  await action(page,'#policy-section-nav a[href="#policy-rewards"]',mobile);await waitRoute(page,'#policy-rewards');
   const rewards=await page.locator('.policy-reward-types a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
   assert.equal(rewards.length,21);assert.equal(rewards.filter(h=>h==='#policy-reward-weekly-star').length,1);assert.equal(rewards.filter(h=>h==='#policy-reward-lucky-gift').length,1);
   assert.equal(await page.locator('#policy-rewards').isVisible(),true);
@@ -239,8 +241,8 @@ async function testViewport(browser,w,h,mobile,full){
   await action(page,'#invite-close',mobile);
   if(full && !process.env.POLICY_SKIP_DOCS)await checkDocs(page,w,mobile);
   assert.deepEqual(errors,[],'Unexpected page JS errors');
-  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:9,rewardNames:21,languageChoices:3,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
-  console.log('PASS',w+'x'+h, '9 role tabs, 21 reward names, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
+  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:10,rewardNames:21,languageChoices:3,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
+  console.log('PASS',w+'x'+h, '10 role tabs, 21 reward names, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
  }catch(e){await page.screenshot({path:path.join(shots,prefix+'-FAILED.png'),fullPage:false}).catch(()=>{});throw e;}
  finally{await ctx.close();}
 }
@@ -262,3 +264,4 @@ async function testViewport(browser,w,h,mobile,full){
   console.log(JSON.stringify({revision,live,results},null,2));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
+

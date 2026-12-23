@@ -67,7 +67,7 @@ export function mountHostInstantPublic(doc,win){
  let snapshot=null,state='settled',timer=null,attempted=false;
  const render=()=>renderHostInstantPublic(root,snapshot,{state,language:doc.documentElement.lang});
  const visit=()=>{
-  if(win.location.hash!=='#policy-host')return;
+  if(win.location.hash!=='#policy-host'&&!(win.location.hash==='#policy-all'&&doc.getElementById('policy-host')?.getClientRects?.().length))return;
   render();if(attempted)return;attempted=true;state='loading';render();
   readHostInstantPublicSnapshot(win).then(value=>{
    snapshot=value;state='settled';render();
@@ -83,3 +83,4 @@ export function mountHostInstantPublic(doc,win){
  return ()=>{if(timer!==null)win.clearTimeout(timer);observer?.disconnect();win.removeEventListener('hashchange',visit);doc.removeEventListener('visibilitychange',render);};
 }
 if(typeof document!=='undefined')mountHostInstantPublic(document,window);
+

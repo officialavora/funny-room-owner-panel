@@ -681,7 +681,9 @@ const definitions = [
   ["rewardCard.reward-agency","View current Agency ranking rewards","मौजूदा एजेंसी रैंकिंग रिवॉर्ड देखें","عرض مكافآت ترتيب الوكالات الحالية"],
   ["rewardCard.reward-bd","See published BD Ranking rewards in app","ऐप में प्रकाशित BD Ranking इनाम देखें","راجع مكافآت ترتيب BD المنشورة في التطبيق"],
   ["rewardCard.reward-pk","No separate reward currently listed","अलग इनाम अभी सूची में नहीं","لا تُعرض مكافأة مستقلة حاليًا"],
-  ["rewardCard.reward-game","Games · practice and reward rules","Games · प्रैक्टिस और इनाम के नियम","Games · قواعد التدريب والمكافآت"]
+  ["rewardCard.reward-game","Games · practice and reward rules","Games · प्रैक्टिस और इनाम के नियम","Games · قواعد التدريب والمكافآت"],
+  ["policy.all","All Policy & Rewards","सभी पॉलिसी और रिवॉर्ड","جميع السياسات والمكافآت"],
+  ["policy.allIntro","All current public policies and rewards are shown below. Personal earnings and role records remain in Work Center.","सभी मौजूदा सार्वजनिक पॉलिसी और रिवॉर्ड नीचे दिए गए हैं। व्यक्तिगत कमाई और भूमिका के रिकॉर्ड Work Center में ही रहते हैं।","تُعرض أدناه جميع السياسات والمكافآت العامة الحالية. تبقى الأرباح الشخصية وسجلات الأدوار في مركز العمل."]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));
@@ -760,4 +762,5 @@ export function mountLandingLocale({doc,win,picker}){
  }
  return {apply};
 }
+
 
