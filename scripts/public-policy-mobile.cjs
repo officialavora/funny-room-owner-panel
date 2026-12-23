@@ -11,7 +11,7 @@ const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
 const expectedHtml=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
-const exactVersionedAssets=['landing.css','policy-hub.mjs','combined-role-policy.mjs','sender-cashback-public.mjs','svip-rewards-public.mjs'].map(file=>{
+const exactVersionedAssets=['landing.css','policy-hub.mjs','combined-role-policy.mjs','sender-cashback-public.mjs','svip-rewards-public.mjs','public-site-visibility-bootstrap.mjs','public-site-visibility.css'].map(file=>{
  const escaped=file.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const match=expectedHtml.match(new RegExp(escaped+'\\?v=([A-Za-z0-9._-]+)'));
  assert.ok(match,'versioned published asset '+file);return file+'?v='+match[1];
@@ -25,6 +25,13 @@ const roomFamilyFixture=()=>{const now=Date.now(),start=new Date(now-86400000).t
 async function routes(context){
  await context.route('**/*',async route=>{
   const u=new URL(route.request().url());
+  if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_site_visibility_v1'){
+   const headers={'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'apikey,content-type'};
+   if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers});return;}
+   const {keys}=await import('../download/public-site-visibility.mjs');
+   assert.equal(route.request().method(),'POST');
+   await route.fulfill({status:200,headers:{...headers,'content-type':'application/json'},body:JSON.stringify({schema:'funnyroom.public-site.visibility.v1',environment:'production',checked_at:new Date().toISOString(),revision:'1',site_enabled:true,sections:Object.fromEntries(keys.map(k=>[k,true]))})});return;
+  }
   if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_room_family_rewards_v1'){if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,accept'}});return;}await route.fulfill({status:200,headers:{'access-control-allow-origin':ORIGIN,'content-type':'application/json'},body:JSON.stringify(roomFamilyFixture())});return;}
   if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_global_role_pay_v1'){if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,accept'}});return;}const f=JSON.parse(fs.readFileSync(path.join(ROOT,'canonical-role-pay-fixture.json'),'utf8'));f.observed_at=new Date().toISOString();await route.fulfill({status:200,headers:{'access-control-allow-origin':ORIGIN,'content-type':'application/json'},body:JSON.stringify(f)});return;}
   if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_lucky_policy_v1'){if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,accept'}});return;}await route.fulfill({status:200,headers:{'access-control-allow-origin':ORIGIN,'content-type':'application/json'},body:JSON.stringify({schema:1,environment:'production',observed_at:new Date().toISOString(),revision:'cbd6d6978cb513cd9672581149815db3',enabled:true,win_bps:1000,loss_bps:9000,salary_lucky_percent:10,salary_normal_percent:100,diamond_exchange_bps:1000})});return;}
@@ -274,4 +281,3 @@ async function testViewport(browser,w,h,mobile,full){
   console.log(JSON.stringify({revision,live,results},null,2));
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
-

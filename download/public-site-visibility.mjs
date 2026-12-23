@@ -35,8 +35,8 @@ export function applyManifest(doc,v){
  doc.documentElement.removeAttribute('data-site-checking');
 }
 export function mountSiteVisibility(doc,win,{read,lane,now=Date.now}){
- let current=null,serial=0,timer,expiry;
- const apply=()=>{applyManifest(doc,current);const hash=win.location.hash.slice(1);if(current?.site_enabled&&keys.includes(hash)&&!visible(current,hash)){const next='#policy-app-rules';if(win.location.hash!==next)win.location.replace(next)}};
+ let current=null,serial=0,timer,expiry,renderedSignature=null;
+ const apply=()=>{applyManifest(doc,current);const hash=win.location.hash.slice(1);const sig=current?JSON.stringify([current.revision,current.site_enabled,current.sections]):'unavailable';const changed=sig!==renderedSignature;renderedSignature=sig;if(current?.site_enabled&&keys.includes(hash)&&!visible(current,hash)){const next='#policy-app-rules';if(win.location.hash!==next)win.location.replace(next);}else if(changed&&current?.site_enabled){win.dispatchEvent(new win.Event('hashchange'));}};
  async function refresh(){const id=++serial;win.clearTimeout(timer);try{const r=await read();if(id===serial)current=validateManifest(r,lane,now());}catch{if(id===serial)current=null;}if(id!==serial)return;apply();win.clearTimeout(expiry);if(current)expiry=win.setTimeout(()=>{current=null;apply()},Math.max(0,Date.parse(current.checked_at)+30000-now()));timer=win.setTimeout(refresh,10000)}
  apply();void refresh();
  win.addEventListener('hashchange',apply);
