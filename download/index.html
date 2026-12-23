@@ -25,10 +25,11 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./landing.css?v=20261223-inviter-v1">
+  <link rel="stylesheet" href="./landing.css?v=20261223-sender-active-live-v2">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs?v=20261223-inviter-v1"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261223-inviter-v1"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261223-sender-active-live-v2"></script>
+  <script type="module" src="./sender-cashback-public.mjs?v=20261223-sender-active-live-v2"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261221-role-copy-cleanup"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261221-neutral-host-tiers"></script>
   <script type="module" src="./monthly-recharge-public.mjs?v=20261223-rewards-nav-v1"></script>
@@ -321,8 +322,9 @@
             <p class="policy-copy">Gift rewards are separate from sending ordinary gifts. Only the gifts and actions listed in an active event count. Task Gift rewards are not currently active.</p>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-cashback" aria-labelledby="policy-reward-cashback-title" tabindex="-1">
-            <h4 id="policy-reward-cashback-title">Sender 10% Cashback</h4>
-            <p class="policy-copy">Earn 10% back in Coins for eligible normal gifts you send. Self-gifts, received gifts and reversed gifts do not qualify. Cashback is not cash.</p>
+            <h4 id="policy-reward-cashback-title">Sender Cashback</h4>
+            <p class="policy-copy" id="sender-cashback-current" role="status">Checking the current Sender Cashback policy.</p>
+            <p class="policy-copy">Self-gifts, received gifts and reversed gifts do not qualify. Cashback is not cash.</p>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-lucky-gift" aria-labelledby="policy-reward-lucky-gift-title" tabindex="-1">
             <h4 id="policy-reward-lucky-gift-title">Lucky Gift Policy</h4>

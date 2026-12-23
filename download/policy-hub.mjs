@@ -1,4 +1,4 @@
-import {mountLandingLocale} from './landing-locale.mjs?v=20261223-inviter-v1';
+import {mountLandingLocale} from './landing-locale.mjs?v=20261223-sender-active-live-v2';
 import {inviteFromQuery} from './invite/invite.mjs?v=20261223-inviter-v1';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar']);

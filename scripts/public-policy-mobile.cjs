@@ -10,7 +10,7 @@ const ORIGIN='https://officialavora.github.io';
 const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
-const revision='20261223-inviter-v1';
+const revision='20261223-sender-active-live-v2';
 const results=[];
 const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
 fs.mkdirSync(shots,{recursive:true});
@@ -168,7 +168,7 @@ async function testViewport(browser,w,h,mobile,full){
    await waitRoute(page,hash);await selectedRoleVisible(page);await noOverflow(page,w,hash);
    assert.equal(await page.locator('.reward-room-entry:visible').count(),1);
    assert.equal(await page.locator('#policies > .policy-topic:visible').count(),1);
-   if(hash==='#policy-reward-cashback'){const copy=await page.locator(hash+' .policy-copy').innerText();assert.match(copy,/Earn 10% back in Coins/);assert.match(copy,/Self-gifts, received gifts and reversed gifts do not qualify/);assert.doesNotMatch(copy,/Lucky/i);}
+   if(hash==='#policy-reward-cashback'){const copy=await page.locator(hash).innerText();assert.match(copy,/Self-gifts, received gifts and reversed gifts do not qualify/);assert.doesNotMatch(copy,/Lucky/i);assert.ok(await page.locator('#sender-cashback-current').isVisible());}
    if(hash==='#policy-reward-lucky-gift'){const copy=await page.locator(hash).innerText();assert.match(copy,/10%.*90%/s);assert.match(copy,/do not award Diamonds/);assert.match(copy,/not 100%/);assert.match(copy,/No win or specific return is guaranteed/);assert.doesNotMatch(copy,/December 2026/);}
    const layout=await page.evaluate(h=>{const a=document.querySelector('#policy-rewards').getBoundingClientRect(),b=document.querySelector(h).getBoundingClientRect();return a.right<=b.left+1||b.right<=a.left+1;},hash);
    assert.ok(layout,'Reward detail must remain alongside sidebar');
