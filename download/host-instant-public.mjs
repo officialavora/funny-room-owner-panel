@@ -1,3 +1,4 @@
+import {readGlobalRolePay,hostSnapshotFromGlobal} from './global-role-pay-live.mjs?v=20261223-canonical-role-pay-v1';
 // Public Host policy only. Do not wire this to an Owner/Founder endpoint.
 export const HOST_INSTANT_PUBLIC_PATH='./data/host-instant-public.json';
 export const HOST_INSTANT_SCHEMA='funnyroom.host-instant.public.v1';
@@ -39,12 +40,12 @@ const content={
  en:{extension:"Beyond Tier 20, the configured amount increases for each additional full block of the Tier 20 coin target.",title:'Host Salary Tiers',missing:'Current public tiers could not be verified. No rates are shown.',loading:'Checking the current public tier schedule.',open:'Published rates. Eligibility and payout verification apply.',tier:'Tier',target:'Target Coins',amount:'$ (USD)'},
  hi:{extension:"20वें स्तर के बाद, 20वें स्तर के कॉइन लक्ष्य का हर अतिरिक्त पूरा हिस्सा होने पर तय रकम बढ़ती है।",title:'होस्ट सैलरी के स्तर',missing:'मौजूदा सार्वजनिक स्तर सत्यापित नहीं हुए। दरें नहीं दिखाई जा रही हैं।',loading:'मौजूदा सार्वजनिक स्तरों की जाँच हो रही है।',open:'प्रकाशित दरें। पात्रता और भुगतान की पुष्टि ज़रूरी है।',tier:'स्तर',target:'टारगेट कॉइन',amount:'$ (USD)'},
  ar:{extension:"بعد الشريحة 20، يزداد المبلغ المحدد مع كل بلوغ إضافي كامل لهدف عملات الشريحة 20.",title:'شرائح أجور المضيفين',missing:'تعذّر التحقق من الشرائح العامة الحالية. لا تُعرض أي مبالغ.',loading:'جارٍ التحقق من الشرائح العامة الحالية.',open:'الأسعار المنشورة. تُطبّق شروط الأهلية والتحقق من الدفع.',tier:'الشريحة',target:'هدف العملات',amount:'$ (USD)'}
-};
-const locale=s=>s==='hi'||s==='ar'?s:'en';
+,ur:{"extension":"درجہ 20 کے بعد ہر اضافی مکمل درجہ 20 کوائن ہدف کے حساب سے مقررہ رقم بڑھتی ہے۔","title":"ہوسٹ تنخواہ کے درجات","missing":"موجودہ عوامی درجات کی تصدیق نہیں ہو سکی۔ شرحیں نہیں دکھائی گئیں۔","loading":"موجودہ عوامی درجات کی جانچ ہو رہی ہے۔","open":"شائع شدہ شرحیں۔ اہلیت اور ادائیگی کی تصدیق ضروری ہے۔","tier":"درجہ","target":"ہدف کوائن","amount":"$ (USD)"}};
+const locale=s=>s==='hi'||s==='ar'||s==='ur'?s:'en';
 export function renderHostInstantPublic(root,snapshot,{state='settled',language='en',now=Date.now()}={}){
  const doc=root.ownerDocument, lang=locale(language), copy=content[lang], safe=snapshot&&snapshot.validUntil>now?snapshot:null;
  const node=(tag,text)=>{const el=doc.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
- const wrap=node('section');wrap.className='host-instant-salary';wrap.lang=lang;wrap.dir=lang==='ar'?'rtl':'ltr';
+ const wrap=node('section');wrap.className='host-instant-salary';wrap.lang=lang;wrap.dir=(lang==='ar'||lang==='ur')?'rtl':'ltr';
  const headline=node('h4',copy.title);headline.id='host-instant-public-title';wrap.setAttribute('aria-labelledby',headline.id);wrap.appendChild(headline);
  const message=state==='loading'?copy.loading:!safe?.tiers.length?copy.missing:safe.enabled?copy.open:null;
  const msg=message?node('p',message):null;if(msg){msg.id='host-instant-public-note';msg.setAttribute('role','status');wrap.appendChild(msg);}
@@ -69,11 +70,12 @@ export function mountHostInstantPublic(doc,win){
  const visit=()=>{
   if(win.location.hash!=='#policy-host'&&!(win.location.hash==='#policy-all'&&doc.getElementById('policy-host')?.getClientRects?.().length))return;
   render();if(attempted)return;attempted=true;state='loading';render();
-  readHostInstantPublicSnapshot(win).then(value=>{
+  readGlobalRolePay(win).then(hostSnapshotFromGlobal).then(value=>{
    snapshot=value;state='settled';render();
    if(snapshot)timer=win.setTimeout(()=>{
-    snapshot=null;render();
-   },Math.max(0,snapshot.validUntil-Date.now()));
+    attempted=false;visit();
+   },30000);
+   else timer=win.setTimeout(()=>{attempted=false;visit();},30000);
   });
  };
  const observer=typeof win.MutationObserver==='function'?new win.MutationObserver(render):null;
@@ -83,4 +85,5 @@ export function mountHostInstantPublic(doc,win){
  return ()=>{if(timer!==null)win.clearTimeout(timer);observer?.disconnect();win.removeEventListener('hashchange',visit);doc.removeEventListener('visibilitychange',render);};
 }
 if(typeof document!=='undefined')mountHostInstantPublic(document,window);
+
 

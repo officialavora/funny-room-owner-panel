@@ -252,8 +252,16 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
 @media(max-width:540px){.svip-asset-row{grid-template-columns:minmax(0,1fr)}.svip-view{justify-self:start}.svip-tier-card{padding:8px}}
 
 
-/* All Policy & Rewards: the original sections in one responsive document, no copies. */
-#policies.is-all-policy-route > .policy-topic {display:block;grid-column:1/-1;grid-row:auto;min-width:0;}
-#policies:has(> #policy-all:target) > .policy-topic {display:block;grid-column:1/-1;grid-row:auto;min-width:0;}
+
+/* Unified catalogue and compact rules; individual policy routes stay unchanged. */
+#policies.is-all-policy-route > :is(#policy-all,#policy-host,#policy-agency,#policy-bd,#policy-bdm,#policy-admin,#policy-super-admin,#policy-coin-seller,#combined-reward-summary) {display:block;grid-column:1/-1;grid-row:auto;min-width:0;}
 #policies.is-all-policy-route > .policy-role-disclaimer {grid-row:auto;}
-#policies.is-all-policy-route #policy-rewards {display:none;}
+#policies.is-all-policy-route #policy-rewards, #policies.is-all-policy-route :is(#host-instant-public,#public-pay-agency,#public-pay-bd,#policy-bdm,#policy-coin-seller) table {display:none;}
+#combined-role-pay .policy-table-scroll {overflow-x:auto;max-width:100%;margin-block:12px; border:1px solid var(--line);border-radius:10px;}
+.combined-role-table {width:100%;border-collapse:collapse; font-variant-numeric:tabular-nums;}
+.combined-role-table :is(th,td){padding:8px 6px;text-align:center;border-bottom:1px solid var(--line);font-size:clamp(11px,2.5vw,15px);overflow-wrap:anywhere;}
+.combined-role-table thead th{background:var(--accent-soft);font-weight:800;color:var(--accent);}
+.combined-role-table tbody th{font-weight:700;}
+#combined-reward-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;}
+#combined-reward-links a{display:block;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--accent);text-decoration:none;font-weight:700;}
+#combined-reward-links a span{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:4px;line-height:1.45;}

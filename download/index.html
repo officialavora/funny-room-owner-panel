@@ -25,19 +25,20 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./landing.css?v=20261223-all-policy-rewards-v1">
+  <link rel="stylesheet" href="./landing.css?v=20261223-role-catalogue-urdu-v2">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs?v=20261223-inviter-v1"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261223-all-policy-rewards-v1"></script>
-  <script type="module" src="./agency-reward-current.mjs?v=20261223-recurring-period-only-v1"></script>
-  <script type="module" src="./sender-cashback-public.mjs?v=20261223-recurring-period-only-v1"></script>
-  <script type="module" src="./svip-rewards-public.mjs?v=20261223-watermarked-preview-v1"></script>
-  <script type="module" src="./rank-reward-window-public.mjs?v=20261223-recurring-period-only-v1"></script>
-  <script type="module" src="./room-family-public.mjs?v=20261223-canonical-room-family-v1"></script>
-  <script type="module" src="./cp-reward-public.mjs?v=20261223-recurring-period-only-v1"></script>
-  <script type="module" src="./role-pay-public.mjs?v=20261223-all-policy-rewards-v1"></script>
-  <script type="module" src="./host-instant-public.mjs?v=20261223-all-policy-rewards-v1"></script>
-  <script type="module" src="./monthly-recharge-public.mjs?v=20261223-rewards-nav-v1"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261223-role-catalogue-urdu-v2"></script>
+  <script type="module" src="./agency-reward-current.mjs?v=20261223-role-catalogue-urdu-v2"></script>
+  <script type="module" src="./sender-cashback-public.mjs?v=20261223-role-catalogue-urdu-v2"></script>
+  <script type="module" src="./svip-rewards-public.mjs?v=20261223-role-catalogue-urdu-v2"></script>
+  <script type="module" src="./rank-reward-window-public.mjs?v=20261223-role-catalogue-urdu-v2"></script>
+  <script type="module" src="./room-family-public.mjs?v=20261223-role-catalogue-urdu-v2"></script>
+  <script type="module" src="./cp-reward-public.mjs?v=20261223-role-catalogue-urdu-v2"></script>
+  <script type="module" src="./role-pay-public.mjs?v=20261223-role-catalogue-urdu-v2"></script>
+  <script type="module" src="./combined-role-policy.mjs?v=20261223-canonical-role-pay-v1"></script>
+  <script type="module" src="./host-instant-public.mjs?v=20261223-role-catalogue-urdu-v2"></script>
+  <script type="module" src="./monthly-recharge-public.mjs?v=20261223-role-catalogue-urdu-v2"></script>
 </head>
 <body class="download-landing">
   <a class="skip-link" href="#download">Skip to downloads</a>
@@ -156,6 +157,7 @@
                 <option value="en" lang="en">English</option>
                 <option value="hi" lang="hi">हिन्दी</option>
                 <option value="ar" lang="ar">العربية</option>
+                <option value="ur" lang="ur">اردو</option>
               </select>
             </label>
             <a class="policy-quick-link" data-policy-quick-link href="#policy-app-rules" aria-controls="policy-app-rules" aria-expanded="false">App Rules</a>
@@ -200,12 +202,12 @@
           </div>
         </nav>
         </div>
-        <section class="policy-topic" id="policy-all" aria-labelledby="policy-all-title" tabindex="-1"><h3 class="policy-group-title" id="policy-all-title">All Policy &amp; Rewards</h3><p class="policy-copy">All current public policies and rewards are shown below. Personal earnings and role records remain in Work Center.</p></section>
+        <section class="policy-topic" id="policy-all" aria-labelledby="policy-all-title" tabindex="-1"><h3 class="policy-group-title" id="policy-all-title">All Policy &amp; Rewards</h3><p class="policy-copy">All current public policies and rewards are shown below. Personal earnings and role records remain in Work Center.</p><div id="combined-role-pay" role="status"></div></section>
         <section class="policy-topic" id="policy-app-rules" aria-labelledby="policy-app-rules-title" tabindex="-1">
           <h3 class="policy-group-title" id="policy-app-rules-title">App Rules</h3>
             <div class="policy-app-rules-content">
               <p class="policy-copy">Treat people with respect. Abuse, hate, threats, scams, impersonation, unauthorized sharing of personal data, and child sexual abuse or exploitation are prohibited. Use Report if you see harmful conduct. Do not download, forward, or attach suspected abuse material.</p>
-              <p class="policy-language-note">The selector changes the language of this page and linked policy documents.</p>
+              <p class="policy-language-note">The selector changes the language of this page and linked policy documents.</p><p id="urdu-legal-fallback" lang="ur" dir="rtl" hidden>منسلک قانونی دستاویزات کا اردو ترجمہ ابھی دستیاب نہیں؛ انگریزی ورژن کھلے گا۔</p>
               <nav class="policy-links policy-document-grid" aria-label="App policies and support">
                 <a data-policy-slug="privacy" href="./policies/privacy/">Privacy Policy</a>
                 <a data-policy-slug="terms" href="./policies/terms/">Terms &amp; Conditions</a>
@@ -377,6 +379,7 @@
             <h4 id="policy-reward-game-title">Game Rewards</h4>
             <p class="policy-copy">Open Games in Funny Room to find available free practice modes. Practice points are not wallet Coins and cannot be transferred or withdrawn. No separate Game Reward is currently published.</p>
         </section>
+        <section class="policy-topic" id="combined-reward-summary" aria-labelledby="combined-reward-title"><h3 id="combined-reward-title"></h3><div id="combined-reward-links"></div></section>
       </section>
     </main>
 
@@ -385,8 +388,9 @@
       <a href="mailto:officialavora7@gmail.com">officialavora7@gmail.com <span aria-hidden="true">↗</span></a>
     </footer>
   </div>
-  <script type="module" src="./core-reward-public.mjs?v=20261223-canonical-current-v1"></script>
+  <script type="module" src="./core-reward-public.mjs?v=20261223-role-catalogue-urdu-v2"></script>
 </body>
 </html>
+
 
 

@@ -59,8 +59,8 @@ const locales={
  en:{loading:'Checking current reward amounts.',missing:'Current reward amounts could not be verified.',paused:'Monthly Recharge Reward is paused.',unit:'Coins'},
  hi:{loading:'मौजूदा रिवॉर्ड की रकम जाँची जा रही है।',missing:'मौजूदा रिवॉर्ड की रकम सत्यापित नहीं हुई।',paused:'मासिक रिचार्ज रिवॉर्ड बंद है।',unit:'कॉइन'},
  ar:{loading:'جارٍ التحقق من مبالغ المكافآت الحالية.',missing:'تعذّر التحقق من مبالغ المكافآت الحالية.',paused:'مكافأة الشحن الشهرية متوقفة.',unit:'عملة'}
-};
-const locale=s=>s==='hi'||s==='ar'?s:'en';
+,ur:{"loading":"موجودہ انعامی رقوم کی جانچ ہو رہی ہے۔","missing":"موجودہ انعامی رقوم کی تصدیق نہیں ہو سکی۔","paused":"ماہانہ ری چارج انعام فی الحال بند ہے۔","unit":"کوائن"}};
+const locale=s=>s==='hi'||s==='ar'||s==='ur'?s:'en';
 const number=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
 const integer=v=>number.format(BigInt(v));
 const usd=s=>{const c=BigInt(s),r=c%100n;return '$'+integer(c/100n)+(r?'.'+String(r).padStart(2,'0'):'');};
@@ -116,3 +116,4 @@ export function mountMonthlyRechargePublic(doc,win,{now=Date.now,read=readMonthl
  return ()=>{disposed=true;request++;clear();observer?.disconnect();win.removeEventListener('hashchange',route);doc.removeEventListener('visibilitychange',route);};
 }
 if(typeof document!=='undefined')mountMonthlyRechargePublic(document,window);
+

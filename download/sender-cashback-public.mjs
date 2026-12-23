@@ -1,3 +1,5 @@
+const urTexts={"title":"بھیجنے والے کا {pct} کیش بیک","marginal":"ہفتہ وار اہل عام گفٹ Sending: پہلے {threshold} کوائن پر کیش بیک نہیں۔ ہر درجے کی شرح صرف اسی درجے کے حصے پر ملتی ہے۔ پالیسی فعال ہونے کے بعد بھیجے گئے اہل عام گفٹس ہی گنے جاتے ہیں؛ گفٹ بھیجتے ہی کوائن واپس ملتے ہیں۔ ہر نئی ہفتہ وار مدت میں ری سیٹ ہوتا ہے۔ {last} کوائن سے اوپر زیادہ سے زیادہ شرح {max}% ہے؛ گزشتہ Sending دوبارہ نہیں گنی جاتی۔","scheduled":"{period} میں {threshold} کوائن سے زیادہ اہل عام گفٹ Sending پر {pct} کوائن کیش بیک ملتا ہے۔ صرف حد سے اوپر کے حصے پر کیش بیک ملتا ہے، اہل گفٹ بھیجتے ہی کوائن شامل ہوتے ہیں۔ گنتی موجودہ پالیسی کے نافذ ہونے سے شروع ہوتی ہے۔","legacy":"کم از کم {threshold} کوائن کے اہل عام گفٹس بھیجنے پر {pct} کوائن واپس ملتے ہیں۔","zero":"اہل عام گفٹس بھیجنے پر {pct} کوائن واپس ملتے ہیں۔","customDays":" دن)"};
+const U=(key,params={})=>urTexts[key].replace(/\{([A-Za-z]+)\}/g,(_,k)=>String(params[k]??''));
 const PUBLIC_ORIGIN='https://officialavora.github.io';
 const PATH='/funny-room-owner-panel/download/';
 export const CASHBACK_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_sender_cashback_public_policy_v1';
@@ -25,21 +27,21 @@ export function validateSenderPolicy(v,now=Date.now()){
  if(v.tier_mode!=='single'||!Array.isArray(v.tiers)||v.tiers.length!==0||v.max_rate!==v.rate||v.tier_runtime_revision!==null||v.mode==='scheduled'&&v.rate>10)return null;
  return Object.freeze({...v,tiers:Object.freeze([])});
 }
-const lang=s=>s==='hi'||s==='ar'?s:'en';
+const lang=s=>s==='hi'||s==='ar'||s==='ur'?s:'en';
 const words={
 en:{title:'Sender Cashback',checking:'Checking the current Sender Cashback policy.',missing:'Current Sender Cashback policy could not be verified. Reopen this page to check.',disabled:'Sender Cashback is currently off.',coin:'Coins',period:{instant:'each eligible gift',weekly:'each Saudi week (7 days)', '15_day':'each configured 15-day period',monthly:'each Saudi calendar month',custom:'each configured period'}},
 hi:{title:'सेंडर कैशबैक',checking:'मौजूदा Sender Cashback नियम जाँचा जा रहा है।',missing:'मौजूदा Sender Cashback नियम सत्यापित नहीं हुआ। पेज दोबारा खोलकर देखें।',disabled:'Sender Cashback अभी बंद है।',coin:'कॉइन',period:{instant:'हर पात्र गिफ्ट',weekly:'हर सऊदी सप्ताह (7 दिन)', '15_day':'हर निर्धारित 15 दिन',monthly:'हर सऊदी कैलेंडर महीने',custom:'हर निर्धारित अवधि'}},
 ar:{title:'استرداد المرسل',checking:'جارٍ التحقق من سياسة استرداد المرسل الحالية.',missing:'تعذّر التحقق من السياسة الحالية. أعد فتح الصفحة للتحقق.',disabled:'استرداد المرسل متوقف حاليًا.',coin:'عملات',period:{instant:'كل هدية مؤهلة',weekly:'كل أسبوع سعودي (7 أيام)', '15_day':'كل فترة محددة من 15 يومًا',monthly:'كل شهر تقويمي سعودي',custom:'كل فترة محددة'}}
-};
+,ur:{"title":"بھیجنے والے کا کیش بیک","checking":"بھیجنے والے کی موجودہ کیش بیک پالیسی کی جانچ ہو رہی ہے۔","missing":"موجودہ کیش بیک پالیسی کی تصدیق نہیں ہو سکی۔ دوبارہ یہ صفحہ کھول کر دیکھیں۔","disabled":"بھیجنے والے کا کیش بیک اس وقت بند ہے۔","coin":"کوائن","period":{"instant":"ہر اہل گفٹ","weekly":"ہر سعودی ہفتے (7 دن)","15_day":"ہر مقررہ 15 دن کی مدت","monthly":"ہر سعودی کیلنڈر مہینے","custom":"ہر مقررہ مدت"}}};
 const bandWords={
  en:{caption:'Weekly marginal cashback bands',portion:'Eligible sending portion (Coins)',rate:'Cashback rate',above:'Above ',range:'–'},
  hi:{caption:'साप्ताहिक कैशबैक के अलग-अलग स्तर',portion:'पात्र Sending का हिस्सा (कॉइन)',rate:'कैशबैक दर',above:'से ऊपर ',range:'–'},
  ar:{caption:'شرائح استرداد العملات الأسبوعية',portion:'جزء الإرسال المؤهل (عملات)',rate:'نسبة الاسترداد',above:'فوق ',range:'–'}
-};
+,ur:{"caption":"ہفتہ وار کیش بیک کے مختلف درجات","portion":"اہل Sending کا حصہ (کوائن)","rate":"کیش بیک کی شرح","above":"سے اوپر ","range":"–"}};
 export function senderPolicyBands(v,language='en',now=Date.now()){
  const safe=validateSenderPolicy(v,now),l=lang(language),w=bandWords[l];
  if(!safe?.enabled||safe.tier_mode!=='marginal'||safe.max_rate===0)return null;
- return {caption:w.caption,portion:w.portion,rate:w.rate,rows:safe.tiers.map((r,i)=>({portion:i+1<safe.tiers.length?money(r.threshold_coins)+w.range+money(safe.tiers[i+1].threshold_coins):l==='hi'?money(r.threshold_coins)+' '+w.above.trim():w.above+money(r.threshold_coins),rate:String(r.rate_percent)+'%'}))};
+ return {caption:w.caption,portion:w.portion,rate:w.rate,rows:safe.tiers.map((r,i)=>({portion:i+1<safe.tiers.length?money(r.threshold_coins)+w.range+money(safe.tiers[i+1].threshold_coins):['hi','ur'].includes(l)?money(r.threshold_coins)+' '+w.above.trim():w.above+money(r.threshold_coins),rate:String(r.rate_percent)+'%'}))};
 }
 export function senderPolicyText(v,language='en',now=Date.now()){
  const l=lang(language),w=words[l],safe=validateSenderPolicy(v,now);
@@ -47,17 +49,17 @@ export function senderPolicyText(v,language='en',now=Date.now()){
  if(!safe.enabled||safe.rate===0)return {title:w.title,body:w.disabled};
  if(safe.tier_mode==='marginal'){
   const first=safe.tiers[0].rate_percent,max=safe.max_rate,pct=first===max?String(max)+'%':first+'%–'+max+'%',threshold=money(safe.threshold),last=money(safe.tiers[safe.tiers.length-1].threshold_coins);
-  const title=l==='en'?'Sender '+pct+' Cashback':l==='hi'?'सेंडर '+pct+' कैशबैक':pct+' استرداد المرسل';
-  return {title,body:l==='en'?'Weekly eligible normal gift sending: no cashback on the first '+threshold+' Coins. Each band earns its own rate only on the portion within that band. Only eligible normal gifts sent after activation count; Coins are credited as they are sent. Resets each new weekly period. Above '+last+' Coins the rate is capped at '+max+'%; earlier sending is not recalculated.':l==='hi'?'साप्ताहिक पात्र सामान्य गिफ्ट Sending के पहले '+threshold+' कॉइन पर कैशबैक नहीं। प्रत्येक स्तर की दर सिर्फ उसी स्तर के हिस्से पर मिलती है। नियम लागू होने के बाद भेजे गए पात्र सामान्य गिफ्ट ही गिने जाते हैं; भेजते ही कॉइन वापस मिलते हैं। हर नई साप्ताहिक अवधि में रीसेट। '+last+' कॉइन से ऊपर '+max+'% अधिकतम है; पिछली Sending की दोबारा गणना नहीं होती।':'لا استرداد على أول '+threshold+' عملة من إرسال الهدايا العادية المؤهلة أسبوعيًا. تُطبق نسبة كل شريحة على الجزء الواقع ضمنها فقط. لا يُحتسب إلا إرسال الهدايا العادية المؤهلة بعد التفعيل، وتُضاف العملات عند إرسالها. تُعاد البداية كل فترة أسبوعية جديدة. فوق '+last+' عملة يبلغ الحد الأقصى '+max+'%؛ ولا يُعاد احتساب الإرسال السابق.'};
+  const title=l==='ur'?U('title',{pct}):l==='en'?'Sender '+pct+' Cashback':l==='hi'?'सेंडर '+pct+' कैशबैक':pct+' استرداد المرسل';
+  return {title,body:l==='ur'?U('marginal',{threshold,last,max}):l==='en'?'Weekly eligible normal gift sending: no cashback on the first '+threshold+' Coins. Each band earns its own rate only on the portion within that band. Only eligible normal gifts sent after activation count; Coins are credited as they are sent. Resets each new weekly period. Above '+last+' Coins the rate is capped at '+max+'%; earlier sending is not recalculated.':l==='hi'?'साप्ताहिक पात्र सामान्य गिफ्ट Sending के पहले '+threshold+' कॉइन पर कैशबैक नहीं। प्रत्येक स्तर की दर सिर्फ उसी स्तर के हिस्से पर मिलती है। नियम लागू होने के बाद भेजे गए पात्र सामान्य गिफ्ट ही गिने जाते हैं; भेजते ही कॉइन वापस मिलते हैं। हर नई साप्ताहिक अवधि में रीसेट। '+last+' कॉइन से ऊपर '+max+'% अधिकतम है; पिछली Sending की दोबारा गणना नहीं होती।':'لا استرداد على أول '+threshold+' عملة من إرسال الهدايا العادية المؤهلة أسبوعيًا. تُطبق نسبة كل شريحة على الجزء الواقع ضمنها فقط. لا يُحتسب إلا إرسال الهدايا العادية المؤهلة بعد التفعيل، وتُضاف العملات عند إرسالها. تُعاد البداية كل فترة أسبوعية جديدة. فوق '+last+' عملة يبلغ الحد الأقصى '+max+'%؛ ولا يُعاد احتساب الإرسال السابق.'};
  }
 
- const pct=String(safe.rate)+'%',threshold=money(safe.threshold),period=safe.cadence==='custom'?w.period.custom+' ('+safe.days+(l==='hi'?' दिन)':l==='ar'?' أيام)':' days)'):w.period[safe.cadence];
- const title=l==='en'?'Sender '+pct+' Cashback':l==='hi'?'सेंडर '+pct+' कैशबैक':pct+' استرداد المرسل';
+ const pct=String(safe.rate)+'%',threshold=money(safe.threshold),period=safe.cadence==='custom'?w.period.custom+' ('+safe.days+(l==='hi'?' दिन)':l==='ar'?' أيام)':l==='ur'?urTexts.customDays:' days)'):w.period[safe.cadence];
+ const title=l==='ur'?U('title',{pct}):l==='en'?'Sender '+pct+' Cashback':l==='hi'?'सेंडर '+pct+' कैशबैक':pct+' استرداد المرسل';
  if(safe.mode==='scheduled'&&safe.threshold!=='0'){
-  return {title,body:l==='en'?'Earn '+pct+' back in Coins on eligible normal gift sending above '+threshold+' Coins in '+period+'. Only the portion above the threshold earns cashback, credited when the eligible gift is sent. Counting begins when the current rule takes effect.':l==='hi'?period+' में '+threshold+' कॉइन से ऊपर पात्र सामान्य गिफ्ट Sending पर '+pct+' कॉइन वापस मिलते हैं। केवल सीमा से ऊपर की रकम पर पात्र गिफ्ट भेजते ही कैशबैक मिलता है। गिनती मौजूदा नियम लागू होने से शुरू होती है।':'استردّ '+pct+' على شكل عملات من إرسال الهدايا العادية المؤهلة فوق '+threshold+' عملة في '+period+'. يُحسب الاسترداد على الجزء الذي يتجاوز الحد فقط، ويُضاف عند إرسال الهدية المؤهلة. يبدأ الاحتساب عند بدء سريان القاعدة الحالية.'};
+  return {title,body:l==='ur'?U('scheduled',{period,threshold,pct}):l==='en'?'Earn '+pct+' back in Coins on eligible normal gift sending above '+threshold+' Coins in '+period+'. Only the portion above the threshold earns cashback, credited when the eligible gift is sent. Counting begins when the current rule takes effect.':l==='hi'?period+' में '+threshold+' कॉइन से ऊपर पात्र सामान्य गिफ्ट Sending पर '+pct+' कॉइन वापस मिलते हैं। केवल सीमा से ऊपर की रकम पर पात्र गिफ्ट भेजते ही कैशबैक मिलता है। गिनती मौजूदा नियम लागू होने से शुरू होती है।':'استردّ '+pct+' على شكل عملات من إرسال الهدايا العادية المؤهلة فوق '+threshold+' عملة في '+period+'. يُحسب الاسترداد على الجزء الذي يتجاوز الحد فقط، ويُضاف عند إرسال الهدية المؤهلة. يبدأ الاحتساب عند بدء سريان القاعدة الحالية.'};
  }
- if(safe.mode==='legacy'&&safe.threshold!=='0')return {title,body:l==='en'?'Earn '+pct+' back in Coins for eligible normal gifts meeting the '+threshold+' Coin minimum.':l==='hi'?'कम से कम '+threshold+' कॉइन के पात्र सामान्य गिफ्ट भेजने पर '+pct+' कॉइन वापस मिलते हैं।':'استردّ '+pct+' عند إرسال الهدايا العادية المؤهلة التي تبلغ '+threshold+' عملة على الأقل.'};
- return {title,body:l==='en'?'Earn '+pct+' back in Coins for eligible normal gifts you send.':l==='hi'?'पात्र सामान्य गिफ्ट भेजने पर '+pct+' कॉइन वापस मिलते हैं।':'استردّ '+pct+' على شكل عملات عند إرسال الهدايا العادية المؤهلة.'};
+ if(safe.mode==='legacy'&&safe.threshold!=='0')return {title,body:l==='ur'?U('legacy',{threshold,pct}):l==='en'?'Earn '+pct+' back in Coins for eligible normal gifts meeting the '+threshold+' Coin minimum.':l==='hi'?'कम से कम '+threshold+' कॉइन के पात्र सामान्य गिफ्ट भेजने पर '+pct+' कॉइन वापस मिलते हैं।':'استردّ '+pct+' عند إرسال الهدايا العادية المؤهلة التي تبلغ '+threshold+' عملة على الأقل.'};
+ return {title,body:l==='ur'?U('zero',{pct}):l==='en'?'Earn '+pct+' back in Coins for eligible normal gifts you send.':l==='hi'?'पात्र सामान्य गिफ्ट भेजने पर '+pct+' कॉइन वापस मिलते हैं।':'استردّ '+pct+' على شكل عملات عند إرسال الهدايا العادية المؤهلة.'};
 }
 export async function readSenderPolicy(doc,win,fetcher=win.fetch?.bind(win),now=Date.now){
  if(typeof fetcher!=='function')return null;
@@ -78,3 +80,4 @@ export function mountSenderPolicy(doc,win,{read=readSenderPolicy,now=Date.now}={
  doc.getElementById('policy-language')?.addEventListener('change',render);win.addEventListener('hashchange',route);doc.addEventListener('visibilitychange',route);win.addEventListener('pagehide',()=>{serial++;stop();snapshot=null;loading=false;render();});route();
 }
 if(typeof document!=='undefined')mountSenderPolicy(document,window);
+

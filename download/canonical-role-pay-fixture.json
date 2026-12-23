@@ -1,0 +1,160 @@
+{
+  "schema": 1,
+  "environment": "production",
+  "observed_at": "2026-12-23T20:25:00.000Z",
+  "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "scope": "global",
+  "currency": "USD",
+  "host_instant_verified": true,
+  "agency_minimum_enabled": true,
+  "agency_minimum_usd_minor": "10000",
+  "agency_uniform_rate_bps": 2000,
+  "bd_policy_enabled": true,
+  "bd_release_enabled": false,
+  "bd_minimum_usd_minor": "30000",
+  "bd_minimum_basis": "agency_commission",
+  "bd_rate_percent": "5",
+  "bd_example_base": "eligible_host_salary_plus_earned_agency_commission",
+  "rows": [
+    {
+      "target_coins": "5000000",
+      "host_usd_minor": "250",
+      "agency_usd_minor": "50",
+      "bd_calculated_usd_minor": "15",
+      "bd_qualified_example_usd_minor": null
+    },
+    {
+      "target_coins": "10000000",
+      "host_usd_minor": "500",
+      "agency_usd_minor": "100",
+      "bd_calculated_usd_minor": "30",
+      "bd_qualified_example_usd_minor": null
+    },
+    {
+      "target_coins": "20000000",
+      "host_usd_minor": "1000",
+      "agency_usd_minor": "200",
+      "bd_calculated_usd_minor": "60",
+      "bd_qualified_example_usd_minor": null
+    },
+    {
+      "target_coins": "30000000",
+      "host_usd_minor": "1500",
+      "agency_usd_minor": "300",
+      "bd_calculated_usd_minor": "90",
+      "bd_qualified_example_usd_minor": null
+    },
+    {
+      "target_coins": "50000000",
+      "host_usd_minor": "2500",
+      "agency_usd_minor": "500",
+      "bd_calculated_usd_minor": "150",
+      "bd_qualified_example_usd_minor": null
+    },
+    {
+      "target_coins": "70000000",
+      "host_usd_minor": "3500",
+      "agency_usd_minor": "700",
+      "bd_calculated_usd_minor": "210",
+      "bd_qualified_example_usd_minor": null
+    },
+    {
+      "target_coins": "100000000",
+      "host_usd_minor": "5000",
+      "agency_usd_minor": "1000",
+      "bd_calculated_usd_minor": "300",
+      "bd_qualified_example_usd_minor": null
+    },
+    {
+      "target_coins": "150000000",
+      "host_usd_minor": "7500",
+      "agency_usd_minor": "1500",
+      "bd_calculated_usd_minor": "450",
+      "bd_qualified_example_usd_minor": null
+    },
+    {
+      "target_coins": "200000000",
+      "host_usd_minor": "10000",
+      "agency_usd_minor": "2000",
+      "bd_calculated_usd_minor": "600",
+      "bd_qualified_example_usd_minor": null
+    },
+    {
+      "target_coins": "300000000",
+      "host_usd_minor": "15000",
+      "agency_usd_minor": "3000",
+      "bd_calculated_usd_minor": "900",
+      "bd_qualified_example_usd_minor": null
+    },
+    {
+      "target_coins": "400000000",
+      "host_usd_minor": "20000",
+      "agency_usd_minor": "4000",
+      "bd_calculated_usd_minor": "1200",
+      "bd_qualified_example_usd_minor": null
+    },
+    {
+      "target_coins": "500000000",
+      "host_usd_minor": "25000",
+      "agency_usd_minor": "5000",
+      "bd_calculated_usd_minor": "1500",
+      "bd_qualified_example_usd_minor": "1500"
+    },
+    {
+      "target_coins": "700000000",
+      "host_usd_minor": "35000",
+      "agency_usd_minor": "7000",
+      "bd_calculated_usd_minor": "2100",
+      "bd_qualified_example_usd_minor": "2100"
+    },
+    {
+      "target_coins": "1000000000",
+      "host_usd_minor": "50000",
+      "agency_usd_minor": "10000",
+      "bd_calculated_usd_minor": "3000",
+      "bd_qualified_example_usd_minor": "3000"
+    },
+    {
+      "target_coins": "1500000000",
+      "host_usd_minor": "75000",
+      "agency_usd_minor": "15000",
+      "bd_calculated_usd_minor": "4500",
+      "bd_qualified_example_usd_minor": "4500"
+    },
+    {
+      "target_coins": "2000000000",
+      "host_usd_minor": "100000",
+      "agency_usd_minor": "20000",
+      "bd_calculated_usd_minor": "6000",
+      "bd_qualified_example_usd_minor": "6000"
+    },
+    {
+      "target_coins": "2500000000",
+      "host_usd_minor": "125000",
+      "agency_usd_minor": "25000",
+      "bd_calculated_usd_minor": "7500",
+      "bd_qualified_example_usd_minor": "7500"
+    },
+    {
+      "target_coins": "3000000000",
+      "host_usd_minor": "150000",
+      "agency_usd_minor": "30000",
+      "bd_calculated_usd_minor": "9000",
+      "bd_qualified_example_usd_minor": "9000"
+    },
+    {
+      "target_coins": "3500000000",
+      "host_usd_minor": "175000",
+      "agency_usd_minor": "35000",
+      "bd_calculated_usd_minor": "10500",
+      "bd_qualified_example_usd_minor": "10500"
+    },
+    {
+      "target_coins": "5000000000",
+      "host_usd_minor": "250000",
+      "agency_usd_minor": "50000",
+      "bd_calculated_usd_minor": "15000",
+      "bd_qualified_example_usd_minor": "15000"
+    }
+  ]
+}

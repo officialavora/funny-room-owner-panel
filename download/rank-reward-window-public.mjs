@@ -5,7 +5,7 @@ const programs=['room_weekly','cp_weekly','family_monthly'];
 const modes=['daily','weekly','fifteen_days','monthly','custom'],legacyModes=['daily','weekly','monthly'],keys=['active','managed','state','mode','period_start','period_end'];
 const exact=(v,fields)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===fields.length&&fields.every(k=>Object.hasOwn(v,k));
 const date=v=>typeof v==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}T/.test(v)?Date.parse(v):NaN;
-const language=v=>v==='hi'||v==='ar'?v:'en';
+const language=v=>v==='hi'||v==='ar'||v==='ur'?v:'en';
 export function validatePublicRankWindows(v,now=Date.now()){
  if(!exact(v,['schema','environment','observed_at','programs'])||v.schema!==1||v.environment!=='production'||!exact(v.programs,programs))return null;
  const observed=date(v.observed_at);if(!Number.isFinite(observed)||observed>now+3000||now-observed>MAX_AGE)return null;
@@ -26,7 +26,7 @@ const W={
 en:{checking:'Checking the current reward period…',missing:'The current reward period could not be verified. No active timing is shown.',off:'This reward program is currently off.',held:'No new reward period is currently scheduled.',prefix:'Current reward period:',modes:{daily:'Daily',weekly:'Weekly (7 days)',fifteen_days:'15 days',monthly:'Monthly',custom:'Custom'}},
 hi:{checking:'मौजूदा रिवॉर्ड अवधि जाँची जा रही है…',missing:'मौजूदा रिवॉर्ड अवधि सत्यापित नहीं हुई। अभी सक्रिय समय नहीं दिखाया जा रहा।',off:'यह रिवॉर्ड कार्यक्रम अभी बंद है।',held:'अभी नई रिवॉर्ड अवधि निर्धारित नहीं है।',prefix:'मौजूदा रिवॉर्ड अवधि:',modes:{daily:'दैनिक',weekly:'साप्ताहिक (7 दिन)',fifteen_days:'15 दिन',monthly:'मासिक',custom:'कस्टम'}},
 ar:{checking:'جارٍ التحقق من فترة المكافآت الحالية…',missing:'تعذر التحقق من فترة المكافآت الحالية. لا يُعرض وقت فعّال.',off:'برنامج المكافآت متوقف حاليًا.',held:'لا توجد فترة مكافآت جديدة محددة حاليًا.',prefix:'فترة المكافآت الحالية:',modes:{daily:'يومي',weekly:'أسبوعي (7 أيام)',fifteen_days:'15 يومًا',monthly:'شهري',custom:'مخصص'}}
-};
+,ur:{"checking":"موجودہ انعامی مدت کی جانچ ہو رہی ہے…","missing":"موجودہ انعامی مدت کی تصدیق نہیں ہو سکی۔ کوئی فعال وقت نہیں دکھایا گیا۔","off":"یہ انعامی پروگرام فی الحال بند ہے۔","held":"کوئی نئی انعامی مدت مقرر نہیں۔","prefix":"موجودہ انعامی مدت:","modes":{"daily":"روزانہ","weekly":"ہفتہ وار (7 دن)","fifteen_days":"15 دن","monthly":"ماہانہ","custom":"مخصوص"}}};
 export function publicRankWindowText(snapshot,program,locale='en',now=Date.now()){
  const l=language(locale),w=W[l],safe=validatePublicRankWindows(snapshot,now);
  if(!safe||!programs.includes(program))return w.missing;
@@ -53,3 +53,4 @@ export function mountPublicRankWindows(doc,win,{read=readPublicRankWindows,now=D
  doc.getElementById('policy-language')?.addEventListener('change',render);win.addEventListener('hashchange',route);doc.addEventListener('visibilitychange',route);win.addEventListener('pagehide',()=>{serial++;stop();snapshot=null;loading=false;render();});route();return true;
 }
 if(typeof document!=='undefined')mountPublicRankWindows(document,window);
+

@@ -10,7 +10,7 @@ const ORIGIN='https://officialavora.github.io';
 const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
-const revision='20261223-all-policy-rewards-v1';
+const revision='20261223-role-catalogue-urdu-v2';
 const results=[];
 const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
 fs.mkdirSync(shots,{recursive:true});
@@ -20,6 +20,7 @@ async function routes(context){
  await context.route('**/*',async route=>{
   const u=new URL(route.request().url());
   if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_room_family_rewards_v1'){if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,accept'}});return;}await route.fulfill({status:200,headers:{'access-control-allow-origin':ORIGIN,'content-type':'application/json'},body:JSON.stringify(roomFamilyFixture())});return;}
+  if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_global_role_pay_v1'){if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,accept'}});return;}const f=JSON.parse(fs.readFileSync(path.join(ROOT,'canonical-role-pay-fixture.json'),'utf8'));f.observed_at=new Date().toISOString();await route.fulfill({status:200,headers:{'access-control-allow-origin':ORIGIN,'content-type':'application/json'},body:JSON.stringify(f)});return;}
   // Live mode permits only the public Funny Room download path. Everything else,
   // including the optional external reward RPC, remains fail-closed/offline.
   if(u.origin!==ORIGIN||!u.pathname.startsWith(PREFIX)){await route.abort();return;}
@@ -37,7 +38,7 @@ async function waitForDeploy(){
  while(Date.now()<deadline){
   try{
    const [h,css]=await Promise.all([fetch(BASE+'?policy_qa='+Date.now(),{cache:'no-store'}),fetch(BASE+'landing.css?policy_qa='+Date.now(),{cache:'no-store'})]);
-   const html=h.ok?await h.text():'';if(h.ok&&css.ok&&html.includes('landing.css?v='+revision)&&html.includes('room-family-public.mjs?v=20261223-canonical-room-family-v1')&&(await css.text()).includes('.policy-role-tabs > a')){
+   const html=h.ok?await h.text():'';if(h.ok&&css.ok&&html.includes('landing.css?v='+revision)&&html.includes('combined-role-policy.mjs?v=20261223-canonical-role-pay-v1')&&(await css.text()).includes('.policy-role-tabs > a')){
     console.log('Verified published landing and role-row stylesheet revision',revision);return;
    }
   }catch{}
@@ -106,7 +107,7 @@ async function checkDocs(page,w,mobile){
     documents:document.querySelectorAll('nav.policy-links:not(.policy-languages) a').length,languages:document.querySelectorAll('nav.policy-languages a').length,
     brand:document.querySelector('.site-header .brand').href,support:document.querySelector('.site-header .support-link').href}));
    assert.ok(state.title.length>2,slug);
-   assert.equal(state.lang,lang);assert.equal(state.dir,lang==='ar'?'rtl':'ltr');
+   assert.equal(state.lang,lang);assert.equal(state.dir,['ar','ur'].includes(lang)?'rtl':'ltr');
    assert.equal(state.background,'rgb(245, 241, 255)',url+' background');assert.equal(state.surface,'rgb(255, 255, 255)');
    assert.equal(state.heading,'rgb(89, 50, 207)');assert.equal(state.documents,6);assert.equal(state.languages,3);
    assert.equal(state.brand,BASE+'#download');assert.match(state.support,/^mailto:/);
@@ -159,7 +160,7 @@ async function testViewport(browser,w,h,mobile,full){
     await page.screenshot({path:path.join(shots,prefix+'-seller.png')});
    }
   }
-  await action(page,'#policy-section-nav a[href="#policy-all"]',mobile);await waitRoute(page,'#policy-all');await selectedRoleVisible(page);assert.equal(await page.locator('#policies > .policy-topic:visible').count(),31);assert.ok(await page.locator('#policy-host').isVisible());assert.ok(await page.locator('#policy-agency').isVisible());assert.ok(await page.locator('#policy-bd').isVisible());assert.ok(await page.locator('#policy-room-rewards').isVisible());await noOverflow(page,w,'all policy');
+  await action(page,'#policy-section-nav a[href="#policy-all"]',mobile);await waitRoute(page,'#policy-all');await selectedRoleVisible(page);await page.locator('.combined-role-table tbody tr').first().waitFor();assert.equal(await page.locator('.combined-role-table tbody tr').count(),20);assert.equal(await page.locator('.combined-role-table thead th').count(),4);assert.equal(await page.locator('#combined-reward-links a').count(),21);assert.ok(await page.locator('#policy-host').isVisible());assert.ok(await page.locator('#policy-agency').isVisible());assert.ok(await page.locator('#policy-bd').isVisible());assert.ok(!(await page.locator('#policy-room-rewards').isVisible()));await noOverflow(page,w,'all policy');
   await action(page,'#policy-section-nav a[href="#policy-rewards"]',mobile);await waitRoute(page,'#policy-rewards');
   const rewards=await page.locator('.policy-reward-types a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
   assert.equal(rewards.length,21);assert.equal(rewards.filter(h=>h==='#policy-reward-weekly-star').length,1);assert.equal(rewards.filter(h=>h==='#policy-reward-lucky-gift').length,1);
@@ -204,16 +205,17 @@ async function testViewport(browser,w,h,mobile,full){
   await action(page,'#policy-rewards a[href="#policy-reward-lucky-gift"]',mobile);await waitRoute(page,'#policy-reward-lucky-gift');assert.equal(await page.locator('#policy-reward-lucky-gift h4').innerText(),'लकी गिफ्ट पॉलिसी');assert.match(await page.locator('#policy-reward-lucky-gift').innerText(),/डिफ़ॉल्ट जीतने की संभावना 10%/);await page.locator('#policy-language').selectOption('ar');assert.equal(await page.locator('#policy-reward-lucky-gift h4').innerText(),'سياسة هدايا الحظ');await page.locator('#policy-language').selectOption('en');
   // Locale switching leaves the current route and amounts intact, including RTL.
   await action(page,'#policy-section-nav a[href="#policy-coin-seller"]',mobile);await waitRoute(page,'#policy-coin-seller');
-  for(const lang of ['hi','ar','en']){
+  for(const lang of ['hi','ar','ur','en']){
    await page.locator('#policy-language').selectOption(lang);
    await page.waitForFunction(l=>document.documentElement.lang===l,lang);
-   assert.equal(await page.evaluate(()=>document.documentElement.dir),lang==='ar'?'rtl':'ltr');
+   assert.equal(await page.evaluate(()=>document.documentElement.dir),['ar','ur'].includes(lang)?'rtl':'ltr');
    assert.equal(await page.locator('#policy-coin-seller tbody tr').count(),6);
    await selectedRoleVisible(page);await noOverflow(page,w,lang);
    if(lang==='ar')await page.screenshot({path:path.join(shots,prefix+'-rtl.png')});
   }
   await action(page,'[data-policy-quick-link]',mobile);await waitRoute(page,'#policy-app-rules');
   assert.equal(await page.locator('#policy-app-rules a[data-policy-slug]').count(),6);
+  await page.locator('#policy-language').selectOption('ur');await page.waitForFunction(()=>document.documentElement.lang==='ur');assert.equal(await page.evaluate(()=>document.documentElement.dir),'rtl');assert.ok(await page.locator('#urdu-legal-fallback').isVisible());assert.equal(await page.locator('#policy-app-rules a[data-policy-slug=privacy]').getAttribute('href'),'./policies/privacy/');await page.locator('#policy-language').selectOption('en');assert.equal(await page.locator('#urdu-legal-fallback').isVisible(),false);
   await action(page,'#policy-close',mobile);
   await page.waitForFunction(()=>!document.querySelector('#policies').classList.contains('is-policy-route'));
   assert.equal(await page.locator('#policies').isVisible(),false);
@@ -241,8 +243,8 @@ async function testViewport(browser,w,h,mobile,full){
   await action(page,'#invite-close',mobile);
   if(full && !process.env.POLICY_SKIP_DOCS)await checkDocs(page,w,mobile);
   assert.deepEqual(errors,[],'Unexpected page JS errors');
-  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:10,rewardNames:21,languageChoices:3,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
-  console.log('PASS',w+'x'+h, '10 role tabs, 21 reward names, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
+  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:10,rewardNames:21,languageChoices:4,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
+  console.log('PASS',w+'x'+h, '10 role tabs, 21 reward names, 4 landing languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
  }catch(e){await page.screenshot({path:path.join(shots,prefix+'-FAILED.png'),fullPage:false}).catch(()=>{});throw e;}
  finally{await ctx.close();}
 }

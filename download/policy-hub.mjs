@@ -1,10 +1,10 @@
-import {mountLandingLocale} from './landing-locale.mjs?v=20261223-all-policy-rewards-v1';
+import {mountLandingLocale} from './landing-locale.mjs?v=20261223-role-catalogue-urdu-v2';
 import {inviteFromQuery} from './invite/invite.mjs?v=20261223-inviter-v1';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar']);
 const documents=new Set(['privacy','terms','community','child-safety','delete-account','complaints']);
 export function policyDocumentHref(language,slug){
- if(!languages.has(language)||!documents.has(slug))return null;
+ if(language==='ur')language='en';if(!languages.has(language)||!documents.has(slug))return null;
  return './policies/'+(language==='en'?'':language+'/')+slug+'/';
 }
 export function inviteRouteVisible(url){
@@ -90,7 +90,9 @@ export function mountPolicyHub(doc,win){
   for(const anchor of doc.querySelectorAll('a[data-policy-slug]')){
    const next=policyDocumentHref(picker.value,anchor.dataset.policySlug);
    if(next)anchor.setAttribute('href',next);
+   let badge=anchor.querySelector?.('[data-urdu-fallback]');if(!badge){badge=doc.createElement('small');badge.textContent=' (English)';badge.setAttribute('data-urdu-fallback','');badge.setAttribute('lang','en');badge.setAttribute('dir','ltr');anchor.appendChild(badge);}badge.hidden=picker.value!=='ur';
   }
+  const fallback=doc.getElementById('urdu-legal-fallback');if(fallback)fallback.hidden=picker.value!=='ur';
  };
  syncLanguage();
  picker.addEventListener('change',syncLanguage);
@@ -191,5 +193,6 @@ export function mountPolicyHub(doc,win){
 
 }
 if(typeof document!=='undefined')mountPolicyHub(document,window);
+
 
 
