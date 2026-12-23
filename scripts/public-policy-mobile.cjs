@@ -10,7 +10,7 @@ const ORIGIN='https://officialavora.github.io';
 const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
-const revision='20261223-rewards-nav-v1';
+const revision='20261223-rewards-nav-v2';
 const results=[];
 const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
 fs.mkdirSync(shots,{recursive:true});
@@ -167,6 +167,8 @@ async function testViewport(browser,w,h,mobile,full){
    assert.equal(await page.locator('#policies > .policy-topic:visible').count(),1);
    const layout=await page.evaluate(h=>{const a=document.querySelector('#policy-section-nav').getBoundingClientRect(),b=document.querySelector(h).getBoundingClientRect();return a.right<=b.left+1||b.right<=a.left+1;},hash);
    assert.ok(layout,'Reward detail must remain alongside sidebar');
+   const pinned=await page.evaluate(()=>{const n=document.querySelector('#policy-section-nav').getBoundingClientRect(),a=document.querySelector('.policy-category-link').getBoundingClientRect(),child=document.querySelector('#policy-rewards [aria-current=location]').getBoundingClientRect();return a.top>=n.top-2&&a.bottom<=n.bottom+2&&child.top>=a.bottom-2;});
+   assert.ok(pinned,'Expanded Rewards parent must remain visible and not obstruct selected child');
   }
   // Tap the already-selected reward to return to its directory, then role toggle.
   await action(page,'.policy-reward-types a[href="'+rewards.at(-1)+'"]',mobile);

@@ -132,7 +132,8 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
 /* Reward names are subordinate navigation, not promotional cards. */
 .policy-category-link { justify-content: space-between; gap: 6px; }
 .policy-category-link::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-inline-end: 3px; flex: none; }
-.policy-category-link[aria-expanded="true"] { color: #fff; background: var(--accent); }
+.policy-category-link[aria-expanded="true"] { position: sticky; inset-block-start: 0; z-index: 2; color: #fff; background: var(--accent); }
+.policy-role-nav:has(.policy-category-link[aria-expanded="true"]) { scroll-padding-block-start: 50px; }
 .policy-category-link[aria-expanded="true"]::after { transform: rotate(225deg); }
 .policy-reward-types { display: none; flex-direction: column; gap: 2px; border-inline-start: 2px solid var(--line); margin-inline-start: 8px; padding-inline-start: 6px; }
 .policy-reward-types.is-rewards-route, #policy-rewards:target, #policies:has(.reward-room-entry:target) .policy-reward-types { display: flex; }

@@ -1,6 +1,6 @@
 /* Public policy documents share the same clean, first-party Funny Room palette.
    The previous dark/beige stylesheet is replaced, not layered. No legal copy is changed. */
-@import url("./landing.css?v=20261223-rewards-nav-v1");
+@import url("./landing.css?v=20261223-rewards-nav-v2");
 
 body:has(.policy-document) .page-shell { max-width: 970px; }
 body:has(.policy-document) .site-header { margin-block-end: 14px; }
