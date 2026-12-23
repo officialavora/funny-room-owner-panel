@@ -1,4 +1,4 @@
-import {mountLandingLocale} from './landing-locale.mjs?v=20261223-public-rewards-live';
+import {mountLandingLocale} from './landing-locale.mjs?v=20261223-rank-current-window';
 import {inviteFromQuery} from './invite/invite.mjs?v=20261223-inviter-v1';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar']);
@@ -190,3 +190,4 @@ export function mountPolicyHub(doc,win){
 
 }
 if(typeof document!=='undefined')mountPolicyHub(document,window);
+

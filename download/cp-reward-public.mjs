@@ -1,0 +1,62 @@
+const ORIGIN='https://officialavora.github.io',PATH='/funny-room-owner-panel/download/';
+export const CP_REWARD_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_cp_reward_public_v1';
+const PUBLIC_KEY='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ',MAX_AGE=60000;
+const keys=['schema','environment','checked_at','state','mode','winner_limit','minimum_coin_score','cap_per_partner','slabs','rank_rewards'];
+const exact=(v,k)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===k.length&&k.every(x=>Object.hasOwn(v,x));
+const whole=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+const coin=(v,max=9000000000000000n)=>typeof v==='string'&&/^(0|[1-9]\d{0,15})$/.test(v)&&BigInt(v)<=max;
+const money=v=>BigInt(v).toLocaleString('en-US'),pct=(n,d)=>new Intl.NumberFormat('en-US',{maximumFractionDigits:d===200?3:2}).format(n/d)+'%';
+export function validateCPReward(v,now=Date.now()){
+ if(!exact(v,keys)||v.schema!=='funnyroom.cp-reward.public.v1'||v.environment!=='production'||!['active','off','unavailable'].includes(v.state)||!Array.isArray(v.slabs)||!Array.isArray(v.rank_rewards))return null;
+ const t=Date.parse(v.checked_at);if(!Number.isFinite(t)||t>now+3000||now-t>MAX_AGE)return null;
+ if(v.state!=='active')return v.mode===null&&v.winner_limit===null&&v.minimum_coin_score===null&&v.cap_per_partner===null&&v.slabs.length===0&&v.rank_rewards.length===0?Object.freeze({...v}):null;
+ if(!['percentage','fixed_coins'].includes(v.mode)||!whole(v.winner_limit,0,1000)||v.cap_per_partner!=='1000000000'||v.rank_rewards.length>1000||v.slabs.length>100)return null;
+ const fixed=v.mode==='fixed_coins';
+ if(fixed&&(v.slabs.length!==0||v.minimum_coin_score!==null))return null;
+ if(!fixed){for(let i=0;i<v.slabs.length;i++){const r=v.slabs[i];if(!exact(r,['threshold_coins','pair_basis_points'])||!coin(r.threshold_coins)||!whole(r.pair_basis_points,0,10000)||i>0&&BigInt(r.threshold_coins)<=BigInt(v.slabs[i-1].threshold_coins))return null;}const min=v.slabs.find(r=>r.pair_basis_points>0)?.threshold_coins??null;if(v.minimum_coin_score!==min)return null;}
+ const rankKeys=['rank_min','rank_max','vip_points','badge_days','frame_days','entry_days'];
+ for(let i=0;i<v.rank_rewards.length;i++){const r=v.rank_rewards[i];if(!exact(r,fixed?[...rankKeys,'coin_reward_per_partner']:rankKeys)||!whole(r.rank_min,1,1000)||!whole(r.rank_max,r.rank_min,1000)||v.winner_limit>0&&r.rank_max>v.winner_limit||i>0&&r.rank_min<=v.rank_rewards[i-1].rank_max||!whole(r.vip_points,0,1000000000)||![r.badge_days,r.frame_days,r.entry_days].every(n=>whole(n,0,3650))||fixed&&!coin(r.coin_reward_per_partner,1000000000n))return null;}
+ return Object.freeze({...v,slabs:Object.freeze(v.slabs.map(r=>Object.freeze({...r}))),rank_rewards:Object.freeze(v.rank_rewards.map(r=>Object.freeze({...r})))});
+}
+const locale=l=>l==='hi'||l==='ar'?l:'en';
+const w={en:{checking:'Checking current CP rewards…',missing:'Current CP rewards could not be verified.',off:'CP rewards are currently off.',rank:'Rank',vip:'VIP points',badgeFrame:'Badge / frame',entry:'Entry effect',none:'None',days:' days',fixed:'Coin Reward per partner',caption:'Rank rewards per partner',min:'Eligible pair Coins',pair:'Pair reward',each:'Per partner',slabCaption:'Coin Reward thresholds'},hi:{checking:'मौजूदा CP रिवॉर्ड जाँचे जा रहे हैं…',missing:'मौजूदा CP रिवॉर्ड सत्यापित नहीं हो सके।',off:'CP रिवॉर्ड अभी बंद हैं।',rank:'रैंक',vip:'VIP पॉइंट',badgeFrame:'बैज / फ़्रेम',entry:'एंट्री इफ़ेक्ट',none:'नहीं',days:' दिन',fixed:'प्रति पार्टनर कॉइन रिवॉर्ड',caption:'प्रति पार्टनर रैंक रिवॉर्ड',min:'पात्र जोड़ी के कॉइन',pair:'जोड़ी का रिवॉर्ड',each:'प्रति पार्टनर',slabCaption:'कॉइन रिवॉर्ड पात्रता स्तर'},ar:{checking:'جارٍ التحقق من مكافآت CP الحالية…',missing:'تعذّر التحقق من مكافآت CP الحالية.',off:'مكافآت CP متوقفة حاليًا.',rank:'الترتيب',vip:'نقاط VIP',badgeFrame:'الشارة / الإطار',entry:'تأثير الدخول',none:'لا يوجد',days:' أيام',fixed:'مكافأة العملات لكل شريك',caption:'مكافآت الترتيب لكل شريك',min:'عملات الزوج المؤهلة',pair:'مكافأة الزوج',each:'لكل شريك',slabCaption:'شرائح مكافآت العملات'}};
+function grouped(rows,fixed){const out=[];const fields=fixed?['vip_points','badge_days','frame_days','entry_days','coin_reward_per_partner']:['vip_points','badge_days','frame_days','entry_days'];for(const r of rows){const last=out[out.length-1];if(last&&last.rank_max+1===r.rank_min&&fields.every(k=>last[k]===r[k]))last.rank_max=r.rank_max;else out.push({...r});}return out;}
+export function cpRewardView(value,language='en',now=Date.now()){
+ const l=locale(language),t=w[l],v=validateCPReward(value,now);if(!v||v.state==='unavailable')return {summary:t.missing,rank:null,slabs:null};if(v.state==='off')return {summary:t.off,rank:null,slabs:null};
+ const fixed=v.mode==='fixed_coins',top=v.winner_limit,cap=money(v.cap_per_partner),p=v.slabs.filter(x=>x.pair_basis_points>0);let summary,slabs=null;
+ const topText=l==='en'?(top?'Top '+top+' CP pairs.':'Eligible CP pairs.'):l==='hi'?(top?'शीर्ष '+top+' CP जोड़ियाँ।':'पात्र CP जोड़ियाँ।'):(top?'أفضل '+top+' أزواج CP.':'أزواج CP المؤهلون.');
+ if(fixed)summary=l==='en'?topText+' Fixed Coin Reward per partner by rank. Maximum '+cap+' Coins per partner.':l==='hi'?topText+' रैंक के अनुसार प्रति पार्टनर तय कॉइन रिवॉर्ड। अधिकतम '+cap+' कॉइन प्रति पार्टनर।':topText+' مكافأة عملات ثابتة لكل شريك حسب الترتيب. الحد الأقصى '+cap+' عملة لكل شريك.';
+ else if(!p.length)summary=l==='en'?topText+' No positive Coin Reward is currently configured.':l==='hi'?topText+' अभी सकारात्मक कॉइन रिवॉर्ड कॉन्फ़िगर नहीं है।':topText+' لا توجد مكافأة عملات إيجابية مهيأة حاليًا.';
+ else{
+  const min=money(v.minimum_coin_score),short=v.minimum_coin_score==='10000000'?' (10M)':'',single=v.slabs.length===1;
+  if(single){const b=p[0],pair=pct(b.pair_basis_points,100),each=pct(b.pair_basis_points,200),example=money((BigInt(b.threshold_coins)*BigInt(b.pair_basis_points)/20000n)>BigInt(v.cap_per_partner)?BigInt(v.cap_per_partner):BigInt(b.threshold_coins)*BigInt(b.pair_basis_points)/20000n);
+   summary=l==='en'?topText+' Coin Reward: zero below '+min+short+' eligible gift Coins exchanged by the couple. From that level, '+pair+' of the pair total is split equally ('+each+' per partner). Example: '+min+' → '+example+' Coins each. Maximum '+cap+' Coins per partner.':l==='hi'?topText+' जोड़ी के बीच पात्र गिफ्ट Sending के '+min+short+' कॉइन से कम पर कॉइन रिवॉर्ड शून्य। इस स्तर से कुल का '+pair+' बराबर बँटेगा (हर पार्टनर '+each+')। उदाहरण: '+min+' → '+example+' कॉइन प्रत्येक। अधिकतम '+cap+' कॉइन प्रति पार्टनर।':topText+' لا مكافأة عملات تحت '+min+short+' عملة هدايا مؤهلة متبادلة بين الشريكين. من هذا المستوى، يُقسَّم '+pair+' من الإجمالي بالتساوي ('+each+' لكل شريك). مثال: '+min+' ← '+example+' عملة لكل منهما. الحد الأقصى '+cap+' عملة لكل شريك.';
+  }else{
+   summary=l==='en'?topText+' No Coin Reward below '+min+short+' eligible gift Coins exchanged by the couple. The highest applicable threshold sets the pair-total rate, split equally. Maximum '+cap+' Coins per partner.':l==='hi'?topText+' जोड़ी के बीच पात्र गिफ्ट के '+min+short+' कॉइन से कम पर कॉइन रिवॉर्ड शून्य। सबसे ऊँचे पात्र स्तर की दर कुल रकम पर लागू होकर बराबर बँटती है। अधिकतम '+cap+' कॉइन प्रति पार्टनर।':topText+' لا مكافأة عملات تحت '+min+short+' عملة هدايا مؤهلة متبادلة. تحدد أعلى شريحة مؤهلة نسبة الإجمالي التي تُقسّم بالتساوي. الحد الأقصى '+cap+' عملة لكل شريك.';
+   slabs={caption:t.slabCaption,headers:[t.min,t.pair,t.each],rows:v.slabs.map(r=>[money(r.threshold_coins),pct(r.pair_basis_points,100),pct(r.pair_basis_points,200)])};
+  }
+ }
+ const days=n=>n?String(n)+t.days:t.none;
+ const rows=grouped(v.rank_rewards,fixed).map(r=>[r.rank_min===r.rank_max?String(r.rank_min):r.rank_min+'–'+r.rank_max,String(r.vip_points),r.badge_days===r.frame_days?days(r.badge_days):days(r.badge_days)+' / '+days(r.frame_days),days(r.entry_days),...(fixed?[money(r.coin_reward_per_partner)]:[])]);
+ return {summary,slabs,rank:rows.length?{caption:t.caption,headers:[t.rank,t.vip,t.badgeFrame,t.entry,...(fixed?[t.fixed]:[])],rows}:null};
+}
+export async function readCPReward(doc,win,fetcher=win.fetch?.bind(win),now=Date.now){
+ if(typeof fetcher!=='function')return null;
+ try{const u=new URL(win.location.href),page=u.protocol==='about:'?new URL(doc.baseURI):u;if(page.origin!==ORIGIN||![PATH,PATH+'index.html'].includes(page.pathname)||page.username||page.password)return null;
+ const options={method:'GET',mode:'cors',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json',apikey:PUBLIC_KEY}};if(typeof win.AbortSignal?.timeout==='function')options.signal=win.AbortSignal.timeout(8000);
+ const r=await fetcher(CP_REWARD_URL,options);if(!r?.ok||r.redirected||r.url&&r.url!==CP_REWARD_URL||!/^application\/json(?:\s*;|$)/i.test(r.headers?.get('content-type')??''))return null;
+ const text=await r.text();if(typeof text!=='string'||text.length>128000)return null;return validateCPReward(JSON.parse(text),now());
+ }catch{return null;}
+}
+export function mountCPReward(doc,win,{read=readCPReward,now=Date.now}={}){
+ const detail=doc.getElementById('policy-reward-cp'),summary=doc.getElementById('cp-reward-current'),rankHost=doc.getElementById('cp-rank-rewards'),slabHost=doc.getElementById('cp-coin-bands');if(!detail||!summary||!rankHost||!slabHost)return false;
+ let snapshot=null,serial=0,timer=null,expiry=null,loading=false;
+ const visible=()=>doc.visibilityState!=='hidden'&&!!detail.getClientRects().length;
+ function table(host,data){host.replaceChildren();host.hidden=!data;if(!data)return;const E=(tag,text='')=>Object.assign(doc.createElement(tag),{textContent:text}),node=E('table'),caption=E('caption',data.caption),head=E('thead'),hr=E('tr'),body=E('tbody');node.className='policy-catalogue policy-reward-detail';for(const h of data.headers){const th=E('th',h);th.scope='col';hr.append(th);}head.append(hr);for(const row of data.rows){const tr=E('tr');row.forEach((cell,i)=>{const td=E(i?'td':'th',cell);if(!i)td.scope='row';tr.append(td)});body.append(tr)}node.append(caption,head,body);host.append(node);}
+ const render=()=>{const l=locale(doc.documentElement.lang),v=cpRewardView(snapshot,l,now());summary.textContent=loading&&!snapshot?w[l].checking:v.summary;table(rankHost,v.rank);table(slabHost,v.slabs);};
+ const stop=()=>{if(timer!==null)win.clearTimeout(timer);if(expiry!==null)win.clearTimeout(expiry);timer=expiry=null;};
+ async function refresh(){if(!visible())return;stop();const id=++serial;loading=true;render();const r=await read(doc,win,undefined,now);if(id!==serial||!visible())return;snapshot=validateCPReward(r,now());loading=false;render();if(snapshot)expiry=win.setTimeout(render,Math.max(0,Date.parse(snapshot.checked_at)+MAX_AGE-now()+10));timer=win.setTimeout(refresh,30000);}
+ function route(){if(visible())void refresh();else{serial++;stop();snapshot=null;loading=false;render();}}
+ doc.getElementById('policy-language')?.addEventListener('change',render);win.addEventListener('hashchange',route);doc.addEventListener('visibilitychange',route);win.addEventListener('pagehide',()=>{serial++;stop();snapshot=null;loading=false;render();});route();return true;
+}
+if(typeof document!=='undefined')mountCPReward(document,window);

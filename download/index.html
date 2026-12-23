@@ -28,9 +28,11 @@
   <link rel="stylesheet" href="./landing.css?v=20261223-public-rewards-live">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs?v=20261223-inviter-v1"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261223-public-rewards-live"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261223-rank-current-window"></script>
   <script type="module" src="./sender-cashback-public.mjs?v=20261223-live-marginal-epoch"></script>
   <script type="module" src="./svip-rewards-public.mjs?v=20261223-public-current-only-v1"></script>
+  <script type="module" src="./rank-reward-window-public.mjs?v=20261223-rank-current-window"></script>
+  <script type="module" src="./cp-reward-public.mjs?v=20261223-current-cp-method"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261221-role-copy-cleanup"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261221-neutral-host-tiers"></script>
   <script type="module" src="./monthly-recharge-public.mjs?v=20261223-rewards-nav-v1"></script>
@@ -274,10 +276,11 @@
         </section>
         <section class="policy-topic reward-room-entry" id="policy-room-rewards" aria-labelledby="policy-room-rewards-title" tabindex="-1">
             <h4 id="policy-room-rewards-title">Room Rewards</h4>
-            <p class="policy-copy">Weekly Room Rewards recognize eligible room gift activity. Coin rewards follow completed milestones; rank frames are a separate award.</p>
-            <p class="policy-copy">When the program is enabled, only eligible, unreversed gifts in that week count. The reward is 10% of the highest fully completed tier, not the sum of tiers. Targets reset weekly; settlement follows the week's close.</p>
+            <p class="policy-copy" id="rank-window-room_weekly" role="status">Checking the current reward period…</p>
+            <p class="policy-copy">Room Rewards recognize eligible room gift activity. Coin rewards follow completed milestones; weekly rank frames are a separate award.</p>
+            <p class="policy-copy">When the program is enabled, only eligible, unreversed gifts in the current reward period count. The reward is 10% of the highest fully completed tier, not the sum of tiers. Targets reset at each reward period; settlement follows its close.</p>
             <p class="policy-copy">Beyond 500 million, each additional full 100 million counts. For example, 550 million earns 50 million; 600 million earns 60 million.</p>
-            <div class="policy-table-scroll"><table class="policy-catalogue policy-room"><caption>Weekly Room Reward tiers</caption><thead><tr><th scope="col">Tier</th><th scope="col">Weekly Gift Coins</th><th scope="col">Reward Coins</th></tr></thead><tbody>
+            <div class="policy-table-scroll"><table class="policy-catalogue policy-room"><caption>Room Reward tiers</caption><thead><tr><th scope="col">Tier</th><th scope="col">Gift Coins in reward period</th><th scope="col">Reward Coins</th></tr></thead><tbody>
               <tr><th scope="row">1</th><td>10,000,000</td><td>1,000,000</td></tr>
               <tr><th scope="row">2</th><td>20,000,000</td><td>2,000,000</td></tr>
               <tr><th scope="row">3</th><td>30,000,000</td><td>3,000,000</td></tr>
@@ -383,15 +386,13 @@
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-family" aria-labelledby="policy-reward-family-title" tabindex="-1">
             <h4 id="policy-reward-family-title">Family Rewards</h4>
-            <p class="policy-copy">When the monthly Family ranking applies, a family needs at least 10,000,000 in eligible Coin contribution to qualify. A shared pool of 10% of the combined qualifying score of the top 10 families is allocated by rank to the leader and up to three contributors. Family Check-In and the Family Bag are separate features.</p>
+            <p class="policy-copy" id="rank-window-family_monthly" role="status">Checking the current reward period…</p>
+            <p class="policy-copy">When the Family ranking applies, a family needs at least 10,000,000 in eligible Coin contribution to qualify. A shared pool of 10% of the combined qualifying score of the top 10 families is allocated by rank to the leader and up to three contributors. Family Check-In and the Family Bag are separate features.</p>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-cp" aria-labelledby="policy-reward-cp-title" tabindex="-1">
             <h4 id="policy-reward-cp-title">CP Rewards</h4>
-            <p class="policy-copy">The weekly CP ranking covers the top 10 qualifying pairs with at least 10,000,000 eligible gift Coins. The 10% Coin reward is split equally. For example, a qualifying total of 10,000,000 Coins yields 500,000 Coins per partner.</p>
-            <div class="policy-table-scroll"><table class="policy-catalogue policy-reward-detail"><caption>Weekly CP rank rewards per partner</caption><thead><tr><th scope="col">Rank</th><th scope="col">VIP points</th><th scope="col">Badge and frame</th><th scope="col">Vehicle</th></tr></thead><tbody>
-              <tr><th scope="row">1–3</th><td>7</td><td>7 days</td><td>7 days</td></tr>
-              <tr><th scope="row">4–10</th><td>7</td><td>7 days</td><td>None</td></tr>
-            </tbody></table></div>
+            <p class="policy-copy" id="rank-window-cp_weekly" role="status">Checking the current reward period…</p>
+            <p class="policy-copy" id="cp-reward-current" role="status">Checking current CP rewards…</p><div class="policy-table-scroll" id="cp-coin-bands" hidden></div><div class="policy-table-scroll" id="cp-rank-rewards" hidden></div>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-agency" aria-labelledby="policy-reward-agency-title" tabindex="-1">
             <h4 id="policy-reward-agency-title">Agency Rewards</h4>
@@ -427,3 +428,4 @@
   </div>
 </body>
 </html>
+

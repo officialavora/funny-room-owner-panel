@@ -490,9 +490,9 @@ const definitions = [
   ["rewards.ranking","Monthly Recharge Reward","मासिक रिचार्ज रिवॉर्ड","مكافأة الشحن الشهرية"],
   [
     "rewards.roomCopy",
-    "Weekly Room Rewards recognize eligible room gift activity. Coin rewards follow completed milestones; rank frames are a separate award.",
-    "साप्ताहिक रूम रिवॉर्ड पात्र रूम गिफ्ट गतिविधि के लिए हैं। कॉइन रिवॉर्ड पूरे किए गए लक्ष्य पर मिलते हैं; रैंक फ़्रेम अलग इनाम है।",
-    "تكافئ جوائز الغرفة الأسبوعية نشاط الهدايا المؤهل داخل الغرفة. تتبع مكافآت العملات الأهداف المكتملة، وإطارات الترتيب جائزة منفصلة."
+    "Room Rewards recognize eligible room gift activity. Coin rewards follow completed milestones; weekly rank frames are a separate award.",
+    "रूम रिवॉर्ड पात्र रूम गिफ्ट गतिविधि के लिए हैं। कॉइन रिवॉर्ड पूरे किए गए लक्ष्य पर मिलते हैं; साप्ताहिक रैंक फ़्रेम अलग इनाम है।",
+    "تكافئ جوائز الغرفة نشاط الهدايا المؤهل داخل الغرفة. تتبع مكافآت العملات الأهداف المكتملة، وإطارات الترتيب الأسبوعية جائزة منفصلة."
   ],
   [
     "rewards.welcomeCopy",
@@ -601,11 +601,11 @@ const definitions = [
   ["catalogue.pack.base","Base Coins","बेस कॉइन","العملات الأساسية"],
   ["catalogue.pack.bonus","Bonus Coins (rate)","बोनस कॉइन (दर)","العملات الإضافية (النسبة)"],
   ["catalogue.pack.total","Total Coins","कुल कॉइन","إجمالي العملات"],
-  ["catalogue.room.catalogue","Weekly Room Reward tiers","साप्ताहिक रूम रिवॉर्ड के स्तर","شرائح مكافآت الغرف الأسبوعية"],
+  ["catalogue.room.catalogue","Room Reward tiers","रूम रिवॉर्ड के स्तर","شرائح مكافآت الغرف"],
   ["catalogue.room.tier","Tier","स्तर","الشريحة"],
-  ["catalogue.room.target","Weekly Gift Coins","साप्ताहिक गिफ्ट कॉइन","عملات الهدايا الأسبوعية"],
+  ["catalogue.room.target","Gift Coins in reward period","रिवॉर्ड अवधि के गिफ्ट कॉइन","عملات الهدايا خلال فترة المكافآت"],
   ["catalogue.room.reward","Reward Coins","इनाम के कॉइन","عملات المكافأة"],
-  ["catalogue.room.rules","When the program is enabled, only eligible, unreversed gifts in that week count. The reward is 10% of the highest fully completed tier, not the sum of tiers. Targets reset weekly; settlement follows the week's close.","कार्यक्रम चालू होने पर उसी हफ़्ते के पात्र गिफ्ट गिने जाते हैं, जो वापस नहीं लिए गए हों। इनाम सबसे ऊँचे पूरे किए गए स्तर का 10% है, सभी स्तरों का जोड़ नहीं। लक्ष्य हर हफ़्ते रीसेट होते हैं और हफ़्ता बंद होने के बाद निपटान होता है।","عند تفعيل البرنامج تُحتسب الهدايا المؤهلة التي لم تُعكس خلال الأسبوع نفسه. المكافأة 10% من أعلى شريحة مكتملة بالكامل، وليست مجموع الشرائح. تُعاد الأهداف أسبوعيًا وتتم التسوية بعد إغلاق الأسبوع."],
+  ["catalogue.room.rules","When the program is enabled, only eligible, unreversed gifts in the current reward period count. The reward is 10% of the highest fully completed tier, not the sum of tiers. Targets reset at each reward period; settlement follows its close.","कार्यक्रम चालू होने पर मौजूदा रिवॉर्ड अवधि के पात्र गिफ्ट गिने जाते हैं, जो वापस नहीं लिए गए हों। इनाम सबसे ऊँचे पूरे किए गए स्तर का 10% है, सभी स्तरों का जोड़ नहीं। लक्ष्य हर रिवॉर्ड अवधि पर रीसेट होते हैं और अवधि बंद होने के बाद निपटान होता है।","عند تفعيل البرنامج تُحتسب الهدايا المؤهلة التي لم تُعكس خلال فترة المكافآت الحالية. المكافأة 10% من أعلى شريحة مكتملة بالكامل، وليست مجموع الشرائح. تُعاد الأهداف في كل فترة مكافآت وتتم التسوية بعد إغلاقها."],
   ["catalogue.room.extra","Beyond 500 million, each additional full 100 million counts. For example, 550 million earns 50 million; 600 million earns 60 million.","50 करोड़ के बाद हर अतिरिक्त पूरे 10 करोड़ गिने जाते हैं। उदाहरण: 55 करोड़ पर 5 करोड़ इनाम और 60 करोड़ पर 6 करोड़ इनाम।","بعد 500 مليون، تُحتسب كل 100 مليون إضافية مكتملة. مثلًا، 550 مليونًا تعطي 50 مليونًا؛ و600 مليون تعطي 60 مليونًا."],
   ["rewardDetail.checkCaption","Seven check-in rewards","सात चेक-इन के इनाम","مكافآت تسجيل الحضور السبع"],
   ["rewardDetail.checkStep","Successful check-in","सफल चेक-इन","تسجيل حضور ناجح"],
@@ -622,9 +622,9 @@ const definitions = [
   ["rewards.rocket","Rocket Rewards","रॉकेट रिवॉर्ड","مكافآت الصاروخ"],
   ["rewards.rocketCopy","Where enabled, Rocket automatically creates a Lucky Pocket. Each level divides the full Coin pool below into 60 random packets. The pool is not the amount paid to each person.","चालू होने पर Rocket अपने-आप एक Lucky Pocket बनाता है। हर स्तर में नीचे दी कुल कॉइन राशि 60 रैंडम पैकेट में बँटती है। यह राशि हर व्यक्ति को नहीं मिलती।","عند تفعيله، ينشئ الصاروخ جيب حظ تلقائيًا. يقسم كل مستوى إجمالي العملات الموضّح أدناه إلى 60 حصة عشوائية. الإجمالي ليس نصيب كل فرد."],
   ["rewards.family","Family Rewards","फ़ैमिली रिवॉर्ड","مكافآت العائلة"],
-  ["rewards.familyCopy","When the monthly Family ranking applies, a family needs at least 10,000,000 in eligible Coin contribution to qualify. A shared pool of 10% of the combined qualifying score of the top 10 families is allocated by rank to the leader and up to three contributors. Family Check-In and the Family Bag are separate features.","मासिक फ़ैमिली रैंकिंग लागू होने पर पात्रता के लिए कम से कम 10,000,000 कॉइन का पात्र योगदान चाहिए। शीर्ष 10 पात्र फ़ैमिली के कुल पात्र स्कोर का 10% साझा इनाम बनता है। यह रैंक के मुताबिक लीडर और अधिकतम तीन योगदानकर्ताओं में बाँटा जाता है। फ़ैमिली चेक-इन और फ़ैमिली बैग अलग फ़ीचर हैं।","عند تطبيق ترتيب العائلات الشهري، يلزم 10,000,000 عملة على الأقل من المساهمات المؤهلة. يُخصّص 10% من مجموع النقاط المؤهلة لأفضل عشر عائلات في رصيد مكافآت مشترك، ويُوزّع حسب الترتيب على القائد وما يصل إلى ثلاثة مساهمين. تسجيل حضور العائلة وحقيبة العائلة ميزتان منفصلتان."],
+  ["rewards.familyCopy","When the Family ranking applies, a family needs at least 10,000,000 in eligible Coin contribution to qualify. A shared pool of 10% of the combined qualifying score of the top 10 families is allocated by rank to the leader and up to three contributors. Family Check-In and the Family Bag are separate features.","फ़ैमिली रैंकिंग लागू होने पर पात्रता के लिए कम से कम 10,000,000 कॉइन का पात्र योगदान चाहिए। शीर्ष 10 पात्र फ़ैमिली के कुल पात्र स्कोर का 10% साझा इनाम बनता है। यह रैंक के मुताबिक लीडर और अधिकतम तीन योगदानकर्ताओं में बाँटा जाता है। फ़ैमिली चेक-इन और फ़ैमिली बैग अलग फ़ीचर हैं।","عند تطبيق ترتيب العائلات، يلزم 10,000,000 عملة على الأقل من المساهمات المؤهلة. يُخصّص 10% من مجموع النقاط المؤهلة لأفضل عشر عائلات في رصيد مكافآت مشترك، ويُوزّع حسب الترتيب على القائد وما يصل إلى ثلاثة مساهمين. تسجيل حضور العائلة وحقيبة العائلة ميزتان منفصلتان."],
   ["rewards.cp","CP Rewards","CP रिवॉर्ड","مكافآت CP"],
-  ["rewards.cpCopy","The weekly CP ranking covers the top 10 qualifying pairs with at least 10,000,000 eligible gift Coins. The 10% Coin reward is split equally. For example, a qualifying total of 10,000,000 Coins yields 500,000 Coins per partner.","साप्ताहिक CP रैंकिंग में कम से कम 10,000,000 पात्र गिफ्ट कॉइन वाली शीर्ष 10 जोड़ियाँ शामिल होती हैं। 10% कॉइन इनाम बराबर बँटता है। उदाहरण: 10,000,000 पात्र कॉइन पर हर पार्टनर को 500,000 कॉइन मिलते हैं।","يشمل ترتيب CP الأسبوعي أفضل عشرة أزواج مؤهلين لديهم ما لا يقل عن 10,000,000 عملة هدايا مؤهلة. تُقسَّم مكافأة العملات البالغة 10% بالتساوي. مثلًا، يمنح إجمالي مؤهّل قدره 10,000,000 عملة كل شريك 500,000 عملة."],
+  ["rewards.cpCopy","Checking current CP rewards…","मौजूदा CP रिवॉर्ड जाँचे जा रहे हैं…","جارٍ التحقق من مكافآت CP الحالية…"],
   ["rewardDetail.rocket0","Rocket Lucky Pocket levels","Rocket Lucky Pocket के स्तर","مستويات جيب حظ الصاروخ"],
   ["rewardDetail.rocket1","Rocket level","Rocket स्तर","مستوى الصاروخ"],
   ["rewardDetail.rocket2","Pool Coins","कुल कॉइन","إجمالي العملات"],
@@ -651,7 +651,7 @@ const definitions = [
   ["role.hostSalaryHeading","Host Policy","होस्ट पॉलिसी","سياسة المضيف"],
   ["role.bdPolicyHeading","BD Policy","BD पॉलिसी","سياسة BD"],
   ["role.bdmPolicyHeading","BDM Policy","BDM पॉलिसी","سياسة BDM"],
-  ["rewardDetail.cp.caption","Weekly CP rank rewards per partner","साप्ताहिक CP रैंक इनाम प्रति पार्टनर","مكافآت ترتيب CP الأسبوعية لكل شريك"],
+  ["rewardDetail.cp.caption","CP rank rewards per partner","CP रैंक इनाम प्रति पार्टनर","مكافآت ترتيب CP لكل شريك"],
   ["rewardDetail.cp.points","VIP points","VIP पॉइंट","نقاط VIP"],
   ["rewardDetail.cp.badge","Badge and frame","बैज और फ़्रेम","الشارة والإطار"],
   ["rewardDetail.cp.vehicle","Vehicle","वाहन","المركبة"],
@@ -757,3 +757,4 @@ export function mountLandingLocale({doc,win,picker}){
  }
  return {apply};
 }
+

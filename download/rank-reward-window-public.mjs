@@ -1,0 +1,56 @@
+const PUBLIC_ORIGIN='https://officialavora.github.io',PATH='/funny-room-owner-panel/download/';
+export const PUBLIC_WINDOWS_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/load_public_rank_reward_windows_v1';
+const PUBLIC_KEY='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ',MAX_AGE=60000;
+const programs=['room_weekly','cp_weekly','family_monthly'];
+const modes=['daily','weekly','fifteen_days','monthly','custom'],legacyModes=['daily','weekly','monthly'],keys=['active','managed','state','mode','period_start','period_end'];
+const exact=(v,fields)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===fields.length&&fields.every(k=>Object.hasOwn(v,k));
+const date=v=>typeof v==='string'&&/^[0-9]{4}-[0-9]{2}-[0-9]{2}T/.test(v)?Date.parse(v):NaN;
+const language=v=>v==='hi'||v==='ar'?v:'en';
+export function validatePublicRankWindows(v,now=Date.now()){
+ if(!exact(v,['schema','environment','observed_at','programs'])||v.schema!==1||v.environment!=='production'||!exact(v.programs,programs))return null;
+ const observed=date(v.observed_at);if(!Number.isFinite(observed)||observed>now+3000||now-observed>MAX_AGE)return null;
+ for(const key of programs){
+  const p=v.programs[key];if(!exact(p,keys)||typeof p.active!=='boolean'||typeof p.managed!=='boolean'||!modes.includes(p.mode))return null;
+  if(p.state==='held_no_next_schedule'){
+   if(!p.managed||p.mode!=='custom'||p.period_start!==null||p.period_end!==null)return null;
+   continue;
+  }
+  if(p.state==='legacy'?(p.managed||!legacyModes.includes(p.mode)):p.state==='scheduled'?!p.managed:true)return null;
+  const start=date(p.period_start),end=date(p.period_end);
+  if(!Number.isFinite(start)||!Number.isFinite(end)||start>observed||end<=observed||end<=now)return null;
+  if(p.mode==='daily'&&end-start!==86400000||p.mode==='weekly'&&end-start!==604800000||p.mode==='fifteen_days'&&end-start!==1296000000)return null;
+ }
+ return Object.freeze({...v,programs:Object.freeze(Object.fromEntries(programs.map(k=>[k,Object.freeze({...v.programs[k]})])))});
+}
+const W={
+en:{checking:'Checking the current reward period…',missing:'The current reward period could not be verified. No active timing is shown.',off:'This reward program is currently off.',held:'No new reward period is currently scheduled.',prefix:'Current reward period:',close:'Closes:',tz:'(Riyadh time)',modes:{daily:'Daily',weekly:'Weekly (7 days)',fifteen_days:'15 days',monthly:'Monthly',custom:'Custom'}},
+hi:{checking:'मौजूदा रिवॉर्ड अवधि जाँची जा रही है…',missing:'मौजूदा रिवॉर्ड अवधि सत्यापित नहीं हुई। अभी सक्रिय समय नहीं दिखाया जा रहा।',off:'यह रिवॉर्ड कार्यक्रम अभी बंद है।',held:'अभी नई रिवॉर्ड अवधि निर्धारित नहीं है।',prefix:'मौजूदा रिवॉर्ड अवधि:',close:'बंद होने का समय:',tz:'(रियाद समय)',modes:{daily:'दैनिक',weekly:'साप्ताहिक (7 दिन)',fifteen_days:'15 दिन',monthly:'मासिक',custom:'कस्टम'}},
+ar:{checking:'جارٍ التحقق من فترة المكافآت الحالية…',missing:'تعذر التحقق من فترة المكافآت الحالية. لا يُعرض وقت فعّال.',off:'برنامج المكافآت متوقف حاليًا.',held:'لا توجد فترة مكافآت جديدة محددة حاليًا.',prefix:'فترة المكافآت الحالية:',close:'تنتهي:',tz:'(بتوقيت الرياض)',modes:{daily:'يومي',weekly:'أسبوعي (7 أيام)',fifteen_days:'15 يومًا',monthly:'شهري',custom:'مخصص'}}
+};
+export function publicRankWindowText(snapshot,program,locale='en',now=Date.now()){
+ const l=language(locale),w=W[l],safe=validatePublicRankWindows(snapshot,now);
+ if(!safe||!programs.includes(program))return w.missing;
+ const p=safe.programs[program];if(!p.active)return w.off;if(p.state==='held_no_next_schedule')return w.held;
+ const display=new Intl.DateTimeFormat(l==='hi'?'hi-IN':l==='ar'?'ar-SA':'en-GB',{timeZone:'Asia/Riyadh',calendar:'gregory',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.period_end));
+ return w.prefix+' '+w.modes[p.mode]+'. '+w.close+' '+display+' '+w.tz+'.';
+}
+export async function readPublicRankWindows(doc,win,fetcher=win.fetch?.bind(win),now=Date.now){
+ if(typeof fetcher!=='function')return null;
+ try{
+  const here=new URL(win.location.href),page=here.protocol==='about:'?new URL(doc.baseURI):here;if(page.origin!==PUBLIC_ORIGIN||![PATH,PATH+'index.html'].includes(page.pathname)||page.username||page.password)return null;
+  const opts={method:'GET',mode:'cors',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json',apikey:PUBLIC_KEY}};if(typeof win.AbortSignal?.timeout==='function')opts.signal=win.AbortSignal.timeout(8000);
+  const r=await fetcher(PUBLIC_WINDOWS_URL,opts);if(!r?.ok||r.redirected||(r.url&&r.url!==PUBLIC_WINDOWS_URL)||!/^application\/json(?:\s*;|$)/i.test(r.headers?.get('content-type')??''))return null;
+  const raw=await r.text();return typeof raw==='string'&&raw.length<=8192?validatePublicRankWindows(JSON.parse(raw),now()):null;
+ }catch{return null;}
+}
+export function mountPublicRankWindows(doc,win,{read=readPublicRankWindows,now=Date.now}={}){
+ const ids={room_weekly:'policy-room-rewards',cp_weekly:'policy-reward-cp',family_monthly:'policy-reward-family'};const mounts=programs.map(k=>({program:k,detail:doc.getElementById(ids[k]),label:doc.getElementById('rank-window-'+k)})).filter(x=>x.detail&&x.label);if(mounts.length!==3)return false;
+ let snapshot=null,serial=0,timer=null,expiry=null,loading=false;
+ const visible=()=>doc.visibilityState!=='hidden'&&mounts.some(x=>!!x.detail.getClientRects().length);
+ const render=()=>{const l=language(doc.documentElement.lang);for(const x of mounts)x.label.textContent=loading&&!snapshot?W[l].checking:publicRankWindowText(snapshot,x.program,l,now());};
+ const stop=()=>{if(timer!==null)win.clearTimeout(timer);if(expiry!==null)win.clearTimeout(expiry);timer=expiry=null;};
+ async function refresh(){if(!visible())return;stop();const id=++serial;loading=true;render();const r=await read(doc,win,undefined,now);if(id!==serial||!visible())return;snapshot=validatePublicRankWindows(r,now());loading=false;render();if(snapshot){const ends=programs.map(k=>date(snapshot.programs[k].period_end)).filter(Number.isFinite);expiry=win.setTimeout(render,Math.max(0,Math.min(date(snapshot.observed_at)+MAX_AGE,...ends)-now()+10));}timer=win.setTimeout(refresh,30000);}
+ function route(){if(visible())void refresh();else{serial++;stop();snapshot=null;loading=false;render();}}
+ doc.getElementById('policy-language')?.addEventListener('change',render);win.addEventListener('hashchange',route);doc.addEventListener('visibilitychange',route);win.addEventListener('pagehide',()=>{serial++;stop();snapshot=null;loading=false;render();});route();return true;
+}
+if(typeof document!=='undefined')mountPublicRankWindows(document,window);
