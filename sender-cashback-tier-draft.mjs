@@ -1,3 +1,4 @@
+import {ownerRuntimeView} from './sender-cashback-live-runtime.mjs?v=20261223-live-marginal-epoch';
 // Prospective-only Sender Cashback marginal tiers. No activation or current-policy writes.
 export const TIER_DRAFT_RPCS=Object.freeze({load:'owner_load_sender_cashback_tiers_draft_v1',save:'owner_save_sender_cashback_tiers_draft_v1'});
 export const APPROVED_MARGINAL_PROPOSAL=Object.freeze(Array.from({length:11},(_,i)=>Object.freeze({threshold_coins:(i+1)*100000000,rate_percent:10+i})));
@@ -14,12 +15,12 @@ export function validMarginalTiers(rows,maxSender,{allowEmpty=true}={}){
 }
 export function validateTierDraftReceipt(r,actor){
  const d=r?.draft,c=r?.capacity,a=r?.current_runtime;
- if(!actor||r?.actor_id!==actor||r.state!=='draft_only'||r.activation_available!==false||!d||!revision(d.revision)||!['single','marginal'].includes(d.mode)||!c||!pct(c.receiver_percent,0,100)||!pct(c.max_sender_percent,0,20)||c.max_sender_percent>100-c.receiver_percent+1e-7||!a||!revision(a.revision)||!modes.includes(a.mode)||!whole(a.threshold,0,9000000000000000)||!pct(a.rate,0,20)||!cadence.includes(a.cadence)||typeof a.ready!=='boolean'||!date(a.effective_at))invalid();
+ if(!actor||r?.actor_id!==actor||r.state!=='draft_only'||r.activation_available!==false||!d||!revision(d.revision)||!['single','marginal'].includes(d.mode)||!c||!pct(c.receiver_percent,0,100)||!pct(c.max_sender_percent,0,20)||c.max_sender_percent>100-c.receiver_percent+1e-7||!a||!revision(a.revision)||!modes.includes(a.mode)||!whole(a.threshold,0,9000000000000000)||!pct(a.rate,0,20)||!cadence.includes(a.cadence)||typeof a.ready!=='boolean'||!date(a.effective_at)||!ownerRuntimeView(a))invalid();
  if(d.mode==='single'&&d.tiers?.length!==0||!Array.isArray(d.tiers)||!validMarginalTiers(d.tiers,20))invalid();
  return r;
 }
 const tierStamp=rows=>rows.map(x=>x.threshold_coins+':'+x.rate_percent).join('|');
-const runtimeStamp=a=>[a.revision,a.mode,a.threshold,a.rate,a.cadence,a.ready,a.effective_at].join('|');
+const runtimeStamp=a=>[a.revision,a.mode,a.threshold,a.rate,a.cadence,a.ready,a.effective_at,a.tier_mode,a.max_rate,a.tier_runtime_revision,Array.isArray(a.tiers)?tierStamp(a.tiers):''].join('|');
 export function marginalTierPayload(values,before){
  const d=before.draft,c=before.capacity,reason=String(values?.reason??'').trim(),inputs=values?.tiers;
  if(!revision(d.revision)||!Array.isArray(inputs)||reason.length<5||reason.length>300)throw Error('Enter an audit reason (5–300 characters).');
@@ -36,8 +37,8 @@ export async function mountSenderCashbackTierDraft({host,rpc,actor,isCurrent,can
  const doc=host.ownerDocument,E=(tag,text='')=>Object.assign(doc.createElement(tag),{textContent:text});
  let previous=null,working=false,rows=[];const safe=()=>host.isConnected&&isCurrent()===true;
  const form=E('form'),table=E('div'),status=E('p'),limit=E('p'),reason=E('textarea'),add=E('button','Add threshold'),save=E('button','Save future tiers only'),reload=E('button','Reload saved tier draft'),preset=E('button','Use approved proposal in editor');
- host.replaceChildren(E('h3','Sender Cashback · future marginal tiers'),E('p','Draft only. No saved tier here changes the current active policy or pays cashback. Future rates are selected in whole percentage points. Each rate applies only to the portion in its own band, not to all earlier Sending. To stop increasing, leave the final band as the last tier.'));
- const example=E('div');example.append(E('h4','Owner-approved future proposal · not the active rule'));const list=E('ul');for(const r of APPROVED_MARGINAL_PROPOSAL)list.append(E('li',r.threshold_coins.toLocaleString('en-US')+' Coins → '+r.rate_percent+'%'));example.append(list,E('p','Each additional 100M introduces a +1 percentage-point band. Only sending in that band uses its rate; earlier sending is not recalculated. The final rate is capped at 20% above 1,100M, including 2,000M and beyond; no 21% band. The current active policy remains separate.'),preset);host.append(example,limit);
+ host.replaceChildren(E('h3','Sender Cashback · marginal tier draft'),E('p','Draft only. No saved tier here changes the current active policy or pays cashback. Future rates are selected in whole percentage points. Each rate applies only to the portion in its own band, not to all earlier Sending. To stop increasing, leave the final band as the last tier.'));
+ const example=E('div');example.append(E('h4','Preset for editing the tier draft'));const list=E('ul');for(const r of APPROVED_MARGINAL_PROPOSAL)list.append(E('li',r.threshold_coins.toLocaleString('en-US')+' Coins → '+r.rate_percent+'%'));example.append(list,E('p','Each additional 100M introduces a +1 percentage-point band. Only sending in that band uses its rate; earlier sending is not recalculated. The final rate is capped at 20% above 1,100M, including 2,000M and beyond; no 21% band. The verified active schedule is shown separately above; this preset edits the draft only.'),preset);host.append(example,limit);
  const datalist=E('datalist');datalist.id='futureSenderTierThresholdOptions';for(const value of [100000000,200000000,300000000,400000000,500000000,600000000,700000000,800000000,900000000,1000000000,1100000000,2000000000]){const o=E('option');o.value=String(value);datalist.append(o);}
  add.type=reload.type=preset.type='button';save.type='submit';reason.maxLength=300;reason.minLength=5;reason.required=true;status.setAttribute('role','status');
  const label=E('label','Audit reason · 5–300 characters');label.append(reason);form.append(table,datalist,add,label,save);host.append(form,reload,status);

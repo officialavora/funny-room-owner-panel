@@ -29,7 +29,7 @@
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs?v=20261223-inviter-v1"></script>
   <script type="module" src="./policy-hub.mjs?v=20261223-public-rewards-live"></script>
-  <script type="module" src="./sender-cashback-public.mjs?v=20261223-public-rewards-live"></script>
+  <script type="module" src="./sender-cashback-public.mjs?v=20261223-live-marginal-epoch"></script>
   <script type="module" src="./svip-rewards-public.mjs?v=20261223-public-current-only-v1"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261221-role-copy-cleanup"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261221-neutral-host-tiers"></script>
@@ -325,7 +325,7 @@
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-cashback" aria-labelledby="policy-reward-cashback-title" tabindex="-1">
             <h4 id="policy-reward-cashback-title">Sender Cashback</h4>
-            <p class="policy-copy" id="sender-cashback-current" role="status">Checking the current Sender Cashback policy.</p>
+            <p class="policy-copy" id="sender-cashback-current" role="status">Checking the current Sender Cashback policy.</p><table class="policy-catalogue policy-reward-detail" id="sender-cashback-tiers" hidden><caption id="sender-cashback-tiers-caption">Weekly marginal cashback bands</caption><thead><tr><th scope="col" id="sender-cashback-tiers-portion">Eligible sending portion (Coins)</th><th scope="col" id="sender-cashback-tiers-rate">Cashback rate</th></tr></thead><tbody id="sender-cashback-tiers-rows"></tbody></table>
             <p class="policy-copy">Self-gifts, received gifts and reversed gifts do not qualify. Cashback is not cash.</p>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-lucky-gift" aria-labelledby="policy-reward-lucky-gift-title" tabindex="-1">
