@@ -360,3 +360,14 @@ body { overflow-wrap: anywhere; }
   .policy-share-row { grid-template-columns: minmax(0,1fr) minmax(0,32%); }
   #policies .policy-language-control select { max-inline-size: 138px; }
 }
+@media (max-width: 540px) {
+  #policies .policy-role-tabs > a,
+  #policies:has(> .reward-room-entry.is-selected-policy) .policy-reward-types a,
+  #policies:has(> .reward-room-entry:target) .policy-reward-types a {
+    max-inline-size: min(100%, 240px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    justify-content: center;
+  }
+}
