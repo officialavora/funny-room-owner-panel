@@ -5,12 +5,12 @@ export async function showCampaignTimingControls({root,client,actor,origin,isCur
  if(!lane||laneForOrigin(client?.supabaseUrl)!==lane||!uuid(actor)||!live()||root.querySelector('[data-campaign-timing]'))return false;
  const d=root.ownerDocument,E=(t,text)=>{const x=d.createElement(t);if(text!==undefined)x.textContent=text;return x;};
  const card=E('section');card.className='card section';card.dataset.campaignTiming='';
- const status=E('p');status.setAttribute('role','status');const list=E('div'),editor=E('div'),programs=E('div');
+ const status=E('p');status.setAttribute('role','status');const list=E('div'),editor=E('div'),programs=E('div'),festival=E('div');
  const search=E('input');search.placeholder='Search saved campaign drafts';search.setAttribute('aria-label','Search campaign drafts');
  let ctx=null,busy=false,blocked=false,offset=0,total=0,epoch=0;
  const button=(text,fn)=>{const b=E('button',text);b.type='button';b.onclick=fn;return b;};
  const reload=button('Load saved drafts',()=>void load(0)),prev=button('Previous',()=>void load(Math.max(0,offset-20))),next=button('Next',()=>void load(offset+20));
- card.append(E('h3','Reward & event timing'),E('p','Set one-off Saudi duration or explicit dates on saved, never-published campaign drafts. Existing amounts, eligibility, claim flags and assets stay unchanged. Timing does not activate or repeat an event.'),search,reload,prev,next,status,list,editor,programs);root.append(card);
+ card.append(E('h3','Reward & event timing'),E('p','Set one-off Saudi duration or explicit dates on saved, never-published campaign drafts. Existing amounts, eligibility, claim flags and assets stay unchanged. Timing does not activate or repeat an event.'),search,reload,prev,next,status,list,editor,programs,festival);root.append(card);
  function lock(on){busy=on;for(const x of card.querySelectorAll('button,input,select'))x.disabled=on||blocked&&x!==reload;prev.disabled=on||blocked||offset<=0;next.disabled=on||blocked||offset+20>=total;}
  function bounded(p){let timer;return Promise.race([Promise.resolve(p),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Request timed out. Reload before another action.')),12000);})]).finally(()=>clearTimeout(timer));}
  async function session(){
@@ -25,6 +25,42 @@ export async function showCampaignTimingControls({root,client,actor,origin,isCur
   programs.replaceChildren(E('h4','Recurring ranking schedules (current backend)'),E('p','These existing settlement schedules are separate from one-off drafts. Changing a live/previously settled cadence requires a protected prospective cutover; no switch is made here.'));
   try{const r=await call('load_ranking_reward_config_v1');if(!live()||!Array.isArray(r?.programs))return;const known=new Set(['room_weekly','cp_weekly','family_monthly']);for(const p of r.programs)if(known.has(p?.program)&&['daily','weekly','monthly'].includes(p.period_kind)&&typeof p.active==='boolean')programs.append(E('p',String(p.label||p.program)+' · '+p.period_kind+' · '+(p.active?'On':'Off')));}catch{if(live())programs.append(E('p','Current recurring programs could not be verified.'));}
  }
+ async function showFestival(){
+  festival.replaceChildren(E('h4','Submitted user Festival timing'),E('p','Correct future dates on an existing, unpublished user submission. Original request, creator, gifts and review status stay unchanged. This does not publish, activate or grant rewards.'));
+  const date=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+  const today=()=>new Date(Date.now()+10800000).toISOString().slice(0,10),day=86400000;
+  const t=v=>Date.parse(v+'T00:00:00Z'),fmt=v=>new Date(v).toISOString().slice(0,10);
+  const rev=v=>typeof v==='string'&&/^(0|[1-9]\d{0,18})$/.test(v)&&BigInt(v)<9223372036854775807n;
+  const read=async()=>{const r=await call('owner_load_user_event_review_v1');if(r?.actor_id!==actor||r.environment!==lane||!Array.isArray(r.events)||r.events.length>100||!r.events.every(x=>uuid(x.id)&&uuid(x.creator_id)&&(x.room_id===null||uuid(x.room_id))&&typeof x.title==='string'&&Array.isArray(x.gift_ids)&&x.gift_ids.every(uuid)&&date(x.starts_on)&&date(x.ends_on)&&date(x.original_starts_on)&&date(x.original_ends_on)&&rev(x.timing_revision)&&typeof x.timing_editable==='boolean'&&['submitted','published','cancelled','rejected'].includes(x.status)))throw Error('Festival timing data unavailable.');return r.events;};
+  const signature=e=>JSON.stringify([e.id,e.creator_id,e.room_id,e.title,e.gift_ids,e.status,e.starts_on,e.ends_on,e.original_starts_on,e.original_ends_on,e.timing_revision,e.timing_editable]);
+  const immutable=e=>JSON.stringify([e.id,e.creator_id,e.room_id,e.title,e.gift_ids,e.status,e.original_starts_on,e.original_ends_on,e.timing_editable]);
+  const detail=E('div'),list=E('div');festival.append(list,detail);
+  const show=e=>{
+   if(!live()||busy||blocked)return;
+   detail.replaceChildren(E('h5',e.title),E('p','Original request: '+e.original_starts_on+' – '+e.original_ends_on+' · Current: '+e.starts_on+' – '+e.ends_on));
+   if(e.status!=='submitted'||!e.timing_editable){detail.append(E('p','Previously reviewed dates are protected.'));return;}
+   const start=E('input'),end=E('input'),reason=E('input');start.type=end.type='date';start.value=e.starts_on;end.value=e.ends_on;start.setAttribute('aria-label','Festival start date (Saudi)');end.setAttribute('aria-label','Festival end date (Saudi, inclusive)');reason.placeholder='Festival date correction reason (4–300 characters)';reason.maxLength=300;
+   const preset=(mode)=>{if(busy||blocked||!date(start.value))return;const n=t(start.value);if(mode==='month'){const d=new Date(n),year=d.getUTCFullYear(),month=d.getUTCMonth(),dayNo=d.getUTCDate(),nextLast=new Date(Date.UTC(year,month+2,0)).getUTCDate();end.value=fmt(Date.UTC(year,month+1,Math.min(dayNo,nextLast))-day);}else end.value=fmt(n+(mode-1)*day);};
+   detail.append(E('p','Dates include the final Saudi day. Select a future start; the end can be edited.'),start,end,button('7 days',()=>preset(7)),button('15 days',()=>preset(15)),button('1 calendar month',()=>preset('month')),reason,button('Save Festival dates only',()=>void save()));
+   const save=async()=>{
+    if(!live()||busy||blocked)return;
+    const r=reason.value.trim(),id=requestId();if(!date(start.value)||!date(end.value)||start.value<=today()||t(end.value)<t(start.value)||t(end.value)-t(start.value)>92*day||t(start.value)-t(today())>366*day||(start.value===e.starts_on&&end.value===e.ends_on)||r.length<4||r.length>300||!uuid(id)){status.textContent='Enter different future Saudi dates and an audit reason.';return;}
+    if(!confirmAction('Correct only the dates of this submitted user Festival? No publication or reward change.'))return;
+    const args={p_event:e.id,p_expected_revision:e.timing_revision,p_expected_starts_on:e.starts_on,p_expected_ends_on:e.ends_on,p_new_starts_on:start.value,p_new_ends_on:end.value,p_reason:r,p_request_id:id},expected=(BigInt(e.timing_revision)+1n).toString();
+    lock(true);
+    try{
+     const fresh=(await read()).find(v=>v.id===e.id);if(!fresh||signature(fresh)!==signature(e))throw Error('Festival changed. Reload before editing.');
+     const receipt=await call('owner_save_user_festival_timing_v1',args);
+     if(receipt?.actor_id!==actor||receipt.environment!==lane||receipt.event_id!==e.id||receipt.request_id!==id||receipt.revision!==expected||receipt.status!=='submitted'||receipt.starts_on!==args.p_new_starts_on||receipt.ends_on!==args.p_new_ends_on)throw Error('Festival receipt unverified.');
+     const after=(await read()).find(v=>v.id===e.id);if(!after||immutable(after)!==immutable(e)||after.timing_revision!==expected||after.starts_on!==args.p_new_starts_on||after.ends_on!==args.p_new_ends_on)throw Error('Festival readback unverified.');
+     if(live()){status.textContent='Festival dates saved and verified. Submission remains unpublished.';await showFestival();}
+    }catch{if(live()){blocked=true;detail.replaceChildren(E('p','Festival timing outcome unavailable. Reload before retrying.'));status.textContent='Festival date change could not be verified.';}}
+    finally{if(live())lock(false);}
+   };
+  };
+  try{const rows=await read();if(!live())return;const submitted=rows.filter(e=>e.status==='submitted'&&e.timing_editable);if(!submitted.length)list.append(E('p','No editable submitted Festival in the latest review list.'));for(const e of submitted)list.append(button(e.title+' · '+e.starts_on+' – '+e.ends_on,()=>show(e)));}
+  catch{if(live())list.append(E('p','Submitted Festival timing could not be verified. No dates changed.'));}
+ }
  async function load(page){
   if(busy||!live())return;const token=++epoch;ctx=null;editor.replaceChildren();list.replaceChildren();blocked=false;lock(true);status.textContent='Loading saved campaign drafts…';
   try{const r=await call('owner_load_reward_campaigns',{p_states:['draft','scheduled'],p_search:search.value.trim()||null,p_limit:20,p_offset:page});if(!live()||token!==epoch)return;
@@ -33,6 +69,7 @@ export async function showCampaignTimingControls({root,client,actor,origin,isCur
    for(const c of r.rows)list.append(button(c.title+' · '+c.status,()=>void select(c.id)));
    status.textContent='Saved draft list verified. No event settings changed.';
    await showRecurring();
+   await showFestival();
   }catch(e){if(live()){blocked=true;status.textContent=e.message;}}
   finally{if(live()&&token===epoch)lock(false);}
  }

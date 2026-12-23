@@ -33,10 +33,16 @@ export function mountInvite(doc,location,clipboard,{appleDevice=false}={}){
  row.hidden=false;
  open.href=(stage?'funnyroom-staging':'funnyroom')+'://invite?ref='+encodeURIComponent(code);
  open.hidden=false;
- doc.getElementById('copy-code').addEventListener('click',async()=>{
-  try{await clipboard.writeText(code);status.textContent='Invite code copied.';}
-  catch{status.textContent='Copy is unavailable here. Select and copy the invite code manually.';output.focus();}
- });
+ const copy=doc.getElementById('copy-code');
+ if(copy&&copy.dataset.inviteCopyBound!=='true'){
+  copy.dataset.inviteCopyBound='true';
+  copy.addEventListener('click',async()=>{
+   const current=normalizeInviteCode(output.textContent);
+   if(!current)return;
+   try{await clipboard.writeText(current);status.textContent='Invite code copied.';}
+   catch{status.textContent='Copy is unavailable here. Select and copy the invite code manually.';output.focus();}
+  });
+ }
  return true;
 }
 if(typeof document!=='undefined'){
