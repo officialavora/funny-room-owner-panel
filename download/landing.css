@@ -387,3 +387,10 @@ body { overflow-wrap: anywhere; }
 #svip-catalogue-list .svip-daily-section{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface)}
 #svip-catalogue-list .svip-daily-state{font-weight:750;font-size:15px;color:var(--ink);margin-block:5px;overflow-wrap:anywhere}
 @media(max-width:360px){#svip-catalogue-list .svip-tier-card{padding:8px}#svip-catalogue-list .svip-tier-top{gap:3px 8px}}
+
+/* Keep the existing Host policy text, only align four short lines in pairs. */
+#policy-host .host-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:5px}
+#policy-host .host-summary-grid li{min-width:0;line-height:1.5;font-weight:800;overflow-wrap:anywhere}
+#policy-host .host-summary-grid li[hidden]{display:none}
+#policy-host .host-summary-grid a{font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:360px){#policy-host .host-summary-grid{column-gap:10px}}

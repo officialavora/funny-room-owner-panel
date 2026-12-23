@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {validateSenderPolicy,senderPolicyText,senderPolicyBands,readSenderPolicy,CASHBACK_URL} from './sender-cashback-public.mjs';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {validateSenderPolicy,senderPolicyText,senderPolicyBands,readSenderPolicy,CASHBACK_URL,mountSenderPolicy} from './sender-cashback-public.mjs';
 const now=Date.parse('2026-12-23T15:32:26Z');
 const r={schema:'funnyroom.sender-cashback.public.v1',environment:'production',currency:'coins',mode:'scheduled',enabled:true,rate:10,threshold:'100000000',cadence:'weekly',days:7,timezone:'Asia/Riyadh',weeklyReset:'Monday 00:00',scope:'eligible_normal_sending_only',effectiveAt:'2026-12-23T15:31:28.789145+00:00',revision:'2',checkedAt:'2026-12-23T15:32:25.970117+00:00'};
 test('verified current threshold copy in three languages',()=>{for(const l of ['en','hi','ar','ur','bn','ru','id','ne','tr','es','fr','ja','fil','pa','ml','bho','ta','as','gu','te','mai','mr','kn','or','fa','kok','sw','sd','zh','doi','pt','ko','it','nl','pl','sv','da','nb','ms','th','vi','de','fi','el','ro','he','uk','cs']){const t=senderPolicyText(r,l,now);assert.match(t.title,/10%/);assert.match(t.body,/100,000,000/);}assert.match(senderPolicyText(r,'en',now).body,/7 days/);assert.doesNotMatch(senderPolicyText(r,'en',now).body,/00:00/);assert.match(senderPolicyText(r,'en',now).body,/Only the portion above/);});
@@ -12,3 +12,12 @@ test('no flat20 or incomplete active marginal epoch',()=>{for(const bad of [{...
 test('expanded single pre-cutover and old version remain safe',()=>{assert.equal(validateSenderPolicy({...r,tier_mode:'single',tiers:[],max_rate:10,tier_runtime_revision:null},now).tier_mode,'single');assert.equal(validateSenderPolicy(r,now).tier_mode,'single');});
 
 test('weekly cashback is still weekly without a public closing time',()=>{for(const p of [r,marginal])for(const l of ['en','hi','ar','ur','bn','ru','id','ne','tr','es','fr','ja','fil','pa','ml','bho','ta','as','gu','te','mai','mr','kn','or','fa','kok','sw','sd','zh','doi','pt','ko','it','nl','pl','sv','da','nb','ms','th','vi','de','fi','el','ro','he','uk','cs'])assert.doesNotMatch(senderPolicyText(p,l,now).body,/Monday|सोमवार|الاثنين|00:00|2026|2027/);});
+
+test('Host summary is driven by the very same verified cashback receipt and clears stale rates',async()=>{
+ const detail={getClientRects:()=>[]},title={},body={},host={},events={};const ids={'policy-reward-cashback':detail,'policy-reward-cashback-title':title,'sender-cashback-current':body,'host-sender-cashback-current':host};
+ const doc={documentElement:{lang:'hi'},visibilityState:'visible',getElementById:id=>ids[id],addEventListener:()=>{}};
+ let readCount=0,expired=false;const win={location:{hash:'#policy-host'},setTimeout:()=>1,clearTimeout:()=>{},addEventListener:(name,fn)=>events[name]=fn};
+ mountSenderPolicy(doc,win,{read:async()=>{readCount++;return marginal;},now:()=>now+(expired?61000:0)});
+ await new Promise(resolve=>setImmediate(resolve));assert.equal(readCount,1);assert.equal(host.textContent,title.textContent);assert.match(host.textContent,/10%–20%/);assert.equal(host.textContent,senderPolicyText(marginal,'hi',now).title);
+ expired=true;events.hashchange();await new Promise(resolve=>setImmediate(resolve));assert.doesNotMatch(host.textContent,/10%|20%/);
+});

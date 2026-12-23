@@ -25,13 +25,13 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./landing.css?v=20261224-svip-compact-v1">
+  <link rel="stylesheet" href="./landing.css?v=20261224-host-summary-v1">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs?v=20261223-inviter-v1"></script>
   <script type="module" src="./policy-hub.mjs?v=20261224-legal-v7"></script>
   <script type="module" src="./agency-reward-current.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./lucky-policy-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
-  <script type="module" src="./sender-cashback-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
+  <script type="module" src="./sender-cashback-public.mjs?v=20261224-host-summary-v1"></script>
   <script type="module" src="./svip-rewards-public.mjs?v=20261224-svip-compact-v1"></script>
   <script type="module" src="./rank-reward-window-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./room-family-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
@@ -266,10 +266,11 @@
         <section class="policy-topic" id="policy-host" aria-labelledby="policy-host-title" tabindex="-1">
           <h3 class="policy-group-title" id="policy-host-title">Host Policy</h3>
           <div>
-            <ul class="policy-copy">
+            <ul class="policy-copy host-summary-grid">
               <li id="host-normal-count-current" role="status"></li>
               <li id="host-lucky-count-current" hidden></li>
               <li id="host-diamond-current" hidden></li>
+              <li><a id="host-sender-cashback-current" href="#policy-reward-cashback" role="status">Sender Cashback</a></li>
             </ul>
           </div>
           <div id="host-instant-public"></div>
