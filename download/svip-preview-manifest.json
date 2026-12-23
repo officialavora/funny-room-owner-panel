@@ -1,0 +1,98 @@
+[
+  {
+    "tier": 1,
+    "kind": "badge",
+    "code": "ai142_svip_1_badge",
+    "previewPath": "assets/svip-preview/ai142_svip_1_badge-9944471047cd-preview.webp",
+    "mediaType": "image/webp",
+    "previewSha256": "9944471047cdd461da5845bfc704204101531b0a6e6258295ae43ae2aefcb10a"
+  },
+  {
+    "tier": 1,
+    "kind": "entry",
+    "code": "ai142_svip_1_entry",
+    "previewPath": "assets/svip-preview/ai142_svip_1_entry-8accbbc1b724-preview.mp4",
+    "mediaType": "video/mp4",
+    "previewSha256": "8accbbc1b724368db5e85a0123e2566277792b573cb6efac85714064a2b9a9e6"
+  },
+  {
+    "tier": 1,
+    "kind": "frame",
+    "code": "ai142_svip_1_frame",
+    "previewPath": "assets/svip-preview/ai142_svip_1_frame-0e3db0a8a321-preview.mp4",
+    "mediaType": "video/mp4",
+    "previewSha256": "0e3db0a8a3211ca4e8cd10c4f2001a49797861dca3b8a45863e52df10b1d5985"
+  },
+  {
+    "tier": 1,
+    "kind": "medal",
+    "code": "ai142_svip_1_medal",
+    "previewPath": "assets/svip-preview/ai142_svip_1_medal-2c0797613858-preview.webp",
+    "mediaType": "image/webp",
+    "previewSha256": "2c07976138583c011f7502ddfe723ef8f15f7b819478c0e805629f9068f914a5"
+  },
+  {
+    "tier": 2,
+    "kind": "badge",
+    "code": "ai142_svip_2_badge",
+    "previewPath": "assets/svip-preview/ai142_svip_2_badge-da1fab945067-preview.webp",
+    "mediaType": "image/webp",
+    "previewSha256": "da1fab9450675f322122f467410f5f6974b8ff3b156fca9ce1a6104e72252b33"
+  },
+  {
+    "tier": 2,
+    "kind": "entry",
+    "code": "ai142_svip_2_entry",
+    "previewPath": "assets/svip-preview/ai142_svip_2_entry-49c2dcdc38e6-preview.mp4",
+    "mediaType": "video/mp4",
+    "previewSha256": "49c2dcdc38e6d0e8a65fcb50a33120f257cf2ebff10b6af32b382ee07df803ce"
+  },
+  {
+    "tier": 2,
+    "kind": "frame",
+    "code": "ai142_svip_2_frame",
+    "previewPath": "assets/svip-preview/ai142_svip_2_frame-de34e084bbfe-preview.mp4",
+    "mediaType": "video/mp4",
+    "previewSha256": "de34e084bbfe676cae5c3d8812457db1f63968e31fe71da1929910f56b7d6714"
+  },
+  {
+    "tier": 2,
+    "kind": "medal",
+    "code": "ai142_svip_2_medal",
+    "previewPath": "assets/svip-preview/ai142_svip_2_medal-ad4d9a56dab8-preview.webp",
+    "mediaType": "image/webp",
+    "previewSha256": "ad4d9a56dab81a56d31603366f401f080a18e74ed54623b307eea8c2ba7a98b5"
+  },
+  {
+    "tier": 10,
+    "kind": "badge",
+    "code": "ai142_svip_10_badge",
+    "previewPath": "assets/svip-preview/ai142_svip_10_badge-8ecc0d07dfdb-preview.webp",
+    "mediaType": "image/webp",
+    "previewSha256": "8ecc0d07dfdba5da5f9c6331d4941ccdb60c77eb40d099020e92417c0522c1d3"
+  },
+  {
+    "tier": 10,
+    "kind": "entry",
+    "code": "video_entry_golden_treasure_dragon_454785",
+    "previewPath": "assets/svip-preview/video_entry_golden_treasure_dragon_454785-d81e5bd84fff-preview.mp4",
+    "mediaType": "video/mp4",
+    "previewSha256": "d81e5bd84fff22dee335fdcc24174c71b86131f346a4cb02125ed75fcdc7b9c4"
+  },
+  {
+    "tier": 10,
+    "kind": "frame",
+    "code": "golden_dragon_live_frame",
+    "previewPath": "assets/svip-preview/golden_dragon_live_frame-4d89f796bf6c-preview.mp4",
+    "mediaType": "video/mp4",
+    "previewSha256": "4d89f796bf6c1e5b98439fc434b851e35ce07af5c7d86921f2dffbe30d6e3d0b"
+  },
+  {
+    "tier": 10,
+    "kind": "medal",
+    "code": "ai142_svip_10_medal",
+    "previewPath": "assets/svip-preview/ai142_svip_10_medal-a90bcd0f6d8d-preview.webp",
+    "mediaType": "image/webp",
+    "previewSha256": "a90bcd0f6d8dbe667d95d54d1f7aaaac2757dab9245d8bad5c3739921e2050fa"
+  }
+]
