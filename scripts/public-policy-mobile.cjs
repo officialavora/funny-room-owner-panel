@@ -221,7 +221,7 @@ async function testViewport(browser,w,h,mobile,full){
   assert.equal(download.suggestedFilename(),'Funny-Room-QR.png');assert.equal(await download.failure(),null);
   await page.screenshot({path:path.join(shots,prefix+'-landing.png')});
   // Confirm direct inviter entry and referrer without linking an account.
-  await page.goto(BASE+'#invite',{waitUntil:'load'});await page.locator('#inviter-code-input').fill('123456ABCD');await action(page,'#inviter-form button',mobile);await page.waitForFunction(()=>location.hash==='#invite'&&new URLSearchParams(location.search).get('ref')==='123456ABCD');assert.equal(await page.locator('#invite-code').innerText(),'123456ABCD');assert.equal(await page.locator('#inviter-code-input').inputValue(),'123456ABCD');
+  await page.goto(BASE+'#invite',{waitUntil:'load'});await page.locator('#inviter-code-input').fill('123456ABCD');await action(page,'#inviter-form button',mobile);await page.waitForFunction(()=>location.hash==='#invite'&&new URLSearchParams(location.search).get('ref')==='123456ABCD'&&document.getElementById('invite-code')?.textContent==='123456ABCD'&&document.getElementById('inviter-code-input')?.value==='123456ABCD');assert.equal(await page.locator('#invite-code').innerText(),'123456ABCD');assert.equal(await page.locator('#inviter-code-input').inputValue(),'123456ABCD');
   // Confirm invite/referrer/copy behavior with synthetic, non-user data.
   await page.goto(BASE+'?ref=123456ABCD#invite',{waitUntil:'load'});await page.locator('#invite-details').waitFor();
   assert.equal(await page.locator('#invite-code').innerText(),'123456ABCD');
