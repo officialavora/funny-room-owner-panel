@@ -6,6 +6,9 @@ on:
       - index.html
       - panel-read.js
       - operational-readiness.mjs
+      - download/index.html
+      - download/policy-hub.mjs
+      - download/invite/**
       - backend-contracts.json
       - backend/operational-readiness-*-dec20.sql
       - tests/operational-readiness*
@@ -17,6 +20,9 @@ on:
       - index.html
       - panel-read.js
       - operational-readiness.mjs
+      - download/index.html
+      - download/policy-hub.mjs
+      - download/invite/**
       - backend-contracts.json
       - backend/operational-readiness-*-dec20.sql
       - tests/operational-readiness*
@@ -35,6 +41,7 @@ jobs:
           node-version: 22.19.0
       - run: npm ci --prefix tests/operational-readiness --ignore-scripts --no-audit --no-fund
       - run: node --test tests/operational-readiness.test.mjs tests/operational-readiness.pg.test.mjs
+      - run: node download/invite/invite-referrer-public.test.mjs
       - run: node --check app.js
       - run: node --check panel-read.js
       - run: node --check operational-readiness.mjs
