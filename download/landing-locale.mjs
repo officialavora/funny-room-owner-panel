@@ -663,7 +663,6 @@ const definitions = [
   ["rewardCard.reward-recharge","10,000–1,000,000 Coins","10,000–1,000,000 कॉइन","10,000–1,000,000 عملة"],
   ["rewardCard.reward-invite","Inviter link · sharing alone earns no Coins","इनवाइट लिंक · केवल शेयर करने पर कॉइन नहीं","ربط الداعي · المشاركة وحدها لا تمنح عملات"],
   ["rewardCard.reward-birthday","Published events only","केवल प्रकाशित इवेंट","الفعاليات المنشورة فقط"],
-  ["rewardCard.reward-ranking","1,000,000–100,000,000 Coins","10 लाख–10 करोड़ कॉइन","1,000,000–100,000,000 عملة"],
   ["rewardCard.reward-spin","Stars · one free spin per Saudi day where available","स्टार्स · उपलब्ध होने पर प्रतिदिन एक मुफ़्त स्पिन","نجوم · دورة مجانية يوميًا بتوقيت السعودية عند التوفر"],
   ["rewardCard.reward-rocket","100,000–500,000 Coins shared pool","100,000–500,000 कॉइन का साझा पूल","رصيد مشترك 100,000–500,000 عملة"],
   ["rewardCard.reward-family","10% shared pool · top 10 qualifying families","10% साझा पूल · शीर्ष 10 पात्र फ़ैमिली","10% رصيد مشترك · أفضل 10 عائلات مؤهلة"],

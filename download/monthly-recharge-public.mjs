@@ -1,0 +1,118 @@
+// Public Monthly Recharge policy. Existing public Production project link; no Founder or user session.
+const PUBLIC_ORIGIN='https://officialavora.github.io';
+const PUBLIC_PATHS=new Set(['/funny-room-owner-panel/download/','/funny-room-owner-panel/download/index.html']);
+export const MONTHLY_RECHARGE_PUBLIC_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_monthly_recharge_public_policy_v1';
+const PRODUCTION_PUBLISHABLE_KEY='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ';
+export const MONTHLY_RECHARGE_SCHEMA='funnyroom.monthly-recharge.public.v1';
+export const MAX_SNAPSHOT_AGE=60*1000;
+const MAX_BYTES=32768, REFRESH_INTERVAL=30*1000, OFFSET_RIYADH=3*60*60*1000;
+const keys=(obj,names)=>obj!==null&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).length===names.length&&names.every(k=>Object.hasOwn(obj,k));
+const epoch=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString()===s?Date.parse(s):NaN;
+const uint=(s,max,zero=false)=>typeof s==='string'&&/^(0|[1-9]\d{0,18})$/.test(s)&&BigInt(s)<=max&&(zero||s!=='0');
+const revision=s=>uint(s,9223372036854775807n);
+const targetCoin=s=>typeof s==='string'&&/^[1-9][0-9]{0,15}$/.test(s)&&BigInt(s)<=9007199254740991n;
+export function currentSaudiMonth(now){
+ if(!Number.isFinite(now))return null;
+ const d=new Date(now+OFFSET_RIYADH),y=d.getUTCFullYear(),m=d.getUTCMonth();
+ return [Date.UTC(y,m,1)-OFFSET_RIYADH,Date.UTC(y,m+1,1)-OFFSET_RIYADH];
+}
+export function validateMonthlyRechargePublicSnapshot(v,now=Date.now()){
+ if(!keys(v,['schema','environment','program','currency','timezone','publicApproved','state','policyRevision','periodStart','periodEnd','publishedAt','validUntil','tiers']))return null;
+ if(v.schema!==MONTHLY_RECHARGE_SCHEMA||v.environment!=='production'||v.program!=='fixed_monthly_recharge_delta_v1'||v.currency!=='USD'||v.timezone!=='Asia/Riyadh'||v.publicApproved!==true||!['active','paused','unavailable'].includes(v.state))return null;
+ const start=epoch(v.periodStart),end=epoch(v.periodEnd),p=epoch(v.publishedAt),until=epoch(v.validUntil),month=currentSaudiMonth(now);
+ if(!month||![start,end,p,until].every(Number.isFinite)||start!==month[0]||end!==month[1]||p<start||p>now||now-p>MAX_SNAPSHOT_AGE||until<=now||until<=p||until-p>MAX_SNAPSHOT_AGE||until>end)return null;
+ if(!Array.isArray(v.tiers)||v.tiers.length>100)return null;
+ if(v.state==='active'){
+  if(!revision(v.policyRevision)||v.tiers.length===0)return null;
+ }else if(v.tiers.length!==0||v.policyRevision!==null)return null;
+ const rows=[];
+ for(const row of v.tiers){
+  if(!keys(row,['thresholdUsdCents','targetCoins'])||!uint(row.thresholdUsdCents,99999999999999n)||!targetCoin(row.targetCoins)||BigInt(row.thresholdUsdCents)<=BigInt(rows.at(-1)?.thresholdUsdCents??'0')||BigInt(row.targetCoins)<=BigInt(rows.at(-1)?.targetCoins??'0'))return null;
+  rows.push(Object.freeze({thresholdUsdCents:row.thresholdUsdCents,targetCoins:row.targetCoins}));
+ }
+ return Object.freeze({...v,tiers:Object.freeze(rows)});
+}
+export async function readMonthlyRechargePublicSnapshot(win,fetcher=win.fetch?.bind(win),now=Date.now){
+ if(typeof fetcher!=='function'||!win.location)return null;
+ let page;
+ try{page=new URL(win.location.href);}catch{return null;}
+ if(page.origin!==PUBLIC_ORIGIN||!PUBLIC_PATHS.has(page.pathname)||page.username||page.password)return null;
+ const href=MONTHLY_RECHARGE_PUBLIC_URL;
+ let fallbackTimer=null;
+ try{
+  const opts={method:'GET',mode:'cors',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json',apikey:PRODUCTION_PUBLISHABLE_KEY}};
+  if(typeof win.AbortSignal?.timeout==='function')opts.signal=win.AbortSignal.timeout(8000);
+  else if(typeof win.AbortController==='function'&&typeof win.setTimeout==='function'&&typeof win.clearTimeout==='function'){
+   const controller=new win.AbortController();opts.signal=controller.signal;
+   fallbackTimer=win.setTimeout(()=>controller.abort(),8000);
+  }else return null;
+  const r=await fetcher(href,opts);
+  if(!r?.ok||!/^application\/json(?:\s*;|$)/i.test(r.headers?.get('content-type')??'')||Number(r.headers?.get('content-length')??0)>MAX_BYTES)return null;
+  if(r.redirected||(r.url&&r.url!==href))return null;
+  const body=await r.text();
+  if(typeof body!=='string'||new TextEncoder().encode(body).length>MAX_BYTES)return null;
+  return validateMonthlyRechargePublicSnapshot(JSON.parse(body),now());
+ }catch{return null;}
+ finally{if(fallbackTimer!==null)win.clearTimeout(fallbackTimer);}
+}
+const locales={
+ en:{loading:'Checking current reward amounts.',missing:'Current reward amounts could not be verified.',paused:'Monthly Recharge Reward is paused.',unit:'Coins'},
+ hi:{loading:'मौजूदा रिवॉर्ड की रकम जाँची जा रही है।',missing:'मौजूदा रिवॉर्ड की रकम सत्यापित नहीं हुई।',paused:'मासिक रिचार्ज रिवॉर्ड बंद है।',unit:'कॉइन'},
+ ar:{loading:'جارٍ التحقق من مبالغ المكافآت الحالية.',missing:'تعذّر التحقق من مبالغ المكافآت الحالية.',paused:'مكافأة الشحن الشهرية متوقفة.',unit:'عملة'}
+};
+const locale=s=>s==='hi'||s==='ar'?s:'en';
+const number=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+const integer=v=>number.format(BigInt(v));
+const usd=s=>{const c=BigInt(s),r=c%100n;return '$'+integer(c/100n)+(r?'.'+String(r).padStart(2,'0'):'');};
+function compactHi(s){const n=BigInt(s);if(n%10000000n===0n)return integer(n/10000000n)+' करोड़';if(n%100000n===0n)return integer(n/100000n)+' लाख';return integer(n);}
+export function monthlyRechargeRange(rows,language='en'){
+ if(!rows?.length)return '';
+ const l=locale(language),fmt=l==='hi'?compactHi:integer;
+ const first=fmt(rows[0].targetCoins),last=fmt(rows.at(-1).targetCoins);
+ return first+(first===last?'':'–'+last)+' '+locales[l].unit;
+}
+// Both visible amount surfaces come from the same validated response.
+export function renderMonthlyRechargePublic(doc,snapshot,{language=doc.documentElement.lang,loading=false,now=Date.now()}={}){
+ const range=doc.getElementById('monthly-recharge-public-range'),table=doc.getElementById('monthly-recharge-public-table'),status=doc.getElementById('monthly-recharge-public-status');
+ const body=table?.querySelector('tbody');if(!range||!table||!status||!body)return;
+ const l=locale(language),copy=locales[l],safe=validateMonthlyRechargePublicSnapshot(snapshot,now);
+ const active=safe?.state==='active',message=loading&&!safe?copy.loading:safe?.state==='paused'?copy.paused:copy.missing;
+ if(!active){range.textContent=message;status.textContent=message;status.hidden=false;table.hidden=true;body.replaceChildren();return;}
+ range.textContent=monthlyRechargeRange(safe.tiers,l);status.hidden=true;status.textContent='';
+ const rows=safe.tiers.map(row=>{const tr=doc.createElement('tr'),th=doc.createElement('th'),td=doc.createElement('td');th.scope='row';th.textContent=usd(row.thresholdUsdCents);td.textContent=integer(row.targetCoins);tr.append(th,td);return tr;});
+ body.replaceChildren(...rows);table.hidden=false;
+}
+export function mountMonthlyRechargePublic(doc,win,{now=Date.now,read=readMonthlyRechargePublicSnapshot}={}){
+ const card=doc.getElementById('monthly-recharge-public-range'),directory=doc.getElementById('policy-rewards');
+ if(!card||!directory||!doc.getElementById('monthly-recharge-public-table')||!doc.getElementById('monthly-recharge-public-status'))return;
+ let snapshot=null,loading=false,timer=null,expiryTimer=null,request=0,disposed=false,viewing=false;
+ const render=()=>renderMonthlyRechargePublic(doc,snapshot,{loading,now:now()});
+ const clearPoll=()=>{if(timer!==null){win.clearTimeout(timer);timer=null;}};
+ const clearExpiry=()=>{if(expiryTimer!==null){win.clearTimeout(expiryTimer);expiryTimer=null;}};
+ const clear=()=>{clearPoll();clearExpiry();};
+ const armExpiry=()=>{clearExpiry();if(!snapshot)return;const ttl=epoch(snapshot.validUntil)-now();expiryTimer=win.setTimeout(()=>{expiryTimer=null;render();},Math.max(0,ttl));};
+ // Policy Hub already owns the route registry. The amount card remains in its grid on all displayed reward details; don't guess from a hash prefix.
+ const activeRoute=()=>doc.visibilityState!=='hidden'&&win.location.hash!=='#policy-reward-follow'&&Boolean(card.getClientRects?.().length);
+ const schedule=()=>{
+  clearPoll();if(!activeRoute()||disposed)return;
+  timer=win.setTimeout(()=>{timer=null;refresh();},REFRESH_INTERVAL);
+ };
+ const refresh=async()=>{
+  if(!activeRoute()||disposed)return;clearPoll();const id=++request;loading=true;render();
+  let value=null;try{value=await read(win,undefined,now);}catch{}
+  if(disposed||id!==request||!activeRoute())return;
+  snapshot=validateMonthlyRechargePublicSnapshot(value,now());loading=false;render();armExpiry();schedule();
+ };
+ const route=()=>{
+  // Stop background refresh when the actual card is hidden; reopening rechecks. Moving among visible cards keeps the same poll and receipt.
+  if(!activeRoute()){if(!viewing)return;viewing=false;request++;clear();loading=false;snapshot=null;render();return;}
+  if(viewing)return;viewing=true;snapshot=null;clearExpiry();refresh();
+ };
+ const observer=typeof win.MutationObserver==='function'?new win.MutationObserver(()=>{render();route();}):null;
+ observer?.observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
+ observer?.observe(directory,{attributes:true,attributeFilter:['class']});
+ win.addEventListener('hashchange',route);doc.addEventListener('visibilitychange',route);
+ render();route();
+ return ()=>{disposed=true;request++;clear();observer?.disconnect();win.removeEventListener('hashchange',route);doc.removeEventListener('visibilitychange',route);};
+}
+if(typeof document!=='undefined')mountMonthlyRechargePublic(document,window);
