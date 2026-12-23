@@ -664,7 +664,7 @@ const definitions = [
   ["rewardDetail.rechargeRanking2","Eligible monthly recharge ($ USD)","पात्र मासिक रिचार्ज ($ USD)","الشحن الشهري المؤهّل ($ USD)"],
   ["rewardDetail.rechargeRanking3","Reward (Coins)","इनाम (कॉइन)","المكافأة (عملات)"],
   ["rewards.rankingRelatedLabel","Related ranking rewards","संबंधित रैंकिंग रिवॉर्ड","مكافآت الترتيب ذات الصلة"],
-  ["rewardCard.room-rewards","10% of highest completed tier","सबसे ऊँचे पूरे लक्ष्य का 10%","10% من أعلى شريحة مكتملة"],
+  ["rewardCard.room-rewards","View current Room Reward tiers","मौजूदा रूम रिवॉर्ड लक्ष्य देखें","عرض شرائح مكافآت الغرف الحالية"],
   ["rewardCard.reward-welcome","10,000 Coins once","एक बार 10,000 कॉइन","10,000 عملة مرة واحدة"],
   ["rewardCard.reward-check-in","500–10,000 Coins","500–10,000 कॉइन","500–10,000 عملة"],
   ["rewardCard.reward-tasks","Followers: 10 Coins · Other tasks: 100–2,000 Coins, Chat Card or Football","फ़ॉलोअर: 10 कॉइन · अन्य टास्क: 100–2,000 कॉइन, चैट कार्ड या फ़ुटबॉल","المتابعون: 10 عملات · مهام أخرى: 100–2,000 عملة أو بطاقة دردشة أو كرة قدم"],
@@ -675,7 +675,7 @@ const definitions = [
   ["rewardCard.reward-birthday","Published events only","केवल प्रकाशित इवेंट","الفعاليات المنشورة فقط"],
   ["rewardCard.reward-spin","Stars · one free spin per Saudi day where available","स्टार्स · उपलब्ध होने पर प्रतिदिन एक मुफ़्त स्पिन","نجوم · دورة مجانية يوميًا بتوقيت السعودية عند التوفر"],
   ["rewardCard.reward-rocket","100,000–500,000 Coins shared pool","100,000–500,000 कॉइन का साझा पूल","رصيد مشترك 100,000–500,000 عملة"],
-  ["rewardCard.reward-family","10% shared pool · top 10 qualifying families","10% साझा पूल · शीर्ष 10 पात्र फ़ैमिली","10% رصيد مشترك · أفضل 10 عائلات مؤهلة"],
+  ["rewardCard.reward-family","View current Family reward rules","मौजूदा फ़ैमिली रिवॉर्ड नियम देखें","عرض قواعد مكافآت العائلات الحالية"],
   ["rewardCard.reward-cp","10% split equally between partners","10% दोनों पार्टनर में बराबर","10% مقسمة بالتساوي بين الشريكين"],
 
   ["rewardCard.reward-agency","View current Agency ranking rewards","मौजूदा एजेंसी रैंकिंग रिवॉर्ड देखें","عرض مكافآت ترتيب الوكالات الحالية"],

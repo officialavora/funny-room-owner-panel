@@ -15,9 +15,11 @@ const results=[];
 const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
 fs.mkdirSync(shots,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
+const roomFamilyFixture=()=>{const now=Date.now(),start=new Date(now-86400000).toISOString(),end=new Date(now+86400000).toISOString(),base={state:'active',timing_revision:'0',min_score:'10000000',period_start:start,period_end:end};return {schema:1,environment:'production',observed_at:new Date(now).toISOString(),programs:{room_weekly:{...base,mode:'weekly',winner_limit:0,base_bps:1000,tiers:[10,20,30,40,50,100,200,300,400,500].map(n=>({threshold:String(n*1000000),bps:1000,reward_coins:String(n*100000)})),rank_shares:[],extension:{step_coins:'100000000',examples:[{score:'550000000',reward:'50000000'},{score:'600000000',reward:'60000000'}]},calculation:'completed_milestone'},family_monthly:{...base,mode:'monthly',winner_limit:10,base_bps:0,tiers:[{threshold:'10000000',bps:1000,reward_coins:null}],rank_shares:[3000,2000,1500,1000,700,300,400,300,300,300].map((bps,i)=>({rank:i+1,bps})),extension:null,calculation:'top_rank_shared_pool'}}};};
 async function routes(context){
  await context.route('**/*',async route=>{
   const u=new URL(route.request().url());
+  if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_room_family_rewards_v1'){if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,accept'}});return;}await route.fulfill({status:200,headers:{'access-control-allow-origin':ORIGIN,'content-type':'application/json'},body:JSON.stringify(roomFamilyFixture())});return;}
   // Live mode permits only the public Funny Room download path. Everything else,
   // including the optional external reward RPC, remains fail-closed/offline.
   if(u.origin!==ORIGIN||!u.pathname.startsWith(PREFIX)){await route.abort();return;}
@@ -35,7 +37,7 @@ async function waitForDeploy(){
  while(Date.now()<deadline){
   try{
    const [h,css]=await Promise.all([fetch(BASE+'?policy_qa='+Date.now(),{cache:'no-store'}),fetch(BASE+'landing.css?policy_qa='+Date.now(),{cache:'no-store'})]);
-   if(h.ok&&css.ok&&(await h.text()).includes('landing.css?v='+revision)&&(await css.text()).includes('.policy-role-tabs > a')){
+   const html=h.ok?await h.text():'';if(h.ok&&css.ok&&html.includes('landing.css?v='+revision)&&html.includes('room-family-public.mjs?v=20261223-canonical-room-family-v1')&&(await css.text()).includes('.policy-role-tabs > a')){
     console.log('Verified published landing and role-row stylesheet revision',revision);return;
    }
   }catch{}
@@ -69,6 +71,7 @@ async function selectedRoleVisible(page){
  assert.ok(boxes&&boxes.left>=boxes.nleft-3&&boxes.right<=boxes.nright+3&&boxes.top>=boxes.ntop-3&&boxes.bottom<=boxes.nbottom+3,'Selected role tab is clipped: '+JSON.stringify(boxes));
 }
 async function verifyRoom(page,w,mobile){
+ await page.waitForFunction(()=>document.querySelectorAll('#policy-room-rewards tbody tr').length===10);
  assert.equal(await page.locator('#policy-room-rewards tbody tr').count(),10);
  const last=(await page.locator('#policy-room-rewards tbody tr').last().innerText()).trim().split(/\s+/);
  assert.deepEqual(last,['10','500,000,000','50,000,000']);
