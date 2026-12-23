@@ -22,8 +22,10 @@ export async function showCampaignTimingControls({root,client,actor,origin,isCur
   const token=await session();const r=await bounded(client.rpc(name,args).setHeader('Authorization','Bearer '+token));if(r.error||await session()!==token)throw Error('Exact result unavailable. Reload before editing.');return r.data;
  }
  async function showRecurring(){
-  programs.replaceChildren(E('h4','Recurring ranking schedules (current backend)'),E('p','These existing settlement schedules are separate from one-off drafts. Changing a live/previously settled cadence requires a protected prospective cutover; no switch is made here.'));
-  try{const r=await call('load_ranking_reward_config_v1');if(!live()||!Array.isArray(r?.programs))return;const known=new Set(['room_weekly','cp_weekly','family_monthly']);for(const p of r.programs)if(known.has(p?.program)&&['daily','weekly','monthly'].includes(p.period_kind)&&typeof p.active==='boolean')programs.append(E('p',String(p.label||p.program)+' · '+p.period_kind+' · '+(p.active?'On':'Off')));}catch{if(live())programs.append(E('p','Current recurring programs could not be verified.'));}
+  programs.replaceChildren(E('h4','Recurring ranking schedules (current backend)'),E('p','These existing settlement schedules are separate from one-off drafts. Changing a live/previously settled cadence uses a protected next-period plan. Saved plans stay held until qualified; this editor never activates rewards.'));
+  try{const r=await call('load_ranking_reward_config_v1');if(!live())return;if(!Array.isArray(r?.programs))throw Error('Current programs unavailable');const known=new Set(['room_weekly','cp_weekly','family_monthly']);for(const p of r.programs)if(known.has(p?.program)&&['daily','weekly','monthly'].includes(p.period_kind)&&typeof p.active==='boolean')programs.append(E('p',String(p.label||p.program)+' · '+p.period_kind+' · '+(p.active?'On':'Off')));}catch{if(live())programs.append(E('p','Current recurring programs could not be verified.'));}
+  try{const {renderRecurringRewardControls}=await import('./recurring-reward-controls.mjs?v=20261223-held-recurrence');if(live())await renderRecurringRewardControls({root:programs,call,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','Protected prospective schedule editor unavailable. Existing cadence unchanged.'));}
+  try{const {renderCPThresholdDraftControls}=await import('./cp-threshold-draft-controls.mjs?v=20261223-cp-threshold-only');if(live())await renderCPThresholdDraftControls({root:programs,call,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','CP threshold-only editor unavailable. Current CP policy untouched.'));}
  }
  async function showFestival(){
   festival.replaceChildren(E('h4','Submitted user Festival timing'),E('p','Correct future dates on an existing, unpublished user submission. Original request, creator, gifts and review status stay unchanged. This does not publish, activate or grant rewards.'));
@@ -106,3 +108,4 @@ export async function showCampaignTimingControls({root,client,actor,origin,isCur
  }
  await load(0);return true;
 }
+
