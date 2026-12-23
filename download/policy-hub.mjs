@@ -1,10 +1,10 @@
-import {mountLandingLocale} from './landing-locale.mjs?v=20261224-role-catalogue-languages-v5';
+import {mountLandingLocale} from './landing-locale.mjs?v=20261224-role-catalogue-languages-v6';
 import {inviteFromQuery} from './invite/invite.mjs?v=20261223-inviter-v1';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar','ur','bn']);
 const documents=new Set(['privacy','terms','community','child-safety','delete-account','complaints']);
 export function policyDocumentHref(language,slug){
- if(['ru','id','ne','tr','es','fr','ja','fil','pa','ml','bho','ta','as','gu','te','mai','mr','kn','or','fa','kok','sw','sd','zh','doi','pt','ko'].includes(language))language='en';if(!languages.has(language)||!documents.has(slug))return null;
+ if(['ru','id','ne','tr','es','fr','ja','fil','pa','ml','bho','ta','as','gu','te','mai','mr','kn','or','fa','kok','sw','sd','zh','doi','pt','ko','it','nl','pl','sv','da','nb','ms','th','vi','de','fi','el','ro','he','uk','cs'].includes(language))language='en';if(!languages.has(language)||!documents.has(slug))return null;
  return './policies/'+(language==='en'?'':language+'/')+slug+'/';
 }
 export function inviteRouteVisible(url){
@@ -90,9 +90,9 @@ export function mountPolicyHub(doc,win){
   for(const anchor of doc.querySelectorAll('a[data-policy-slug]')){
    const next=policyDocumentHref(picker.value,anchor.dataset.policySlug);
    if(next)anchor.setAttribute('href',next);
-   let badge=anchor.querySelector?.('[data-urdu-fallback]');if(!badge){badge=doc.createElement('small');badge.textContent=' (English)';badge.setAttribute('data-urdu-fallback','');badge.setAttribute('lang','en');badge.setAttribute('dir','ltr');anchor.appendChild(badge);}badge.hidden=!['ru','id','ne','tr','es','fr','ja','fil','pa','ml','bho','ta','as','gu','te','mai','mr','kn','or','fa','kok','sw','sd','zh','doi','pt','ko'].includes(picker.value);
+   let badge=anchor.querySelector?.('[data-urdu-fallback]');if(!badge){badge=doc.createElement('small');badge.textContent=' (English)';badge.setAttribute('data-urdu-fallback','');badge.setAttribute('lang','en');badge.setAttribute('dir','ltr');anchor.appendChild(badge);}badge.hidden=!['ru','id','ne','tr','es','fr','ja','fil','pa','ml','bho','ta','as','gu','te','mai','mr','kn','or','fa','kok','sw','sd','zh','doi','pt','ko','it','nl','pl','sv','da','nb','ms','th','vi','de','fi','el','ro','he','uk','cs'].includes(picker.value);
   }
-  for(const l of ['bn','ru','id','ne','tr','es','fr','ja','fil','pa','ml','bho','ta','as','gu','te','mai','mr','kn','or','fa','kok','sw','sd','zh','doi','pt','ko']){const el=doc.getElementById('legal-fallback-'+l);if(el)el.hidden=picker.value!==l;}
+  for(const l of ['bn','ru','id','ne','tr','es','fr','ja','fil','pa','ml','bho','ta','as','gu','te','mai','mr','kn','or','fa','kok','sw','sd','zh','doi','pt','ko','it','nl','pl','sv','da','nb','ms','th','vi','de','fi','el','ro','he','uk','cs']){const el=doc.getElementById('legal-fallback-'+l);if(el)el.hidden=picker.value!==l;}
  };
  syncLanguage();
  picker.addEventListener('change',syncLanguage);

@@ -11,7 +11,7 @@ export function validateGlobalRolePay(s,now=Date.now()){
 }
 let cached=null,inflight=null;
 export async function readGlobalRolePay(win,fetcher=win.fetch?.bind(win),now=Date.now){
- try{const page=new URL(win.location.href==='about:blank'?win.document?.baseURI:win.location.href);if(page.origin!=='https://officialavora.github.io'||!['/funny-room-owner-panel/download/','/funny-room-owner-panel/download/index.html'].includes(page.pathname)||page.username||page.password||typeof fetcher!=='function')return null;
+ try{const here=new URL(win.location.href),page=here.protocol==='about:'?new URL(win.document?.baseURI):here;if(page.origin!=='https://officialavora.github.io'||!['/funny-room-owner-panel/download/','/funny-room-owner-panel/download/index.html'].includes(page.pathname)||page.username||page.password||typeof fetcher!=='function')return null;
  if(cached&&cached.validUntil-now()>30000)return cached;
  if(inflight)return await inflight;
  inflight=(async()=>{try{const opt={method:'GET',mode:'cors',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json',apikey:KEY}};if(typeof win.AbortSignal?.timeout==='function')opt.signal=win.AbortSignal.timeout(8000);const r=await fetcher(ENDPOINT,opt);if(!r?.ok||r.redirected||(r.url&&r.url!==ENDPOINT)||!/^application\/json(?:\s*;|$)/i.test(r.headers?.get('content-type')??''))return null;const raw=await r.text();return raw.length<=65536?validateGlobalRolePay(JSON.parse(raw),now()):null;}catch{return null;}})();
