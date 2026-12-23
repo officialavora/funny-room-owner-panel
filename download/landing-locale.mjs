@@ -520,12 +520,7 @@ const definitions = [
     "पहले रिचार्ज में पात्र, सत्यापित और भुगतान किए गए रिचार्ज कुल लक्ष्य में गिने जाते हैं। एक बार, खाते के पूरे जीवनकाल में, सबसे ऊँचे पात्र स्तर का इनाम क्लेम कर सकते हैं; स्तरों के इनाम जुड़ते नहीं हैं। रद्द या अमान्य भुगतान नहीं गिने जाते।",
     "يحتسب الشحن الأول عمليات الشحن المدفوعة المؤهلة والموثّقة ضمن الشرائح التراكمية. يُسمح بمطالبة واحدة طوال عمر الحساب حسب أعلى شريحة مؤهلة، ولا تُجمع الشرائح. لا تُحتسب المدفوعات الملغاة أو غير الصالحة."
   ],
-  [
-    "rewards.inviteCopy",
-    "An invite code can link an eligible new account to an inviter once. Sharing a code alone does not grant Coins. The separate daily invite-sharing task awards one noncash Football after review when available.",
-    "इनवाइट कोड पात्र नए खाते को इनवाइट भेजने वाले से एक बार जोड़ सकता है। सिर्फ़ कोड शेयर करने से कॉइन नहीं मिलते। अलग दैनिक इनवाइट-शेयर टास्क उपलब्ध होने पर समीक्षा के बाद एक फ़ुटबॉल देता है। यह नकद नहीं है।",
-    "يمكن لرمز الدعوة ربط حساب جديد مؤهل بصاحب الدعوة مرة واحدة. مشاركة الرمز وحدها لا تمنح عملات. تمنح مهمة مشاركة الدعوة اليومية المنفصلة كرة قدم واحدة غير نقدية بعد المراجعة عند توفرها."
-  ],
+  ["rewards.inviteCopy","Open Invite Friends in Funny Room to find your own invite code, Who Invited You and Invited by You. An eligible new account can link to its inviter once. Sharing a code alone does not grant Coins. When published, the invite-sharing task awards one noncash Football per day after review; a new direct member who links within 24 hours and verifies email within three days qualifies for two free Stars spins; a direct member linked within 24 hours who completes 15 continuous verified microphone minutes in a public unlocked room within three days qualifies for one free Stars spin. These are separate task rewards, available only when their task is active. No current invite Coin reward amount is listed here.","अपना इनवाइट कोड, आपको किसने इनवाइट किया और आपने किसे इनवाइट किया, यह देखने के लिए Funny Room में Invite Friends खोलें। पात्र नया खाता अपने इनवाइट भेजने वाले से एक बार जुड़ सकता है। सिर्फ़ कोड शेयर करने से कॉइन नहीं मिलते। टास्क प्रकाशित होने पर: दैनिक इनवाइट शेयर करने पर समीक्षा के बाद एक गैर-नकद फ़ुटबॉल; 24 घंटे के अंदर जुड़ने और तीन दिनों के अंदर ईमेल सत्यापित करने वाले सीधे नए सदस्य पर दो मुफ़्त Stars स्पिन; 24 घंटे के अंदर जुड़ने और तीन दिनों के अंदर सार्वजनिक, खुले रूम में 15 लगातार सत्यापित माइक्रोफ़ोन मिनट पूरे करने वाले सीधे सदस्य पर एक मुफ़्त Stars स्पिन। ये अलग टास्क इनाम हैं और संबंधित टास्क चालू होने पर ही उपलब्ध हैं। यहाँ वर्तमान इनवाइट कॉइन इनाम की कोई रकम सूचीबद्ध नहीं है।","افتح Invite Friends في Funny Room لمعرفة رمز دعوتك ومن دعاك ومن دعوتهم. يمكن ربط الحساب الجديد المؤهل بصاحب الدعوة مرة واحدة. مشاركة الرمز وحدها لا تمنح عملات. عند نشر المهام: كرة قدم واحدة غير نقدية يوميًا لمشاركة الدعوة بعد المراجعة؛ ودورتان مجانيتان بعجلة النجوم للعضو الجديد المدعو مباشرة الذي يرتبط خلال 24 ساعة ويوثّق بريده الإلكتروني خلال ثلاثة أيام؛ ودورة مجانية واحدة بعجلة النجوم للعضو المدعو مباشرة الذي يرتبط خلال 24 ساعة ويُكمل 15 دقيقة متواصلة موثّقة على الميكروفون في غرفة عامة مفتوحة خلال ثلاثة أيام. هذه مكافآت مهام منفصلة ولا تتوفر إلا عند تفعيل المهمة المعنية. لا يوجد مبلغ حالي لمكافأة الدعوة بالعملات مدرج هنا."],
   [
     "rewards.birthdayCopy",
     "Birthday rewards apply only when separately published. There is no standalone birthday reward currently shown. Purchasing a birthday banner is not a reward.",
@@ -636,7 +631,7 @@ const definitions = [
   ["rewards.followCopy","Following someone does not itself earn a reward.","किसी को फ़ॉलो करने से अपने-आप इनाम नहीं मिलता।","متابعة شخص لا تمنح مكافأة بحد ذاتها."],
   ["rewards.followLink","See the followers task","फ़ॉलोअर वाला टास्क देखें","عرض مهمة المتابعين"],
   ["rewards.game","Game Rewards","गेम रिवॉर्ड","مكافآت الألعاب"],
-  ["rewards.gameCopy","Practice modes do not award wallet prizes. Any separately offered game reward follows the rules shown in Funny Room.","प्रैक्टिस मोड में वॉलेट का इनाम नहीं मिलता। गेम का कोई अलग इनाम उपलब्ध हो तो उस पर Funny Room में दिखाए गए नियम लागू होते हैं।","لا تمنح أوضاع التدريب جوائز للمحفظة. تخضع أي مكافأة لعبة تُقدَّم بشكل منفصل للقواعد المعروضة في Funny Room."],
+  ["rewards.gameCopy","Open Games in Funny Room to find available practice modes. Practice modes do not award wallet prizes. A separate game reward is available only under a published reward programme that states the eligibility and amount. No separate game prize amount is currently listed here.","उपलब्ध प्रैक्टिस मोड देखने के लिए Funny Room में Games खोलें। प्रैक्टिस मोड में वॉलेट का इनाम नहीं मिलता। अलग गेम रिवॉर्ड केवल उस प्रकाशित रिवॉर्ड कार्यक्रम में उपलब्ध है जिसमें पात्रता और रकम बताई गई हो। यहाँ अभी किसी अलग गेम इनाम की रकम सूचीबद्ध नहीं है।","افتح Games في Funny Room لمعرفة أوضاع التدريب المتاحة. لا تمنح أوضاع التدريب جوائز للمحفظة. لا تتوفر مكافأة لعبة منفصلة إلا ضمن برنامج مكافآت منشور يحدد شروط الأهلية والمبلغ. لا يوجد حاليًا مبلغ لجائزة لعبة منفصلة مدرج هنا."],
   ["role.hostCounting1","Normal Gift Counting: 100%.","सामान्य गिफ्ट गणना: 100%।","احتساب الهدايا العادية: 100%."],
   ["role.hostCounting2","Lucky Gift Counting: 10%","लकी गिफ्ट गणना: 10%","احتساب هدايا الحظ: 10%"],
   ["role.hostCounting3","Diamond-to-Coin Exchange: 10%.","डायमंड-से-कॉइन एक्सचेंज: 10%।","تحويل الماس إلى عملات: 10%."],
@@ -661,7 +656,7 @@ const definitions = [
   ["rewardCard.reward-gifts","Active event rules · amount varies","चालू इवेंट के नियम · रकम अलग","قواعد الفعالية النشطة · يختلف المقدار"],
   ["rewardCard.reward-cashback","10% in Coins on eligible normal gifts","पात्र सामान्य गिफ्ट पर 10% कॉइन","10% عملات على الهدايا العادية المؤهلة"],
   ["rewardCard.reward-recharge","10,000–1,000,000 Coins","10,000–1,000,000 कॉइन","10,000–1,000,000 عملة"],
-  ["rewardCard.reward-invite","Inviter link · sharing alone earns no Coins","इनवाइट लिंक · केवल शेयर करने पर कॉइन नहीं","ربط الداعي · المشاركة وحدها لا تمنح عملات"],
+  ["rewardCard.reward-invite","Invite Friends · see eligibility and reward rules","Invite Friends · पात्रता और इनाम के नियम देखें","Invite Friends · راجع الأهلية وقواعد المكافآت"],
   ["rewardCard.reward-birthday","Published events only","केवल प्रकाशित इवेंट","الفعاليات المنشورة فقط"],
   ["rewardCard.reward-spin","Stars · one free spin per Saudi day where available","स्टार्स · उपलब्ध होने पर प्रतिदिन एक मुफ़्त स्पिन","نجوم · دورة مجانية يوميًا بتوقيت السعودية عند التوفر"],
   ["rewardCard.reward-rocket","100,000–500,000 Coins shared pool","100,000–500,000 कॉइन का साझा पूल","رصيد مشترك 100,000–500,000 عملة"],
@@ -670,7 +665,7 @@ const definitions = [
   ["rewardCard.reward-agency","Rank 1–3: 10M / 5M / 2M Coins","रैंक 1–3: 10M / 5M / 2M कॉइन","المراكز 1–3: 10M / 5M / 2M عملة"],
   ["rewardCard.reward-bd","See published BD Ranking rewards in app","ऐप में प्रकाशित BD Ranking इनाम देखें","راجع مكافآت ترتيب BD المنشورة في التطبيق"],
   ["rewardCard.reward-pk","No separate reward currently listed","अलग इनाम अभी सूची में नहीं","لا تُعرض مكافأة مستقلة حاليًا"],
-  ["rewardCard.reward-game","Practice: no wallet prizes","प्रैक्टिस: वॉलेट इनाम नहीं","التدريب: لا جوائز للمحفظة"]
+  ["rewardCard.reward-game","Games · practice and reward rules","Games · प्रैक्टिस और इनाम के नियम","Games · قواعد التدريب والمكافآت"]
 ];
 export const LANDING_COPY = Object.freeze(Object.fromEntries(definitions.map(([key,en,hi,ar])=>[key,Object.freeze({en,hi,ar})])));
 const byEnglish = new Map(definitions.map(([key,en])=>[en,key]));
