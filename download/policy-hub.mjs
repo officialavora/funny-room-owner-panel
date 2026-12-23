@@ -100,12 +100,17 @@ export function mountPolicyHub(doc,win){
   for(const a of links){
    a.setAttribute('aria-expanded',String(a.hash===selected));
    if(a.hash!==selected){a.removeAttribute('aria-current');continue;}
-   if(a.getAttribute('aria-current')==='location')continue;
-   a.setAttribute('aria-current','location');
+   if(a.getAttribute('aria-current')!=='location')a.setAttribute('aria-current','location');
+   if(a===quickLink)continue;
    const b=a.getBoundingClientRect(),n=nav.getBoundingClientRect();
-   if(a!==quickLink&&(b.left<n.left||b.right>n.right))nav.scrollLeft+=b.left-n.left-8;
+   // Physical deltas work for both LTR and RTL scroll containers, and keep the selected tab visible.
+   if(b.left<n.left)nav.scrollLeft+=b.left-n.left-8;
+   else if(b.right>n.right)nav.scrollLeft+=b.right-n.right+8;
+   if(b.top<n.top)nav.scrollTop+=b.top-n.top-8;
+   else if(b.bottom>n.bottom)nav.scrollTop+=b.bottom-n.bottom+8;
   }
  };
+ picker.addEventListener('change',()=>setCurrent(win.location.hash));
  const wirePolicyLink=a=>{
   a.setAttribute('role','button');
   a.addEventListener('click',event=>{
@@ -123,6 +128,15 @@ export function mountPolicyHub(doc,win){
  for(const a of links)wirePolicyLink(a);
  const directory=doc.getElementById('policies');
  const inviteDetails=doc.getElementById('invite-details');
+ const toolbar=doc.getElementById('policy-toolbar');
+ // Keep hash anchors below the measured mobile toolbar, even after a language change/wrap.
+ const measureToolbar=()=>{
+  const height=Math.ceil(toolbar?.getBoundingClientRect?.().height||0);
+  if(height>0)directory?.style?.setProperty?.('--policy-toolbar-height',height+'px');
+ };
+ if(toolbar&&typeof win.ResizeObserver==='function'){
+  const observer=new win.ResizeObserver(measureToolbar);observer.observe(toolbar);
+ }
  const destinations=entries.map(([hash])=>hash);
  const rewardsDirectory=doc.getElementById(rewardsDirectoryHash.slice(1));
  const rewardLinks=[...doc.querySelectorAll('.policy-reward-types a[href^="#policy-"]')];
@@ -155,6 +169,7 @@ export function mountPolicyHub(doc,win){
   for(const [destination,panel] of entries)panel.classList.toggle('is-selected-policy',destination===navigationHash(hash));
   directory?.classList?.toggle('has-selected-policy',destinations.includes(navigationHash(hash)));
   inviteDetails?.classList?.toggle('is-invite-route',inviteRouteVisible(win.location));
+  measureToolbar();
   setCurrent(hash);
   for(const link of rewardLinks){
    const selected=link.hash===hash;
