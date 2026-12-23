@@ -3,12 +3,16 @@ name: Owner salary policy checks
 on:
   pull_request:
     paths:
+      - "app.js"
+      - "index.html"
       - "salary-policy.js"
       - "salary-policy.test.cjs"
       - ".github/workflows/salary-policy-check.yml"
   push:
     branches: [main]
     paths:
+      - "app.js"
+      - "index.html"
       - "salary-policy.js"
       - "salary-policy.test.cjs"
       - ".github/workflows/salary-policy-check.yml"
