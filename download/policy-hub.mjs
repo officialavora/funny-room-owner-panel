@@ -1,5 +1,6 @@
+import {allPolicyShort} from './all-policy-short.mjs?v=20261224-all-tab-v1';
 import {LEGAL_LANGUAGES} from './legal-languages.mjs?v=20261224-legal-v7';
-import {mountLandingLocale,landingLocale} from './landing-locale.mjs?v=20261224-role-catalogue-languages-v6';
+import {mountLandingLocale,landingLocale,landingText} from './landing-locale.mjs?v=20261224-role-catalogue-languages-v6';
 import {inviteFromQuery} from './invite/invite.mjs?v=20261223-inviter-v1';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(LEGAL_LANGUAGES);
@@ -88,6 +89,8 @@ export function mountPolicyHub(doc,win){
  const landingLocale=mountLandingLocale({doc,win,picker});
  const syncLanguage=()=>{
   landingLocale?.apply();
+  const allTab=links.find(a=>a.hash==='#policy-all');
+  if(allTab){const locale=landingLocale(picker.value);allTab.textContent=allPolicyShort(locale);allTab.setAttribute('aria-label',landingText('policy.all',locale)||'All Policy & Rewards');}
   for(const anchor of doc.querySelectorAll('a[data-policy-slug]')){
    const next=policyDocumentHref(picker.value,anchor.dataset.policySlug);
    if(next)anchor.setAttribute('href',next);
