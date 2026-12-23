@@ -1,4 +1,4 @@
-import {mountSiteVisibility} from './public-site-visibility.mjs?v=20261224-site-visibility-v2';
+import {mountSiteVisibility} from './public-site-visibility.mjs?v=20261224-site-visibility-v3';
 // Production public page uses only its existing public publishable key.
 const url='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_site_visibility_v1';
 const key='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ';
