@@ -1,0 +1,7 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {validateBdmDraft,bdmDraftPayload,verifyBdmDraftSave} from './owner-bdm-commission-draft.mjs';
+const actor='actor';const r={actor_id:actor,state:'draft_only',role:'bd_leader',timezone:'Asia/Riyadh',release_enabled:false,draft:{revision:1,proposed_enabled:true,rate_bps:150,minimum_minor:500000,first_month_waiver:true,rounding:'floor_cent',cadence:'monthly'}};
+const form={enabled:'true',rate:'1.5',minimum:'5000',waiver:'true',reason:'Draft only'};
+test('receipt actor and held release',()=>{assert.equal(validateBdmDraft(r,actor),r);assert.throws(()=>validateBdmDraft({...r,release_enabled:true},actor));assert.throws(()=>validateBdmDraft(r,'other'));});
+test('exact rate and USD cents',()=>{assert.deepEqual(bdmDraftPayload(form,1),{p_expected_revision:1,p_enabled:true,p_rate_bps:150,p_minimum_minor:500000,p_first_month_waiver:true,p_reason:'Draft only'});});
+test('reject invalid and stale input',()=>{for(const x of [{rate:'1.555'},{minimum:'-1'},{reason:''},{enabled:'maybe'},{waiver:'yes'}])assert.throws(()=>bdmDraftPayload({...form,...x},1));});
+test('save requires exact new revision and no release',()=>{const v=bdmDraftPayload(form,1),after={...r,draft:{...r.draft,revision:2}};assert.equal(verifyBdmDraftSave(after,r,v,actor),after);assert.throws(()=>verifyBdmDraftSave(r,r,v,actor));assert.throws(()=>verifyBdmDraftSave({...after,release_enabled:true},r,v,actor));});
