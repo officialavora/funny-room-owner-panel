@@ -90,7 +90,7 @@ export function mountPolicyHub(doc,win){
  const syncLanguage=()=>{
   landingLocale?.apply();
   const allTab=links.find(a=>a.hash==='#policy-all');
-  if(allTab){const locale=landingLocale(picker.value);allTab.textContent=allPolicyShort(locale);allTab.setAttribute('aria-label',landingText('policy.all',locale)||'All Policy & Rewards');}
+  if(allTab){const locale=picker.value;allTab.textContent=allPolicyShort(locale);allTab.setAttribute('aria-label',landingText('policy.all',locale)||'All Policy & Rewards');}
   for(const anchor of doc.querySelectorAll('a[data-policy-slug]')){
    const next=policyDocumentHref(picker.value,anchor.dataset.policySlug);
    if(next)anchor.setAttribute('href',next);
