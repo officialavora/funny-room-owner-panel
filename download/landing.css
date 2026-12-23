@@ -265,3 +265,82 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
 #combined-reward-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;}
 #combined-reward-links a{display:block;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--accent);text-decoration:none;font-weight:700;}
 #combined-reward-links a span{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:4px;line-height:1.45;}
+
+/* Readability refinement: stronger ink/contrast; no policy or reward data changes.
+   Mobile uses a full-width reading surface while preserving all category destinations. */
+:root {
+  --ink: #15121e;
+  --muted: #392f48;
+  --line: #d3c4ee;
+  --accent: #4b23ce;
+  --accent-hover: #35139d;
+  --accent-soft: #eee7ff;
+}
+body { font-size: 16.5px; line-height: 1.65; -webkit-font-smoothing: auto; }
+#policies .policy-copy, #policies .role-pay-public p, #policies .host-instant-salary p,
+#policies .reward-room-entry li, #policies .policy-topic li {
+  font-size: 16.5px; font-weight: 550; color: var(--ink); line-height: 1.7;
+}
+#policies .policy-language-note, #policies .policy-intro-label,
+#policies .public-pay-date, #policies .host-instant-public-dates,
+.svip-asset-name, .svip-unavailable, .svip-tier-note {
+  color: var(--muted); font-size: 14.5px; font-weight: 550; line-height: 1.55;
+}
+#policies .policy-role-nav a, #policies .policy-reward-types a,
+#policies .policy-language-control select, #policies .policy-quick-link {
+  font-size: 15px; font-weight: 750;
+}
+#policies .policy-role-nav a:not([aria-current="location"]) { color: var(--ink); }
+#policies .policy-role-nav a[aria-current="location"] { color: #fff; }
+#policies table { font-size: 15.5px; line-height: 1.5; }
+#policies table caption { font-size: 16px; font-weight: 800; }
+#policies table thead th { font-size: 14.5px; color: var(--ink); font-weight: 800; }
+#policies table tbody :is(th,td) { font-size: 15.5px; color: var(--ink); font-weight: 650; }
+#policies table tbody tr > :last-child { color: var(--accent); font-weight: 800; }
+#policies .policy-table-scroll table:has(th:nth-child(4)) { min-width: 420px; }
+#combined-reward-links a { font-size: 17px; font-weight: 800; padding: 12px; }
+#combined-reward-links a span { font-size: 15px; font-weight: 550; line-height: 1.65; color: var(--ink); }
+.svip-asset-label strong, .svip-view { font-size: 15px; font-weight: 750; }
+.platform-identity p, .platform-footnote, .store-note, .download-heading-caption,
+.footer-brand span, .policy-banner-subtitle { font-size: 14px; font-weight: 550; }
+.platform-card .availability { font-size: 12px; font-weight: 750; }
+.policy-qr-card strong, .policy-qr-card span { font-size: 13px; }
+
+@media (max-width: 540px) {
+  .page-shell { padding-inline: 12px; }
+  body { font-size: 16.5px; }
+  #policies { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  #policies .policy-intro-grid { padding: 12px; gap: 8px; }
+  .policy-directory-title { font-size: 24px; }
+  #policies .policy-language-control select { font-size: 16px; max-inline-size: 160px; }
+  #policies .policy-role-nav a, #policies .policy-reward-types a { font-size: 15px; padding: 10px 12px; }
+  #policies .policy-quick-link { font-size: 15px; }
+  #policies > .policy-topic { padding: 13px; }
+  #policies > .reward-room-entry { grid-column: 1/-1; grid-row: 4; }
+  #policies:has(> .reward-room-entry.is-selected-policy) > .policy-role-disclaimer,
+  #policies:has(> .reward-room-entry:target) > .policy-role-disclaimer { grid-row: 5; }
+  #policies .policy-reward-types { grid-column: 1/-1; grid-row: 3; }
+  #policies:has(> .reward-room-entry.is-selected-policy) .policy-reward-types,
+  #policies:has(> .reward-room-entry:target) .policy-reward-types {
+    flex-direction: row; overflow-x: auto; max-inline-size: 100%; gap: 5px; padding: 5px;
+    scrollbar-color: var(--accent) var(--accent-pale); overscroll-behavior-inline: contain;
+  }
+  #policies:has(> .reward-room-entry.is-selected-policy) .policy-reward-types a,
+  #policies:has(> .reward-room-entry:target) .policy-reward-types a {
+    white-space: nowrap; max-width: none; flex: 0 0 auto;
+  }
+  #policies .policy-copy { font-size: 16.5px; }
+  #policies table { font-size: 15px; }
+  #policies table thead th { font-size: 14px; }
+  #policies table tbody :is(th,td) { font-size: 15px; }
+  #policies table :is(th,td) { padding: 10px 7px; }
+  #policies table caption { font-size: 16px; }
+  #policies .policy-table-scroll table { min-width: 300px; }
+  #policies .policy-table-scroll table:has(th:nth-child(4)) { min-width: 420px; }
+  #combined-reward-links { grid-template-columns: minmax(0,1fr); }
+  #combined-reward-links a { font-size: 17px; }
+  #combined-reward-links a span { font-size: 15px; }
+  .platform-identity h3 { font-size: 16px; }
+  .platform-identity p, .platform-footnote { font-size: 13px; }
+  .store-action, .download-button, .ios-notice { font-size: 13px; }
+}

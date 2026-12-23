@@ -10,7 +10,7 @@ const ORIGIN='https://officialavora.github.io';
 const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
-const revision='20261224-role-catalogue-languages-v6';
+const revision='20261224-mobile-readable-v1';
 const results=[];
 const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
 fs.mkdirSync(shots,{recursive:true});
@@ -88,7 +88,7 @@ async function verifyRoom(page,w,mobile){
   height:innerHeight
  }));
  assert.equal(view.color,'rgb(245, 241, 255)');
- assert.equal(view.accent,'rgb(89, 50, 207)');
+ assert.equal(view.accent,'rgb(75, 35, 206)');
  assert.equal(view.header,'rgb(238, 231, 255)');
  assert.equal(view.sticky,'sticky');
  assert.ok(view.top<view.height, 'Room heading below viewport: '+JSON.stringify(view));
@@ -110,7 +110,7 @@ async function checkDocs(page,w,mobile){
    assert.ok(state.title.length>2,slug);
    assert.equal(state.lang,lang);assert.equal(state.dir,['ar','ur','fa','sd','he'].includes(lang)?'rtl':'ltr');
    assert.equal(state.background,'rgb(245, 241, 255)',url+' background');assert.equal(state.surface,'rgb(255, 255, 255)');
-   assert.equal(state.heading,'rgb(89, 50, 207)');assert.equal(state.documents,6);assert.equal(state.languages,5);
+   assert.equal(state.heading,'rgb(75, 35, 206)');assert.equal(state.documents,6);assert.equal(state.languages,5);
    assert.equal(state.brand,BASE+'#download');assert.match(state.support,/^mailto:/);
    await noOverflow(page,w,lang+'/'+slug);
    if(slug==='privacy')await page.screenshot({path:path.join(shots,(live?'live':'candidate')+'-legal-'+lang+'-'+w+'.png')});
@@ -161,7 +161,7 @@ async function testViewport(browser,w,h,mobile,full){
     await page.screenshot({path:path.join(shots,prefix+'-seller.png')});
    }
   }
-  await action(page,'#policy-section-nav a[href="#policy-all"]',mobile);await waitRoute(page,'#policy-all');await selectedRoleVisible(page);await page.locator('.combined-role-table tbody tr').first().waitFor();assert.equal(await page.locator('.combined-role-table tbody tr').count(),20);assert.equal(await page.locator('.combined-role-table thead th').count(),4);assert.equal(await page.locator('#combined-reward-links a').count(),21);assert.ok(await page.locator('#policy-host').isVisible());assert.ok(await page.locator('#policy-agency').isVisible());assert.ok(await page.locator('#policy-bd').isVisible());assert.ok(!(await page.locator('#policy-room-rewards').isVisible()));await noOverflow(page,w,'all policy');
+  await action(page,'#policy-section-nav a[href="#policy-all"]',mobile);await waitRoute(page,'#policy-all');await selectedRoleVisible(page);await page.locator('.combined-role-table tbody tr').first().waitFor();assert.equal(await page.locator('.combined-role-table tbody tr').count(),20);assert.equal(await page.locator('.combined-role-table thead th').count(),4);assert.equal(await page.locator('#combined-reward-links a').count(),21);assert.ok(await page.locator('#policy-host').isVisible());assert.ok(await page.locator('#policy-agency').isVisible());assert.ok(await page.locator('#policy-bd').isVisible());assert.ok(!(await page.locator('#policy-room-rewards').isVisible()));await noOverflow(page,w,'all policy');const readable=await page.evaluate(()=>({small:parseFloat(getComputedStyle(document.querySelector('#combined-reward-links a span')).fontSize),weight:parseFloat(getComputedStyle(document.querySelector('#combined-reward-links a span')).fontWeight),numbers:parseFloat(getComputedStyle(document.querySelector('.combined-role-table td')).fontSize),ink:getComputedStyle(document.querySelector('#combined-reward-links a span')).color}));assert.ok(readable.small>=15&&readable.weight>=550&&readable.numbers>=15);assert.equal(readable.ink,'rgb(21, 18, 30)');
   await action(page,'#policy-section-nav a[href="#policy-rewards"]',mobile);await waitRoute(page,'#policy-rewards');
   const rewards=await page.locator('.policy-reward-types a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
   assert.equal(rewards.length,21);assert.equal(rewards.filter(h=>h==='#policy-reward-weekly-star').length,1);assert.equal(rewards.filter(h=>h==='#policy-reward-lucky-gift').length,1);
@@ -178,9 +178,9 @@ async function testViewport(browser,w,h,mobile,full){
    if(hash==='#policy-reward-cashback'){const copy=await page.locator(hash).innerText();assert.match(copy,/Self-gifts, received gifts and reversed gifts do not qualify/);assert.doesNotMatch(copy,/Lucky/i);assert.ok(await page.locator('#sender-cashback-current').isVisible());}
    if(hash==='#policy-reward-weekly-star'){const copy=await page.locator(hash).innerText();assert.match(copy,/separate weekly receiving ranking for each designated gift/);assert.match(copy,/No active Weekly Star gift list or reward amounts are currently published/);}
    if(hash==='#policy-reward-svip'){assert.ok(await page.locator('#svip-catalogue-summary').isVisible());assert.ok(await page.locator('#svip-catalogue-status').isVisible());}
-   if(hash==='#policy-reward-lucky-gift'){const copy=await page.locator(hash).innerText();assert.match(copy,/10%.*90%/s);assert.match(copy,/do not award Diamonds/);assert.match(copy,/not 100%/);assert.match(copy,/No win or specific return is guaranteed/);assert.doesNotMatch(copy,/December 2026/);}
-   const layout=await page.evaluate(h=>{const a=document.querySelector('#policy-rewards').getBoundingClientRect(),b=document.querySelector(h).getBoundingClientRect();return a.right<=b.left+1||b.right<=a.left+1;},hash);
-   assert.ok(layout,'Reward detail must remain alongside sidebar');
+   if(hash==='#policy-reward-lucky-gift'){await page.locator('#lucky-gift-current').filter({hasText:'10%'}).waitFor();const copy=await page.locator(hash).innerText();assert.match(copy,/10%.*90%/s);assert.match(copy,/do not award Diamonds/);assert.match(copy,/not 100%/);assert.match(copy,/No win or specific return is guaranteed/);assert.doesNotMatch(copy,/December 2026/);}
+   const layout=await page.evaluate(h=>{const a=document.querySelector('#policy-rewards').getBoundingClientRect(),b=document.querySelector(h).getBoundingClientRect();return innerWidth<=540?(a.bottom<=b.top+2&&b.width>=innerWidth*.85):(a.right<=b.left+1||b.right<=a.left+1);},hash);
+   assert.ok(layout,'Reward detail must have full-width mobile reading space, desktop sidebar otherwise');
   }
   // Tap the already-selected reward to return to its directory, then role toggle.
   await action(page,'.policy-reward-types a[href="'+rewards.at(-1)+'"]',mobile);
