@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {showProductionVoiceCapability,createProductionZegoMappingRpc,createProductionVoiceRpc} from './owner-production-voice-capability.mjs';
+const origin='https://zspcgyhchaqpiyujyxqp.supabase.co',actor='00000000-0000-4000-8000-000000000001',room='00000000-0000-4000-8000-000000000002',session='00000000-0000-4000-8000-000000000003';
+const s={user:{id:actor},access_token:'x.'+Buffer.from(JSON.stringify({iss:origin+'/auth/v1',sub:actor,role:'authenticated',is_anonymous:false,session_id:session})).toString('base64url')+'.x'};
+class N{constructor(tag,doc){this.tag=tag;this.ownerDocument=doc;this.children=[];this.value='';this.textContent='';this.disabled=false;this.attrs={};}append(...items){for(const n of items){n.parentNode=this;this.children.push(n)}}replaceChildren(...items){for(const n of this.children)n.parentNode=null;this.children=[];this.append(...items)}setAttribute(k,v){this.attrs[k]=v}}
+const doc={createElement:t=>new N(t,doc)},root=new N('div',doc);
+const all=(n)=>[n,...n.children.flatMap(all)],byText=(t)=>all(root).find(n=>n.textContent===t),byAttr=(k,v)=>all(root).find(n=>n.attrs[k]===v);
+const calls=[];let current=true;
+const agora={schemaVersion:1,environment:'production',provider:'agora',revision:'1',issuanceBlocked:false,canRequestStop:false,canResume:false,runtimeOff:null,canAdmitPrivateMic:false,drainNotBefore:null};
+const map={environment:'production',room,revision:'0',mapped:false,vendorAppId:null,vendorRoom:null,expiresAt:null,canIssueCredentials:false,providerSwitchChanged:false,draftOnly:true};
+const client={supabaseUrl:origin,auth:{getSession:async()=>({data:{session:s}})},rpc(name,args){calls.push([name,args]);let ret=name==='staff_list_rooms'?[{id:room,name:'Fixture room',owner_name:'not exposed'}]:name==='owner_read_production_zego_mapping_v1'?map:name==='owner_list_production_zego_mapping_proofs_v1'?[]:name==='owner_read_production_agora_issuance_control_v1'?agora:undefined;return {setHeader(k,v){assert.equal(k,'Authorization');assert.equal(v,'Bearer '+s.access_token);return this},abortSignal:async()=>({data:ret,error:ret===undefined?Error('unexpected write'):null})}}};
+const options={client,actor,origin,isCurrent:()=>current};
+const rpc=createProductionVoiceRpc(options),mappingRpc=createProductionZegoMappingRpc(options);
+assert.equal(await showProductionVoiceCapability({root,isCurrent:()=>current,environment:'production',rpc,mappingRpc,confirm:()=>{throw Error('must not prompt')}}),true);
+assert.equal(byText('Stop new Agora credentials').disabled,true);assert.equal(byText('Resume legacy Agora credentials').disabled,true);
+await byText('Load rooms for ZEGOCLOUD mapping').onclick();
+let selector=byAttr('aria-label','Production room for ZEGOCLOUD mapping');assert.equal(selector.disabled,false);assert.equal(selector.children.length,2);selector.value=room;selector.onchange();
+for(let i=0;i<30;i++)await Promise.resolve();
+assert.equal(byText('Save verified mapping').disabled,true);assert.equal(byText('Archive mapping').disabled,true);assert.ok(byText('No mapping saved. Only verified vendor proofs can be used.'));
+assert.deepEqual(calls.map(x=>x[0]),['owner_read_production_agora_issuance_control_v1','staff_list_rooms','owner_read_production_zego_mapping_v1','owner_list_production_zego_mapping_proofs_v1']);
+await assert.rejects(mappingRpc('owner_read_production_agora_issuance_control_v1',{}));
+await assert.rejects(mappingRpc('staff_list_rooms',{p_limit:51,p_live_only:false,p_search:''}));
+await assert.rejects(createProductionZegoMappingRpc({...options,origin:'https://supaxsiylqysvzutwjrw.supabase.co'})('staff_list_rooms',{p_limit:50,p_live_only:false,p_search:''}));
+current=false;await assert.rejects(mappingRpc('owner_read_production_zego_mapping_v1',{p_room:room}));
+assert.equal(calls.length,4);
+console.log('PASS exact production panel mounted Agora and empty ZEGOCLOUD proof, bounded rooms, no write, invalid/stale scopes denied');

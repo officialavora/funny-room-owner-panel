@@ -1,3 +1,4 @@
+import {mountProductionZegoRoomSelector} from './production-zego-room-draft.mjs?v=20261223';
 const PROD='https://zspcgyhchaqpiyujyxqp.supabase.co';
 const READ='owner_read_production_agora_issuance_control_v1';
 const WRITES={stop:'owner_request_production_agora_issuance_stop_v1',resume:'owner_resume_production_agora_issuance_v1'};
@@ -62,7 +63,7 @@ export function createProductionVoiceRpc({client,actor,origin,isCurrent,timeout=
   return invoke(WRITES[command],{p_expected_revision:revision,p_request_id:id,p_reason:reason});
  }};
 }
-export function showProductionVoiceCapability({root,isCurrent,environment,rpc,confirm=globalThis.confirm?.bind(globalThis),makeId=()=>globalThis.crypto.randomUUID()}){
+export function showProductionVoiceCapability({root,isCurrent,environment,rpc,mappingRpc,confirm=globalThis.confirm?.bind(globalThis),makeId=()=>globalThis.crypto.randomUUID()}){
  if(environment!=='production'||!root||!isCurrent()||!rpc)return false;
  const {ownerDocument:doc}=root,el=(tag,label)=>{const n=doc.createElement(tag);n.textContent=label;return n;};
  const page=el('section','');page.className='card';
@@ -78,6 +79,10 @@ export function showProductionVoiceCapability({root,isCurrent,environment,rpc,co
  page.append(stateLabel,reason,stop,resume,refresh,list);
  if(!isCurrent())return false;
  root.replaceChildren(page);
+ if(mappingRpc){
+  const mapping=el('div','');page.append(mapping);
+  mountProductionZegoRoomSelector({root:mapping,rpc:mappingRpc,environment,confirm,current:()=>isCurrent()&&page.parentNode===root});
+ }
  const valid=()=>isCurrent()&&page.parentNode===root;
  let state=null,busy=false,attempt=null;
  function paint(message){
@@ -132,4 +137,36 @@ export function showProductionVoiceCapability({root,isCurrent,environment,rpc,co
  refresh.onclick=()=>read();
  paint();
  return read().then(()=>true);
+}
+
+// Isolated RPC scope: existing Agora lifecycle APIs are unchanged.
+export function createProductionZegoMappingRpc({client,actor,origin,isCurrent}){
+ let sid=null;
+ return async(name,args={})=>{
+  const keys=Object.keys(args).sort().join(',');
+  let ok=false;
+  if(name==='staff_list_rooms')ok=keys==='p_limit,p_live_only,p_search'&&args.p_limit===50&&args.p_live_only===false&&args.p_search==='';
+  else if(['owner_read_production_zego_mapping_v1','owner_list_production_zego_mapping_proofs_v1'].includes(name))
+   ok=keys==='p_room'&&typeof args.p_room==='string'&&uuid.test(args.p_room);
+  else if(name==='owner_write_production_zego_mapping_v1')
+   ok=keys==='p_action,p_expected_revision,p_proof,p_reason,p_request,p_room'&&[args.p_room,args.p_request].every(x=>typeof x==='string'&&uuid.test(x))&&rev(args.p_expected_revision)&&typeof args.p_reason==='string'&&args.p_reason===args.p_reason.trim()&&args.p_reason.length>=3&&args.p_reason.length<=300&&(args.p_action==='set'?typeof args.p_proof==='string'&&uuid.test(args.p_proof):args.p_action==='archive'&&args.p_proof===null);
+  if(!ok||origin!==PROD||client?.supabaseUrl!==PROD||!isCurrent())throw Error('Production draft unavailable');
+  const controller=new AbortController();
+  let timer;
+  try{
+   return await Promise.race([(async()=>{
+    const before=await client.auth.getSession(), first=before.error?null:liveSession(before.data?.session,actor);
+    if(!isCurrent()||controller.signal.aborted||!first||(sid&&sid!==first.id))throw Error('Session changed');
+    sid=first.id;
+    const result=await client.rpc(name,args).setHeader('Authorization','Bearer '+first.token).abortSignal(controller.signal);
+    const after=await client.auth.getSession(), second=after.error?null:liveSession(after.data?.session,actor);
+    if(!isCurrent()||controller.signal.aborted||!second||first.id!==second.id||first.token!==second.token||result.error)throw Error('Draft result unverified');
+    if(name==='staff_list_rooms'){
+     if(!Array.isArray(result.data))throw Error('Rooms unavailable');
+     return result.data.slice(0,50).filter(r=>typeof r?.id==='string'&&uuid.test(r.id)&&typeof r.name==='string').map(r=>({id:r.id,name:r.name.slice(0,80)}));
+    }
+    return result.data;
+   })(),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('Draft result unverified'));},12000);})]);
+  }finally{clearTimeout(timer);controller.abort();}
+ };
 }
