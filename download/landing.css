@@ -371,3 +371,19 @@ body { overflow-wrap: anywhere; }
     justify-content: center;
   }
 }
+
+/* Compact public SVIP policy; all actual benefits remain server-driven. */
+#svip-catalogue-list .svip-period-section{min-width:0;margin-block:12px}
+#svip-catalogue-list .svip-period-heading{font-size:18px;font-weight:800;color:var(--ink);margin-block:0 8px}
+#svip-catalogue-list .svip-monthly-list{display:grid;gap:6px}
+#svip-catalogue-list .svip-tier-card{margin:0;padding:10px 12px;border-radius:10px}
+#svip-catalogue-list .svip-tier-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+#svip-catalogue-list .svip-tier-top h5{margin:0;font-size:16px}
+#svip-catalogue-list .svip-tier-duration{font-size:15px;font-weight:700;color:var(--ink)}
+#svip-catalogue-list .svip-tier-benefits{font-size:15px;line-height:1.5;margin-block:4px 0;color:var(--ink);overflow-wrap:anywhere}
+#svip-catalogue-list .svip-tier-previews{margin-block:8px 0}
+#svip-catalogue-list .svip-tier-previews summary{display:inline-flex;align-items:center;cursor:pointer;font-size:15px;min-height:44px}
+#svip-catalogue-list .svip-tier-previews summary::marker{content:''}
+#svip-catalogue-list .svip-daily-section{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface)}
+#svip-catalogue-list .svip-daily-state{font-weight:750;font-size:15px;color:var(--ink);margin-block:5px;overflow-wrap:anywhere}
+@media(max-width:360px){#svip-catalogue-list .svip-tier-card{padding:8px}#svip-catalogue-list .svip-tier-top{gap:3px 8px}}
