@@ -99,10 +99,10 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
 .policy-close:hover, .share-download:hover, .policy-quick-link:hover, .policy-links a:hover { background: var(--accent-soft); border-color: var(--accent); }
 .policy-links { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 14px; }
 
-/* Independent Policy directory: two-pane desktop; swipeable pinned navigation on phones.
+/* Independent Policy directory: two-pane layout with expandable Rewards in the sidebar.
    Native hash destinations and the existing open/close contract remain authoritative. */
 #policies { display: none; grid-template-columns: minmax(174px,210px) minmax(0,1fr); gap: 16px 24px; align-items: start; margin-block: 28px; scroll-margin-block-start: 12px; min-width: 0; overflow-wrap: anywhere; }
-#policies:target, #policies.is-policy-route, #policies:has(.policy-topic:target), #policies:has(.reward-room-entry:target) { display: grid; }
+#policies:target, #policies.is-policy-route, #policies:has(.policy-topic:target), #policies:has(.reward-room-entry:target), #policies:has(#policy-rewards:target) { display: grid; }
 #policies .policy-toolbar { display: contents; }
 /* Anchor destinations are non-interactive; retain visible focus rings on controls. */
 #policies:target:focus, #policies :is(.policy-topic,.reward-room-entry):target:focus { outline: none; }
@@ -118,7 +118,7 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
 .policy-role-nav a:hover { color: var(--accent); background: var(--accent-soft); }
 .policy-role-nav a[aria-current="location"] { color: #fff; background: var(--accent); }
 #policies > .policy-topic, #policies > .policy-role-disclaimer { display: none; }
-#policies > .policy-topic:target, #policies > .policy-topic.is-selected-policy, #policies > .policy-reward-directory:has(.reward-room-entry:target), #policies:has(> .policy-topic.is-selected-policy) > .policy-role-disclaimer { display: block; }
+#policies > .policy-topic:target, #policies > .policy-topic.is-selected-policy, #policies:has(> .policy-topic.is-selected-policy) > .policy-role-disclaimer { display: block; }
 #policies > .policy-topic { grid-column: 2; grid-row: 2; min-width: 0; border: 1px solid var(--line); background: var(--surface); padding: clamp(14px,2.4vw,24px); border-radius: var(--radius); scroll-margin-block-start: 12px; }
 #policies > .policy-role-disclaimer { grid-column: 2; grid-row: 3; }
 .policy-group-title, .reward-room-entry > h4 { margin-block: 0 12px; font-size: clamp(22px,3vw,28px); font-weight: 800; letter-spacing: -.025em; line-height: 1.25; }
@@ -129,22 +129,29 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
 .policy-document-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .policy-document-grid > a { min-width: 0; text-align: center; overflow-wrap: anywhere; }
 .policy-source-link { display: inline-flex; align-items: center; min-height: 44px; }
-.policy-reward-types { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr)); gap: 10px; margin-block: 18px 20px; }
-.policy-reward-types a { min-width: 0; min-height: 94px; display: flex; flex-direction: column; justify-content: center; gap: 5px; padding: 13px; border: 1px solid var(--line); border-radius: var(--small-radius); background: var(--surface-soft); text-decoration: none; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
-.policy-reward-types a:hover { border-color: var(--accent); background: var(--accent-pale); }
-.policy-reward-types a[aria-current="location"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 -3px 0 var(--accent); }
-.reward-type-name { font-size: 14px; font-weight: 800; }
-.reward-type-value { font-size: 13px; font-weight: 700; color: var(--accent); }
-.reward-room-entry { display: none; scroll-margin-block-start: 12px; min-width: 0; margin-block-start: 24px; padding-block-start: 16px; border-block-start: 2px solid var(--line); }
-.reward-room-entry:target { display: block; }
-.reward-room-entry > h4 { color: var(--accent); }
+/* Reward names are subordinate navigation, not promotional cards. */
+.policy-category-link { justify-content: space-between; gap: 6px; }
+.policy-category-link::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-inline-end: 3px; flex: none; }
+.policy-category-link[aria-expanded="true"] { color: #fff; background: var(--accent); }
+.policy-category-link[aria-expanded="true"]::after { transform: rotate(225deg); }
+.policy-reward-types { display: none; flex-direction: column; gap: 2px; border-inline-start: 2px solid var(--line); margin-inline-start: 8px; padding-inline-start: 6px; }
+.policy-reward-types.is-rewards-route, #policy-rewards:target, #policies:has(.reward-room-entry:target) .policy-reward-types { display: flex; }
+.policy-role-nav .policy-reward-types a { padding: 9px 8px; font-weight: 650; color: var(--ink); font-size: 13px; overflow-wrap: anywhere; }
+.policy-role-nav .policy-reward-types a[aria-current="location"] { color: #fff; background: var(--accent); }
+.reward-room-entry > h4 { padding-block-end: 10px; border-block-end: 3px solid var(--accent-soft); }
 .reward-room-entry .policy-copy { max-inline-size: 78ch; }
+.policy-table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-color: var(--accent) var(--accent-pale); scrollbar-width: thin; }
+.policy-table-scroll table { min-width: 280px; }
+.policy-table-scroll table:has(th:nth-child(4)) { min-width: 400px; }
 .role-pay-public, .host-instant-salary { margin-block-start: 16px; border-block-start: 1px solid var(--line); padding-block-start: 16px; }
 .role-pay-public h4, .host-instant-salary h4 { font-size: 18px; font-weight: 800; margin-block: 0 9px; }
 .role-pay-public p, .host-instant-salary p { margin: 8px 0; font-size: 15px; line-height: 1.6; }
 #policy-host ul.policy-copy { padding-inline-start: 22px; }
 #policy-host li, .reward-room-entry li { margin-block: 6px; }
 #public-pay-bdm-note, #monthly-recharge-public-status { border-inline-start: 3px solid var(--pink); border-radius: 8px; background: var(--pink-soft); padding: 10px 12px; color: #78204c; }
+
+/* Show only one failure/loading message when no public monthly snapshot exists. */
+#policy-reward-ranking:has(#monthly-recharge-public-status:not([hidden])) #monthly-recharge-public-range { display: none; }
 
 /* Numeric tables are native, editable HTML; no pseudo values or copied reference data. */
 #policies table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-variant-numeric: tabular-nums; margin: 12px 0 18px; font-size: clamp(12px,1.7vw,15px); line-height: 1.4; }
@@ -166,12 +173,12 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
 #policies .role-pay-public tbody tr.role-minimum-divider > :is(th,td) { border-block-start: 2px solid var(--accent); background: var(--accent-soft); color: var(--accent-hover); font-weight: 800; }
 
 @media (max-width: 850px) {
-  #policies:target, #policies.is-policy-route, #policies:has(.policy-topic:target), #policies:has(.reward-room-entry:target) { display: block; }
-  #policies .policy-toolbar { display: block; position: sticky; inset-block-start: 0; z-index: 5; padding-block: 5px 7px; background: var(--page); }
-  #policies .policy-intro-grid { margin-block-end: 6px; }
-  #policies .policy-role-nav { flex-direction: row; position: static; align-items: center; max-block-size: none; margin-block: 0; padding: 4px; border-radius: 12px; overscroll-behavior-inline: contain; overflow-x: auto; overflow-y: hidden; scroll-padding-inline: 6px; }
-  #policies .policy-role-nav a { white-space: nowrap; }
-  #policies > .policy-topic, .reward-room-entry { scroll-margin-block-start: calc(var(--policy-toolbar-height, 150px) + 8px); }
+  #policies { grid-template-columns: minmax(104px, 29%) minmax(0,1fr); gap: 10px; }
+  #policies .policy-role-nav { padding: 4px; border-radius: 12px; }
+  #policies .policy-role-nav a { padding: 8px 7px; font-size: 13px; }
+  #policies .policy-reward-types { margin-inline-start: 4px; padding-inline-start: 3px; }
+  #policies .policy-reward-types a { padding: 8px 5px; font-size: 12px; }
+  #policies > .policy-topic { scroll-margin-block-start: 12px; }
 }
 @media (max-width: 540px) {
   .site-header { min-height: 66px; margin-block-end: 16px; }
@@ -200,11 +207,11 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
   .policy-header-actions { gap: 5px; }
   .policy-quick-link, .policy-language-control select { font-size: 13px; padding: 6px 9px; }
   .policy-group-title, .reward-room-entry > h4 { font-size: 22px; }
-  #policies > .policy-topic { padding: 12px; }
-  .policy-reward-types { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
-  .policy-reward-types a { min-height: 86px; padding: 9px; border-radius: 10px; }
-  .reward-type-name { font-size: 13px; }
-  .reward-type-value { font-size: 12px; }
+  #policies > .policy-topic { padding: 10px; }
+  #policies .policy-copy { font-size: 14px; }
+  #policies .policy-document-grid { grid-template-columns: 1fr; }
+  #policies .role-pay-public, #policies .host-instant-salary { min-width: 0; overflow-x: auto; }
+  #policies .role-pay-public table, #policies .host-instant-salary table { min-width: 240px; }
   #policies table { font-size: 12px; }
   #policies table :is(th,td) { padding: 8px 6px; }
   #policies table caption { font-size: 14px; }
@@ -214,7 +221,6 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
   .page-shell { padding-inline: 12px; }
   #policies table { font-size: 11px; }
   #policies table :is(th,td) { padding: 7px 4px; }
-  .policy-reward-types a { padding: 7px; }
   .policy-language-control select { max-width: 112px; }
 }
 @media (prefers-reduced-motion: reduce) {

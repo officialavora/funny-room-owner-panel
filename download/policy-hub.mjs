@@ -1,4 +1,4 @@
-import {mountLandingLocale} from './landing-locale.mjs?v=20261223-invite-game-rules';
+import {mountLandingLocale} from './landing-locale.mjs?v=20261223-rewards-nav-v1';
 import {inviteFromQuery} from './invite/invite.mjs?v=20261223-single-mount-referrer';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar']);
@@ -79,7 +79,7 @@ export function mountPolicyHub(doc,win){
  const nav=doc.getElementById('policy-section-nav');
  const picker=doc.getElementById('policy-language');
  if(!nav||!picker)return;
- const links=[...nav.querySelectorAll('a[href^="#policy-"]')];
+ const links=[...nav.querySelectorAll(':scope > a[href^="#policy-"]')];
  const quickLink=doc.querySelector?.('[data-policy-quick-link]');
  if(quickLink)links.unshift(quickLink);
  const entries=links.map(a=>[a.getAttribute('href'),doc.getElementById(a.hash.slice(1))]).filter(([,s])=>s);
@@ -95,11 +95,12 @@ export function mountPolicyHub(doc,win){
  picker.addEventListener('change',syncLanguage);
  const label=doc.getElementById('policy-language-control');
  if(label)label.hidden=false;
+ const rewardLinks=[...nav.querySelectorAll('.policy-reward-types a[href^="#policy-"]')];
  const setCurrent=hash=>{
   const selected=navigationHash(hash);
   for(const a of links){
    a.setAttribute('aria-expanded',String(a.hash===selected));
-   if(a.hash!==selected){a.removeAttribute('aria-current');continue;}
+   if(a.hash!==selected||(a.hash===rewardsDirectoryHash&&hash!==selected)){a.removeAttribute('aria-current');continue;}
    if(a.getAttribute('aria-current')!=='location')a.setAttribute('aria-current','location');
    if(a===quickLink)continue;
    const b=a.getBoundingClientRect(),n=nav.getBoundingClientRect();
@@ -111,13 +112,13 @@ export function mountPolicyHub(doc,win){
   }
  };
  picker.addEventListener('change',()=>setCurrent(win.location.hash));
+ const routeTo=hash=>{win.location.hash=hash;};
  const wirePolicyLink=a=>{
   a.setAttribute('role','button');
   a.addEventListener('click',event=>{
    if(event.defaultPrevented||event.button>0||event.metaKey||event.altKey||event.ctrlKey||event.shiftKey)return;
-   if(navigationHash(win.location.hash)!==a.hash)return;
    event.preventDefault();
-   win.location.hash='#policies';
+   routeTo(navigationHash(win.location.hash)===a.hash?'#policies':a.hash);
   });
   a.addEventListener('keydown',event=>{
    if(event.key!==' '||event.repeat||event.defaultPrevented)return;
@@ -139,12 +140,11 @@ export function mountPolicyHub(doc,win){
  }
  const destinations=entries.map(([hash])=>hash);
  const rewardsDirectory=doc.getElementById(rewardsDirectoryHash.slice(1));
- const rewardLinks=[...doc.querySelectorAll('.policy-reward-types a[href^="#policy-"]')];
  for(const link of rewardLinks){
   link.setAttribute('role','button');
   link.addEventListener('click',e=>{
-   if(e.defaultPrevented||e.button>0||e.metaKey||e.altKey||e.ctrlKey||e.shiftKey||link.hash!==win.location.hash)return;
-   e.preventDefault();win.location.hash=rewardsDirectoryHash;
+   if(e.defaultPrevented||e.button>0||e.metaKey||e.altKey||e.ctrlKey||e.shiftKey)return;
+   e.preventDefault();routeTo(link.hash===win.location.hash?rewardsDirectoryHash:link.hash);
   });
   link.addEventListener('keydown',e=>{
    if(e.key!==' '||e.repeat||e.defaultPrevented)return;
@@ -166,7 +166,8 @@ export function mountPolicyHub(doc,win){
   const wasRewardsVisible=rewardsDirectory?.classList?.contains('is-rewards-route');
   rewardsDirectory?.classList?.toggle('is-rewards-route',rewardsVisible);
   directory?.classList?.toggle('is-policy-route',visible);
-  for(const [destination,panel] of entries)panel.classList.toggle('is-selected-policy',destination===navigationHash(hash));
+  for(const [destination,panel] of entries)panel.classList.toggle('is-selected-policy',destination===hash);
+  for(const link of rewardLinks)doc.getElementById(link.hash.slice(1))?.classList.toggle('is-selected-policy',link.hash===hash);
   directory?.classList?.toggle('has-selected-policy',destinations.includes(navigationHash(hash)));
   inviteDetails?.classList?.toggle('is-invite-route',inviteRouteVisible(win.location));
   measureToolbar();
@@ -174,7 +175,12 @@ export function mountPolicyHub(doc,win){
   for(const link of rewardLinks){
    const selected=link.hash===hash;
    link.setAttribute('aria-expanded',String(selected));
-   if(selected)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+   if(selected){
+    link.setAttribute('aria-current','location');
+    const b=link.getBoundingClientRect(),n=nav.getBoundingClientRect();
+    if(b.top<n.top)nav.scrollTop+=b.top-n.top-8;
+    else if(b.bottom>n.bottom)nav.scrollTop+=b.bottom-n.bottom+8;
+   }else link.removeAttribute('aria-current');
   }
   if(!wasVisible&&legacyDirectoryHashes.has(hash))win.requestAnimationFrame(()=>directory?.scrollIntoView());
   if(visible&&(!wasVisible||(rewardsVisible&&!wasRewardsVisible))&&destinations.includes(navigationHash(hash))&&win.CSS?.supports?.('selector(:has(*))')!==true){

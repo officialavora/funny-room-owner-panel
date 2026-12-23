@@ -83,7 +83,7 @@ export function renderMonthlyRechargePublic(doc,snapshot,{language=doc.documentE
  body.replaceChildren(...rows);table.hidden=false;
 }
 export function mountMonthlyRechargePublic(doc,win,{now=Date.now,read=readMonthlyRechargePublicSnapshot}={}){
- const card=doc.getElementById('monthly-recharge-public-range'),directory=doc.getElementById('policy-rewards');
+ const card=doc.getElementById('monthly-recharge-public-range'),directory=doc.getElementById('policy-reward-ranking')||doc.getElementById('policy-rewards');
  if(!card||!directory||!doc.getElementById('monthly-recharge-public-table')||!doc.getElementById('monthly-recharge-public-status'))return;
  let snapshot=null,loading=false,timer=null,expiryTimer=null,request=0,disposed=false,viewing=false;
  const render=()=>renderMonthlyRechargePublic(doc,snapshot,{loading,now:now()});
@@ -91,8 +91,8 @@ export function mountMonthlyRechargePublic(doc,win,{now=Date.now,read=readMonthl
  const clearExpiry=()=>{if(expiryTimer!==null){win.clearTimeout(expiryTimer);expiryTimer=null;}};
  const clear=()=>{clearPoll();clearExpiry();};
  const armExpiry=()=>{clearExpiry();if(!snapshot)return;const ttl=epoch(snapshot.validUntil)-now();expiryTimer=win.setTimeout(()=>{expiryTimer=null;render();},Math.max(0,ttl));};
- // Policy Hub already owns the route registry. The amount card remains in its grid on all displayed reward details; don't guess from a hash prefix.
- const activeRoute=()=>doc.visibilityState!=='hidden'&&win.location.hash!=='#policy-reward-follow'&&Boolean(card.getClientRects?.().length);
+ // Policy Hub already owns the route registry. Only the monthly detail is visible while its policy is open; don't guess from a hash prefix.
+ const activeRoute=()=>doc.visibilityState!=='hidden'&&win.location.hash!=='#policy-reward-follow'&&Boolean(directory.getClientRects?.().length||(!doc.getElementById('policy-reward-ranking')&&card.getClientRects?.().length));
  const schedule=()=>{
   clearPoll();if(!activeRoute()||disposed)return;
   timer=win.setTimeout(()=>{timer=null;refresh();},REFRESH_INTERVAL);
@@ -104,7 +104,7 @@ export function mountMonthlyRechargePublic(doc,win,{now=Date.now,read=readMonthl
   snapshot=validateMonthlyRechargePublicSnapshot(value,now());loading=false;render();armExpiry();schedule();
  };
  const route=()=>{
-  // Stop background refresh when the actual card is hidden; reopening rechecks. Moving among visible cards keeps the same poll and receipt.
+  // Stop background refresh when the monthly detail closes; reopening rechecks.
   if(!activeRoute()){if(!viewing)return;viewing=false;request++;clear();loading=false;snapshot=null;render();return;}
   if(viewing)return;viewing=true;snapshot=null;clearExpiry();refresh();
  };

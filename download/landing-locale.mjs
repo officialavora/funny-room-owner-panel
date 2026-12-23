@@ -454,6 +454,12 @@ const definitions = [
     "مكافآت الهدايا"
   ],
   [
+    "rewards.cashbackMenu",
+    "Sender Cashback",
+    "सेंडर कैशबैक",
+    "استرداد المرسل"
+  ],
+  [
     "rewards.cashback",
     "Sender 10% Cashback",
     "सेंडर 10% कैशबैक",
