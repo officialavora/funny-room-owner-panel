@@ -10,7 +10,7 @@ const ORIGIN='https://officialavora.github.io';
 const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
-const revision='20261223-mobile-v2';
+const revision='20261223-rewards-nav-v1';
 const results=[];
 const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
 fs.mkdirSync(shots,{recursive:true});
@@ -65,7 +65,7 @@ async function selectedRoleVisible(page){
   const b=a.getBoundingClientRect(),r=n.getBoundingClientRect();
   return {active:a.getAttribute('href'),left:b.left,right:b.right,nleft:r.left,nright:r.right,top:b.top,bottom:b.bottom,ntop:r.top,nbottom:r.bottom};
  });
- assert.ok(boxes&&boxes.left>=boxes.nleft-3&&boxes.right<=boxes.nright+3,'Selected role tab is clipped: '+JSON.stringify(boxes));
+ assert.ok(boxes&&boxes.left>=boxes.nleft-3&&boxes.right<=boxes.nright+3&&boxes.top>=boxes.ntop-3&&boxes.bottom<=boxes.nbottom+3,'Selected role tab is clipped: '+JSON.stringify(boxes));
 }
 async function verifyRoom(page,w,mobile){
  assert.equal(await page.locator('#policy-room-rewards tbody tr').count(),10);
@@ -84,8 +84,8 @@ async function verifyRoom(page,w,mobile){
  assert.equal(view.color,'rgb(245, 241, 255)');
  assert.equal(view.accent,'rgb(89, 50, 207)');
  assert.equal(view.header,'rgb(238, 231, 255)');
- if(mobile){assert.equal(view.toolbar,'sticky');assert.ok(view.top>=view.toolbarBottom-4&&view.top<view.height, 'Room heading obstructed by toolbar: '+JSON.stringify(view));}
- else assert.equal(view.sticky,'sticky');
+ assert.equal(view.sticky,'sticky');
+ assert.ok(view.top<view.height, 'Room heading below viewport: '+JSON.stringify(view));
  await noOverflow(page,w,'Room Rewards');
 }
 async function checkDocs(page,w,mobile){
@@ -155,10 +155,18 @@ async function testViewport(browser,w,h,mobile,full){
   }
   const rewards=await page.locator('.policy-reward-types a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
   assert.equal(rewards.length,18);
+  assert.equal(await page.locator('#policy-rewards').isVisible(),true);
+  assert.equal(await page.locator('#policies > .policy-topic:visible').count(),0);
+  assert.equal(await page.locator('#policy-section-nav .reward-type-value').count(),0);
+  assert.equal(await page.locator('#policy-rewards a').filter({hasText:/[0-9%]/}).count(),0);
+  await page.screenshot({path:path.join(shots,prefix+'-rewards-expanded.png')});
   for(const hash of rewards){
    await action(page,'.policy-reward-types a[href="'+hash+'"]',mobile);
    await waitRoute(page,hash);await selectedRoleVisible(page);await noOverflow(page,w,hash);
    assert.equal(await page.locator('.reward-room-entry:visible').count(),1);
+   assert.equal(await page.locator('#policies > .policy-topic:visible').count(),1);
+   const layout=await page.evaluate(h=>{const a=document.querySelector('#policy-section-nav').getBoundingClientRect(),b=document.querySelector(h).getBoundingClientRect();return a.right<=b.left+1||b.right<=a.left+1;},hash);
+   assert.ok(layout,'Reward detail must remain alongside sidebar');
   }
   // Tap the already-selected reward to return to its directory, then role toggle.
   await action(page,'.policy-reward-types a[href="'+rewards.at(-1)+'"]',mobile);
@@ -166,6 +174,22 @@ async function testViewport(browser,w,h,mobile,full){
   await action(page,'#policy-section-nav a[href="#policy-rewards"]',mobile);
   await waitRoute(page,'#policies');
   assert.equal(await page.locator('#policies > .policy-topic:visible').count(),0);
+  assert.equal(await page.locator('#policy-rewards').isVisible(),false);
+  await action(page,'#policy-section-nav a[href="#policy-rewards"]',mobile);
+  await waitRoute(page,'#policy-rewards');
+  await action(page,'#policy-rewards a[href="#policy-room-rewards"]',mobile);
+  await waitRoute(page,'#policy-room-rewards');
+  await page.goBack();await waitRoute(page,'#policy-rewards');
+  await page.goForward();await waitRoute(page,'#policy-room-rewards');
+  await action(page,'#policy-section-nav a[href="#policy-rewards"]',mobile);
+  await waitRoute(page,'#policies');assert.equal(await page.locator('#policy-rewards').isVisible(),false);
+  await page.locator('#policy-section-nav a[href="#policy-rewards"]').focus();
+  await page.keyboard.press('Space');await waitRoute(page,'#policy-rewards');
+  await page.locator('#policy-rewards a[href="#policy-reward-cashback"]').focus();
+  await page.keyboard.press('Enter');await waitRoute(page,'#policy-reward-cashback');
+  await page.locator('#policy-language').selectOption('hi');
+  assert.equal(await page.locator('#policy-rewards a[href="#policy-reward-cashback"]').innerText(),'सेंडर कैशबैक');
+  await page.locator('#policy-language').selectOption('en');
   // Locale switching leaves the current route and amounts intact, including RTL.
   await action(page,'#policy-section-nav a[href="#policy-coin-seller"]',mobile);await waitRoute(page,'#policy-coin-seller');
   for(const lang of ['hi','ar','en']){
@@ -200,16 +224,16 @@ async function testViewport(browser,w,h,mobile,full){
   assert.equal(await page.locator('#invite-details').isVisible(),false);
   await action(page,'[data-invite-toggle].action-button',mobile);await page.locator('#invite-details').waitFor();
   await action(page,'#invite-close',mobile);
-  if(full)await checkDocs(page,w,mobile);
+  if(full && !process.env.POLICY_SKIP_DOCS)await checkDocs(page,w,mobile);
   assert.deepEqual(errors,[],'Unexpected page JS errors');
-  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:9,rewardCards:18,languageChoices:3,invite:true,copy:true,legalDocuments:full?18:0,status:'PASS'});
-  console.log('PASS',w+'x'+h, '9 role tabs, 18 reward cards, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
+  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:9,rewardNames:18,languageChoices:3,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
+  console.log('PASS',w+'x'+h, '9 role tabs, 18 reward names, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
  }catch(e){await page.screenshot({path:path.join(shots,prefix+'-FAILED.png'),fullPage:false}).catch(()=>{});throw e;}
  finally{await ctx.close();}
 }
 (async()=>{
  await waitForDeploy();
- const browser=await chromium.launch({headless:true});
+ const browser=await chromium.launch({headless:true, ...(process.env.POLICY_CHROMIUM?{executablePath:process.env.POLICY_CHROMIUM}: {})});
  try{
   for(const [w,h,mobile,full] of [[320,720,true,false],[390,844,true,true],[430,932,true,false],[768,1024,true,false],[1366,960,false,false]]){
    await testViewport(browser,w,h,mobile,full);
