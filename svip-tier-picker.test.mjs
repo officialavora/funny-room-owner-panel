@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const s=readFileSync(new URL('./props-control.js',import.meta.url),'utf8');
+test('Founder-only exact ten stable existing sets',()=>{assert.match(s,/if\(isFounder\)\{const d=root.ownerDocument,s=d.createElement\('section'\)/);assert.match(s,/for\(let tier=1;tier<=10;tier\+\+\)/);assert.match(s,/sets.find\(x=>x\?\.set\?\.code==='ai142_svip_'\+tier\)/);assert.match(s,/b.disabled=!r/);});
+test('gallery edits draft only, canonical Save set unchanged',()=>{const body=s.slice(s.indexOf(' function wireSvipRewardPicker'),s.indexOf(' function mediaUploadField'));assert.match(body,/owner_load_props_v169/);assert.doesNotMatch(body,/owner_save_|owner_grant_|\.upload\(/);assert.match(body,/prev.kind!==x.kind/);assert.match(body,/current.map\(v=>v===oldCode\?code:v\)/);assert.match(s,/owner_save_prop_set_v169/);});
+test('explicit original preview and download UI limited to Founder',()=>{assert.match(s,/if\(isFounder&&old\?\.kind==='entry'/);assert.match(s,/if\(isFounder\)addSavedMediaDownloads/);});
