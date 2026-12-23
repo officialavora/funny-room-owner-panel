@@ -10,7 +10,7 @@ const ORIGIN='https://officialavora.github.io';
 const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
-const revision='20261224-mobile-readable-v1';
+const revision='20261224-mobile-readable-v2';
 const results=[];
 const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
 fs.mkdirSync(shots,{recursive:true});
@@ -48,7 +48,7 @@ async function waitForDeploy(){
  throw Error('Expected Pages revision was not published within six minutes');
 }
 async function noOverflow(page,w,label){
- const m=await page.evaluate(()=>({inner:innerWidth,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
+ const m=await page.evaluate(()=>({inner:innerWidth,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,over:[...document.querySelectorAll('body *')].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().right>document.documentElement.clientWidth+1&&!e.closest('.policy-table-scroll,.policy-role-tabs,.policy-package-group,.policy-reward-types')).slice(0,8).map(e=>({tag:e.tagName,cls:e.className?.toString().slice(0,80),right:Math.round(e.getBoundingClientRect().right)}))}));
  assert.ok(m.inner<=w+1&&m.scroll<=w+1,label+' horizontal page overflow: '+JSON.stringify(m));
 }
 async function waitRoute(page,hash){

@@ -344,3 +344,19 @@ body { font-size: 16.5px; line-height: 1.65; -webkit-font-smoothing: auto; }
   .platform-identity p, .platform-footnote { font-size: 13px; }
   .store-action, .download-button, .ios-notice { font-size: 13px; }
 }
+
+/* Keep small-device intrinsic widths bounded, including long localized labels.
+   Tables/role tabs retain their own scroll containers; the page itself does not clip. */
+body { overflow-wrap: anywhere; }
+.page-shell, .policy-share-row, .download-section, .platform-grid, .platform-card,
+.platform-top, .platform-identity, .platform-identity > *, .policy-header-actions,
+.policy-language-control, .policy-quick-link, .policy-intro-grid, .policy-topic,
+#combined-reward-links, .footer-brand, footer > a { min-width: 0; max-inline-size: 100%; }
+.platform-card :is(p,h3,.store-action,.download-button,.ios-notice,.availability),
+.platform-identity p, .store-label-localized, .policy-banner-subtitle,
+.download-heading-caption, .policy-qr-card span, .policy-qr-card strong { overflow-wrap: anywhere; }
+@media (max-width: 340px) {
+  .platform-grid { grid-template-columns: minmax(0,1fr); }
+  .policy-share-row { grid-template-columns: minmax(0,1fr) minmax(0,32%); }
+  #policies .policy-language-control select { max-inline-size: 138px; }
+}
