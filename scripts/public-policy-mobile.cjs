@@ -10,7 +10,7 @@ const ORIGIN='https://officialavora.github.io';
 const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
-const revision='20261223-rewards-nav-v1';
+const revision='20261223-role-row-v2';
 const results=[];
 const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
 fs.mkdirSync(shots,{recursive:true});
@@ -34,9 +34,9 @@ async function waitForDeploy(){
  const deadline=Date.now()+6*60*1000;
  while(Date.now()<deadline){
   try{
-   const [h,css]=await Promise.all([fetch(BASE+'?policy_qa='+Date.now(),{cache:'no-store'}),fetch(BASE+'styles.css?policy_qa='+Date.now(),{cache:'no-store'})]);
-   if(h.ok&&css.ok&&(await h.text()).includes('landing.css?v='+revision)&&(await css.text()).includes('landing.css?v='+revision)){
-    console.log('Verified published landing and legal stylesheet revision',revision);return;
+   const [h,css]=await Promise.all([fetch(BASE+'?policy_qa='+Date.now(),{cache:'no-store'}),fetch(BASE+'landing.css?policy_qa='+Date.now(),{cache:'no-store'})]);
+   if(h.ok&&css.ok&&(await h.text()).includes('landing.css?v='+revision)&&(await css.text()).includes('.policy-role-tabs > a')){
+    console.log('Verified published landing and role-row stylesheet revision',revision);return;
    }
   }catch{}
   await new Promise(r=>setTimeout(r,15000));
@@ -60,7 +60,8 @@ async function action(page,selector,mobile){
 }
 async function selectedRoleVisible(page){
  const boxes=await page.evaluate(()=>{
-  const n=document.getElementById('policy-section-nav'),a=n.querySelector('[aria-current="location"]');
+  const a=document.querySelector('#policy-section-nav [aria-current="location"]');
+  const n=a?.closest('.policy-role-tabs,.policy-reward-types');
   if(!a)return null;
   const b=a.getBoundingClientRect(),r=n.getBoundingClientRect();
   return {active:a.getAttribute('href'),left:b.left,right:b.right,nleft:r.left,nright:r.right,top:b.top,bottom:b.bottom,ntop:r.top,nbottom:r.bottom};
@@ -76,7 +77,7 @@ async function verifyRoom(page,w,mobile){
   accent:getComputedStyle(document.querySelector('#policy-room-rewards tbody tr td:last-child')).color,
   header:getComputedStyle(document.querySelector('#policy-room-rewards thead th')).backgroundColor,
   toolbar:getComputedStyle(document.querySelector('#policy-toolbar')).position,
-  sticky:getComputedStyle(document.querySelector('#policy-section-nav')).position,
+  sticky:getComputedStyle(document.querySelector('#policy-role-tabs')).position,
   top:document.querySelector('#policy-room-rewards h4').getBoundingClientRect().top,
   toolbarBottom:document.querySelector('#policy-toolbar').getBoundingClientRect().bottom,
   height:innerHeight
@@ -137,6 +138,8 @@ async function testViewport(browser,w,h,mobile,full){
   await selectedRoleVisible(page);
   await page.screenshot({path:path.join(shots,prefix+'-room.png')});
   // All role views, selected indicator, and original merchant table content.
+  const tabOrder=await page.locator('#policy-role-tabs > a').evaluateAll(as=>as.map(a=>a.hash));assert.deepEqual(tabOrder,['#policy-rewards','#policy-host','#policy-agency','#policy-bd','#policy-bdm','#policy-admin','#policy-super-admin','#policy-coin-seller','#policy-tips']);
+  const horizontalRow=await page.locator('#policy-role-tabs').evaluate(n=>{const a=[...n.children].map(x=>x.getBoundingClientRect());return a.every(b=>Math.abs(b.top-a[0].top)<2);});assert.ok(horizontalRow,'Primary role tabs must stay on the same row');
   const roles=['policy-host','policy-agency','policy-bd','policy-bdm','policy-admin','policy-super-admin','policy-coin-seller','policy-tips','policy-rewards'];
   for(const id of roles){
    await action(page,'#policy-section-nav a[href="#'+id+'"]',mobile);
@@ -166,8 +169,8 @@ async function testViewport(browser,w,h,mobile,full){
    assert.equal(await page.locator('.reward-room-entry:visible').count(),1);
    assert.equal(await page.locator('#policies > .policy-topic:visible').count(),1);
    if(hash==='#policy-reward-cashback'){const copy=await page.locator(hash+' .policy-copy').innerText();assert.match(copy,/Earn 10% back in Coins/);assert.match(copy,/Self-gifts, received gifts and reversed gifts do not qualify/);assert.doesNotMatch(copy,/Lucky/i);}
-   if(hash==='#policy-reward-lucky-gift'){const copy=await page.locator(hash).innerText();assert.match(copy,/10%.*90%/s);assert.match(copy,/do not award Diamonds/);assert.match(copy,/not 100%/);assert.match(copy,/No win or specific return is guaranteed/);}
-   const layout=await page.evaluate(h=>{const a=document.querySelector('#policy-section-nav').getBoundingClientRect(),b=document.querySelector(h).getBoundingClientRect();return a.right<=b.left+1||b.right<=a.left+1;},hash);
+   if(hash==='#policy-reward-lucky-gift'){const copy=await page.locator(hash).innerText();assert.match(copy,/10%.*90%/s);assert.match(copy,/do not award Diamonds/);assert.match(copy,/not 100%/);assert.match(copy,/No win or specific return is guaranteed/);assert.doesNotMatch(copy,/December 2026/);}
+   const layout=await page.evaluate(h=>{const a=document.querySelector('#policy-rewards').getBoundingClientRect(),b=document.querySelector(h).getBoundingClientRect();return a.right<=b.left+1||b.right<=a.left+1;},hash);
    assert.ok(layout,'Reward detail must remain alongside sidebar');
   }
   // Tap the already-selected reward to return to its directory, then role toggle.
@@ -211,6 +214,7 @@ async function testViewport(browser,w,h,mobile,full){
   assert.equal(await page.locator('.policy-qr-card').getAttribute('href'),'./assets/funny-room-page-qr.png');
   assert.match(await page.locator('.support-link').getAttribute('href'),/^https:\/\/t\.me\//);
   assert.ok(await page.locator('#ios-availability .ios-notice').isVisible());
+  await action(page,'[data-policy-toggle].action-button',mobile);await waitRoute(page,'#policy-rewards');assert.ok(await page.locator('#policy-rewards').isVisible());await action(page,'#policy-close',mobile);
   const [download]=await Promise.all([page.waitForEvent('download'),action(page,'.policy-qr-card',mobile)]);
   assert.equal(download.suggestedFilename(),'Funny-Room-QR.png');assert.equal(await download.failure(),null);
   await page.screenshot({path:path.join(shots,prefix+'-landing.png')});
@@ -228,8 +232,8 @@ async function testViewport(browser,w,h,mobile,full){
   await action(page,'#invite-close',mobile);
   if(full && !process.env.POLICY_SKIP_DOCS)await checkDocs(page,w,mobile);
   assert.deepEqual(errors,[],'Unexpected page JS errors');
-  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:9,rewardNames:18,languageChoices:3,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
-  console.log('PASS',w+'x'+h, '9 role tabs, 18 reward names, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
+  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:9,rewardNames:19,languageChoices:3,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
+  console.log('PASS',w+'x'+h, '9 role tabs, 19 reward names, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
  }catch(e){await page.screenshot({path:path.join(shots,prefix+'-FAILED.png'),fullPage:false}).catch(()=>{});throw e;}
  finally{await ctx.close();}
 }

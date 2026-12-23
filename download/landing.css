@@ -47,9 +47,9 @@ h1,h2,h3,h4 { color: var(--ink); line-height: 1.2; }
 .policy-banner-subtitle { margin-block-start: 7px; color: #fff; font-size: clamp(12px,2vw,16px); font-weight: 500; line-height: 1.45; }
 .policy-qr-card { display: grid; align-content: center; justify-items: center; gap: 4px; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--surface); text-decoration: none; text-align: center; line-height: 1.2; }
 .policy-qr-card:hover { border-color: var(--accent); }
-.policy-qr-card img { display: block; width: min(100%,100px); height: auto; aspect-ratio: 1; image-rendering: pixelated; }
-.policy-qr-card strong { font-size: 12px; font-weight: 800; }
-.policy-qr-card span { font-size: 11px; color: var(--muted); }
+.policy-qr-card img { display: block; width: min(100%,100px); height: auto; aspect-ratio: 1; image-rendering: pixelated; filter: grayscale(1) contrast(1.7); }
+.policy-qr-card strong { font-size: 12px; font-weight: 850; color: #111; }
+.policy-qr-card span { font-size: 11px; color: #151515; font-weight: 750; }
 .download-section { margin-block: 32px 30px; scroll-margin-block-start: 12px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block-end: 16px; }
 .download-title, .section-heading h2 { font-size: clamp(24px,4vw,34px); margin: 0; font-weight: 800; letter-spacing: -.035em; }
@@ -113,14 +113,17 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
 .policy-language-control select { min-height: 44px; max-width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; color: var(--ink); background: var(--surface); font-weight: 650; font-size: 14px; }
 #policy-close { min-height: 44px; min-width: 44px; font-size: 22px; line-height: 1; padding: 0; color: var(--muted); }
 .policy-quick-link[aria-current="location"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.policy-role-nav { grid-column: 1; grid-row: 2; align-self: start; position: sticky; inset-block-start: 12px; z-index: 3; display: flex; flex-direction: column; gap: 4px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; max-width: 100%; overflow: auto; max-block-size: calc(100vh - 24px); scrollbar-color: var(--line) var(--surface); }
+ .policy-role-nav { display: contents; }
+.policy-role-tabs { grid-column: 1/-1; grid-row: 2; align-self: start; position: sticky; inset-block-start: 0; z-index: 3; display: flex; flex-direction: row; gap: 4px; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-color: var(--line) var(--surface); }
+.policy-role-tabs > a { white-space: nowrap; }
 .policy-role-nav a { display: flex; align-items: center; flex: none; min-height: 44px; padding: 9px 12px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 700; line-height: 1.25; }
 .policy-role-nav a:hover { color: var(--accent); background: var(--accent-soft); }
 .policy-role-nav a[aria-current="location"] { color: #fff; background: var(--accent); }
 #policies > .policy-topic, #policies > .policy-role-disclaimer { display: none; }
 #policies > .policy-topic:target, #policies > .policy-topic.is-selected-policy, #policies:has(> .policy-topic.is-selected-policy) > .policy-role-disclaimer { display: block; }
-#policies > .policy-topic { grid-column: 2; grid-row: 2; min-width: 0; border: 1px solid var(--line); background: var(--surface); padding: clamp(14px,2.4vw,24px); border-radius: var(--radius); scroll-margin-block-start: 12px; }
-#policies > .policy-role-disclaimer { grid-column: 2; grid-row: 3; }
+#policies > .policy-topic { grid-column: 1/-1; grid-row: 3; min-width: 0; border: 1px solid var(--line); background: var(--surface); padding: clamp(14px,2.4vw,24px); border-radius: var(--radius); scroll-margin-block-start: 12px; }
+#policies > .policy-role-disclaimer { grid-column: 1/-1; grid-row: 4; }
+#policies > .reward-room-entry { grid-column: 2; }
 .policy-group-title, .reward-room-entry > h4 { margin-block: 0 12px; font-size: clamp(22px,3vw,28px); font-weight: 800; letter-spacing: -.025em; line-height: 1.25; }
 .policy-group-title { padding-block-end: 10px; border-block-end: 3px solid var(--accent-soft); }
 .policy-copy { margin: 10px 0; line-height: 1.65; color: var(--ink); font-size: 15px; font-weight: 500; }
@@ -134,7 +137,7 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
 .policy-category-link::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-inline-end: 3px; flex: none; }
 .policy-category-link[aria-expanded="true"] { color: #fff; background: var(--accent); }
 .policy-category-link[aria-expanded="true"]::after { transform: rotate(225deg); }
-.policy-reward-types { display: none; flex-direction: column; gap: 2px; border-inline-start: 2px solid var(--line); margin-inline-start: 8px; padding-inline-start: 6px; }
+.policy-reward-types { display: none; grid-column: 1; grid-row: 3; align-self: start; min-width: 0; flex-direction: column; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; }
 .policy-reward-types.is-rewards-route, #policy-rewards:target, #policies:has(.reward-room-entry:target) .policy-reward-types { display: flex; }
 .policy-role-nav .policy-reward-types a { padding: 9px 8px; font-weight: 650; color: var(--ink); font-size: 13px; overflow-wrap: anywhere; }
 .policy-role-nav .policy-reward-types a[aria-current="location"] { color: #fff; background: var(--accent); }
@@ -174,9 +177,9 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
 
 @media (max-width: 850px) {
   #policies { grid-template-columns: minmax(104px, 29%) minmax(0,1fr); gap: 10px; }
-  #policies .policy-role-nav { padding: 4px; border-radius: 12px; }
+  #policies .policy-role-tabs, #policies .policy-reward-types { padding: 4px; border-radius: 12px; }
   #policies .policy-role-nav a { padding: 8px 7px; font-size: 13px; }
-  #policies .policy-reward-types { margin-inline-start: 4px; padding-inline-start: 3px; }
+  
   #policies .policy-reward-types a { padding: 8px 5px; font-size: 12px; }
   #policies > .policy-topic { scroll-margin-block-start: 12px; }
 }

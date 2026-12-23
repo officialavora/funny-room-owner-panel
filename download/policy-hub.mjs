@@ -1,4 +1,4 @@
-import {mountLandingLocale} from './landing-locale.mjs?v=20261223-sender-lucky-policy';
+import {mountLandingLocale} from './landing-locale.mjs?v=20261223-role-row-v2';
 import {inviteFromQuery} from './invite/invite.mjs?v=20261223-single-mount-referrer';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar']);
@@ -79,7 +79,8 @@ export function mountPolicyHub(doc,win){
  const nav=doc.getElementById('policy-section-nav');
  const picker=doc.getElementById('policy-language');
  if(!nav||!picker)return;
- const links=[...nav.querySelectorAll(':scope > a[href^="#policy-"]')];
+ const tabs=doc.getElementById('policy-role-tabs');
+ const links=[...tabs.querySelectorAll(':scope > a[href^="#policy-"]')];
  const quickLink=doc.querySelector?.('[data-policy-quick-link]');
  if(quickLink)links.unshift(quickLink);
  const entries=links.map(a=>[a.getAttribute('href'),doc.getElementById(a.hash.slice(1))]).filter(([,s])=>s);
@@ -103,12 +104,12 @@ export function mountPolicyHub(doc,win){
    if(a.hash!==selected||(a.hash===rewardsDirectoryHash&&hash!==selected)){a.removeAttribute('aria-current');continue;}
    if(a.getAttribute('aria-current')!=='location')a.setAttribute('aria-current','location');
    if(a===quickLink)continue;
-   const b=a.getBoundingClientRect(),n=nav.getBoundingClientRect();
+   const b=a.getBoundingClientRect(),n=tabs.getBoundingClientRect();
    // Physical deltas work for both LTR and RTL scroll containers, and keep the selected tab visible.
-   if(b.left<n.left)nav.scrollLeft+=b.left-n.left-8;
-   else if(b.right>n.right)nav.scrollLeft+=b.right-n.right+8;
-   if(b.top<n.top)nav.scrollTop+=b.top-n.top-8;
-   else if(b.bottom>n.bottom)nav.scrollTop+=b.bottom-n.bottom+8;
+   if(b.left<n.left)tabs.scrollLeft+=b.left-n.left-8;
+   else if(b.right>n.right)tabs.scrollLeft+=b.right-n.right+8;
+   if(b.top<n.top)tabs.scrollTop+=b.top-n.top-8;
+   else if(b.bottom>n.bottom)tabs.scrollTop+=b.bottom-n.bottom+8;
   }
  };
  picker.addEventListener('change',()=>setCurrent(win.location.hash));
@@ -177,9 +178,7 @@ export function mountPolicyHub(doc,win){
    link.setAttribute('aria-expanded',String(selected));
    if(selected){
     link.setAttribute('aria-current','location');
-    const b=link.getBoundingClientRect(),n=nav.getBoundingClientRect();
-    if(b.top<n.top)nav.scrollTop+=b.top-n.top-8;
-    else if(b.bottom>n.bottom)nav.scrollTop+=b.bottom-n.bottom+8;
+    // Rewards remain a fully expanded, unscrolled vertical list.
    }else link.removeAttribute('aria-current');
   }
   if(!wasVisible&&legacyDirectoryHashes.has(hash))win.requestAnimationFrame(()=>directory?.scrollIntoView());

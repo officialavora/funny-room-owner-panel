@@ -25,10 +25,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./landing.css?v=20261223-rewards-nav-v1">
+  <link rel="stylesheet" href="./landing.css?v=20261223-role-row-v2">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs?v=20261223-single-mount-referrer"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261223-sender-lucky-policy"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261223-role-row-v2"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261221-role-copy-cleanup"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261221-neutral-host-tiers"></script>
   <script type="module" src="./monthly-recharge-public.mjs?v=20261223-rewards-nav-v1"></script>
@@ -46,7 +46,7 @@
 
     <main>
       <div class="policy-share-row">
-      <a class="policy-banner main-policy-banner" href="#policies" aria-label="Funny Room Policies" data-policy-toggle aria-controls="policies">
+      <a class="policy-banner main-policy-banner" href="#policy-rewards" aria-label="Funny Room Policies" data-policy-toggle aria-controls="policies">
         <strong>Funny Room Policies</strong>
         <span class="policy-banner-subtitle">App rules, safety &amp; role policies <span aria-hidden="true">↘</span></span>
       </a>
@@ -109,7 +109,7 @@
                 <div><h3 id="policies-card-title">Policies</h3><p>Rules &amp; support</p></div>
               </div>
             </div>
-            <a class="download-button action-button store-action" href="#policies" data-policy-toggle aria-controls="policies"><svg aria-hidden="true" class="store-mark store-mark-policies" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5h7.7L18 7.7v11.8H7z"/><path d="M10 10h5M10 13h5M10 16h3"/></svg><span>Browse policies</span> <span class="button-arrow" aria-hidden="true">↘</span></a>
+            <a class="download-button action-button store-action" href="#policy-rewards" data-policy-toggle aria-controls="policies"><svg aria-hidden="true" class="store-mark store-mark-policies" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5h7.7L18 7.7v11.8H7z"/><path d="M10 10h5M10 13h5M10 16h3"/></svg><span>Browse policies</span> <span class="button-arrow" aria-hidden="true">↘</span></a>
           </article>
         </div>
         <p class="store-note">The Android button opens the Funny Room listing on Google Play.</p>
@@ -149,7 +149,17 @@
           </div>
         </div>
         <nav class="policy-role-nav" aria-label="Policy sections" id="policy-section-nav">
+          <div class="policy-role-tabs" id="policy-role-tabs">
           <a href="#policy-rewards" aria-controls="policy-rewards" aria-expanded="false" class="policy-category-link" data-policy-kind="rewards">Rewards</a>
+          <a href="#policy-host" aria-controls="policy-host" aria-expanded="false">Host</a>
+          <a href="#policy-agency" aria-controls="policy-agency" aria-expanded="false">Agency</a>
+          <a href="#policy-bd" aria-controls="policy-bd" aria-expanded="false">BD</a>
+          <a href="#policy-bdm" aria-controls="policy-bdm" aria-expanded="false">BDM</a>
+          <a href="#policy-admin" aria-controls="policy-admin" aria-expanded="false">Admin</a>
+          <a href="#policy-super-admin" aria-controls="policy-super-admin" aria-expanded="false">Super Admin</a>
+          <a href="#policy-coin-seller" aria-controls="policy-coin-seller" aria-expanded="false">Coin Seller / Merchant</a>
+          <a href="#policy-tips" aria-controls="policy-tips" aria-expanded="false">Tips</a>
+          </div>
           <div id="policy-rewards" class="policy-reward-types" role="group" aria-label="Reward categories">
             <a href="#policy-room-rewards" aria-controls="policy-room-rewards" aria-expanded="false"><span class="reward-type-name">Room Rewards</span></a>
             <a href="#policy-reward-welcome" aria-controls="policy-reward-welcome" aria-expanded="false"><span class="reward-type-name">Welcome / Signup</span></a>
@@ -171,14 +181,6 @@
             <a href="#policy-reward-pk" aria-controls="policy-reward-pk" aria-expanded="false"><span class="reward-type-name">PK Rewards</span></a>
             <a href="#policy-reward-game" aria-controls="policy-reward-game" aria-expanded="false"><span class="reward-type-name">Game Rewards</span></a>
           </div>
-          <a href="#policy-host" aria-controls="policy-host" aria-expanded="false">Host</a>
-          <a href="#policy-agency" aria-controls="policy-agency" aria-expanded="false">Agency</a>
-          <a href="#policy-bd" aria-controls="policy-bd" aria-expanded="false">BD</a>
-          <a href="#policy-bdm" aria-controls="policy-bdm" aria-expanded="false">BDM</a>
-          <a href="#policy-admin" aria-controls="policy-admin" aria-expanded="false">Admin</a>
-          <a href="#policy-super-admin" aria-controls="policy-super-admin" aria-expanded="false">Super Admin</a>
-          <a href="#policy-coin-seller" aria-controls="policy-coin-seller" aria-expanded="false">Coin Seller / Merchant</a>
-          <a href="#policy-tips" aria-controls="policy-tips" aria-expanded="false">Tips</a>
         </nav>
         </div>
         <section class="policy-topic" id="policy-app-rules" aria-labelledby="policy-app-rules-title" tabindex="-1">
@@ -316,7 +318,7 @@
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-lucky-gift" aria-labelledby="policy-reward-lucky-gift-title" tabindex="-1">
             <h4 id="policy-reward-lucky-gift-title">Lucky Gift Policy</h4>
-            <p class="policy-copy">Lucky Gifts use server-controlled random outcomes for each gift unit. The verified default winning chance is 10%, with a 90% chance of no Coin return, as checked on 23 December 2026. A win returns Coins to the sender, not cash; the multiplier varies. No win or specific return is guaranteed. The current rules for a particular gift can change.</p>
+            <p class="policy-copy">Lucky Gifts use server-controlled random outcomes for each gift unit. The default winning chance is 10%, with a 90% chance of no Coin return. A win returns Coins to the sender, not cash; the multiplier varies. No win or specific return is guaranteed. The current rules for a particular gift can change.</p>
             <p class="policy-copy">Under the verified current global salary rule, eligible Lucky Gift activity counts at 10% of original gift value, not 100%. Accepted Lucky Gifts do not award Diamonds. Lucky Gifts do not qualify for Sender Cashback. Other reward and ranking counts follow their own eligible activity rules.</p>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-recharge" aria-labelledby="policy-reward-recharge-title" tabindex="-1">
