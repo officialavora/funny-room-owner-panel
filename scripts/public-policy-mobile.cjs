@@ -10,7 +10,13 @@ const ORIGIN='https://officialavora.github.io';
 const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
-const revision='20261224-legal-readable-v4';
+const expectedHtml=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
+const exactVersionedAssets=['landing.css','policy-hub.mjs','combined-role-policy.mjs','sender-cashback-public.mjs','svip-rewards-public.mjs'].map(file=>{
+ const escaped=file.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const match=expectedHtml.match(new RegExp(escaped+'\\?v=([A-Za-z0-9._-]+)'));
+ assert.ok(match,'versioned published asset '+file);return file+'?v='+match[1];
+});
+const revision=exactVersionedAssets[0].split('=')[1];
 const results=[];
 const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
 fs.mkdirSync(shots,{recursive:true});
@@ -39,7 +45,7 @@ async function waitForDeploy(){
  while(Date.now()<deadline){
   try{
    const [h,css]=await Promise.all([fetch(BASE+'?policy_qa='+Date.now(),{cache:'no-store'}),fetch(BASE+'landing.css?policy_qa='+Date.now(),{cache:'no-store'})]);
-   const html=h.ok?await h.text():'';if(h.ok&&css.ok&&html.includes('landing.css?v='+revision)&&html.includes('combined-role-policy.mjs?v=20261224-canonical-role-pay-v5')&&(await css.text()).includes('.policy-role-tabs > a')){
+   const html=h.ok?await h.text():'';if(h.ok&&css.ok&&exactVersionedAssets.every(asset=>html.includes(asset))&&(await css.text()).includes('.policy-role-tabs > a')){
     console.log('Verified published landing and role-row stylesheet revision',revision);return;
    }
   }catch{}
@@ -144,6 +150,7 @@ async function testViewport(browser,w,h,mobile,full){
   await page.screenshot({path:path.join(shots,prefix+'-room.png')});
   // All role views, selected indicator, and original merchant table content.
   const tabOrder=await page.locator('#policy-role-tabs > a').evaluateAll(as=>as.map(a=>a.hash));assert.deepEqual(tabOrder,['#policy-rewards','#policy-host','#policy-agency','#policy-bd','#policy-bdm','#policy-admin','#policy-super-admin','#policy-coin-seller','#policy-tips','#policy-all']);
+  assert.equal((await page.locator('#policy-role-tabs a[href="#policy-all"]').innerText()).trim(),'All Policies');
   const horizontalRow=await page.locator('#policy-role-tabs').evaluate(n=>{const a=[...n.children].map(x=>x.getBoundingClientRect());return a.every(b=>Math.abs(b.top-a[0].top)<2);});assert.ok(horizontalRow,'Primary role tabs must stay on the same row');
   const roles=['policy-host','policy-agency','policy-bd','policy-bdm','policy-admin','policy-super-admin','policy-coin-seller','policy-tips','policy-rewards'];
   for(const id of roles){
@@ -244,7 +251,7 @@ async function testViewport(browser,w,h,mobile,full){
   await action(page,'#invite-close',mobile);
   if(full && !process.env.POLICY_SKIP_DOCS)await checkDocs(page,w,mobile);
   assert.deepEqual(errors,[],'Unexpected page JS errors');
-  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:10,rewardNames:21,languageChoices:4,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
+  const languageChoices=await page.locator('#policy-language option').count();assert.equal(languageChoices,48);results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:10,rewardNames:21,languageChoices,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?78:0,status:'PASS'});
   console.log('PASS',w+'x'+h, '10 role tabs, 21 reward names, 48 landing languages, invite and close, no horizontal page overflow', full?'78 legal pages':'');
  }catch(e){await page.screenshot({path:path.join(shots,prefix+'-FAILED.png'),fullPage:false}).catch(()=>{});throw e;}
  finally{await ctx.close();}
