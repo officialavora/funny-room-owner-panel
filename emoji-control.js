@@ -1,6 +1,6 @@
 import {addMediaHistory} from './catalogue-media-history.js';
-import {addSavedMediaDownloads} from './catalogue-media-download.js';
-import {uploadPropMedia,validatePropMedia} from './props-media-upload.js?v=20261027-emoji';
+import {addSavedMediaDownloads} from './catalogue-media-download.js?v=20261224-private';
+import {uploadPropMedia,validatePropMedia} from './props-media-upload.js?v=20261224-private';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const imageAccept='image/png,image/jpeg,image/webp,image/gif';
 const audioAccept='audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/x-m4a,audio/x-wav';
@@ -18,7 +18,7 @@ export function emojiPayload(form,old=null){
  if(poster&&/\.(gif|mp4)(?:[?#]|$)/i.test(poster))throw Error('Still preview must be PNG, JPEG or WebP');
  return {p_reaction_key:key,p_display_label:label,p_emoji:emoji,p_sound_url:https(v('sound_url')),p_sort_order:Number(order),p_active:v('active')==='true',p_media_url:media,p_poster_url:poster,p_duration_ms:ms,p_expected_updated_at:old?.updated_at||null,p_is_new:!old};
 }
-export async function showEmojiControl({root,client,isCurrent,toast}){
+export async function showEmojiControl({root,client,isCurrent,isMediaCurrent=isCurrent,toast}){
  let actor=null,rows=[],busy=false,ready=false,closed=false,revision=0;const uncertain=new Map();
  const safe=()=>!closed&&isCurrent()&&root.isConnected;
  const stale=()=>Error('Account or editor changed. Reopen Room Emoji.');
@@ -45,7 +45,7 @@ export async function showEmojiControl({root,client,isCurrent,toast}){
   const field=(name,title,value,type='text',readonly=false)=>'<label>'+esc(title)+'<input name="'+name+'" type="'+type+'" '+(name==='seconds'?'step="0.001"':'')+' value="'+esc(value)+'" '+(readonly?'readonly':'')+'></label>';
   const media=(name,title,url,accept)=>field(name,title+' HTTPS URL',url||'')+'<label for="emoji-'+name+'-file">Upload '+esc(title)+'</label><input id="emoji-'+name+'-file" name="'+name+'_file" type="file" accept="'+accept+'"><p data-file-status="'+name+'" role="status"></p>';
   const holder=root.querySelector('#emojiEditor');holder.innerHTML='<form id="emojiForm" class="card section"><h3>'+esc(old?'Edit '+r.display_label:'New emoji')+'</h3>'+field('reaction_key','Stable key',r.reaction_key,'text',!!old)+field('display_label','Display name',r.display_label)+field('emoji','Fallback emoji',r.emoji)+media('media_url','image / GIF',r.media_url,imageAccept)+media('poster_url','still preview (optional)',r.poster_url,'image/png,image/jpeg,image/webp')+media('sound_url','sound (optional)',r.sound_url,audioAccept)+'<p>Choose files, then Save emoji. GIFs have no embedded soundtrack; add sound only when wanted.</p>'+field('seconds','Playback seconds (1–30)',r.duration_ms/1000,'number')+field('sort_order','Sort order',r.sort_order,'number')+'<label>Active<select name="active"><option value="true" '+(r.active?'selected':'')+'>Yes</option><option value="false" '+(!r.active?'selected':'')+'>No</option></select></label><button type="submit" class="primary">Save emoji</button><button type="button" id="emojiClose" class="mini">Close editor</button><p role="status" id="emojiSaveStatus"></p></form>';
-  const form=holder.querySelector('form');addSavedMediaDownloads(form,old,[['media_url','emoji'],['poster_url','poster'],['sound_url','sound']],toast);addMediaHistory(form,old,{client,toast,action:'room_emoji_catalog.save_v3',target:'room_emoji_catalog',id:old?.reaction_key,fields:['media_url','poster_url','sound_url'],fileFields:['media_url_file','poster_url_file','sound_url_file']});form.querySelector('#emojiClose').onclick=()=>{if(!busy)holder.innerHTML='';};
+  const form=holder.querySelector('form');addSavedMediaDownloads(form,old,[['media_url','emoji'],['poster_url','poster'],['sound_url','sound']],toast,{client,isCurrent:safe,isMediaCurrent:()=>safe()&&isMediaCurrent()});addMediaHistory(form,old,{client,toast,action:'room_emoji_catalog.save_v3',target:'room_emoji_catalog',id:old?.reaction_key,fields:['media_url','poster_url','sound_url'],fileFields:['media_url_file','poster_url_file','sound_url_file']});form.querySelector('#emojiClose').onclick=()=>{if(!busy)holder.innerHTML='';};
   for(const name of ['media_url','poster_url','sound_url']){const input=form.elements.namedItem(name+'_file');input.onchange=()=>{form.querySelector('[data-file-status="'+name+'"]').textContent=input.files?.length?'Selected. Save emoji will upload and apply this file.':'';};}
   form.onsubmit=async e=>{
    e.preventDefault();if(busy||!safe()||!form.isConnected)return;let payload;try{payload=emojiPayload(form,old);if(uncertain.has(payload.p_reaction_key))throw Error('Earlier save is unconfirmed. Refresh before saving this key again.');}catch(error){toast(error.message,true);return;}

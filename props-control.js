@@ -1,7 +1,8 @@
 import {giftDraftFromEntry, findEntryUsingVideo, addReuseButton, addReuseNotice} from './catalogue-video-reuse.mjs';
 import {createGiftThumbnail,giftThumbnailSource} from './gift-thumbnail.js';
 import {addMediaHistory} from './catalogue-media-history.js';
-import {addSavedMediaDownloads} from './catalogue-media-download.js';
+import {addSavedMediaDownloads} from './catalogue-media-download.js?v=20261224-private';
+import {savedCatalogueBlob,addSavedEntryPreview} from './catalogue-private-media.mjs?v=20261224-private';
 export const KINDS=['frame','entry','bubble','badge','medal','room_frame','room_theme','nameplate','noble','emoji_pack','gift_theme'];
 export const CATEGORIES=['normal','room','family','agency','rocket','birthday','noble','official','role','vip','svip','cp','recharge','sender','bestie','brother','sister','mentor'];
 const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -14,7 +15,7 @@ export function itemPayload(form,old=null){
 const select=(name,values,current)=>'<select name="'+name+'">'+values.map(v=>'<option '+(String(v)===String(current)?'selected ':'')+'value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select>';
 const input=(name,value='',type='text',readonly=false)=>'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+(readonly?'readonly':'')+'>';
 const label=(title,field)=>'<label>'+esc(title)+'</label>'+field;
-export async function showPropsControl({root,rpc,client,isCurrent,toast,reuseAsGift,videoDraft,makeThumbnail=createGiftThumbnail,environment,grantStorage,isFounder=false}){
+export async function showPropsControl({root,rpc,client,isCurrent,isMediaCurrent=isCurrent,toast,reuseAsGift,videoDraft,makeThumbnail=createGiftThumbnail,environment,grantStorage,isFounder=false}){
  let offset=0,items=[],sets=[],busy=false,request=0,search='',kind='';
  const safe=()=>isCurrent()&&root.isConnected;
  async function load(){const token=++request;const data=await rpc('owner_load_props_v169',{p_search:search,p_kind:kind,p_offset:offset});if(!safe()||token!==request)return;items=data.items||[];sets=data.sets||[];render()}
@@ -41,15 +42,8 @@ export async function showPropsControl({root,rpc,client,isCurrent,toast,reuseAsG
  if(giftDraft)addReuseButton(form,'Use video as Gift',()=>{if(!busy&&safe())reuseAsGift(giftDraft)});
  if(draft)addReuseNotice(form,'Review the entry price, duration and availability. Save the entry first, then archive the source gift in Gift Catalogue if you want to move it.');
  if(isFounder&&old?.kind==='entry'&&/^https:\/\/[^\s]+\.mp4(?:[?#].*)?$/i.test(old.asset_url||'')){
-  const preview=form.ownerDocument.createElement('video');
-  preview.controls=true;
-  preview.playsInline=true;
-  preview.preload='none';
-  preview.src=old.asset_url;
-  preview.style.cssText='display:block;width:100%;max-height:55vh;margin:12px 0;background:#100c1f';
-  preview.setAttribute('aria-label','Preview saved entry video');
-  form.insertBefore(preview,form.querySelector('h3').nextSibling);
- }if(isFounder)addSavedMediaDownloads(form,old,[['asset_url','artwork'],['sound_url','sound']],toast);addMediaHistory(form,old,{client,toast,action:'catalog.prop_saved_v169',target:'cosmetic',id:old?.code,fields:['asset_url','sound_url','sound_key'],fileFields:['artwork_file','sound_file','poster_file']});form.onsubmit=e=>{e.preventDefault();return submit(form,async()=>{
+  addSavedEntryPreview(form,old.asset_url,{client,isCurrent:()=>isFounder&&safe()&&isMediaCurrent(),toast});
+ }if(isFounder)addSavedMediaDownloads(form,old,[['asset_url','artwork'],['sound_url','sound']],toast,{client,isCurrent:safe,isMediaCurrent:()=>safe()&&isMediaCurrent()});addMediaHistory(form,old,{client,toast,action:'catalog.prop_saved_v169',target:'cosmetic',id:old?.code,fields:['asset_url','sound_url','sound_key'],fileFields:['artwork_file','sound_file','poster_file']});form.onsubmit=e=>{e.preventDefault();return submit(form,async()=>{
  const payload=itemPayload(form,old);
  if(draft&&payload.kind==='entry'&&await findEntryUsingVideo(client,rpc,payload))throw Error('An entry already uses this video. Reopen Use video as Room Entry to review it.');
  if(!safe()||!form.isConnected)return;
@@ -96,12 +90,12 @@ export async function showPropsControl({root,rpc,client,isCurrent,toast,reuseAsG
    originalAssetKey:old?.visual?.poster_url,originalVideoUrl:old?.asset_url,regenerate:form.elements.namedItem('refresh_poster').checked}):null;
   if(!posterFile&&source){
    posterStatus.textContent='Extracting an entry cover…';
-   try{posterFile=await makeThumbnail(source);}
+   try{const media=typeof source==='string'&&client?await savedCatalogueBlob(source,client,()=>current()&&isMediaCurrent()):null;posterFile=await makeThumbnail(media||source);}
    catch(error){posterStatus.textContent='Choose a JPG, PNG or WebP entry cover and save again.';throw error;}
   }
   if(artFile||soundFile||posterFile){
    if(!client)throw Error('Upload unavailable. Reload the panel.');
-   const {uploadPropMedia,validatePropMedia}=await import('./props-media-upload.js?v=20261027');
+   const {uploadPropMedia,validatePropMedia}=await import('./props-media-upload.js?v=20261224-private');
    if(artFile)await validatePropMedia(artFile,'artwork');if(soundFile)await validatePropMedia(soundFile,'sound');if(posterFile)await validatePropMedia(posterFile,'poster');
    if(!current())throw Error('Editor changed; reopen this item.');
    for(const [slot,file,input,target] of [['artwork',artFile,art,asset],['sound',soundFile,sound,soundURL],['poster',posterFile,poster,null]]){

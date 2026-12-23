@@ -1,4 +1,5 @@
 // Upload only immutable media through the signed-in client's existing RLS policy.
+import {catalogueUploadURL} from './catalogue-private-media.mjs?v=20261224-private';
 // This helper never changes catalogue rows, grants, permissions or bucket policy.
 const TYPES={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',mp4:'video/mp4',mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',ogg:'audio/ogg',wav:'audio/wav'};
 export const PROP_MEDIA_ACCEPT={artwork:'.png,.jpg,.jpeg,.webp,.gif,.mp4',sound:'.mp3,.m4a,.aac,.ogg,.wav'};
@@ -31,7 +32,7 @@ export async function uploadPropMedia({client,file,slot,isCurrent}){
  if(result.error)throw Error(result.error.message||'Upload failed; existing media is unchanged');
  const last=await client.auth.getUser();
  if(last.error||last.data?.user?.id!==actor||!current())throw Error('Upload finished, but account or editor changed. Existing prop was not saved.');
- const url=storage.getPublicUrl(path).data?.publicUrl;
+ const url=catalogueUploadURL(client,format.bucket,path,storage.getPublicUrl(path).data?.publicUrl);
  let parsed;try{parsed=new URL(url);}catch{throw Error('Upload returned an invalid media URL');}
  if(parsed.protocol!=='https:'||parsed.username||parsed.password)throw Error('Upload returned an invalid media URL');
  return {url,bucket:format.bucket,path};

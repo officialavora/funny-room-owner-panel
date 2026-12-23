@@ -1,11 +1,12 @@
 // Download saved catalogue media without writing catalogue or reward state.
+import {savedCatalogueBlob} from './catalogue-private-media.mjs?v=20261224-private';
 export function savedMediaURL(value) {
   const url = new URL(value);
   if (url.protocol !== 'https:' || url.username || url.password) throw Error('Invalid saved media URL');
   return url;
 }
 
-export function addSavedMediaDownloads(form, item, fields, toast) {
+export function addSavedMediaDownloads(form, item, fields, toast, {client,isCurrent=()=>form.isConnected,isMediaCurrent=isCurrent}={}) {
   if (!item) return;
   const doc = form.ownerDocument;
   const actions = doc.createElement('div');
@@ -18,14 +19,18 @@ export function addSavedMediaDownloads(form, item, fields, toast) {
     button.className = 'mini';
     button.textContent = 'Download saved ' + label;
     button.onclick = async () => {
-      if (button.disabled) return;
+      if (button.disabled || !isCurrent() || !form.isConnected) return;
       button.disabled = true;
       try {
-        const response = await fetch(url.href, {credentials:'omit', signal:AbortSignal.timeout(30000)});
-        if (!response.ok) throw Error('Media download failed');
-        const blob = await response.blob();
+        let blob = client ? await savedCatalogueBlob(item[field],client,()=>form.isConnected&&isMediaCurrent()) : null;
+        const privateMedia=!!blob;
+        if (!blob) {
+          const response = await fetch(url.href, {credentials:'omit', signal:AbortSignal.timeout(30000)});
+          if (!response.ok) throw Error('Media download failed');
+          blob = await response.blob();
+        }
         if (!blob.size || !/^(image|audio|video)\//i.test(blob.type) && blob.type !== 'application/octet-stream') throw Error('Saved URL did not return media');
-        if (!form.isConnected) return;
+        if (!form.isConnected || !isCurrent() || privateMedia&&!isMediaCurrent()) return;
         const link = doc.createElement('a');
         const objectURL = URL.createObjectURL(blob);
         const basename = url.pathname.split('/').pop() || 'media';
