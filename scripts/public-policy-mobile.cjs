@@ -154,7 +154,7 @@ async function testViewport(browser,w,h,mobile,full){
    }
   }
   const rewards=await page.locator('.policy-reward-types a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
-  assert.equal(rewards.length,18);
+  assert.equal(rewards.length,19);assert.equal(rewards.filter(h=>h==='#policy-reward-lucky-gift').length,1);
   assert.equal(await page.locator('#policy-rewards').isVisible(),true);
   assert.equal(await page.locator('#policies > .policy-topic:visible').count(),0);
   assert.equal(await page.locator('#policy-section-nav .reward-type-value').count(),0);
@@ -165,6 +165,8 @@ async function testViewport(browser,w,h,mobile,full){
    await waitRoute(page,hash);await selectedRoleVisible(page);await noOverflow(page,w,hash);
    assert.equal(await page.locator('.reward-room-entry:visible').count(),1);
    assert.equal(await page.locator('#policies > .policy-topic:visible').count(),1);
+   if(hash==='#policy-reward-cashback'){const copy=await page.locator(hash+' .policy-copy').innerText();assert.match(copy,/Earn 10% back in Coins/);assert.match(copy,/Self-gifts, received gifts and reversed gifts do not qualify/);assert.doesNotMatch(copy,/Lucky/i);}
+   if(hash==='#policy-reward-lucky-gift'){const copy=await page.locator(hash).innerText();assert.match(copy,/10%.*90%/s);assert.match(copy,/do not award Diamonds/);assert.match(copy,/not 100%/);assert.match(copy,/No win or specific return is guaranteed/);}
    const layout=await page.evaluate(h=>{const a=document.querySelector('#policy-section-nav').getBoundingClientRect(),b=document.querySelector(h).getBoundingClientRect();return a.right<=b.left+1||b.right<=a.left+1;},hash);
    assert.ok(layout,'Reward detail must remain alongside sidebar');
   }
@@ -189,7 +191,7 @@ async function testViewport(browser,w,h,mobile,full){
   await page.keyboard.press('Enter');await waitRoute(page,'#policy-reward-cashback');
   await page.locator('#policy-language').selectOption('hi');
   assert.equal(await page.locator('#policy-rewards a[href="#policy-reward-cashback"]').innerText(),'सेंडर कैशबैक');
-  await page.locator('#policy-language').selectOption('en');
+  await action(page,'#policy-rewards a[href="#policy-reward-lucky-gift"]',mobile);await waitRoute(page,'#policy-reward-lucky-gift');assert.equal(await page.locator('#policy-reward-lucky-gift h4').innerText(),'लकी गिफ्ट पॉलिसी');assert.match(await page.locator('#policy-reward-lucky-gift').innerText(),/डिफ़ॉल्ट जीतने की संभावना 10%/);await page.locator('#policy-language').selectOption('ar');assert.equal(await page.locator('#policy-reward-lucky-gift h4').innerText(),'سياسة هدايا الحظ');await page.locator('#policy-language').selectOption('en');
   // Locale switching leaves the current route and amounts intact, including RTL.
   await action(page,'#policy-section-nav a[href="#policy-coin-seller"]',mobile);await waitRoute(page,'#policy-coin-seller');
   for(const lang of ['hi','ar','en']){

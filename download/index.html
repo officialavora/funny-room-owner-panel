@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="./landing.css?v=20261223-rewards-nav-v1">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs?v=20261223-single-mount-referrer"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261223-rewards-nav-v1"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261223-sender-lucky-policy"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261221-role-copy-cleanup"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261221-neutral-host-tiers"></script>
   <script type="module" src="./monthly-recharge-public.mjs?v=20261223-rewards-nav-v1"></script>
@@ -157,6 +157,7 @@
             <a href="#policy-reward-tasks" aria-controls="policy-reward-tasks" aria-expanded="false"><span class="reward-type-name">Tasks &amp; Missions</span></a>
             <a href="#policy-reward-gifts" aria-controls="policy-reward-gifts" aria-expanded="false"><span class="reward-type-name">Gift Rewards</span></a>
             <a href="#policy-reward-cashback" aria-controls="policy-reward-cashback" aria-expanded="false"><span class="reward-type-name">Sender Cashback</span></a>
+            <a href="#policy-reward-lucky-gift" aria-controls="policy-reward-lucky-gift" aria-expanded="false"><span class="reward-type-name">Lucky Gift Policy</span></a>
             <a href="#policy-reward-recharge" aria-controls="policy-reward-recharge" aria-expanded="false"><span class="reward-type-name">First Recharge Rewards</span></a>
             <a href="#policy-reward-invite" aria-controls="policy-reward-invite" aria-expanded="false"><span class="reward-type-name">Invite Rewards</span></a>
             <a href="#policy-reward-birthday" aria-controls="policy-reward-birthday" aria-expanded="false"><span class="reward-type-name">Birthday</span></a>
@@ -311,7 +312,12 @@
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-cashback" aria-labelledby="policy-reward-cashback-title" tabindex="-1">
             <h4 id="policy-reward-cashback-title">Sender 10% Cashback</h4>
-            <p class="policy-copy">Earn 10% back in Coins for eligible normal gifts you send. Self-gifts and reversed gifts do not qualify. Lucky Gifts follow separate rules; cashback is not cash.</p>
+            <p class="policy-copy">Earn 10% back in Coins for eligible normal gifts you send. Self-gifts, received gifts and reversed gifts do not qualify. Cashback is not cash.</p>
+          </section>
+        <section class="policy-topic reward-room-entry" id="policy-reward-lucky-gift" aria-labelledby="policy-reward-lucky-gift-title" tabindex="-1">
+            <h4 id="policy-reward-lucky-gift-title">Lucky Gift Policy</h4>
+            <p class="policy-copy">Lucky Gifts use server-controlled random outcomes for each gift unit. The verified default winning chance is 10%, with a 90% chance of no Coin return, as checked on 23 December 2026. A win returns Coins to the sender, not cash; the multiplier varies. No win or specific return is guaranteed. The current rules for a particular gift can change.</p>
+            <p class="policy-copy">Under the verified current global salary rule, eligible Lucky Gift activity counts at 10% of original gift value, not 100%. Accepted Lucky Gifts do not award Diamonds. Lucky Gifts do not qualify for Sender Cashback. Other reward and ranking counts follow their own eligible activity rules.</p>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-recharge" aria-labelledby="policy-reward-recharge-title" tabindex="-1">
             <h4 id="policy-reward-recharge-title">First Recharge Rewards</h4>
