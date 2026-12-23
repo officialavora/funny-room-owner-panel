@@ -2,18 +2,19 @@ const ORIGIN='https://officialavora.github.io',PATH='/funny-room-owner-panel/dow
 export const SVIP_CATALOG_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_svip_reward_catalog_public_v1';
 export const SVIP_WAVE_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/load_svip_mic_wave_public_catalog_v1';
 const KEY='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ';
-const approved=/^https:\/\/(?:zspcgyhchaqpiyujyxqp\.supabase\.co\/storage\/v1\/object\/public\/owner-catalog\/[0-9a-f-]+\/props\/[0-9a-f-]+\.(?:gif|png|webp|jpg|mp4)|raw\.githubusercontent\.com\/officialavora\/funny-room-owner-panel\/[0-9a-f]{40}\/media\/[A-Za-z0-9/_-]+\.(?:gif|png|webp|jpg|mp4))$/;
+// Original assets must never be exposed on the public policy page.
+const approved=/^$/;
 const kinds=['badge','frame','entry','mic_wave'];
 const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
 const coins=s=>typeof s==='string'&&/^(0|[1-9]\d{0,15})$/.test(s)&&BigInt(s)<=9007199254740991n;
 const lang=s=>s==='hi'||s==='ar'?s:'en';
 const copy={
-en:{loading:'Checking the current SVIP catalogue.',missing:'Current SVIP catalogue could not be verified. Reopen this policy to check.',summary:'SVIP is separate from VIP recharge progression. Only active, tier-specific benefits shown here are available. See the SVIP centre before purchase.',tier:'SVIP',days:'days',badge:'Identity badge',frame:'Profile frame',entry:'Entrance effect',mic_wave:'Mic speaking wave',view:'View',hide:'Close preview',unavailable:'Preview unavailable',notConfigured:'Not configured for this tier',dailyOff:'Daily Coin reward: OFF',dailyOn:'Configured daily Coin reward:',purchaseOff:'Purchase Coin reward: None',purchaseOn:'Configured purchase Coin reward:',coin:'Coins',note:'Only confirmed public previews are shown. A preview does not grant the reward.'},
-hi:{loading:'मौजूदा SVIP कैटलॉग जाँचा जा रहा है।',missing:'मौजूदा SVIP कैटलॉग सत्यापित नहीं हुआ। पॉलिसी दोबारा खोलें।',summary:'SVIP, VIP रिचार्ज प्रोग्रेशन से अलग है। सिर्फ़ यहाँ दिखे सक्रिय, स्तर-विशेष लाभ उपलब्ध हैं। खरीद से पहले SVIP Centre देखें।',tier:'SVIP',days:'दिन',badge:'पहचान बैज',frame:'प्रोफ़ाइल फ़्रेम',entry:'एंट्री इफ़ेक्ट',mic_wave:'माइक की बोलने वाली तरंग',view:'देखें',hide:'प्रीव्यू बंद करें',unavailable:'प्रीव्यू उपलब्ध नहीं',notConfigured:'इस स्तर में सेट नहीं',dailyOff:'डेली कॉइन रिवॉर्ड: बंद',dailyOn:'सेट किया गया डेली कॉइन रिवॉर्ड:',purchaseOff:'खरीद कॉइन रिवॉर्ड: नहीं',purchaseOn:'सेट किया गया खरीद कॉइन रिवॉर्ड:',coin:'कॉइन',note:'सिर्फ़ सत्यापित सार्वजनिक प्रीव्यू दिखाए जाते हैं। प्रीव्यू से रिवॉर्ड नहीं मिलता।'},
-ar:{loading:'جارٍ التحقق من كتالوج SVIP الحالي.',missing:'تعذّر التحقق من كتالوج SVIP الحالي. أعد فتح السياسة.',summary:'SVIP منفصل عن تقدّم VIP عبر الشحن. تتوفر فقط المزايا النشطة الخاصة بكل مستوى والمعروضة هنا. راجع مركز SVIP قبل الشراء.',tier:'SVIP',days:'يومًا',badge:'شارة الهوية',frame:'إطار الملف الشخصي',entry:'تأثير الدخول',mic_wave:'موجة الميكروفون أثناء التحدث',view:'عرض',hide:'إغلاق المعاينة',unavailable:'المعاينة غير متوفرة',notConfigured:'غير مفعّل لهذا المستوى',dailyOff:'مكافأة العملات اليومية: متوقفة',dailyOn:'مكافأة العملات اليومية المحددة:',purchaseOff:'مكافأة شراء العملات: لا توجد',purchaseOn:'مكافأة شراء العملات المحددة:',coin:'عملات',note:'تُعرض فقط المعاينات العامة المتحقق منها. المعاينة لا تمنح المكافأة.'}
+en:{loading:'Checking the current SVIP catalogue.',missing:'Current SVIP catalogue could not be verified. Reopen this policy to check.',summary:'SVIP is separate from VIP recharge progression. Only active, tier-specific benefits shown here are available. See the SVIP centre before purchase.',tier:'SVIP',days:'days',badge:'Identity badge',frame:'Profile frame',entry:'Entrance effect',mic_wave:'Mic speaking wave',view:'View',hide:'Close preview',unavailable:'Preview unavailable',notConfigured:'Not configured for this tier',dailyOff:'Daily Coin reward: OFF',dailyOn:'Configured daily Coin reward:',purchaseOff:'Purchase Coin reward: None',purchaseOn:'Configured purchase Coin reward:',coin:'Coins',note:'Asset details only on this public page. Full artwork is not available for download here. See the SVIP centre for available benefits.'},
+hi:{loading:'मौजूदा SVIP कैटलॉग जाँचा जा रहा है।',missing:'मौजूदा SVIP कैटलॉग सत्यापित नहीं हुआ। पॉलिसी दोबारा खोलें।',summary:'SVIP, VIP रिचार्ज प्रोग्रेशन से अलग है। सिर्फ़ यहाँ दिखे सक्रिय, स्तर-विशेष लाभ उपलब्ध हैं। खरीद से पहले SVIP Centre देखें।',tier:'SVIP',days:'दिन',badge:'पहचान बैज',frame:'प्रोफ़ाइल फ़्रेम',entry:'एंट्री इफ़ेक्ट',mic_wave:'माइक की बोलने वाली तरंग',view:'देखें',hide:'प्रीव्यू बंद करें',unavailable:'प्रीव्यू उपलब्ध नहीं',notConfigured:'इस स्तर में सेट नहीं',dailyOff:'डेली कॉइन रिवॉर्ड: बंद',dailyOn:'सेट किया गया डेली कॉइन रिवॉर्ड:',purchaseOff:'खरीद कॉइन रिवॉर्ड: नहीं',purchaseOn:'सेट किया गया खरीद कॉइन रिवॉर्ड:',coin:'कॉइन',note:'सार्वजनिक पेज पर सिर्फ़ एसेट की जानकारी है। मूल फ़ाइलें यहाँ डाउनलोड के लिए उपलब्ध नहीं हैं। उपलब्ध लाभ SVIP Centre में देखें।'},
+ar:{loading:'جارٍ التحقق من كتالوج SVIP الحالي.',missing:'تعذّر التحقق من كتالوج SVIP الحالي. أعد فتح السياسة.',summary:'SVIP منفصل عن تقدّم VIP عبر الشحن. تتوفر فقط المزايا النشطة الخاصة بكل مستوى والمعروضة هنا. راجع مركز SVIP قبل الشراء.',tier:'SVIP',days:'يومًا',badge:'شارة الهوية',frame:'إطار الملف الشخصي',entry:'تأثير الدخول',mic_wave:'موجة الميكروفون أثناء التحدث',view:'عرض',hide:'إغلاق المعاينة',unavailable:'المعاينة غير متوفرة',notConfigured:'غير مفعّل لهذا المستوى',dailyOff:'مكافأة العملات اليومية: متوقفة',dailyOn:'مكافأة العملات اليومية المحددة:',purchaseOff:'مكافأة شراء العملات: لا توجد',purchaseOn:'مكافأة شراء العملات المحددة:',coin:'عملات',note:'تُعرض هنا تفاصيل العناصر فقط. الملفات الأصلية غير متاحة للتنزيل من هذه الصفحة. راجع مركز SVIP للمزايا المتاحة.'}
 };
 export function approvedPreview(url,kind){
- if(typeof url!=='string'||url.length>500||!approved.test(url))return null;
+ if(typeof url!=='string'||url.length===0||url.length>500||!approved.test(url))return null;
  const isVideo=url.endsWith('.mp4');
  if(kind==='entry')return isVideo?url:null;
  if(kind==='mic_wave')return url;
@@ -35,13 +36,13 @@ export async function readSvipCatalog(doc,win,fetcher=win.fetch?.bind(win),now=D
  const r=await fetcher(SVIP_CATALOG_URL,options);if(!r?.ok||r.redirected||(r.url&&r.url!==SVIP_CATALOG_URL)||!/^application\/json(?:\s*;|$)/i.test(r.headers?.get('content-type')??''))return null;
  const body=await r.text();if(typeof body!=='string'||body.length>100000)return null;const catalog=validateSvipCatalog(JSON.parse(body),now());if(!catalog)return null;
  try{const w=await fetcher(SVIP_WAVE_URL,options);if(!w?.ok||w.redirected||(w.url&&w.url!==SVIP_WAVE_URL)||!/^application\/json(?:\s*;|$)/i.test(w.headers?.get('content-type')??''))return catalog;const text=await w.text();if(typeof text!=='string'||text.length>16000)return catalog;const waves=JSON.parse(text);if(!Array.isArray(waves)||waves.length>10)return catalog;
- const byTier=new Map();for(const x of waves){if(!exact(x,['tier','kind','code','title','asset_url'])||!Number.isSafeInteger(x.tier)||x.tier<1||x.tier>10||x.kind!=='mic_wave'||x.code!=='svip_mic_wave_'+x.tier||typeof x.title!=='string'||x.title.length>120||!approvedPreview(x.asset_url,'mic_wave')||byTier.has(x.tier))return catalog;byTier.set(x.tier,{kind:'mic_wave',code:x.code,title:x.title,previewUrl:x.asset_url});}
+ const byTier=new Map();for(const x of waves){if(!exact(x,['tier','kind','code','title','asset_url'])||!Number.isSafeInteger(x.tier)||x.tier<1||x.tier>10||x.kind!=='mic_wave'||x.code!=='svip_mic_wave_'+x.tier||typeof x.title!=='string'||x.title.length>120||!(x.asset_url===null||typeof x.asset_url==='string')||byTier.has(x.tier))return catalog;byTier.set(x.tier,{kind:'mic_wave',code:x.code,title:x.title,previewUrl:approvedPreview(x.asset_url,'mic_wave')});}
  return validateSvipCatalog({...catalog,tiers:catalog.tiers.map(t=>({...t,assets:[...t.assets.filter(a=>a.kind!=='mic_wave'),...(byTier.has(t.tier)?[byTier.get(t.tier)]:[])]}))},now())||catalog;
  }catch{return catalog;}
  }catch{return null;}
 }
-// Public display only: do not advertise missing assets or disabled future policies.
-export function publicVisibleTiers(safe){return safe.tiers.map(t=>({...t,assets:t.assets.filter(a=>a.previewUrl)})).filter(t=>t.assets.length||(t.dailyEnabled&&t.dailyCoins!=='0')||t.purchaseCoins!=='0');}
+// Every server-confirmed active tier is listed, even when its asset slots are not yet configured.
+export function publicVisibleTiers(safe){return safe.tiers.map(t=>({...t,assets:t.assets}));}
 export function renderSvipCatalog(doc,snapshot,{loading=false,now=Date.now()}={}){
  const host=doc.getElementById('svip-catalogue-list'),status=doc.getElementById('svip-catalogue-status'),summary=doc.getElementById('svip-catalogue-summary');if(!host||!status||!summary)return;
  const l=lang(doc.documentElement.lang),w=copy[l],safe=validateSvipCatalog(snapshot,now);
@@ -54,17 +55,11 @@ export function renderSvipCatalog(doc,snapshot,{loading=false,now=Date.now()}={}
   for(const kind of kinds){
    const rows=tier.assets.filter(x=>x.kind===kind);
    if(!rows.length)continue;
-   for(const a of rows){const row=el('div','','svip-asset-row'),label=el('div','','svip-asset-label'),button=el('button',w.view,'svip-view'),preview=el('div','','svip-media-preview');
-    label.append(el('strong',w[kind]),el('small',a.title,'svip-asset-name'));button.type='button';button.setAttribute('aria-expanded','false');preview.hidden=true;
-    if(!a.previewUrl){button.textContent=w.unavailable;button.disabled=true;}else button.onclick=()=>{
-     if(!preview.hidden){preview.replaceChildren();preview.hidden=true;button.textContent=w.view;button.setAttribute('aria-expanded','false');return;}
-     const video=a.previewUrl.endsWith('.mp4'),media=el(video?'video':'img');media.referrerPolicy='no-referrer';media.src=a.previewUrl;
-     if(video){media.controls=true;media.playsInline=true;media.preload='metadata';media.setAttribute('aria-label',a.title);}else{media.alt=a.title;media.loading='lazy';}
-     media.onerror=()=>{preview.replaceChildren(el('p',w.unavailable));};preview.replaceChildren(media);preview.hidden=false;button.textContent=w.hide;button.setAttribute('aria-expanded','true');
-    };
-    row.append(label,button);card.append(row,preview);
+   for(const a of rows){const row=el('div','','svip-asset-row'),label=el('div','','svip-asset-label');
+    label.append(el('strong',w[kind]),el('small',a.title,'svip-asset-name'));row.append(label);card.append(row);
    }
   }
+  if(!tier.assets.length)card.append(el('p',w.notConfigured,'svip-tier-note'));
   if(tier.dailyEnabled&&tier.dailyCoins!=='0')card.append(el('p',w.dailyOn+' '+tier.dailyCoins+' '+w.coin,'svip-tier-note'));
   if(tier.purchaseCoins!=='0')card.append(el('p',w.purchaseOn+' '+tier.purchaseCoins+' '+w.coin,'svip-tier-note'));
   host.append(card);

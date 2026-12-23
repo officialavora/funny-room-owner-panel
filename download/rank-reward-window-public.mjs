@@ -23,16 +23,15 @@ export function validatePublicRankWindows(v,now=Date.now()){
  return Object.freeze({...v,programs:Object.freeze(Object.fromEntries(programs.map(k=>[k,Object.freeze({...v.programs[k]})])))});
 }
 const W={
-en:{checking:'Checking the current reward period…',missing:'The current reward period could not be verified. No active timing is shown.',off:'This reward program is currently off.',held:'No new reward period is currently scheduled.',prefix:'Current reward period:',close:'Closes:',tz:'(Riyadh time)',modes:{daily:'Daily',weekly:'Weekly (7 days)',fifteen_days:'15 days',monthly:'Monthly',custom:'Custom'}},
-hi:{checking:'मौजूदा रिवॉर्ड अवधि जाँची जा रही है…',missing:'मौजूदा रिवॉर्ड अवधि सत्यापित नहीं हुई। अभी सक्रिय समय नहीं दिखाया जा रहा।',off:'यह रिवॉर्ड कार्यक्रम अभी बंद है।',held:'अभी नई रिवॉर्ड अवधि निर्धारित नहीं है।',prefix:'मौजूदा रिवॉर्ड अवधि:',close:'बंद होने का समय:',tz:'(रियाद समय)',modes:{daily:'दैनिक',weekly:'साप्ताहिक (7 दिन)',fifteen_days:'15 दिन',monthly:'मासिक',custom:'कस्टम'}},
-ar:{checking:'جارٍ التحقق من فترة المكافآت الحالية…',missing:'تعذر التحقق من فترة المكافآت الحالية. لا يُعرض وقت فعّال.',off:'برنامج المكافآت متوقف حاليًا.',held:'لا توجد فترة مكافآت جديدة محددة حاليًا.',prefix:'فترة المكافآت الحالية:',close:'تنتهي:',tz:'(بتوقيت الرياض)',modes:{daily:'يومي',weekly:'أسبوعي (7 أيام)',fifteen_days:'15 يومًا',monthly:'شهري',custom:'مخصص'}}
+en:{checking:'Checking the current reward period…',missing:'The current reward period could not be verified. No active timing is shown.',off:'This reward program is currently off.',held:'No new reward period is currently scheduled.',prefix:'Current reward period:',modes:{daily:'Daily',weekly:'Weekly (7 days)',fifteen_days:'15 days',monthly:'Monthly',custom:'Custom'}},
+hi:{checking:'मौजूदा रिवॉर्ड अवधि जाँची जा रही है…',missing:'मौजूदा रिवॉर्ड अवधि सत्यापित नहीं हुई। अभी सक्रिय समय नहीं दिखाया जा रहा।',off:'यह रिवॉर्ड कार्यक्रम अभी बंद है।',held:'अभी नई रिवॉर्ड अवधि निर्धारित नहीं है।',prefix:'मौजूदा रिवॉर्ड अवधि:',modes:{daily:'दैनिक',weekly:'साप्ताहिक (7 दिन)',fifteen_days:'15 दिन',monthly:'मासिक',custom:'कस्टम'}},
+ar:{checking:'جارٍ التحقق من فترة المكافآت الحالية…',missing:'تعذر التحقق من فترة المكافآت الحالية. لا يُعرض وقت فعّال.',off:'برنامج المكافآت متوقف حاليًا.',held:'لا توجد فترة مكافآت جديدة محددة حاليًا.',prefix:'فترة المكافآت الحالية:',modes:{daily:'يومي',weekly:'أسبوعي (7 أيام)',fifteen_days:'15 يومًا',monthly:'شهري',custom:'مخصص'}}
 };
 export function publicRankWindowText(snapshot,program,locale='en',now=Date.now()){
  const l=language(locale),w=W[l],safe=validatePublicRankWindows(snapshot,now);
  if(!safe||!programs.includes(program))return w.missing;
  const p=safe.programs[program];if(!p.active)return w.off;if(p.state==='held_no_next_schedule')return w.held;
- const display=new Intl.DateTimeFormat(l==='hi'?'hi-IN':l==='ar'?'ar-SA':'en-GB',{timeZone:'Asia/Riyadh',calendar:'gregory',dateStyle:'medium',timeStyle:'short'}).format(new Date(p.period_end));
- return w.prefix+' '+w.modes[p.mode]+'. '+w.close+' '+display+' '+w.tz+'.';
+ return w.prefix+' '+w.modes[p.mode]+'.';
 }
 export async function readPublicRankWindows(doc,win,fetcher=win.fetch?.bind(win),now=Date.now){
  if(typeof fetcher!=='function')return null;
