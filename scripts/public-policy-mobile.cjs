@@ -157,7 +157,7 @@ async function testViewport(browser,w,h,mobile,full){
    }
   }
   const rewards=await page.locator('.policy-reward-types a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
-  assert.equal(rewards.length,20);assert.equal(rewards.filter(h=>h==='#policy-reward-lucky-gift').length,1);
+  assert.equal(rewards.length,21);assert.equal(rewards.filter(h=>h==='#policy-reward-weekly-star').length,1);assert.equal(rewards.filter(h=>h==='#policy-reward-lucky-gift').length,1);
   assert.equal(await page.locator('#policy-rewards').isVisible(),true);
   assert.equal(await page.locator('#policies > .policy-topic:visible').count(),0);
   assert.equal(await page.locator('#policy-section-nav .reward-type-value').count(),0);
@@ -169,6 +169,7 @@ async function testViewport(browser,w,h,mobile,full){
    assert.equal(await page.locator('.reward-room-entry:visible').count(),1);
    assert.equal(await page.locator('#policies > .policy-topic:visible').count(),1);
    if(hash==='#policy-reward-cashback'){const copy=await page.locator(hash).innerText();assert.match(copy,/Self-gifts, received gifts and reversed gifts do not qualify/);assert.doesNotMatch(copy,/Lucky/i);assert.ok(await page.locator('#sender-cashback-current').isVisible());}
+   if(hash==='#policy-reward-weekly-star'){const copy=await page.locator(hash).innerText();assert.match(copy,/separate weekly receiving ranking for each designated gift/);assert.match(copy,/No active Weekly Star gift list or reward amounts are currently published/);}
    if(hash==='#policy-reward-svip'){assert.ok(await page.locator('#svip-catalogue-summary').isVisible());assert.ok(await page.locator('#svip-catalogue-status').isVisible());}
    if(hash==='#policy-reward-lucky-gift'){const copy=await page.locator(hash).innerText();assert.match(copy,/10%.*90%/s);assert.match(copy,/do not award Diamonds/);assert.match(copy,/not 100%/);assert.match(copy,/No win or specific return is guaranteed/);assert.doesNotMatch(copy,/December 2026/);}
    const layout=await page.evaluate(h=>{const a=document.querySelector('#policy-rewards').getBoundingClientRect(),b=document.querySelector(h).getBoundingClientRect();return a.right<=b.left+1||b.right<=a.left+1;},hash);
@@ -235,8 +236,8 @@ async function testViewport(browser,w,h,mobile,full){
   await action(page,'#invite-close',mobile);
   if(full && !process.env.POLICY_SKIP_DOCS)await checkDocs(page,w,mobile);
   assert.deepEqual(errors,[],'Unexpected page JS errors');
-  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:9,rewardNames:20,languageChoices:3,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
-  console.log('PASS',w+'x'+h, '9 role tabs, 20 reward names, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
+  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:9,rewardNames:21,languageChoices:3,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
+  console.log('PASS',w+'x'+h, '9 role tabs, 21 reward names, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
  }catch(e){await page.screenshot({path:path.join(shots,prefix+'-FAILED.png'),fullPage:false}).catch(()=>{});throw e;}
  finally{await ctx.close();}
 }
