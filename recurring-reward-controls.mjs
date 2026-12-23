@@ -32,6 +32,15 @@ export function verifyRecurringState(r,{actor,lane,program}){
  if(!r.activation_qualified&&r.pending?.admission_state==='admitted')throw Error('Unexpected admission');
  return r;
 }
+// Family weekly rewards follow the same Riyadh Monday ranking week. Preserve every prior whole month.
+export function familyMondayMonthlyBoundary(snapshot,mode){
+ if(snapshot?.program!=='family_monthly'||snapshot.current?.state!=='legacy'||snapshot.current.mode!=='monthly'||mode!=='weekly')return null;
+ const next=time(snapshot.current.period_end);if(!Number.isFinite(next))throw Error('Family month boundary unavailable.');
+ const offset=10800000;const local=new Date(next+offset);
+ if(local.getUTCDate()!==1||local.getUTCHours()!==0||local.getUTCMinutes()!==0||local.getUTCSeconds()!==0||local.getUTCMilliseconds()!==0)throw Error('Family month boundary invalid.');
+ for(let i=0;i<24;i++){const t=Date.UTC(local.getUTCFullYear(),local.getUTCMonth()+i,1);if(new Date(t).getUTCDay()===1)return t-offset;}
+ throw Error('No aligned Family month boundary.');
+}
 const compactState=r=>JSON.stringify([r.latest_revision,r.activation_qualified,r.current.managed,r.current.state,r.current.mode??null,r.current.revision??null,r.current.period_start??null,r.current.period_end??null,r.pending]);
 export function prepareRecurringPlan(snapshot,{mode,effectiveFrom,customEnd,reason,requestId,resumeAfterHold=false},now=Date.now()){
  const s=snapshot,c=s.current; const effective=time(effectiveFrom),end=customEnd?time(customEnd):NaN;
@@ -39,8 +48,9 @@ export function prepareRecurringPlan(snapshot,{mode,effectiveFrom,customEnd,reas
  !Number.isFinite(effective)||effective<=now)throw Error('Choose a future period boundary and enter a reason.');
  if(mode==='custom'?(!Number.isFinite(end)||end<=effective):Boolean(customEnd))throw Error('Custom end must follow start; omit for a recurring mode.');
  if(c.state==='legacy'||c.state==='scheduled'){
-  // The current enclosing boundary is intentionally the only offered initial cutover. Server remains authoritative.
-  if(resumeAfterHold||effective!==time(c.period_end)||mode===c.mode&&mode!=='custom')throw Error('Choose the next closed period boundary and a different cadence.');
+  const familyAligned=familyMondayMonthlyBoundary(s,mode);
+  const required=familyAligned===null?time(c.period_end):familyAligned;
+  if(resumeAfterHold||effective!==required||mode===c.mode&&mode!=='custom')throw Error(familyAligned===null?'Choose the next closed period boundary and a different cadence.':'Choose the first Monday that is also a Saudi month boundary; existing full months are preserved.');
  }else if(c.state==='held_no_next_schedule'){
   if(!resumeAfterHold)throw Error('Confirm resume after held custom interval.');
  }else throw Error('Program does not exist.');
@@ -121,9 +131,11 @@ export async function renderRecurringRewardControls({root,call,actor,lane,isCurr
    }
    const mode=E('select');mode.setAttribute('aria-label','New recurring reward cadence');for(const m of MODES){const option=E('option',modeLabels[m]);option.value=m;mode.append(option);}mode.value=s.current.mode==='weekly'?'monthly':'weekly';
    const start=E('input');start.value=s.current.period_end||'';start.setAttribute('aria-label','Prospective boundary (ISO with timezone)');start.readOnly=!!s.current.period_end;
-   const end=E('input');end.placeholder='Custom end ISO with timezone';end.setAttribute('aria-label','Custom exclusive end');end.hidden=true;mode.onchange=()=>{end.hidden=mode.value!=='custom';if(end.hidden)end.value='';};
+   const end=E('input');end.placeholder='Custom end ISO with timezone';end.setAttribute('aria-label','Custom exclusive end');end.hidden=true;
+   const boundaryNote=E('p');const chooseBoundary=()=>{end.hidden=mode.value!=='custom';if(end.hidden)end.value='';const aligned=familyMondayMonthlyBoundary(s,mode.value);if(s.current.period_end)start.value=aligned===null?s.current.period_end:new Date(aligned).toISOString();boundaryNote.textContent=aligned===null?'First change begins at the next existing cycle boundary (Saudi time). Old periods are not recalculated.':'Family weekly begins at the first Monday that is also a Saudi month boundary. Every prior full month is preserved; no partial bridge payout.';};
+   mode.onchange=chooseBoundary;chooseBoundary();
    const resume=E('input');resume.type='checkbox';resume.hidden=s.current.state!=='held_no_next_schedule';const resumeLabel=E('label','Explicit resume after a held custom period');resumeLabel.append(resume);resumeLabel.hidden=resume.hidden;
-   node.append(mode,E('p','First change begins at the next existing cycle boundary (Saudi time). Old periods are not recalculated.'),start,end,resumeLabel,reason,
+   node.append(mode,boundaryNote,start,end,resumeLabel,reason,
     btn('Save prospective schedule (held)',()=>run('save',()=>prepareRecurringPlan(s,{mode:mode.value,effectiveFrom:start.value,customEnd:end.value,reason:reason.value,requestId:requestId(),resumeAfterHold:resume.checked},clock()))));
   };
   render(snapshot);

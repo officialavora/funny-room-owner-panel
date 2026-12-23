@@ -1,0 +1,11 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {validateBdmReadiness,bdmPrepareReviewPayload,validateBdmPrepared} from './owner-bdm-commission-draft.mjs';
+const a={actor_id:'actor',environment:'staging',gate_ready:false,gate_revision:1,draft_revision:1,host_revision:3,next_month:'2027-01-01',canonical_program_available:true,prepare_available:true,review_epoch:null,scheduler_isolation_verified:false,evidence:{active_bdm:0,first_approval:0,agency_attestations:0,closed_receipts:0}};
+test('held readiness asserted',()=>assert.equal(validateBdmReadiness(a,'actor','staging',1),a));
+for(const x of [{gate_ready:true},{environment:'production'},{actor_id:'other'},{draft_revision:2},{canonical_program_available:false},{review_epoch:{revision:3,effective_month:'2027-01-01'}},{next_month:'2027-01-02'}])test('invalid readiness '+JSON.stringify(x),()=>assert.throws(()=>validateBdmReadiness({...a,...x},'actor','staging',1)));
+test('explicit reason',()=>assert.throws(()=>bdmPrepareReviewPayload(a,'bad')));
+const p=bdmPrepareReviewPayload(a,'Owner approved prospective review');
+test('exact nonposting payload',()=>assert.deepEqual(p,{p_environment:'staging',p_host_revision:3,p_expected_draft_revision:1,p_month:'2027-01-01',p_ack:'BDM FUTURE NONPOSTING REVIEW ONLY',p_reason:'Owner approved prospective review'}));
+const r={actor_id:'actor',environment:'staging',review_epoch_exists:true,effective_month:'2027-01-01',revision:3,release_ready:false,no_payment_posted:true};
+test('prepared no payout receipt',()=>assert.equal(validateBdmPrepared(r,'actor',p),r));
+for(const x of [{release_ready:true},{no_payment_posted:false},{revision:4},{effective_month:'2027-02-01'},{actor_id:'other'}])test('invalid receipt '+JSON.stringify(x),()=>assert.throws(()=>validateBdmPrepared({...r,...x},'actor',p)));
