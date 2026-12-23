@@ -1,0 +1,9 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {validateScheduleReceipt,schedulePayload,verifyScheduleSave} from './sender-cashback-draft.mjs';
+const actor='00000000-0000-0000-0000-000000000001';
+const r={actor_id:actor,state:'draft_only',activation_available:false,timezone:'Asia/Riyadh',weekly_reset:'Monday 00:00',draft:{revision:1,proposed_enabled:true,threshold:100000000,rate:10,cadence:'weekly',days:7,anchor:'2026-12-28'},current_instant:{enabled:true,percent:10,minimum:0}};
+const form={enabled:'true',threshold:'100000000',rate:'10',cadence:'weekly',days:'7',anchor:'2026-12-28',reason:'Future schedule'};
+test('only actor-bound draft is accepted',()=>{assert.equal(validateScheduleReceipt(r,actor),r);for(const x of [{actor_id:'other'},{activation_available:true},{state:'active'},{draft:{...r.draft,threshold:-1}}])assert.throws(()=>validateScheduleReceipt({...r,...x},actor));});
+test('weekly threshold and all period choices',()=>{for(const [cadence,days,want] of [['instant','5',1],['weekly','5',7],['15_day','5',15],['monthly','5',1],['custom','5',5]])assert.equal(schedulePayload({...form,cadence,days},1).p_days,want);assert.equal(schedulePayload(form,1).p_threshold,100000000);});
+test('bad values and blank inputs fail',()=>{for(const x of [{threshold:''},{threshold:'1.1'},{rate:'20.01'},{days:'0'},{anchor:'2026-02-31'},{reason:''},{enabled:'yes'}])assert.throws(()=>schedulePayload({...form,...x},1));});
+test('receipt requires exact revision and no live policy change',()=>{const args=schedulePayload(form,1);const after={...r,draft:{...r.draft,revision:2}};assert.equal(verifyScheduleSave(after,r,args,actor),after);assert.throws(()=>verifyScheduleSave({...after,current_instant:{...r.current_instant,percent:9}},r,args,actor));assert.throws(()=>verifyScheduleSave(r,r,args,actor));});

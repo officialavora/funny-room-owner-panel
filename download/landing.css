@@ -230,3 +230,10 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Inviter selection is local to the invite page; no account is linked on the public site. */
+.inviter-form { margin-block: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.inviter-form label { display:block; font-size:15px; font-weight:800; color:var(--ink); margin-block-end:6px; }
+.inviter-form-row { display:flex; flex-wrap:wrap; align-items:stretch; gap:8px; min-width:0; }
+.inviter-form-row input { flex:1 1 150px; min-width:0; border:1px solid var(--line); padding:10px; border-radius:10px; font-size:16px; color:var(--ink); text-transform:uppercase; }
+.inviter-form-row button { flex:none; }

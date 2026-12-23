@@ -16,6 +16,7 @@ export function androidInviteInstall(search){
 }
 export function mountInvite(doc,location,clipboard,{appleDevice=false}={}){
  const code=inviteFromQuery(location.search);
+ const input=doc.getElementById('inviter-code-input');if(input&&code)input.value=code;
  const stage=doc.documentElement?.dataset?.stageInvite==='true';
  const download=doc.getElementById('android-download');
  const install=doc.getElementById('invite-install');

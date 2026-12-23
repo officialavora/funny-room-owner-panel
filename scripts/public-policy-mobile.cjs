@@ -10,7 +10,7 @@ const ORIGIN='https://officialavora.github.io';
 const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
-const revision='20261223-role-row-v2';
+const revision='20261223-inviter-v1';
 const results=[];
 const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
 fs.mkdirSync(shots,{recursive:true});
@@ -218,6 +218,8 @@ async function testViewport(browser,w,h,mobile,full){
   const [download]=await Promise.all([page.waitForEvent('download'),action(page,'.policy-qr-card',mobile)]);
   assert.equal(download.suggestedFilename(),'Funny-Room-QR.png');assert.equal(await download.failure(),null);
   await page.screenshot({path:path.join(shots,prefix+'-landing.png')});
+  // Confirm direct inviter entry and referrer without linking an account.
+  await page.goto(BASE+'#invite',{waitUntil:'load'});await page.locator('#inviter-code-input').fill('123456ABCD');await action(page,'#inviter-form button',mobile);await page.waitForFunction(()=>location.hash==='#invite'&&new URLSearchParams(location.search).get('ref')==='123456ABCD');assert.equal(await page.locator('#invite-code').innerText(),'123456ABCD');assert.equal(await page.locator('#inviter-code-input').inputValue(),'123456ABCD');
   // Confirm invite/referrer/copy behavior with synthetic, non-user data.
   await page.goto(BASE+'?ref=123456ABCD#invite',{waitUntil:'load'});await page.locator('#invite-details').waitFor();
   assert.equal(await page.locator('#invite-code').innerText(),'123456ABCD');

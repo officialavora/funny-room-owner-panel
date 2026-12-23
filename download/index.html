@@ -25,10 +25,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./landing.css?v=20261223-role-row-v2">
+  <link rel="stylesheet" href="./landing.css?v=20261223-inviter-v1">
   <script src="./app.js" defer></script>
-  <script type="module" src="./invite/invite.mjs?v=20261223-single-mount-referrer"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261223-role-row-v2"></script>
+  <script type="module" src="./invite/invite.mjs?v=20261223-inviter-v1"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261223-inviter-v1"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261221-role-copy-cleanup"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261221-neutral-host-tiers"></script>
   <script type="module" src="./monthly-recharge-public.mjs?v=20261223-rewards-nav-v1"></script>
@@ -120,6 +120,14 @@
           <button class="policy-close" id="invite-close" type="button" hidden>Close invite</button>
         </div>
         <p id="code-note">Invited by a friend? Keep their invite code for sign-up.</p>
+        <form id="inviter-form" class="inviter-form" action="./#invite" method="get">
+          <label for="inviter-code-input">Inviter</label>
+          <div class="inviter-form-row">
+            <input id="inviter-code-input" dir="ltr" name="ref" type="text" inputmode="text" maxlength="10" pattern="[A-Fa-f0-9]{10}" required autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter inviter code" aria-describedby="inviter-note">
+            <button class="share-download" type="submit">Use invite code</button>
+          </div>
+          <p id="inviter-note" class="invite-feedback">This selects the inviter code for download or sign-up. The account is linked only in Funny Room after eligibility checks.</p>
+        </form>
         <div id="code-row" class="invite-code-row" hidden>
           <code id="invite-code" tabindex="0" aria-label="Invite code"></code>
           <button id="copy-code" class="share-download" type="button">Copy code</button>

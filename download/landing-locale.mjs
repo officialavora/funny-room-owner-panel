@@ -196,6 +196,10 @@ const definitions = [
     "किसी दोस्त ने बुलाया है? साइन अप के लिए उसका आमंत्रण कोड रखें।",
     "هل دعاك أحد أصدقائك؟ احتفظ برمز دعوته لاستخدامه عند التسجيل."
   ],
+  ["invite.inviter","Inviter","इनवाइटर","صاحب الدعوة"],
+  ["invite.inviterPlaceholder","Enter inviter code","इनवाइटर कोड डालें","أدخل رمز صاحب الدعوة"],
+  ["invite.useCode","Use invite code","इनवाइट कोड इस्तेमाल करें","استخدم رمز الدعوة"],
+  ["invite.inviterNote","This selects the inviter code for download or sign-up. The account is linked only in Funny Room after eligibility checks.","यह डाउनलोड या साइन अप के लिए इनवाइटर कोड चुनता है। पात्रता जाँच के बाद ही Funny Room में खाता जुड़ता है।","يحدد هذا رمز صاحب الدعوة للتنزيل أو التسجيل. لا يربط الحساب إلا داخل Funny Room بعد التحقق من الأهلية."],
   [
     "invite.code",
     "Invite code",
@@ -692,8 +696,8 @@ export function mountLandingLocale({doc,win,picker}){
   const lead=raw.match(/^\s*/u)[0],trail=raw.match(/\s*$/u)[0];
   originals.push({key,set:value=>{node.nodeValue=lead+value+trail;}});
  }
- for(const element of doc.querySelectorAll('[aria-label],[alt],meta[content]')){
-  for(const attr of (element.tagName==='META'?['content']:['aria-label','alt'])){
+ for(const element of doc.querySelectorAll('[aria-label],[alt],[placeholder],meta[content]')){
+  for(const attr of (element.tagName==='META'?['content']:['aria-label','alt','placeholder'])){
    const key=acceptedText(element.getAttribute(attr));
    if(key)originals.push({key,set:value=>element.setAttribute(attr,value)});
   }

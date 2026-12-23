@@ -1,5 +1,5 @@
-import {mountLandingLocale} from './landing-locale.mjs?v=20261223-role-row-v2';
-import {inviteFromQuery} from './invite/invite.mjs?v=20261223-single-mount-referrer';
+import {mountLandingLocale} from './landing-locale.mjs?v=20261223-inviter-v1';
+import {inviteFromQuery} from './invite/invite.mjs?v=20261223-inviter-v1';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar']);
 const documents=new Set(['privacy','terms','community','child-safety','delete-account','complaints']);
