@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-site-checking>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,6 +26,8 @@
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
   <link rel="stylesheet" href="./landing.css?v=20261224-host-summary-v1">
+  <link rel="stylesheet" href="./public-site-visibility.css?v=20261224-site-visibility-v1">
+  <script type="module" src="./public-site-visibility-bootstrap.mjs?v=20261224-site-visibility-v1"></script>
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs?v=20261223-inviter-v1"></script>
   <script type="module" src="./policy-hub.mjs?v=20261224-all-tab-v2"></script>
@@ -429,6 +431,8 @@
       </section>
     </main>
 
+    <p id="site-availability" role="status" data-site-withheld>Public information is temporarily unavailable.</p>
+    <nav class="site-legal-access" data-site-withheld aria-label="Essential legal and support links"><a href="./policies/privacy/" data-policy-slug="privacy">Privacy</a><a href="./policies/terms/" data-policy-slug="terms">Terms</a><a href="./policies/community/" data-policy-slug="community">Community Rules</a><a href="./policies/child-safety/" data-policy-slug="child-safety">Child Safety</a><a href="./policies/delete-account/" data-policy-slug="delete-account">Account Deletion</a><a href="./policies/complaints/" data-policy-slug="complaints">Support &amp; Complaints</a></nav>
     <footer>
       <div class="footer-brand">FUNNY ROOM<span>Room for a little more fun.</span></div>
       <a href="mailto:officialavora7@gmail.com">officialavora7@gmail.com <span aria-hidden="true">↗</span></a>

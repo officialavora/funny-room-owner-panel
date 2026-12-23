@@ -1,0 +1,5 @@
+[data-site-withheld]{display:none!important}
+html[data-site-checking] main{visibility:hidden}
+.site-legal-access{margin:12px 0;font-size:.9rem;text-align:center}
+.site-legal-access a{display:inline-block;margin:4px}
+html[data-site-checking] .site-legal-access{display:block!important}

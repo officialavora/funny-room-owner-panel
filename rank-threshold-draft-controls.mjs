@@ -5,7 +5,7 @@ const rev=v=>typeof v==='string'&&/^[1-9]\d{0,18}$/.test(v)&&BigInt(v)<922337203
 export function validRankThresholds(rows){
  return Array.isArray(rows)&&rows.length>=1&&rows.length<=20&&rows.every((v,i)=>typeof v==='string'&&/^[1-9]\d{0,15}$/.test(v)&&BigInt(v)<=9000000000000000n&&(i===0||BigInt(v)>BigInt(rows[i-1])));
 }
-const programs=Object.freeze({room_weekly:'Room',family_monthly:'Family',agency_weekly:'Agency'});
+const programs=Object.freeze({room_weekly:'Room',family_monthly:'Family',agency_weekly:'Agency',wealth_weekly:'Sending',charm_weekly:'Receiving',lucky_weekly:'Lucky ranking (score only)',recharge_weekly:'Recharge ranking',games_weekly:'Game ranking (score only)',bd_weekly:'BD',pk_weekly:'PK'});
 const modes=['daily','weekly','fifteen_days','monthly','custom'];
 function exactDraft(r,{actor,lane,program}){
  if(!uuid(actor)||!['staging','production'].includes(lane)||r?.actor_id!==actor||r.environment!==lane||!Object.hasOwn(programs,program)||r.program!==program||!modes.includes(r.proposed_period_kind)||!Number.isInteger(r.proposed_winner_limit)||r.proposed_winner_limit<1||r.proposed_winner_limit>20||
@@ -15,7 +15,7 @@ function exactDraft(r,{actor,lane,program}){
 export function verifyRankThresholdState(r,context){
  exactDraft(r,context);
  if(typeof r.current_program_exists!=='boolean'||typeof r.current_program_active!=='boolean'||
- (r.current_program_exists?!['daily','weekly','monthly'].includes(r.current_period_kind):(r.current_program_active||r.current_period_kind!==null)))throw Error('Current rank program readback unverified');
+ (r.current_program_exists?!modes.includes(r.current_period_kind):(r.current_program_active||r.current_period_kind!==null)))throw Error('Current rank program readback unverified');
  return r;
 }
 export function prepareRankThresholdSave(before,rows,winnerLimit,periodKind,reason,requestId){
@@ -43,7 +43,7 @@ export async function renderRankThresholdDraftControls({root,call,actor,lane,pro
  const read=async()=>verifyRankThresholdState(await call('owner_load_rank_reward_threshold_draft_v1',{p_program:program}),{actor,lane,program});
  const render=s=>{
   host.replaceChildren(E('h5',heading),E('p','Founder-only draft. Rewards and reward assets are not decided. Nothing here is active or shown as a payout.'),E('p',s.current_program_exists?'Current rank program: '+s.current_period_kind+' · '+(s.current_program_active?'On':'Off')+' (not changed).':'Current rank canonical program is missing; this draft does not create or activate it.'),status);
-  const table=E('div'),reason=E('input');reason.placeholder='Audit reason (5–250 characters)';reason.maxLength=250;host.append(table); const limit=E('input');limit.type='number';limit.min='1';limit.max='20';limit.value=String(s.proposed_winner_limit); const period=E('select');for(const m of modes){const o=E('option',m.replace('_',' '));o.value=m;period.append(o);}period.value=s.proposed_period_kind;const ll=E('label','Proposed winner count');ll.append(limit);const lp=E('label','Proposed period');lp.append(period); host.append(ll,lp); if(program==='agency_weekly')host.append(E('p','Existing rank 1–3 rewards remain unchanged; rank 4–10 amounts and items undecided.'));
+  const table=E('div'),reason=E('input');reason.placeholder='Audit reason (5–250 characters)';reason.maxLength=250;host.append(table); const limit=E('input');limit.type='number';limit.min='1';limit.max='20';limit.value=String(s.proposed_winner_limit); const period=E('select');for(const m of modes){const o=E('option',m.replace('_',' '));o.value=m;period.append(o);}period.value=s.proposed_period_kind;const ll=E('label','Proposed winner count');ll.append(limit);const lp=E('label','Proposed period');lp.append(period); host.append(ll,lp); if(program==='agency_weekly')host.append(E('p','Existing rank 1–3 rewards remain unchanged; rank 4–10 amounts and items undecided.'));if(['lucky_weekly','games_weekly'].includes(program))host.append(E('p','Score threshold planning only. No game prize, wager, odds, or settlement control is provided here.'));if(program==='wealth_weekly')host.append(E('p','Separate ranking score setup; current individual Sender Cashback is unchanged.'));if(program==='recharge_weekly')host.append(E('p','Separate ranking score setup; current Monthly Recharge reward remains unchanged.'));
   let rows=s.thresholds.slice(),inputs=[];
   const paint=()=>{table.replaceChildren();inputs=[];rows.forEach((value,i)=>{const row=E('div'),label=E('label','Threshold '+String(i+1)+' (Coins)'),input=E('input');input.value=value;input.inputMode='numeric';input.setAttribute('aria-label','Coin threshold '+String(i+1));input.oninput=()=>{rows[i]=input.value;};label.append(input);row.append(label,btn('Remove',()=>{if(!alive()||!canAct()||working||rows.length<=1)return;rows.splice(i,1);paint();}));table.append(row);inputs.push(input);});};
   paint();

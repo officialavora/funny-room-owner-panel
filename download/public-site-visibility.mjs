@@ -1,0 +1,47 @@
+export const roles=['policy-host','policy-agency','policy-bd','policy-bdm','policy-admin','policy-super-admin','policy-coin-seller','policy-tips'];
+export const rewards=['policy-room-rewards',...['welcome','check-in','tasks','gifts','cashback','lucky-gift','svip','recharge','invite','birthday','ranking','spin','rocket','weekly-star','family','cp','agency','bd','pk','game'].map(x=>'policy-reward-'+x)];
+export const keys=['download','invite','policy-all','policy-rewards',...roles,...rewards];
+const exact=(v,k)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===k.length&&k.every(x=>Object.hasOwn(v,x));
+export function validateManifest(v,lane,now=Date.now()){
+ if(!exact(v,['schema','environment','checked_at','revision','site_enabled','sections'])||v.schema!=='funnyroom.public-site.visibility.v1'||v.environment!==lane||!(/^[1-9]\d{0,18}$/).test(v.revision)||typeof v.revision!=='string'||typeof v.site_enabled!=='boolean'||!exact(v.sections,keys)||keys.some(k=>typeof v.sections[k]!=='boolean'))return null;
+ const t=Date.parse(v.checked_at);return Number.isFinite(t)&&t<=now+3000&&now-t<=30000?v:null;
+}
+export function visible(v,k){
+ if(k==='policy-app-rules')return true;
+ if(!v?.site_enabled||!v.sections[k])return false;
+ if(rewards.includes(k))return v.sections['policy-rewards'];
+ if(k==='policy-rewards')return rewards.some(r=>v.sections[r]);
+ return true;
+}
+export function combinedRolesVisible(v){return visible(v,'policy-all')&&['policy-host','policy-agency','policy-bd'].every(k=>visible(v,k))}
+export function applyManifest(doc,v){
+ const mark=(el,show)=>{if(el)el.toggleAttribute('data-site-withheld',!show)};
+ for(const k of keys){const show=visible(v,k);if(k!=='download')mark(doc.getElementById(k==='invite'?'invite-details':k),show);if(k==='invite')mark(doc.getElementById('invite'),show);for(const a of doc.querySelectorAll('a[href="#'+k+'"]'))mark(a,show)}
+ mark(doc.getElementById('combined-role-pay'),combinedRolesVisible(v));
+ mark(doc.getElementById('combined-reward-summary'),visible(v,'policy-all')&&visible(v,'policy-rewards'));
+ for(const a of doc.querySelectorAll('#combined-reward-links a'))mark(a,visible(v,a.hash.slice(1)));
+ for(const a of doc.querySelectorAll('[data-invite-toggle]'))mark(a,visible(v,'invite'));
+ // Landing policy banners open Rewards; essential App Rules are separate permanent links.
+ mark(doc.querySelector('.android-card'),visible(v,'download'));
+ mark(doc.querySelector('.ios-card'),visible(v,'download'));
+ mark(doc.querySelector('.policy-share-row'),!!v?.site_enabled&&visible(v,'policy-rewards'));
+ for(const el of doc.querySelectorAll('.platform-grid > *'))if(el.querySelector('#invite-card-title'))mark(el,visible(v,'invite'));
+ mark(doc.getElementById('download'),!!v?.site_enabled);
+ mark(doc.getElementById('site-availability'),!v?.site_enabled);
+ mark(doc.querySelector('.site-legal-access'),!v?.site_enabled);
+ // Keep a working policy entry even when the Rewards landing is switched off.
+ for(const a of doc.querySelectorAll('[data-policy-toggle]')){a.setAttribute('href',visible(v,'policy-rewards')?'#policy-rewards':'#policy-app-rules');mark(a,!!v?.site_enabled);}
+ mark(doc.querySelector('main'),!!v?.site_enabled);
+ doc.documentElement.removeAttribute('data-site-checking');
+}
+export function mountSiteVisibility(doc,win,{read,lane,now=Date.now}){
+ let current=null,serial=0,timer,expiry;
+ const apply=()=>{applyManifest(doc,current);const hash=win.location.hash.slice(1);if(current?.site_enabled&&keys.includes(hash)&&!visible(current,hash)){const next='#policy-app-rules';if(win.location.hash!==next)win.location.replace(next)}};
+ async function refresh(){const id=++serial;win.clearTimeout(timer);try{const r=await read();if(id===serial)current=validateManifest(r,lane,now());}catch{if(id===serial)current=null;}if(id!==serial)return;apply();win.clearTimeout(expiry);if(current)expiry=win.setTimeout(()=>{current=null;apply()},Math.max(0,Date.parse(current.checked_at)+30000-now()));timer=win.setTimeout(refresh,10000)}
+ apply();void refresh();
+ win.addEventListener('hashchange',apply);
+ doc.addEventListener('visibilitychange',()=>{if(doc.visibilityState!=='hidden'){current=null;apply();void refresh()}});
+ const summary=doc.getElementById('combined-reward-links');
+ if(summary&&win.MutationObserver)new win.MutationObserver(apply).observe(summary,{childList:true,subtree:true});
+ return {refresh,stop(){++serial;win.clearTimeout(timer);win.clearTimeout(expiry);current=null;apply()}};
+}
