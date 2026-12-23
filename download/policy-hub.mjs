@@ -1,10 +1,10 @@
-import {mountLandingLocale} from './landing-locale.mjs?v=20261223-role-catalogue-urdu-v2';
+import {mountLandingLocale} from './landing-locale.mjs?v=20261223-role-catalogue-languages-v3';
 import {inviteFromQuery} from './invite/invite.mjs?v=20261223-inviter-v1';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar']);
 const documents=new Set(['privacy','terms','community','child-safety','delete-account','complaints']);
 export function policyDocumentHref(language,slug){
- if(language==='ur')language='en';if(!languages.has(language)||!documents.has(slug))return null;
+ if(['ur','bn','ru','id','ne','tr','es'].includes(language))language='en';if(!languages.has(language)||!documents.has(slug))return null;
  return './policies/'+(language==='en'?'':language+'/')+slug+'/';
 }
 export function inviteRouteVisible(url){
@@ -90,9 +90,9 @@ export function mountPolicyHub(doc,win){
   for(const anchor of doc.querySelectorAll('a[data-policy-slug]')){
    const next=policyDocumentHref(picker.value,anchor.dataset.policySlug);
    if(next)anchor.setAttribute('href',next);
-   let badge=anchor.querySelector?.('[data-urdu-fallback]');if(!badge){badge=doc.createElement('small');badge.textContent=' (English)';badge.setAttribute('data-urdu-fallback','');badge.setAttribute('lang','en');badge.setAttribute('dir','ltr');anchor.appendChild(badge);}badge.hidden=picker.value!=='ur';
+   let badge=anchor.querySelector?.('[data-urdu-fallback]');if(!badge){badge=doc.createElement('small');badge.textContent=' (English)';badge.setAttribute('data-urdu-fallback','');badge.setAttribute('lang','en');badge.setAttribute('dir','ltr');anchor.appendChild(badge);}badge.hidden=!['ur','bn','ru','id','ne','tr','es'].includes(picker.value);
   }
-  const fallback=doc.getElementById('urdu-legal-fallback');if(fallback)fallback.hidden=picker.value!=='ur';
+  const fallback=doc.getElementById('urdu-legal-fallback');if(fallback)fallback.hidden=picker.value!=='ur';for(const l of ['bn','ru','id','ne','tr','es']){const el=doc.getElementById('legal-fallback-'+l);if(el)el.hidden=picker.value!==l;}
  };
  syncLanguage();
  picker.addEventListener('change',syncLanguage);
