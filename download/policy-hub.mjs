@@ -1,4 +1,4 @@
-import {mountLandingLocale} from './landing-locale.mjs?v=20261223-rewards-nav-v2';
+import {mountLandingLocale} from './landing-locale.mjs?v=20261223-sender-lucky-policy';
 import {inviteFromQuery} from './invite/invite.mjs?v=20261223-single-mount-referrer';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(['en','hi','ar']);
@@ -11,7 +11,7 @@ export function inviteRouteVisible(url){
  return url.hash==='#invite'||(!url.hash&&Boolean(inviteFromQuery(url.search)));
 }
 const rewardsDirectoryHash='#policy-rewards';
-const rewardSectionHashes=new Set(["#policy-room-rewards","#policy-reward-welcome","#policy-reward-check-in","#policy-reward-tasks","#policy-reward-follow","#policy-reward-gifts","#policy-reward-cashback","#policy-reward-recharge","#policy-reward-invite","#policy-reward-birthday","#policy-reward-ranking","#policy-reward-spin","#policy-reward-rocket","#policy-reward-family","#policy-reward-cp","#policy-reward-agency","#policy-reward-bd","#policy-reward-pk","#policy-reward-game","#policy-reward-festival"]);
+const rewardSectionHashes=new Set(["#policy-room-rewards","#policy-reward-welcome","#policy-reward-check-in","#policy-reward-tasks","#policy-reward-follow","#policy-reward-gifts","#policy-reward-cashback","#policy-reward-lucky-gift","#policy-reward-recharge","#policy-reward-invite","#policy-reward-birthday","#policy-reward-ranking","#policy-reward-spin","#policy-reward-rocket","#policy-reward-family","#policy-reward-cp","#policy-reward-agency","#policy-reward-bd","#policy-reward-pk","#policy-reward-game","#policy-reward-festival"]);
 function navigationHash(hash){return rewardSectionHashes.has(hash)?rewardsDirectoryHash:hash;}
 export function policyRouteVisible(hash,sections){
  return hash==='#policies'||legacyDirectoryHashes.has(hash)||sections.includes(navigationHash(hash));

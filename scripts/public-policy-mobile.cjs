@@ -10,7 +10,7 @@ const ORIGIN='https://officialavora.github.io';
 const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
-const revision='20261223-rewards-nav-v2';
+const revision='20261223-rewards-sticky-v3';
 const results=[];
 const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
 fs.mkdirSync(shots,{recursive:true});
@@ -154,7 +154,7 @@ async function testViewport(browser,w,h,mobile,full){
    }
   }
   const rewards=await page.locator('.policy-reward-types a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
-  assert.equal(rewards.length,18);
+  assert.equal(rewards.length,19);assert.equal(rewards.filter(h=>h==='#policy-reward-lucky-gift').length,1);
   assert.equal(await page.locator('#policy-rewards').isVisible(),true);
   assert.equal(await page.locator('#policies > .policy-topic:visible').count(),0);
   assert.equal(await page.locator('#policy-section-nav .reward-type-value').count(),0);
@@ -165,6 +165,8 @@ async function testViewport(browser,w,h,mobile,full){
    await waitRoute(page,hash);await selectedRoleVisible(page);await noOverflow(page,w,hash);
    assert.equal(await page.locator('.reward-room-entry:visible').count(),1);
    assert.equal(await page.locator('#policies > .policy-topic:visible').count(),1);
+   if(hash==='#policy-reward-cashback'){const copy=await page.locator(hash+' .policy-copy').innerText();assert.match(copy,/Earn 10% back in Coins/);assert.match(copy,/Self-gifts, received gifts and reversed gifts do not qualify/);assert.doesNotMatch(copy,/Lucky/i);}
+   if(hash==='#policy-reward-lucky-gift'){const copy=await page.locator(hash).innerText();assert.match(copy,/10%.*90%/s);assert.match(copy,/do not award Diamonds/);assert.match(copy,/not 100%/);assert.match(copy,/No win or specific return is guaranteed/);}
    const layout=await page.evaluate(h=>{const a=document.querySelector('#policy-section-nav').getBoundingClientRect(),b=document.querySelector(h).getBoundingClientRect();return a.right<=b.left+1||b.right<=a.left+1;},hash);
    assert.ok(layout,'Reward detail must remain alongside sidebar');
    const pinned=await page.evaluate(()=>{const n=document.querySelector('#policy-section-nav').getBoundingClientRect(),a=document.querySelector('.policy-category-link').getBoundingClientRect(),child=document.querySelector('#policy-rewards [aria-current=location]').getBoundingClientRect();return a.top>=n.top-2&&a.bottom<=n.bottom+2&&child.top>=a.bottom-2;});
@@ -191,7 +193,7 @@ async function testViewport(browser,w,h,mobile,full){
   await page.keyboard.press('Enter');await waitRoute(page,'#policy-reward-cashback');
   await page.locator('#policy-language').selectOption('hi');
   assert.equal(await page.locator('#policy-rewards a[href="#policy-reward-cashback"]').innerText(),'सेंडर कैशबैक');
-  await page.locator('#policy-language').selectOption('en');
+  await action(page,'#policy-rewards a[href="#policy-reward-lucky-gift"]',mobile);await waitRoute(page,'#policy-reward-lucky-gift');assert.equal(await page.locator('#policy-reward-lucky-gift h4').innerText(),'लकी गिफ्ट पॉलिसी');assert.match(await page.locator('#policy-reward-lucky-gift').innerText(),/डिफ़ॉल्ट जीतने की संभावना 10%/);await page.locator('#policy-language').selectOption('ar');assert.equal(await page.locator('#policy-reward-lucky-gift h4').innerText(),'سياسة هدايا الحظ');await page.locator('#policy-language').selectOption('en');
   // Locale switching leaves the current route and amounts intact, including RTL.
   await action(page,'#policy-section-nav a[href="#policy-coin-seller"]',mobile);await waitRoute(page,'#policy-coin-seller');
   for(const lang of ['hi','ar','en']){
@@ -228,8 +230,8 @@ async function testViewport(browser,w,h,mobile,full){
   await action(page,'#invite-close',mobile);
   if(full && !process.env.POLICY_SKIP_DOCS)await checkDocs(page,w,mobile);
   assert.deepEqual(errors,[],'Unexpected page JS errors');
-  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:9,rewardNames:18,languageChoices:3,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
-  console.log('PASS',w+'x'+h, '9 role tabs, 18 reward names, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
+  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:9,rewardNames:rewards.length,languageChoices:3,invite:true,copy:true,legalDocuments:full&&!process.env.POLICY_SKIP_DOCS?18:0,status:'PASS'});
+  console.log('PASS',w+'x'+h, '9 role tabs, '+rewards.length+' reward names, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
  }catch(e){await page.screenshot({path:path.join(shots,prefix+'-FAILED.png'),fullPage:false}).catch(()=>{});throw e;}
  finally{await ctx.close();}
 }
