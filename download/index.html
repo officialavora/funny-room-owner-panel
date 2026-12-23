@@ -25,10 +25,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./landing.css?v=20261223-violet">
+  <link rel="stylesheet" href="./landing.css?v=20261223-mobile-v2">
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs?v=20261223-single-mount-referrer"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261223-single-mount-referrer"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261223-mobile-v2"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261221-role-copy-cleanup"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261221-neutral-host-tiers"></script>
   <script type="module" src="./monthly-recharge-public.mjs?v=20261223-canonical-v1"></script>
@@ -133,6 +133,7 @@
         <p class="invite-feedback">Check any active invite reward and its conditions in Funny Room.</p>
       </section>
       <section class="policy-section" id="policies" aria-labelledby="policy-title" tabindex="-1">
+        <div class="policy-toolbar" id="policy-toolbar">
         <div class="policy-intro-grid">
           <h2 class="policy-directory-title" id="policy-title">Policy directory</h2>
           <div class="policy-header-actions">
@@ -158,6 +159,7 @@
           <a href="#policy-coin-seller" aria-controls="policy-coin-seller" aria-expanded="false">Coin Seller / Merchant</a>
           <a href="#policy-tips" aria-controls="policy-tips" aria-expanded="false">Tips</a>
         </nav>
+        </div>
         <section class="policy-topic" id="policy-app-rules" aria-labelledby="policy-app-rules-title" tabindex="-1">
           <h3 class="policy-group-title" id="policy-app-rules-title">App Rules</h3>
             <div class="policy-app-rules-content">
@@ -216,12 +218,12 @@
         <section class="policy-topic" id="policy-coin-seller" aria-labelledby="policy-coin-seller-title" tabindex="-1">
           <h3 class="policy-group-title" id="policy-coin-seller-title">Coin Seller / Merchant</h3>
           <p class="policy-copy">Use only the purchase options shown in Funny Room. If the app lists a seller, confirm the name and permanent ID before paying. Keep your receipt and check wallet history; if a payment is unclear, ask Support before retrying. Coin recharge and merchant inventory distribution are separate from withdrawals; neither promises cash redemption.</p>
-            <section class="policy-package-group" aria-labelledby="coin-seller-packages-caption">
+            <section class="policy-package-group" tabindex="0" aria-labelledby="coin-seller-packages-caption">
             <table class="policy-catalogue policy-package"><caption id="coin-seller-packages-caption">Normal Coin Seller packages</caption><thead><tr><th scope="col">Package $ (USD)</th><th scope="col">Base Coins</th><th scope="col">Bonus Coins (rate)</th><th scope="col">Total Coins</th></tr></thead><tbody>
               <tr><th scope="row">$500</th><td>500,000,000</td><td>50,000,000 (10%)</td><td>550,000,000</td></tr>
             </tbody></table>
             </section>
-            <section class="policy-package-group" aria-labelledby="merchant-packages-caption">
+            <section class="policy-package-group" tabindex="0" aria-labelledby="merchant-packages-caption">
             <table class="policy-catalogue policy-package"><caption id="merchant-packages-caption">Merchant packages</caption><thead><tr><th scope="col">Package $ (USD)</th><th scope="col">Base Coins</th><th scope="col">Bonus Coins (rate)</th><th scope="col">Total Coins</th></tr></thead><tbody>
               <tr><th scope="row">$1,000</th><td>1,000,000,000</td><td>150,000,000 (15%)</td><td>1,150,000,000</td></tr>
               <tr><th scope="row">$2,000</th><td>2,000,000,000</td><td>360,000,000 (18%)</td><td>2,360,000,000</td></tr>
