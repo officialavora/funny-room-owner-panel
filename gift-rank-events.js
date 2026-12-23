@@ -1,3 +1,4 @@
+import {TIMING_CHOICES,riyadhLocalPresetEnd} from './campaign-timing-contract.mjs';
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[ch]);
@@ -52,6 +53,7 @@ export async function showGiftRankEvents({ root, rpc, isCurrent, toast }) {
         ${field('Event title','title',event?.title ?? (sample ? 'New Year 2027 Gift Test' : ''),'text','required maxlength="100"')}
         ${field('Starts (Riyadh time)','start',riyadhInput(event?.starts_at || new Date()),'datetime-local','required')}
         ${field('Ends (Riyadh time)','end',event ? riyadhInput(event.ends_at) : sample ? '2027-02-01T00:00' : '','datetime-local','required')}
+        ${select('One-off duration (preview only)','duration_preset',TIMING_CHOICES,'custom')}
         ${field('Minimum qualifying score in coins','minimum',event?.qualifier_coins ?? '100000000','text','required inputmode="numeric" pattern="[0-9]+"')}
         <h4>Eligible gifts</h4><p data-selected></p>
         ${field('Search gifts','search','','search')}
@@ -75,6 +77,11 @@ export async function showGiftRankEvents({ root, rpc, isCurrent, toast }) {
     const form = editor.querySelector('form');
     const get = key => form.elements.namedItem(key).value;
     const results = form.querySelector('[data-results]');
+    form.elements.namedItem('duration_preset').onchange=({target})=>{
+      if(target.value==='custom')return;
+      try{form.elements.namedItem('end').value=riyadhLocalPresetEnd(get('start'),target.value);results.textContent='Duration preview only. Save the draft to apply the dates.';}
+      catch(e){results.textContent=e.message;target.value='custom';}
+    };
     const giftList = form.querySelector('[data-gifts]');
     const giftCount = form.querySelector('[data-selected]');
     const validIds = new Set(gifts.map(g => g.id));
