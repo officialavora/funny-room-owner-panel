@@ -1,0 +1,227 @@
+'use strict';
+// Browser regression suite for our public policy. No real payments, messages, auth,
+// or writes to Funny Room; invite uses a synthetic code and the clipboard is local.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const { chromium }=require(process.env.POLICY_PLAYWRIGHT_MODULE||'playwright');
+const ROOT=path.resolve(__dirname,'../download');
+const ORIGIN='https://officialavora.github.io';
+const PREFIX='/funny-room-owner-panel/download/';
+const BASE=ORIGIN+PREFIX;
+const live=process.argv.includes('--live');
+const revision='20261223-mobile-v2';
+const results=[];
+const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidence');
+fs.mkdirSync(shots,{recursive:true});
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
+async function routes(context){
+ await context.route('**/*',async route=>{
+  const u=new URL(route.request().url());
+  // Live mode permits only the public Funny Room download path. Everything else,
+  // including the optional external reward RPC, remains fail-closed/offline.
+  if(u.origin!==ORIGIN||!u.pathname.startsWith(PREFIX)){await route.abort();return;}
+  if(live){await route.continue();return;}
+  let rel=decodeURIComponent(u.pathname.slice(PREFIX.length));
+  if(rel===''||rel.endsWith('/'))rel+='index.html';
+  const f=path.resolve(ROOT,rel);
+  if(!f.startsWith(ROOT+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){await route.fulfill({status:404,body:'Not found'});return;}
+  await route.fulfill({status:200,contentType:mime[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)});
+ });
+}
+async function waitForDeploy(){
+ if(!live)return;
+ const deadline=Date.now()+6*60*1000;
+ while(Date.now()<deadline){
+  try{
+   const [h,css]=await Promise.all([fetch(BASE+'?policy_qa='+Date.now(),{cache:'no-store'}),fetch(BASE+'styles.css?policy_qa='+Date.now(),{cache:'no-store'})]);
+   if(h.ok&&css.ok&&(await h.text()).includes('landing.css?v='+revision)&&(await css.text()).includes('landing.css?v='+revision)){
+    console.log('Verified published landing and legal stylesheet revision',revision);return;
+   }
+  }catch{}
+  await new Promise(r=>setTimeout(r,15000));
+ }
+ throw Error('Expected Pages revision was not published within six minutes');
+}
+async function noOverflow(page,w,label){
+ const m=await page.evaluate(()=>({inner:innerWidth,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
+ assert.ok(m.inner<=w+1&&m.scroll<=w+1,label+' horizontal page overflow: '+JSON.stringify(m));
+}
+async function waitRoute(page,hash){
+ await page.waitForFunction(h=>location.hash===h,hash);
+ await page.locator(hash).waitFor({state:'visible'});
+ // Existing policy router updates ARIA after the native hash.
+ await page.waitForFunction(h=>h==='#policies'||!!document.querySelector('[aria-current="location"][href="'+h+'"]'),hash);
+}
+async function action(page,selector,mobile){
+ const a=page.locator(selector);
+ await a.waitFor({state:'visible'});
+ if(mobile)await a.tap({timeout:8000});else await a.click({timeout:8000});
+}
+async function selectedRoleVisible(page){
+ const boxes=await page.evaluate(()=>{
+  const n=document.getElementById('policy-section-nav'),a=n.querySelector('[aria-current="location"]');
+  if(!a)return null;
+  const b=a.getBoundingClientRect(),r=n.getBoundingClientRect();
+  return {active:a.getAttribute('href'),left:b.left,right:b.right,nleft:r.left,nright:r.right,top:b.top,bottom:b.bottom,ntop:r.top,nbottom:r.bottom};
+ });
+ assert.ok(boxes&&boxes.left>=boxes.nleft-3&&boxes.right<=boxes.nright+3,'Selected role tab is clipped: '+JSON.stringify(boxes));
+}
+async function verifyRoom(page,w,mobile){
+ assert.equal(await page.locator('#policy-room-rewards tbody tr').count(),10);
+ const last=(await page.locator('#policy-room-rewards tbody tr').last().innerText()).trim().split(/\s+/);
+ assert.deepEqual(last,['10','500,000,000','50,000,000']);
+ const view=await page.evaluate(()=>({
+  color:getComputedStyle(document.body).backgroundColor,
+  accent:getComputedStyle(document.querySelector('#policy-room-rewards tbody tr td:last-child')).color,
+  header:getComputedStyle(document.querySelector('#policy-room-rewards thead th')).backgroundColor,
+  toolbar:getComputedStyle(document.querySelector('#policy-toolbar')).position,
+  sticky:getComputedStyle(document.querySelector('#policy-section-nav')).position,
+  top:document.querySelector('#policy-room-rewards h4').getBoundingClientRect().top,
+  toolbarBottom:document.querySelector('#policy-toolbar').getBoundingClientRect().bottom,
+  height:innerHeight
+ }));
+ assert.equal(view.color,'rgb(245, 241, 255)');
+ assert.equal(view.accent,'rgb(89, 50, 207)');
+ assert.equal(view.header,'rgb(238, 231, 255)');
+ if(mobile){assert.equal(view.toolbar,'sticky');assert.ok(view.top>=view.toolbarBottom-4&&view.top<view.height, 'Room heading obstructed by toolbar: '+JSON.stringify(view));}
+ else assert.equal(view.sticky,'sticky');
+ await noOverflow(page,w,'Room Rewards');
+}
+async function checkDocs(page,w,mobile){
+ const slugs=['privacy','terms','community','child-safety','delete-account','complaints'];
+ for(const lang of ['en','hi','ar']){
+  for(const slug of slugs){
+   const url=BASE+'policies/'+(lang==='en'?'':lang+'/')+slug+'/';
+   const response=await page.goto(url,{waitUntil:'load'});
+   assert.ok(response?.ok(),url+' HTTP error');
+   await page.locator('.policy-document h1').waitFor();
+   const state=await page.evaluate(()=>({lang:document.documentElement.lang,dir:document.documentElement.dir,
+    title:document.querySelector('.policy-document h1').innerText,background:getComputedStyle(document.body).backgroundColor,
+    surface:getComputedStyle(document.querySelector('.policy-document')).backgroundColor,heading:getComputedStyle(document.querySelector('.policy-document h1')).color,
+    documents:document.querySelectorAll('nav.policy-links:not(.policy-languages) a').length,languages:document.querySelectorAll('nav.policy-languages a').length,
+    brand:document.querySelector('.site-header .brand').href,support:document.querySelector('.site-header .support-link').href}));
+   assert.ok(state.title.length>2,slug);
+   assert.equal(state.lang,lang);assert.equal(state.dir,lang==='ar'?'rtl':'ltr');
+   assert.equal(state.background,'rgb(245, 241, 255)',url+' background');assert.equal(state.surface,'rgb(255, 255, 255)');
+   assert.equal(state.heading,'rgb(89, 50, 207)');assert.equal(state.documents,6);assert.equal(state.languages,3);
+   assert.equal(state.brand,BASE+'#download');assert.match(state.support,/^mailto:/);
+   await noOverflow(page,w,lang+'/'+slug);
+   if(slug==='privacy')await page.screenshot({path:path.join(shots,(live?'live':'candidate')+'-legal-'+lang+'-'+w+'.png')});
+   results.push({width:w,route:lang+'/'+slug,status:'PASS'});
+  }
+ }
+ // Actual document language and navigation clicks, not merely href lookups.
+ await action(page,'.policy-languages a[lang="hi"]',mobile);
+ await page.waitForURL(BASE+'policies/hi/complaints/');
+ await action(page,'nav.policy-links:not(.policy-languages) a[href$="/privacy/"]',mobile);
+ await page.waitForURL(BASE+'policies/hi/privacy/');
+ await action(page,'.site-header .brand',mobile);await page.waitForURL(BASE+'#download');
+ await page.locator('#download').waitFor();
+}
+async function testViewport(browser,w,h,mobile,full){
+ const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile,locale:'en-US',reducedMotion:'reduce',acceptDownloads:true,
+  ...(mobile?{userAgent:'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Mobile Safari/537.36'}:{})});
+ await routes(ctx);
+ await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:ORIGIN});
+ const page=await ctx.newPage();page.setDefaultTimeout(12000);
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const prefix=(live?'live':'candidate')+'-'+w;
+ try{
+  const response=await page.goto(BASE+'#policy-room-rewards',{waitUntil:'load'});
+  assert.ok(response?.ok(),'landing HTTP error');
+  await page.waitForFunction(()=>document.getElementById('policies').classList.contains('is-policy-route'));
+  await waitRoute(page,'#policy-room-rewards');
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  await verifyRoom(page,w,mobile);
+  await selectedRoleVisible(page);
+  await page.screenshot({path:path.join(shots,prefix+'-room.png')});
+  // All role views, selected indicator, and original merchant table content.
+  const roles=['policy-host','policy-agency','policy-bd','policy-bdm','policy-admin','policy-super-admin','policy-coin-seller','policy-tips','policy-rewards'];
+  for(const id of roles){
+   await action(page,'#policy-section-nav a[href="#'+id+'"]',mobile);
+   await waitRoute(page,'#'+id);await selectedRoleVisible(page);await noOverflow(page,w,id);
+   if(id==='policy-coin-seller'){
+    assert.equal(await page.locator('#policy-coin-seller tbody tr').count(),6);
+    const totals=await page.locator('#policy-coin-seller tbody tr td:last-child').allTextContents();
+    assert.deepEqual(totals,['550,000,000','1,150,000,000','2,360,000,000','3,600,000,000','6,150,000,000','12,500,000,000']);
+    if(w<440){
+     const moved=await page.locator('.policy-package-group').last().evaluate(e=>{const max=e.scrollWidth-e.clientWidth;e.scrollLeft=max;return {max,left:e.scrollLeft};});
+     assert.ok(moved.max>0&&moved.left>0,'Merchant table must scroll locally to show totals');
+     await page.locator('.policy-package-group').last().evaluate(e=>{e.scrollLeft=0;});
+    }
+    await page.screenshot({path:path.join(shots,prefix+'-seller.png')});
+   }
+  }
+  const rewards=await page.locator('.policy-reward-types a').evaluateAll(as=>as.map(a=>a.getAttribute('href')));
+  assert.equal(rewards.length,18);
+  for(const hash of rewards){
+   await action(page,'.policy-reward-types a[href="'+hash+'"]',mobile);
+   await waitRoute(page,hash);await selectedRoleVisible(page);await noOverflow(page,w,hash);
+   assert.equal(await page.locator('.reward-room-entry:visible').count(),1);
+  }
+  // Tap the already-selected reward to return to its directory, then role toggle.
+  await action(page,'.policy-reward-types a[href="'+rewards.at(-1)+'"]',mobile);
+  await waitRoute(page,'#policy-rewards');
+  await action(page,'#policy-section-nav a[href="#policy-rewards"]',mobile);
+  await waitRoute(page,'#policies');
+  assert.equal(await page.locator('#policies > .policy-topic:visible').count(),0);
+  // Locale switching leaves the current route and amounts intact, including RTL.
+  await action(page,'#policy-section-nav a[href="#policy-coin-seller"]',mobile);await waitRoute(page,'#policy-coin-seller');
+  for(const lang of ['hi','ar','en']){
+   await page.locator('#policy-language').selectOption(lang);
+   await page.waitForFunction(l=>document.documentElement.lang===l,lang);
+   assert.equal(await page.evaluate(()=>document.documentElement.dir),lang==='ar'?'rtl':'ltr');
+   assert.equal(await page.locator('#policy-coin-seller tbody tr').count(),6);
+   await selectedRoleVisible(page);await noOverflow(page,w,lang);
+   if(lang==='ar')await page.screenshot({path:path.join(shots,prefix+'-rtl.png')});
+  }
+  await action(page,'[data-policy-quick-link]',mobile);await waitRoute(page,'#policy-app-rules');
+  assert.equal(await page.locator('#policy-app-rules a[data-policy-slug]').count(),6);
+  await action(page,'#policy-close',mobile);
+  await page.waitForFunction(()=>!document.querySelector('#policies').classList.contains('is-policy-route'));
+  assert.equal(await page.locator('#policies').isVisible(),false);
+  assert.equal(await page.locator('#android-download').getAttribute('href'),'https://play.google.com/store/apps/details?id=com.funnyroomdev.funnyroom');
+  assert.equal(await page.locator('.policy-qr-card').getAttribute('href'),'./assets/funny-room-page-qr.png');
+  assert.match(await page.locator('.support-link').getAttribute('href'),/^https:\/\/t\.me\//);
+  assert.ok(await page.locator('#ios-availability .ios-notice').isVisible());
+  const [download]=await Promise.all([page.waitForEvent('download'),action(page,'.policy-qr-card',mobile)]);
+  assert.equal(download.suggestedFilename(),'Funny-Room-QR.png');assert.equal(await download.failure(),null);
+  await page.screenshot({path:path.join(shots,prefix+'-landing.png')});
+  // Confirm invite/referrer/copy behavior with synthetic, non-user data.
+  await page.goto(BASE+'?ref=123456ABCD#invite',{waitUntil:'load'});await page.locator('#invite-details').waitFor();
+  assert.equal(await page.locator('#invite-code').innerText(),'123456ABCD');
+  const install=new URL(await page.locator('#android-download').getAttribute('href'));
+  assert.equal(new URLSearchParams(install.searchParams.get('referrer')).get('fr_invite'),'123456ABCD');
+  await action(page,'#copy-code',mobile);
+  await page.waitForFunction(()=>document.getElementById('copy-status').textContent.includes('copied'));
+  assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'123456ABCD');
+  await action(page,'#invite-close',mobile);await page.waitForFunction(()=>location.hash==='#download');
+  assert.equal(await page.locator('#invite-details').isVisible(),false);
+  await action(page,'[data-invite-toggle].action-button',mobile);await page.locator('#invite-details').waitFor();
+  await action(page,'#invite-close',mobile);
+  if(full)await checkDocs(page,w,mobile);
+  assert.deepEqual(errors,[],'Unexpected page JS errors');
+  results.push({width:w,height:h,mode:live?'live':'candidate',roleTabs:9,rewardCards:18,languageChoices:3,invite:true,copy:true,legalDocuments:full?18:0,status:'PASS'});
+  console.log('PASS',w+'x'+h, '9 role tabs, 18 reward cards, 3 languages, invite and close, no horizontal page overflow', full?'18 legal pages':'');
+ }catch(e){await page.screenshot({path:path.join(shots,prefix+'-FAILED.png'),fullPage:false}).catch(()=>{});throw e;}
+ finally{await ctx.close();}
+}
+(async()=>{
+ await waitForDeploy();
+ const browser=await chromium.launch({headless:true});
+ try{
+  for(const [w,h,mobile,full] of [[320,720,true,false],[390,844,true,true],[430,932,true,false],[768,1024,true,false],[1366,960,false,false]]){
+   await testViewport(browser,w,h,mobile,full);
+  }
+  // A separate normal-motion context verifies that reduced-motion tests have not
+  // accidentally disabled the default transition/smooth-scroll experience.
+  const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'no-preference'});
+  await routes(ctx);const p=await ctx.newPage();
+  await p.goto(BASE+'#policy-room-rewards',{waitUntil:'load'});
+  assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior),'smooth');
+  await ctx.close();
+  fs.writeFileSync(path.join(shots,(live?'live':'candidate')+'-results.json'),JSON.stringify({revision,results},null,2));
+  console.log(JSON.stringify({revision,live,results},null,2));
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

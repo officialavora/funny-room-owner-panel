@@ -103,6 +103,9 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
    Native hash destinations and the existing open/close contract remain authoritative. */
 #policies { display: none; grid-template-columns: minmax(174px,210px) minmax(0,1fr); gap: 16px 24px; align-items: start; margin-block: 28px; scroll-margin-block-start: 12px; min-width: 0; overflow-wrap: anywhere; }
 #policies:target, #policies.is-policy-route, #policies:has(.policy-topic:target), #policies:has(.reward-room-entry:target) { display: grid; }
+#policies .policy-toolbar { display: contents; }
+/* Anchor destinations are non-interactive; retain visible focus rings on controls. */
+#policies:target:focus, #policies :is(.policy-topic,.reward-room-entry):target:focus { outline: none; }
 #policies .policy-intro-grid { grid-column: 1/-1; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(12px,2vw,20px); }
 .policy-directory-title { font-size: clamp(23px,4vw,34px); margin: 0; font-weight: 800; letter-spacing: -.025em; }
 .policy-header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
@@ -155,7 +158,7 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
 #policies table tbody th { color: var(--ink); font-weight: 700; }
 #policies table tbody tr > :last-child { color: var(--accent); font-weight: 800; }
 #policies table :is(th,td):last-child { text-align: end; }
-#policies .policy-package-group { overflow-x: auto; max-width: 100%; }
+#policies .policy-package-group { overflow-x: auto; max-width: 100%; scrollbar-color: var(--accent) var(--accent-pale); scrollbar-width: thin; overscroll-behavior-inline: contain; }
 #policies .policy-package { min-width: 440px; }
 #policies .policy-room th:first-child, #policies .role-pay-public:not(:has(.bdm-pay-table)) table th:first-child, #policies .host-instant-salary table th:first-child { width: 17%; }
 #policies .role-pay-public .bdm-pay-table th:first-child { width: 50%; }
@@ -164,10 +167,11 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
 
 @media (max-width: 850px) {
   #policies:target, #policies.is-policy-route, #policies:has(.policy-topic:target), #policies:has(.reward-room-entry:target) { display: block; }
-  #policies .policy-intro-grid { margin-block-end: 10px; }
-  #policies .policy-role-nav { flex-direction: row; position: sticky; inset-block-start: 0; z-index: 4; align-items: center; max-block-size: none; margin-block: 10px 12px; padding: 5px; border-radius: 12px; overscroll-behavior-inline: contain; overflow-x: auto; overflow-y: hidden; scroll-padding-inline: 6px; }
+  #policies .policy-toolbar { display: block; position: sticky; inset-block-start: 0; z-index: 5; padding-block: 5px 7px; background: var(--page); }
+  #policies .policy-intro-grid { margin-block-end: 6px; }
+  #policies .policy-role-nav { flex-direction: row; position: static; align-items: center; max-block-size: none; margin-block: 0; padding: 4px; border-radius: 12px; overscroll-behavior-inline: contain; overflow-x: auto; overflow-y: hidden; scroll-padding-inline: 6px; }
   #policies .policy-role-nav a { white-space: nowrap; }
-  #policies > .policy-topic, .reward-room-entry { scroll-margin-block-start: 74px; }
+  #policies > .policy-topic, .reward-room-entry { scroll-margin-block-start: calc(var(--policy-toolbar-height, 150px) + 8px); }
 }
 @media (max-width: 540px) {
   .site-header { min-height: 66px; margin-block-end: 16px; }
@@ -191,7 +195,8 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
   .store-mark { width: 21px; height: 21px; }
   .platform-footnote { font-size: 11px; }
   #policies { margin-block: 22px; }
-  #policies .policy-intro-grid { gap: 8px; padding: 12px; }
+  #policies .policy-intro-grid { gap: 5px; padding: 8px 10px; }
+  .policy-directory-title { font-size: 21px; }
   .policy-header-actions { gap: 5px; }
   .policy-quick-link, .policy-language-control select { font-size: 13px; padding: 6px 9px; }
   .policy-group-title, .reward-room-entry > h4 { font-size: 22px; }
@@ -203,6 +208,7 @@ main:has(#invite:target) #invite-details, #invite-details.is-invite-route { disp
   #policies table { font-size: 12px; }
   #policies table :is(th,td) { padding: 8px 6px; }
   #policies table caption { font-size: 14px; }
+  #policies .policy-package-group { padding-block-end: 4px; }
 }
 @media (max-width: 360px) {
   .page-shell { padding-inline: 12px; }
