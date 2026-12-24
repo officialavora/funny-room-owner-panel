@@ -86,4 +86,10 @@ await db.exec('update private.svip_club_daily_policies_v1 set enabled=true');ass
 await db.exec('update private.svip_daily_term_gate_v2 set qualified=false');assert.equal((await read()).plans.svip,null);n++;
 await db.exec("update private.manifest_fixture set v=jsonb_set(v,'{sections,policy-reward-bd}','false')");assert.equal((await read()).plans.bd,null);n++;
 console.log('PASS final',n,'synthetic public contract checks including active-only SVIP and BD/PK held source');
+await db.exec("create table private.weekly_star_prize_proposal_revisions_v1(revision bigint,threshold_revision bigint,template_thresholds jsonb,rank_limit int,basis_points int); insert into private.weekly_star_prize_proposal_revisions_v1 select 1,revision,template_thresholds,template_rank_limit,100 from private.weekly_star_rank_threshold_draft_v2");
+const prev6=(await db.query("select md5(pg_get_functiondef('public.read_public_approved_reward_plans_v1()'::regprocedure)) h")).rows[0].h;
+let sql6=fs.readFileSync('approved-reward-plans-v6-PREPARED.sql','utf8').replace('2ba0b928fd6e039321034edd958ed562',hash).replace('687d5d0d1de0f265e189e04a43203987',prev6);await db.exec(sql6);
+let star=(await read()).plans.weekly_star;assert.equal(star.prizes.length,10);assert.equal(star.prizes[0].reward_coins,'10000000');assert.equal(star.prizes[9].reward_coins,'1000000');n+=3;
+await db.exec('update private.weekly_star_prize_proposal_revisions_v1 set threshold_revision=9');assert.equal((await read()).plans.weekly_star,null);n++;
+console.log('PASS final',n,'synthetic contract checks incl Weekly Star proposal');
 await db.close();
