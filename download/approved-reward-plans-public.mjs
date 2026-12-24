@@ -3,7 +3,7 @@ import {rankingLabel,rankingPeriodLabel} from './ranking-labels.mjs?v=20261224-r
 import {planLabels,planCPHeaders,nextRewardPeriod,upcomingReward} from './approved-reward-plan-labels.mjs?v=20261224-single-ranking-reward-v2';
 const ORIGIN='https://officialavora.github.io',PATH='/funny-room-owner-panel/download/';
 const RPC='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_approved_reward_plans_v1',KEY='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ';
-const ids={cp:'policy-reward-cp',family:'policy-reward-family',weekly_star:'policy-reward-weekly-star',invite:'policy-reward-invite',game:'policy-reward-game',svip:'policy-reward-svip'};
+const ids={cp:'policy-reward-cp',family:'policy-reward-family',weekly_star:'policy-reward-weekly-star',invite:'policy-reward-invite',game:'policy-reward-game',svip:'policy-reward-svip',agency:'policy-reward-agency'};
 const categories=Object.keys(ids), exact=(x,k)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===k.length&&k.every(y=>Object.hasOwn(x,y));
 const coin=x=>typeof x==='string'&&/^[1-9][0-9]{0,14}$/.test(x), big=x=>BigInt(x), common=['status','source','period'];
 const safeBands=x=>Array.isArray(x)&&x.length===10&&x.every((n,i)=>coin(n)&&(!i||big(n)>big(x[i-1])));
@@ -14,12 +14,13 @@ function verifyCategory(k,x){
  if(k==='family'||k==='weekly_star')return exact(x,[...common,'rank_count','qualification_levels',...(k==='weekly_star'?['grouping','score_side']:[])])&&known(x,'owner_draft')&&x.period==='weekly'&&x.rank_count===10&&safeBands(x.qualification_levels)&&(k!=='weekly_star'||x.grouping==='separate_by_gift'&&x.score_side==='receiving');
  if(k==='invite')return exact(x,[...common,'reward_coins','same_task_center_reward'])&&known(x,'approved_specification')&&x.period==='once_per_verified_invite'&&coin(x.reward_coins)&&x.same_task_center_reward===true;
  if(k==='game')return exact(x,[...common,'metric','target_coins','reward_coins'])&&known(x,'approved_specification')&&x.period==='weekly'&&x.metric==='qualifying_total_wins'&&coin(x.target_coins)&&coin(x.reward_coins);
+ if(k==='agency')return exact(x,[...common,'rank_count','minimum_score','rewards'])&&known(x,'owner_draft')&&x.period==='weekly'&&x.rank_count===10&&coin(x.minimum_score)&&Array.isArray(x.rewards)&&x.rewards.length===10&&x.rewards.every((r,i)=>exact(r,['rank','coins'])&&r.rank===i+1&&coin(r.coins)&&(!i||big(r.coins)<big(x.rewards[i-1].coins)));
  if(k==='svip')return exact(x,[...common,'tiers'])&&known(x,'approved_specification')&&x.period==='daily_30_days'&&Array.isArray(x.tiers)&&x.tiers.length===10&&x.tiers.every((r,i)=>exact(r,['tier','daily_coins','days','total_coins'])&&r.tier===i+1&&r.days===30&&coin(r.daily_coins)&&coin(r.total_coins)&&big(r.total_coins)===big(r.daily_coins)*30n);
  return false;
 }
 export function parseApprovedPlans(v,now=Date.now()){
- if(!exact(v,['schema','environment','checked_at','visibility_revision','plans'])||v.schema!=='funnyroom.approved-reward-plans.public.v1'||v.environment!=='production'||typeof v.visibility_revision!=='string'||!(/^[1-9][0-9]{0,18}$/).test(v.visibility_revision)||!exact(v.plans,categories))return null;
- const at=Date.parse(v.checked_at);if(!Number.isFinite(at)||at>now+3000||now-at>60000||!categories.every(k=>verifyCategory(k,v.plans[k])))return null;
+ if(!exact(v,['schema','environment','checked_at','visibility_revision','plans'])||v.schema!=='funnyroom.approved-reward-plans.public.v1'||v.environment!=='production'||typeof v.visibility_revision!=='string'||!(/^[1-9][0-9]{0,18}$/).test(v.visibility_revision)||!(exact(v.plans,categories)||exact(v.plans,categories.filter(k=>k!=='agency'))))return null;
+ const at=Date.parse(v.checked_at);if(!Number.isFinite(at)||at>now+3000||now-at>60000||!categories.every(k=>verifyCategory(k,v.plans[k]??null)))return null;
  return v;
 }
 export async function readApprovedPlans(doc,win,fetcher=win.fetch?.bind(win),now=Date.now){
@@ -44,6 +45,7 @@ export function renderApprovedPlans(doc,snapshot,now=Date.now()){
   if(k==='cp'){host.append(table(planCPHeaders(l),x.thresholds.map(r=>[String(r.rank),fmt(r.target_coins),fmt(r.reward_coins),fmt((big(r.reward_coins)/2n).toString())])),textBlock(cpNote));}
   else if(k==='family'||k==='weekly_star'){if(k==='weekly_star')host.append(textBlock(rankingLabel(l,'charm')+' · '+perGift));host.append(table([t('catalogue.room.target')],x.qualification_levels.map(n=>[fmt(n)])));}
   else if(k==='invite'){host.append(table([inviteLabel,t('catalogue.room.reward')],[['1',fmt(x.reward_coins)]]),textBlock('Banner = Task Center · '+t('catalogue.room.reward')));}
+  else if(k==='agency'){host.append(textBlock(t('catalogue.room.target')+' ≥ '+fmt(x.minimum_score)),table([planCPHeaders(l)[0],t('catalogue.room.reward')],x.rewards.map(r=>[String(r.rank),fmt(r.coins)])));}
   else if(k==='game')host.append(table([gameLabel,t('catalogue.room.reward')],[[fmt(x.target_coins),fmt(x.reward_coins)+(big(x.reward_coins)*100n===big(x.target_coins)?' (1%)':'')]]));
   const note=E('small',upcomingReward(l));note.className='policy-copy';host.append(note);
  }

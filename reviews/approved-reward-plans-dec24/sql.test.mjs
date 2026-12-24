@@ -63,4 +63,13 @@ await db.exec("update private.svip_club_daily_policies_v1 set amount=tier*100000
 await db.exec("update private.svip_club_daily_policies_v1 set enabled=true where tier=1");assert.equal((await read()).plans.svip,null);n++;
 await db.exec("update private.svip_club_daily_policies_v1 set enabled=false where tier=1; update private.manifest_fixture set v=jsonb_set(v,'{sections,policy-reward-svip}','false')");assert.equal((await read()).plans.svip,null);n++;
 console.log('PASS final',n,'actual SQL fixture tests incl. approved SVIP plan');
+await db.exec("update private.manifest_fixture set v=jsonb_set(jsonb_set(v,'{sections,policy-reward-svip}','true'),'{sections,policy-reward-agency}','true',true); create table private.agency_weekly_top10_plan_held_v1(singleton boolean,qualified boolean,admitted boolean,successor jsonb)");
+const agency={category:'agency',period:'weekly',minimum_source_score:250000000,rewards:[10000000,5000000,2000000,1500000,1000000,800000,600000,400000,300000,200000].map((x,i)=>({rank:i+1,coin_reward:String(x)}))};
+await db.query('insert into private.agency_weekly_top10_plan_held_v1 values(true,false,false,$1)',[agency]);
+const prev3=(await db.query("select md5(pg_get_functiondef('public.read_public_approved_reward_plans_v1()'::regprocedure)) h")).rows[0].h;
+let sql3=fs.readFileSync('approved-reward-plans-v3-PREPARED.sql','utf8').replace('2ba0b928fd6e039321034edd958ed562',hash).replace('0a53bdd48bea7808eb8cbef425034c13',prev3);await db.exec(sql3);
+let plans=(await read()).plans;assert.equal(plans.agency.rewards.length,10);assert.equal(plans.agency.rewards[9].coins,'200000');assert.deepEqual(plans.svip,svip);n+=3;
+await db.exec('update private.svip_club_daily_policies_v1 set amount=123000000 where tier=4');assert.equal((await read()).plans.svip.tiers[3].daily_coins,'123000000');assert.equal((await read()).plans.svip.tiers[3].total_coins,'3690000000');n+=2;
+await db.exec("update private.manifest_fixture set v=jsonb_set(v,'{sections,policy-reward-agency}','false')");assert.equal((await read()).plans.agency,null);n++;
+console.log('PASS final',n,'synthetic SQL checks including saved Agency and dynamic SVIP amount');
 await db.close();

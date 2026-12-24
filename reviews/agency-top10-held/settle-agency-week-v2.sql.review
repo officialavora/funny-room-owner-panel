@@ -1,0 +1,32 @@
+CREATE OR REPLACE FUNCTION private.settle_agency_week_v2(p_start timestamp with time zone, p_end timestamp with time zone)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare cfg private.ranking_event_reward_catalog_v1%rowtype;sw private.agency_weekly_switch_v2%rowtype;run private.agency_weekly_settlements_v2%rowtype;x record;req uuid;grantrow public.reward_grants%rowtype;d jsonb;v_winners jsonb:='[]';begin
+ if p_start is null or p_end is null or p_end<>p_start+interval '7 days' or extract(isodow from p_start at time zone 'Asia/Riyadh')<>1 or (p_start at time zone 'Asia/Riyadh')::time<>'00:00'::time or p_end>now() then raise exception using errcode='22023',message='A completed Riyadh Monday-to-Monday week is required';end if;
+ perform pg_advisory_xact_lock(hashtextextended('agency-week:'||p_start::text,0));
+ select * into sw from private.agency_weekly_switch_v2 where singleton for share;
+ select * into cfg from private.ranking_event_reward_catalog_v1 where category='agency' and period='weekly' for share;
+ if not coalesce(sw.enabled,false) or not coalesce(cfg.published,false) or p_end<=sw.tracking_from then return jsonb_build_object('status','paused');end if;
+ select * into run from private.agency_weekly_settlements_v2 where period_start=p_start and period_end=p_end for update;
+ if run.status='completed' then return jsonb_build_object('status','already_completed','settlement_id',run.id);end if;
+ cfg:=private.resolve_agency_week_catalogue_held_v1(p_start,cfg,run.config_snapshot);
+ if not coalesce(cfg.published,false) then return jsonb_build_object('status','paused');end if;
+ if exists(select 1 from jsonb_array_elements(cfg.rewards) i where (i->>'coin_reward')::numeric>1000000000) then raise exception 'Configured coin reward exceeds canonical single-grant bound';end if;
+ if run.id is null then insert into private.agency_weekly_settlements_v2(period_start,period_end,status,config_snapshot) values(p_start,p_end,'processing',to_jsonb(cfg)) returning * into run;end if;
+ -- All winners must be deliverable before any grants; a held winner retries the complete atomic transaction.
+ if exists(select 1 from (select s.*,row_number() over(order by s.score desc,s.first_at,s.agency_id) n from private.agency_sending_scores_v2(greatest(p_start,sw.tracking_from),p_end) s join public.organizations o on o.id=s.agency_id and o.status='active') a where a.n<=jsonb_array_length(cfg.rewards) and a.score>=cfg.minimum_source_score and private.salary_release_blocked_v1(a.recipient_id)) then raise exception using errcode='55000',message='An agency reward recipient is held';end if;
+ for x in select a.*,i.item from (select s.*,row_number() over(order by s.score desc,s.first_at,s.agency_id) n from private.agency_sending_scores_v2(greatest(p_start,sw.tracking_from),p_end) s join public.organizations o on o.id=s.agency_id and o.status='active') a join lateral(select item from jsonb_array_elements(cfg.rewards) item where (item->>'rank')::integer=a.n) i on true where a.score>=cfg.minimum_source_score and (i.item->>'coin_reward')::bigint>0 order by a.n loop
+  req:=md5('agency-week-v2:'||run.id::text||':'||x.agency_id::text)::uuid;
+  insert into public.reward_grants(request_id,user_id,source,reward_kind,catalogue_code,quantity,permanent,state,reason,actor_id)
+  values(req,x.recipient_id,'ranking','coins','',(x.item->>'coin_reward')::bigint,false,'active','Automatic Agency weekly reward',private.support_founder_id()) returning * into grantrow;
+  d:=private.apply_reward_canonical(x.recipient_id,'coins','',(x.item->>'coin_reward')::bigint,null,false,req,private.support_founder_id(),grantrow.reason,grantrow.id);
+  update public.reward_grants set canonical_table=d->>'canonical_table',canonical_id=d->>'canonical_id',after_snapshot=d,applied_at=now() where id=grantrow.id;
+  insert into private.agency_weekly_payments_v2 values(run.id,x.agency_id,x.recipient_id,x.n,(x.item->>'coin_reward')::bigint,grantrow.id);
+  v_winners:=v_winners||jsonb_build_array(jsonb_build_object('agency_id',x.agency_id,'recipient_id',x.recipient_id,'rank',x.n,'score',x.score,'coins',x.item->>'coin_reward'));
+  insert into public.user_notifications(user_id,kind,title,body) values(x.recipient_id,'reward','Agency weekly reward',(x.item->>'coin_reward')||' coins were delivered automatically.');
+ end loop;
+ update private.agency_weekly_settlements_v2 set status='completed',winners=v_winners,completed_at=now() where id=run.id;
+ return jsonb_build_object('status','completed','settlement_id',run.id,'winners',v_winners);end $function$
