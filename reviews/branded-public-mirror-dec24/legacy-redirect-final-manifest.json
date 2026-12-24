@@ -1,0 +1,85 @@
+{
+  "schema": "funnyroom.public-brand-mirror.zip-chunks.v3",
+  "basedOn": "7d9ef27d429284de1d16fac4399f89c2633ad4ef",
+  "priorZipSha1": "2219e5bf0425aec2e9b96752cff738a858c765f4",
+  "zipSha1": "8fe3f9cda555d1163eff3c33e144302c0ab13cf5",
+  "zipBytes": 4003833,
+  "base64Length": 5338444,
+  "entries": 220,
+  "parts": [
+    {
+      "index": 0,
+      "sha": "17cfbca81c12e432bb3e0a58ba2f3e407a068296",
+      "length": 700000
+    },
+    {
+      "index": 1,
+      "sha": "6458e6fc7b4eb87c537abe500d8a64dd0c73cea3",
+      "length": 700000
+    },
+    {
+      "index": 2,
+      "sha": "9a2ea90c8722a59ccd8ff4d0e306b85d7bf54a2b",
+      "length": 700000
+    },
+    {
+      "index": 3,
+      "sha": "cc11df4db13d83e8c2921c48609165e9cc406c66",
+      "length": 700000
+    },
+    {
+      "index": 4,
+      "sha": "250237a3f6d6aaea227f2c94debb5846db7d7ec9",
+      "length": 700000
+    },
+    {
+      "index": 5,
+      "sha": "ec07948ecf1bf1f07c0771193cd2c00e0fc768c7",
+      "length": 700000
+    },
+    {
+      "index": 6,
+      "sha": "be5b46e101b066588f80e97e11236435b6b52489",
+      "length": 700000
+    },
+    {
+      "index": 7,
+      "sha": "af6de1b9cba7cff1ebfcc97a206fc7e2f3266a74",
+      "length": 438444
+    }
+  ],
+  "publicOnly": true,
+  "customDomain": "funnyroom.aquazal.com",
+  "pagesProject": "funnyroom-aquazal-public",
+  "detachedPublicCandidate": [
+    {
+      "path": "funny-room-owner-panel/download/index.html",
+      "sha": "f78621b9b3049e3122214a229e345ca440170d89"
+    },
+    {
+      "path": "funny-room-owner-panel/download/invite/index.html",
+      "sha": "227c1cc3fb96e71259d8d09c2a3e987019de76dc"
+    },
+    {
+      "path": "funny-room-owner-panel/download/landing-locale.mjs",
+      "sha": "d865bb04906c64d5495aba467ea54519a6c3c3db"
+    },
+    {
+      "path": "funny-room-owner-panel/download/policy-hub.mjs",
+      "sha": "26d4b6215294d4badb8937feaf677f09f8ecdca4"
+    },
+    {
+      "path": "funny-room-owner-panel/download/invite/legacy.mjs",
+      "sha": "e84b130a8b8831defb4df2252a8223b245542b5b"
+    },
+    {
+      "path": "funny-room-owner-panel/download/legacy-brand-redirect.mjs",
+      "sha": "ae0dbe535a370ee7824e8276273e2fe394c88db8"
+    },
+    {
+      "path": "404.html",
+      "sha": "589fd5b07242e2f5c9ed8b78f0bee286eda6cdef"
+    }
+  ],
+  "qualification": "Pre-publication exact detached source; live old redirect must remain held until brand deployment and all48 locale query receipt. Generic 404, canonical QR/room/ref/short aliases retained, legal alias rejects unknown queries."
+}

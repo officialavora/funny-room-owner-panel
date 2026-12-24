@@ -753,6 +753,8 @@ export function mountLandingLocale({doc,win,picker}){
   return language;
  };
  try{const saved=win.localStorage?.getItem(stateKey);if(saved)picker.value=landingLocale(saved);}catch{}
+ // A validated explicit locale carried from an old shared public URL takes precedence over saved preference.
+ try{const values=new URLSearchParams(win.location?.search||'').getAll('lang');if(values.length===1&&(values[0]==='en'||landingLocale(values[0])===values[0]))picker.value=values[0];}catch{}
  apply();
  const MO=win.MutationObserver;
  if(typeof MO==='function'){
