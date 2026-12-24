@@ -15,13 +15,16 @@ export function membershipPayload(subject,kind,from,destination,role,reason,requ
  if(subject[kind].owned.length)throw Error('Organization owner is protected. Use the separate ownership procedure.');
  return {p_public_id:relationshipId(subject.public_id),p_kind:kind,p_from:from||null,p_to:destination?.organization_id||null,p_to_owner_public_id:destination?relationshipId(destination.owner_public_id):null,p_role:destination?role:null,p_expected:subject[kind],p_reason:reason,p_request:request};
 }
+export const verifiedEffectiveRole=r=>Boolean(r&&r.effective===true&&Number.isFinite(Number(r.rank))&&typeof r.role==='string'&&['active','temporary'].includes(r.status)&&Object.hasOwn(r,'suspended_at')&&Object.hasOwn(r,'revoked_at'));
 export function bdPayload(subject,parent,month,reason,request){
  if(!subject.agency.owned.length)throw Error('Select an active agency owner.');
+ if(parent&&(!parent.staff?.assignments?.some(r=>verifiedEffectiveRole(r)&&['bd','bd_leader'].includes(r.role))||relationshipId(subject.public_id)===relationshipId(parent.public_id)))throw Error('Select a different destination with an effective BD role.');
  const effective=relationshipMonth(month), existing=subject.bd_links.find(x=>x.month===effective);
  return {p_owner_public_id:relationshipId(subject.public_id),p_bd_public_id:parent?relationshipId(parent.public_id):null,p_month:effective,p_expected_version:Number(existing?.version||0),p_reason:reason,p_request:request};
 }
 export function staffPayload(subject,parent,reason,request){
  if(!parent||subject.staff.assignments.length!==1||relationshipId(subject.public_id)===relationshipId(parent.public_id))throw Error('Select a different eligible parent and one unambiguous managed assignment.');
+ const row=subject.staff.assignments[0];if(!verifiedEffectiveRole(row)||!parent.staff?.assignments?.some(r=>verifiedEffectiveRole(r)&&Number(r.rank)>Number(row.rank)))throw Error('Active staff assignment and an effective higher-ranked parent are required.');
  return {p_public_id:relationshipId(subject.public_id),p_parent_public_id:relationshipId(parent.public_id),p_expected:subject.staff,p_reason:reason,p_request:request};
 }
 export function validateRelationshipReceipt(result,payload,operation){
@@ -34,7 +37,7 @@ export function validateRelationshipReceipt(result,payload,operation){
   if(payload.p_from&&payload.p_from!==payload.p_to&&a.some(x=>x.organization_id===payload.p_from))throw Error('Source removal not confirmed.');
  }
  if(operation==='bd'&&(result.after.month!==payload.p_month||Number(result.after.version)!==payload.p_expected_version+1||(result.after.bd_public_id===null?null:Number(result.after.bd_public_id))!==payload.p_bd_public_id))throw Error('BD receipt mismatch.');
- if(operation==='staff'&&(!Array.isArray(result.after.assignments)||result.after.assignments.length!==1||Number(result.after.assignments[0].parent_public_id)!==payload.p_parent_public_id||result.after.assignments[0].id!==payload.p_expected.assignments[0].id))throw Error('Staff receipt mismatch.');
+ if(operation==='staff'&&(!Array.isArray(result.after.assignments)||result.after.assignments.length!==1||Number(result.after.assignments[0].parent_public_id)!==payload.p_parent_public_id||result.after.assignments[0].id!==payload.p_expected.assignments[0].id||!verifiedEffectiveRole(result.after.assignments[0])||JSON.stringify(result.after.permission_revision)!==JSON.stringify(payload.p_expected.permission_revision)))throw Error('Staff receipt mismatch.');
  return result;
 }
 const make=(tag,txt,attributes={})=>{let e=document.createElement(tag);if(txt!=null)e.textContent=txt;Object.assign(e,attributes);return e;};
@@ -44,7 +47,7 @@ export async function showOwnerRelationships({root,client,isCurrent,toast}){
  const {data,error}=await client.auth.getUser();const actor=data?.user?.id;if(error||!actor||!isCurrent())return;
  let subject=null,dest=null,preview=null,busy=false,revision=0;
  const current=()=>isCurrent()&&root.isConnected;
- const section=make('section',null,{className:'section card'}), title=make('h3','Relationship controls'), desc=make('p','Permanent ID · Agency / Hosting · Family · BD · staff parent. Founder only. Every change requires review and a reason.',{className:'muted'});
+ const section=make('section',null,{className:'section card'}), title=make('h3','Relationship controls'), desc=make('p','Permanent ID · Agency / Hosting roster · Family · BD · staff parent. Founder only. Every change requires review and a reason. Roster membership is separate from global/scoped role approval.',{className:'muted'});
  const form=make('div',null,{className:'actions'}), input=make('input',null,{placeholder:'Permanent user ID',inputMode:'numeric',ariaLabel:'Permanent user ID'}), load=make('button','Load ID',{className:'mini',type:'button'});
  const status=make('p','Enter the user ID to inspect all existing links.',{role:'status',className:'muted'}), detail=make('div'), editor=make('div');form.append(input,load);section.append(title,desc,form,status,detail,editor);root.replaceChildren(section);
  async function fresh(){const x=await client.auth.getUser();if(x.error||x.data?.user?.id!==actor||!current())throw Error('Session changed. Reopen Owner Panel.');}
@@ -58,7 +61,7 @@ export async function showOwnerRelationships({root,client,isCurrent,toast}){
   const overview=make('div');
   for(const [kind,label] of [['agency','Agency / Hosting'],['family','Family']])overview.append(make('p',label+': '+summary(subject[kind])+(subject[kind].owned.length?' · owns '+subject[kind].owned.map(o=>o.name).join(', '):'')));
   overview.append(make('p','BD schedule: '+(subject.bd_links.map(x=>x.month+' → '+(x.bd_public_id??'Unassigned')+' (v'+x.version+')').join(' / ')||'No link')));
-  overview.append(make('p','Staff: '+(subject.staff.assignments.map(x=>x.role+' · '+x.scope+':'+x.scope_id+' · parent ID '+(x.parent_public_id??'None')+' · '+x.status).join(' / ')||'No managed role')));
+  overview.append(make('p','Staff: '+(subject.staff.assignments.map(x=>x.role+' · '+x.scope+':'+x.scope_id+' · parent ID '+(x.parent_public_id??'None')+' · '+x.status+' · '+(verifiedEffectiveRole(x)?'effective':'not verified effective')).join(' / ')||'No managed role')));
   const history=make('details');history.append(make('summary','Recent change records ('+subject.history.length+')'));
   for(const row of subject.history){const item=make('details');item.append(make('summary',row.at+' · '+row.operation+' · ID '+(row.actor_public_id??'—')+' · '+row.reason),make('p','Request: '+row.request_id),make('pre',JSON.stringify({before:row.before,after:row.after},null,2),{style:'white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px'}));history.append(item);}
   detail.replaceChildren(name,overview,history,editor);
@@ -96,7 +99,7 @@ export async function showOwnerRelationships({root,client,isCurrent,toast}){
       payload=membershipPayload(subject,operation,from.value,targetOrg,role.value,why,id);operationName='membership';
       description=summary(subject[operation])+' → '+(selected?selected.name+' · '+role.value+' · owner ID '+dest.public_id:'Remove selected membership');
      }else if(operation==='bd'){
-      if(!remove.checked&&(!dest||!dest.staff.assignments.some(x=>['bd','bd_leader'].includes(x.role)&&['active','temporary'].includes(x.status))))throw Error('Check a destination with an active BD role.');
+      if(!remove.checked&&(!dest||!dest.staff.assignments.some(x=>['bd','bd_leader'].includes(x.role)&&verifiedEffectiveRole(x))))throw Error('Check a destination with an active BD role.');
       payload=bdPayload(subject,remove.checked?null:dest,month.value,why,id);operationName='bd';description='Effective '+payload.p_month+' → '+(remove.checked?'Unassigned':dest.name+' · ID '+dest.public_id)+' (expected v'+payload.p_expected_version+')';
      }else{
       if(!dest)throw Error('Check the new parent ID.');payload=staffPayload(subject,dest,why,id);operationName='staff';description='Preserve role and permissions; parent '+subject.staff.assignments[0].parent_public_id+' → '+dest.name+' · ID '+dest.public_id;
