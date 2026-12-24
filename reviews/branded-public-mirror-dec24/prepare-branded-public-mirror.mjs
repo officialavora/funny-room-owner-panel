@@ -101,8 +101,8 @@ const manifest=[
   },
   {
     "path": "download/combined-role-policy.mjs",
-    "sha": "f04728dda0b4bed5162a562844a6b576a6952e36",
-    "size": 84607
+    "sha": "8675cc04dfe17830c132b4b01687314b0a46c517",
+    "size": 84794
   },
   {
     "path": "download/core-reward-public.mjs",
@@ -151,7 +151,7 @@ const manifest=[
   },
   {
     "path": "download/index.html",
-    "sha": "3e4a25fe18b596a106272395efc96811f17244cf",
+    "sha": "542d548bf024394acab4f0f7f30310a934a3ae53",
     "size": 48692
   },
   {

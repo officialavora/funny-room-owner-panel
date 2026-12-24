@@ -32,14 +32,14 @@ export function mountRewardSummary(doc,win){
  'policy-reward-recharge':['#core-reward-first_recharge > p'],
  'policy-reward-spin':['#core-reward-spin > p'],
  'policy-reward-rocket':['#core-reward-rocket > p']
- };let summaries=[];const futureRank=['policy-reward-cp','policy-reward-family','policy-reward-weekly-star','policy-reward-invite','policy-reward-game','policy-reward-agency','policy-reward-bd','policy-reward-pk'].includes(target.id);const futureHeadline=futureRank?target.querySelector('[id^="approved-plan-"] > h5')?.textContent?.trim():null;if(futureHeadline)summaries.push(futureHeadline);
+ };let summaries=[];const futureRank=['policy-reward-cp','policy-reward-family','policy-reward-weekly-star','policy-reward-invite','policy-reward-game','policy-reward-agency','policy-reward-bd','policy-reward-pk'].includes(target.id);const futureHeadline=futureRank?target.querySelector('[id^="approved-plan-"] > h5')?.textContent?.trim():null;if(futureHeadline&&target.id!=='policy-reward-invite')summaries.push(futureHeadline);
  // Only summarize the exact currently rendered held plan. Never revive a legacy flat Invite receipt.
  if(futureHeadline&&['policy-reward-invite','policy-reward-game'].includes(target.id)){
   const plan=target.querySelector('[id^="approved-plan-"]');
   if(target.id==='policy-reward-invite')for(const p of plan?.querySelectorAll('p.policy-copy')??[]){const value=p.textContent.trim();if(value&&!summaries.includes(value))summaries.push(value);}
   const rows=[...plan?.querySelectorAll('tbody tr')??[]].map(r=>[...r.querySelectorAll('th,td')].map(c=>c.textContent.trim()).filter(Boolean).join(' → ')).filter(Boolean);
   if(rows[0]&&!summaries.includes(rows[0]))summaries.push(rows[0]);
-  for(const n of plan?.querySelectorAll('small.policy-copy')??[]){const value=n.textContent.trim();if(value&&!summaries.includes(value))summaries.push(value);}
+  const notes=[...plan?.querySelectorAll('small.policy-copy')??[]].map(n=>n.textContent.trim()).filter(Boolean);for(const value of notes)if(!summaries.includes(value))summaries.push(value);if(target.id==='policy-reward-invite'&&!notes.length&&!summaries.includes(futureHeadline))summaries.push(futureHeadline);
  }
  for(const q of futureHeadline?[]:(dynamic[target.id]??[])){const children=[...target.querySelectorAll(q)].map(x=>x.textContent.trim()).filter(Boolean);const first=children.slice(0,2);if((target.id==='policy-room-rewards'||target.id==='policy-reward-family')&&children.length>2)first.push(children.at(-1));if(target.id==='policy-reward-agency'&&children.length>2)first.push(children[2]);summaries.push(...first);}const p=target.querySelector('p.policy-copy:not([role])');const fallback={en:'Open the current rule, eligibility and reward details.',hi:'मौजूदा नियम, पात्रता और रिवॉर्ड का विवरण देखें।',ar:'اطّلع على القاعدة الحالية والأهلية وتفاصيل المكافأة.',ur:'موجودہ قاعدہ، اہلیت اور انعام کی تفصیل دیکھیں۔'};const span=doc.createElement('span');span.textContent=summaries.join(' · ')||p?.textContent.trim()||extra[doc.documentElement.lang]?.fallback||fallback[doc.documentElement.lang]||fallback.en;if(target.id==='policy-reward-ranking'){
   const full=target.querySelector('#monthly-recharge-public-range')?.getAttribute('aria-label');

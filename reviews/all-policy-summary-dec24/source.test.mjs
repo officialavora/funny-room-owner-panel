@@ -9,9 +9,9 @@ const make=(id,title,head='',lines=[],rows=[],note='',fallback='')=>{
 const all=(items)=>{const root=new N(),title=new N();const documentElement={lang:'en'};const nodes={'combined-reward-title':title,'combined-reward-links':root,...Object.fromEntries(items.map(x=>[x.section.id,x.section]))};const doc={documentElement,getElementById:k=>nodes[k],querySelectorAll:k=>k==='.policy-reward-types a'?items.map(x=>x.anchor):[],createElement:t=>new N(t)};mountRewardSummary(doc,{});return root.children;};
 const span=link=>link.children[0].textContent;
 test('exact held Invite and Game summary data only, no duplicate generic label',()=>{
- const invite=make('policy-reward-invite','Invite','Upcoming reward',['Daily · 30 days · Banner = Task Center'],[['0.2%']],'Upcoming reward');
+ const invite=make('policy-reward-invite','Invite','Upcoming reward',['Daily · 30 days · Banner = Task Center'],[['0.2%']],'Proposed reward');
  const game=make('policy-reward-game','Game','Weekly',[],[['1,000,000,000','10,000,000 (1%)']],'Upcoming reward');
- const [a,b]=all([invite,game]);assert.match(span(a),/0\.2%/);assert.match(span(a),/30 days/);assert.equal(span(a).match(/Upcoming reward/g).length,1);assert.doesNotMatch(span(a),/1,000,000|100M/);assert.match(span(b),/1%/);assert.match(span(b),/Upcoming reward/);
+ const [a,b]=all([invite,game]);assert.match(span(a),/0\.2%/);assert.match(span(a),/30 days/);assert.doesNotMatch(span(a),/Upcoming reward/);assert.equal(span(a).match(/Proposed reward/g).length,1);assert.doesNotMatch(span(a),/1,000,000|100M/);assert.match(span(b),/1%/);assert.match(span(b),/Upcoming reward/);
 });
 test('legacy flat Invite row without current verified rendered heading is suppressed',()=>{
  const invite=make('policy-reward-invite','Invite','',[],[['1,000,000']],'','No separate Invite Coin reward is currently published.');
