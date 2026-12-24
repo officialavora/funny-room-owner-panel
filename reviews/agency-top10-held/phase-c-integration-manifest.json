@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "ownerBase": "94d7f7b0541f4817b0b673f9766ed5422f0c5493",
+  "nativeBase": "1525cd9deb402c6dabdea5c83d4b2bf7a60c3d0c",
+  "ownerFiles": {
+    "app.js": {
+      "before": "70ac34faf1c0a8bd38225b5813525681d9e762ac",
+      "mergedOther": "66515f1e5b3a7909919daacf10fa3c10a0f033eb",
+      "after": "75c9371dbe0fd213290bd3e654670e8f92b7ad57"
+    },
+    "index.html": {
+      "before": "c7a1d145a47142ab132df723e0670b16e48e6cdb",
+      "after": "d9066ef9222378a5f67e375569b0ca6b8a4fb26b"
+    },
+    "agency-top10-admission-control.mjs": "6920e67a76d1e376c6d61f1794ee79a084ab0686",
+    "tests/agency-top10-admission.test.mjs": "0845b9bf6579ab205482f5befb10ad0a71030447",
+    "room-background-review.mjs": "8a83bcde3e3a6dc0d749d50d027d98d53883ee68",
+    "backend/agency-top10-native-read-qualification.sql": "4012516d984bc4facff4cd6b7c11019cd5183acc",
+    "reviews/agency-top10-held/native-public-parity.test.mjs": "1efd280752e9a9011d708094761fdbb20c134475",
+    "backend/agency-top10-trusted-qualification-receipt.sql.review": "89354ca851d7cb693abfefb85a6e66212e91e8f1"
+  },
+  "nativeFiles": {
+    "src/RankingEventRewardControls.js": "1f539a6111a14bf6b23b8bf5886770c10aa13a76",
+    "production-combined/src/RankingEventRewardControls.js": "1f539a6111a14bf6b23b8bf5886770c10aa13a76",
+    "src/agencyRewardPeriodRefresh.mjs": "ead7e517b8d7a88fb3bcd7155a4ff55a16ce70e1",
+    "production-combined/src/agencyRewardPeriodRefresh.mjs": "ead7e517b8d7a88fb3bcd7155a4ff55a16ce70e1",
+    "tests/agency-reward-period-refresh.test.mjs": "2161d52a12c3705f9a986f21c4164c0ef7d75a0f"
+  },
+  "actual": {
+    "stagePhaseCBody": "55a7ecc49fc06d3056c01243e760395f",
+    "prodPhaseCReported": true,
+    "planHeld": true,
+    "proofCount": 0,
+    "admission": false
+  },
+  "tests": [
+    "Canonical native/public PGlite held/upcoming/current parity PASS",
+    "Owner node2/2",
+    "Native node2/2 + JSX Babel parse",
+    "No app release or phone receipt"
+  ],
+  "blocker": "Trusted proof template requires fresh actual Stage observed_at and actual app read evidence before root can record; no admission until explicit Founder control. No payments."
+}

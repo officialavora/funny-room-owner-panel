@@ -1,0 +1,22 @@
+-- REVIEW-ONLY trusted receipt. DO NOT RUN until exact Phase C Stage and Production readback AND authenticated app reader evidence.
+-- Replace only STAGE_READBACK_TIMESTAMP_FROM_VERIFIED_QUERY with actual Stage observed_at.
+-- Source-reviewed fixtures: b89b01d533d36a6d59f28aeec76434d2eacbdb21 and 1efd280752e9a9011d708094761fdbb20c134475.
+BEGIN;
+DO $g$
+DECLARE stage_at timestamptz:='STAGE_READBACK_TIMESTAMP_FROM_VERIFIED_QUERY'::timestamptz;
+ p private.agency_weekly_top10_plan_held_v1%rowtype;c private.ranking_event_reward_catalog_v1%rowtype;s private.agency_weekly_switch_v2%rowtype;cur jsonb;upcoming jsonb;
+BEGIN
+ IF stage_at>statement_timestamp() OR stage_at<statement_timestamp()-interval '10 minutes' OR NOT EXISTS(SELECT 1 FROM private.usd_instant_global_host_environment_v1 WHERE singleton AND environment='production' AND project_ref='zspcgyhchaqpiyujyxqp') THEN RAISE EXCEPTION 'Fresh actual Stage receipt and Production lane required';END IF;
+ IF (SELECT md5(prosrc) FROM pg_proc WHERE oid='private.settle_agency_week_v2(timestamptz,timestamptz)'::regprocedure)<>'69e9bdef02f5970941c1f4eb74812392' OR (SELECT md5(prosrc) FROM pg_proc WHERE oid='public.load_public_agency_weekly_policy_v1()'::regprocedure)<>'532d172fae81a7c6293a1844824c3f99' OR (SELECT md5(prosrc) FROM pg_proc WHERE oid='public.load_ranking_event_rewards_v1(text,text)'::regprocedure)<>'55a7ecc49fc06d3056c01243e760395f' OR md5(pg_get_functiondef('private.resolve_agency_week_catalogue_held_v1(timestamptz,private.ranking_event_reward_catalog_v1,jsonb)'::regprocedure))<>'8fbbf5901ffbab277c5ea7f31e1b8373' OR md5(pg_get_functiondef('private.run_agency_weekly_rewards_v2()'::regprocedure))<>'28a6becea1219fe5df3214e6a77dcc1b' OR md5(pg_get_functiondef('private.agency_sending_scores_v2(timestamptz,timestamptz)'::regprocedure))<>'6b6eed974f0d2de287573457b84fd04e' THEN RAISE EXCEPTION 'Agency exact source mismatch';END IF;
+ PERFORM pg_advisory_xact_lock(hashtextextended('agency-weekly-runner-v2',0));
+ PERFORM pg_advisory_xact_lock(hashtextextended('event-reward-catalogue:agency:weekly',0));
+ SELECT * INTO STRICT p FROM private.agency_weekly_top10_plan_held_v1 WHERE singleton FOR SHARE;
+ SELECT * INTO STRICT c FROM private.ranking_event_reward_catalog_v1 WHERE category='agency' AND period='weekly' FOR SHARE;
+ SELECT * INTO STRICT s FROM private.agency_weekly_switch_v2 WHERE singleton FOR SHARE;
+ IF p.qualified OR p.admitted OR p.effective_from<>'2026-12-27T21:00:00Z'::timestamptz OR p.effective_from<=statement_timestamp() OR to_jsonb(c)<>p.predecessor OR c.version<>1 OR NOT c.published OR NOT s.enabled OR s.version<>3 OR s.tracking_from<>'2026-12-20T21:00:00Z'::timestamptz OR EXISTS(SELECT 1 FROM private.agency_weekly_settlements_v2 WHERE period_end>p.effective_from) OR EXISTS(SELECT 1 FROM private.agency_weekly_settlements_v2 x JOIN private.agency_weekly_payments_v2 y ON y.settlement_id=x.id WHERE x.status='processing') OR EXISTS(SELECT 1 FROM private.agency_weekly_top10_qualification_v1) THEN RAISE EXCEPTION 'Agency current terms, boundary, or receipt changed';END IF;
+ cur:=public.load_public_agency_weekly_policy_v1();upcoming:=public.load_public_agency_next_week_plan_v1();
+ IF cur->>'state'<>'active' OR cur->>'minimum_score'<>'250000000' OR (cur->>'period_start')::timestamptz<>'2026-12-20T21:00:00Z'::timestamptz OR (cur->>'period_end')::timestamptz<>p.effective_from OR cur->>'automatic_settlement_verified'<>'true' OR cur->'rewards' IS DISTINCT FROM '[{"rank":1,"coins":"10000000"},{"rank":2,"coins":"5000000"},{"rank":3,"coins":"2000000"}]'::jsonb OR upcoming->>'state'<>'none' THEN RAISE EXCEPTION 'Agency actual current public Top3 or upcoming readback failed';END IF;
+ INSERT INTO private.agency_weekly_top10_qualification_v1(fixture_blob,settlement_body_md5,stage_verified_at,stage_held_verified,production_current_public_verified,native_reader_verified,native_reader_body_md5) VALUES('b89b01d533d36a6d59f28aeec76434d2eacbdb21','69e9bdef02f5970941c1f4eb74812392',stage_at,true,true,true,'55a7ecc49fc06d3056c01243e760395f');
+ -- No plan admission, switch change, publication write, settlement invocation or grant.
+END $g$;
+COMMIT;
