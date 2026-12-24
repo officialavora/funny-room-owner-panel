@@ -10,6 +10,7 @@ const html = read('./index.html');
 const css = read('./styles.css');
 const entry = 'https://officialavora.github.io/funny-room-owner-panel/download/#invite';
 const canonical = 'https://officialavora.github.io/funny-room-owner-panel/download/';
+const officialCanonical='https://funnyroom.aquazal.com/funny-room-owner-panel/download/';
 const play = 'https://play.google.com/store/apps/details?id=com.funnyroomdev.funnyroom';
 const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
 
@@ -23,7 +24,7 @@ test('exactly four cards in visual and document order, with a two-column mobile 
 test('official store and truthful iPhone availability are unchanged', () => {
   assert.ok(html.includes('id="android-download" href="' + play + '"'));
   assert.match(html, /iPhone version is not available yet/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/officialavora\.github\.io\/funny-room-owner-panel\/download\/">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/funnyroom\.aquazal\.com\/funny-room-owner-panel\/download\/">/);
   assert.equal((html.match(/mailto:officialavora7@gmail\.com/g)||[]).length,1);
   const header=html.match(/<header class="site-header">[\s\S]*?<\/header>/)?.[0];
   assert.match(header, /FUNNY ROOM[\s\S]*class="support-link" href="https:\/\/t\.me\/NRI9400" aria-label="Support on Telegram" rel="noreferrer">Support/);
@@ -126,6 +127,8 @@ test('direct invite lands on the left card beside Policies; old chapter and Shar
  assert.doesNotMatch(html, /Share Funny Room|id="share-download"|OFFICIAL WEBSITE · AVORA DIGITAL|FUNNY ROOM · AVORA DIGITAL|FUNNY ROOM · INVITE FRIENDS/);
  assert.equal(inviteRouteVisible(new URL(entry)),true);
  assert.equal(inviteRouteVisible(new URL(canonical+'?ref=ABCDEF1234')),true);
+ assert.equal(inviteRouteVisible(new URL(canonical+'?room=1234')),true);
+ assert.equal(inviteRouteVisible(new URL(canonical+'?room=1234&ref=ABCDEF1234')),false);
  for(const x of ['','#policies','?ref=bad','?ref=ABCDEF1234#policies'])assert.equal(inviteRouteVisible(new URL(canonical+x)),false);
 });
 
@@ -163,7 +166,7 @@ test('same control opens and closes while deep links, browser history and ref st
 });
 
 test('official app logo is shared by left header, native browser icon and social metadata', () => {
-  const social = new URL('./funny-room-icon.png', canonical).href;
+  const social = new URL('./funny-room-icon.png', officialCanonical).href;
   assert.ok(html.includes(`property="og:image" content="${social}"`));
   assert.ok(html.includes(`name="twitter:image" content="${social}"`));
   assert.match(html, /rel="icon" type="image\/png" sizes="1024x1024" href="\.\/funny-room-icon\.png"/);

@@ -6,19 +6,19 @@
   <meta name="theme-color" content="#f5f1ff">
   <meta name="description" content="Get Funny Room for Android on Google Play. See the current availability for iPhone and iPad, and contact Funny Room support.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <link rel="canonical" href="https://officialavora.github.io/funny-room-owner-panel/download/">
+  <link rel="canonical" href="https://funnyroom.aquazal.com/funny-room-owner-panel/download/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Funny Room">
   <meta property="og:title" content="Funny Room · Download the app">
   <meta property="og:description" content="Get the official Android app, and find policies, safety and support.">
-  <meta property="og:url" content="https://officialavora.github.io/funny-room-owner-panel/download/">
-  <meta property="og:image" content="https://officialavora.github.io/funny-room-owner-panel/download/funny-room-icon.png">
+  <meta property="og:url" content="https://funnyroom.aquazal.com/funny-room-owner-panel/download/">
+  <meta property="og:image" content="https://funnyroom.aquazal.com/funny-room-owner-panel/download/funny-room-icon.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1024">
   <meta property="og:image:height" content="1024">
   <meta property="og:image:alt" content="Funny Room app logo">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:image" content="https://officialavora.github.io/funny-room-owner-panel/download/funny-room-icon.png">
+  <meta name="twitter:image" content="https://funnyroom.aquazal.com/funny-room-owner-panel/download/funny-room-icon.png">
   <meta name="twitter:image:alt" content="Funny Room app logo">
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
@@ -29,8 +29,8 @@
   <link rel="stylesheet" href="./public-site-visibility.css?v=20261224-site-visibility-v3">
   <script type="module" src="./public-site-visibility-bootstrap.mjs?v=20261224-site-visibility-v3"></script>
   <script src="./app.js" defer></script>
-  <script type="module" src="./invite/invite.mjs?v=20261223-inviter-v1"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261224-all-tab-v2"></script>
+  <script type="module" src="./invite/invite.mjs?v=20261224-room-invite-v1"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261224-room-invite-v1"></script>
   <script type="module" src="./agency-reward-current.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./lucky-policy-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./sender-cashback-public.mjs?v=20261224-host-summary-v1"></script>
@@ -145,12 +145,12 @@
           <button id="copy-code" class="share-download" type="button">Copy code</button>
         </div>
         <p id="copy-status" class="invite-feedback" role="status"></p>
-        <p>Enter the code when you sign up, or link your inviter in Invite Friends in the app.</p>
+        <p id="invite-signup-note">Enter the code when you sign up, or link your inviter in Invite Friends in the app.</p>
         <nav class="policy-links" aria-label="Invite actions">
           <a id="open-app" hidden>Open Funny Room</a>
           <a id="invite-install" href="#download">Get the app</a>
         </nav>
-        <p class="invite-feedback">Check any active invite reward and its conditions in Funny Room.</p>
+        <p class="invite-feedback" id="invite-reward-note">Check any active invite reward and its conditions in Funny Room.</p>
       </section>
       <section class="policy-section" id="policies" aria-labelledby="policy-title" tabindex="-1">
         <div class="policy-toolbar" id="policy-toolbar">

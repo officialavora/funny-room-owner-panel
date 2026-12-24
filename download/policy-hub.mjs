@@ -1,7 +1,7 @@
 import {allPolicyShort} from './all-policy-short.mjs?v=20261224-all-tab-v1';
 import {LEGAL_LANGUAGES} from './legal-languages.mjs?v=20261224-legal-v7';
-import {mountLandingLocale,landingLocale,landingText} from './landing-locale.mjs?v=20261224-role-catalogue-languages-v6';
-import {inviteFromQuery} from './invite/invite.mjs?v=20261223-inviter-v1';
+import {mountLandingLocale,landingLocale,landingText} from './landing-locale.mjs?v=20261224-room-invite-v1';
+import {parsePublicInviteQuery} from './invite/invite.mjs?v=20261224-room-invite-v1';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(LEGAL_LANGUAGES);
 const documents=new Set(['privacy','terms','community','child-safety','delete-account','complaints']);
@@ -10,7 +10,7 @@ export function policyDocumentHref(language,slug){
  return './policies/'+(language==='en'?'':language+'/')+slug+'/';
 }
 export function inviteRouteVisible(url){
- return url.hash==='#invite'||(!url.hash&&Boolean(inviteFromQuery(url.search)));
+ return url.hash==='#invite'||(!url.hash&&Boolean(parsePublicInviteQuery(url.search)));
 }
 const rewardsDirectoryHash='#policy-rewards';
 const rewardSectionHashes=new Set(["#policy-room-rewards","#policy-reward-welcome","#policy-reward-check-in","#policy-reward-tasks","#policy-reward-follow","#policy-reward-gifts","#policy-reward-cashback","#policy-reward-lucky-gift","#policy-reward-svip","#policy-reward-recharge","#policy-reward-invite","#policy-reward-birthday","#policy-reward-ranking","#policy-reward-spin","#policy-reward-rocket","#policy-reward-weekly-star","#policy-reward-family","#policy-reward-cp","#policy-reward-agency","#policy-reward-bd","#policy-reward-pk","#policy-reward-game","#policy-reward-festival"]);
@@ -24,7 +24,7 @@ export function selectedPolicySection(hash,sections){
 }
 export function policyCloseDestination(previousHash,search){
  if(['','#invite','#download'].includes(previousHash))return previousHash;
- return inviteFromQuery(search)?'#invite':'#download';
+ return parsePublicInviteQuery(search)?'#invite':'#download';
 }
 export function enhancePolicyToggle({doc,win,sections,onRoute}){
  const groups={
