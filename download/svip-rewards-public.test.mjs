@@ -19,6 +19,8 @@ test('approved daily 1% plan: ten precise single-line rows, M only, no cosmetic 
  const cards=all(host).filter(x=>x.tag==='article');
  assert.equal(cards.length,10);
  for(let i=1;i<=10;i++)assert.deepEqual(cards[i-1].children[0].children.map(x=>x.textContent),['SVIP '+i,i+'M','30',i*30+'M']);
- assert.ok(all(host).some(x=>x.textContent==='Approved plan · not active'));
+ assert.ok(all(host).some(x=>x.textContent==='Upcoming reward'));
  assert.equal(all(host).filter(x=>['button','video','img','a'].includes(x.tag)).length,0);
 });
+
+test('verified active SVIP ten tiers have one row each with no upcoming status',()=>{const plan=JSON.parse(fs.readFileSync(new URL('./live-plan-receipt.json',import.meta.url)));plan.checked_at=new Date(now).toISOString();plan.plans.svip.status='active';const cat=structuredClone(payload);for(const row of cat.tiers){row.dailyEnabled=true;row.dailyCoins=String(row.tier*1000000);}doc.documentElement.lang='en';renderSvipCatalog(doc,cat,{now,planSnapshot:plan});assert.equal(all(host).filter(x=>x.tag==='article').length,10);assert.equal(all(host).filter(x=>x.textContent==='Upcoming reward').length,0);assert.ok(all(host).some(x=>x.textContent==='300M'));});

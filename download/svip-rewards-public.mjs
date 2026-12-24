@@ -1,4 +1,4 @@
-import {readApprovedPlans,parseApprovedPlans,formatPlanMillions,approvedPlanStatus} from './approved-reward-plans-public.mjs?v=20261224-family-shares-v5';
+import {readApprovedPlans,parseApprovedPlans,formatPlanMillions,approvedPlanStatus} from './approved-reward-plans-public.mjs?v=20261224-bd-pk-svip-v6';
 import {landingText} from './landing-locale.mjs?v=20261224-role-catalogue-languages-v6';
 const ORIGIN='https://officialavora.github.io',PATH='/funny-room-owner-panel/download/';
 export const SVIP_CATALOG_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_svip_reward_catalog_public_v1';
@@ -49,7 +49,8 @@ export function publicVisibleTiers(safe){return safe.tiers.map(t=>({...t,assets:
 export function renderSvipCatalog(doc,snapshot,{loading=false,now=Date.now(),planSnapshot=null}={}){
  const host=doc.getElementById('svip-catalogue-list'),status=doc.getElementById('svip-catalogue-status'),summary=doc.getElementById('svip-catalogue-summary');if(!host||!status||!summary)return;
  const l=lang(doc.documentElement.lang),w=copy[l],p=periodCopy[l],safe=validateSvipCatalog(snapshot,now);
- const plan=parseApprovedPlans(planSnapshot,now)?.plans.svip??null;
+ let plan=parseApprovedPlans(planSnapshot,now)?.plans.svip??null;
+ if(plan?.status==='active'&&(!safe||safe.tiers.length!==10||safe.tiers.some((t,i)=>!t.dailyEnabled||t.dailyCoins!==plan.tiers[i]?.daily_coins)))plan=null;
  summary.textContent=p[1];host.replaceChildren();
  if(!safe||!safe.tiers.length){status.textContent=loading?w.loading:w.missing;return;}
  const el=(tag,s='',className='')=>{const n=doc.createElement(tag);if(s)n.textContent=s;if(className)n.className=className;return n;};
@@ -60,7 +61,6 @@ export function renderSvipCatalog(doc,snapshot,{loading=false,now=Date.now(),pla
  const daily=el('section','','svip-period-section svip-daily-section'),list=el('div','','svip-monthly-list');
  const grid=(node)=>{node.style.display='grid';node.style.gridTemplateColumns='minmax(0,.9fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr)';node.style.columnGap='6px';node.style.alignItems='center';node.style.width='100%';return node;};
  if(plan){
-  daily.append(el('p',approvedPlanStatus(l),'svip-tier-note'));
   const columns=grid(el('div','','svip-tier-top'));columns.append(el('strong',w.tier),el('strong',p[1]),el('strong',w.days),el('strong',landingText('catalogue.pack.total',l)||landingText('catalogue.pack.total','en')));daily.append(columns);
  }
  for(let n=1;n<=10;n++){
@@ -71,6 +71,7 @@ export function renderSvipCatalog(doc,snapshot,{loading=false,now=Date.now(),pla
   card.append(top);list.append(card);
  }
  daily.append(list);
+ if(plan&&plan.status!=='active')daily.append(el('small',approvedPlanStatus(l),'svip-tier-note'));
  if(!plan&&byTier.size===10&&[...byTier.values()].every(t=>t.dailyCoins==='0'&&!t.dailyEnabled))daily.append(el('p',p[2],'svip-tier-note'));
  host.append(daily);
 }

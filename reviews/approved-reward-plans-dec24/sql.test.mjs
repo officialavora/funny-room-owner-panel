@@ -78,4 +78,12 @@ const prev4=(await db.query("select md5(pg_get_functiondef('public.read_public_a
 let sql4=fs.readFileSync('approved-reward-plans-v4-PREPARED.sql','utf8').replace('2ba0b928fd6e039321034edd958ed562',hash).replace('f91461f55fb74bb6e5c25736756af362',prev4);await db.exec(sql4);
 const f=(await read()).plans.family;assert.equal(f.pool_bps,1000);assert.equal(f.minimum_score,'100000000');assert.equal(f.rank_shares[5],500);n+=3;await db.exec('update private.family_reward_weekly_terms_held_v1 set shares[6]=300');assert.equal((await read()).plans.family,null);n++;
 console.log('PASS final',n,'synthetic contract checks inc full Family share plan');
+await db.exec("update private.manifest_fixture set v=jsonb_set(jsonb_set(v,'{sections,policy-reward-bd}','true',true),'{sections,policy-reward-pk}','true',true);create table private.svip_daily_term_gate_v2(singleton bool,qualified bool);insert into private.svip_daily_term_gate_v2 values(true,true); create function private.bd_pk_held_plan_project_v1(k text) returns jsonb language sql stable as 'select jsonb_build_object(''category'',k,''status'',''proposed_not_active'')'");
+const prev5=(await db.query("select md5(pg_get_functiondef('public.read_public_approved_reward_plans_v1()'::regprocedure)) h")).rows[0].h;
+let sql5=fs.readFileSync('approved-reward-plans-v5-PREPARED.sql','utf8').replace('2ba0b928fd6e039321034edd958ed562',hash).replace('aea142435f05eb104fa9103de35af38a',prev5);await db.exec(sql5);
+let v5=(await read()).plans;assert.equal(v5.pk.category,'pk');assert.equal(v5.bd.category,'bd');assert.equal(v5.svip.status,'planned_not_active');n+=3;
+await db.exec('update private.svip_club_daily_policies_v1 set enabled=true');assert.equal((await read()).plans.svip.status,'active');n++;
+await db.exec('update private.svip_daily_term_gate_v2 set qualified=false');assert.equal((await read()).plans.svip,null);n++;
+await db.exec("update private.manifest_fixture set v=jsonb_set(v,'{sections,policy-reward-bd}','false')");assert.equal((await read()).plans.bd,null);n++;
+console.log('PASS final',n,'synthetic public contract checks including active-only SVIP and BD/PK held source');
 await db.close();
