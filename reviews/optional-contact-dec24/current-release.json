@@ -35,14 +35,14 @@
     {
       "path": "app.js",
       "old": "d7b9b149b6adbaeb468a77dd6b8a1370f1625433",
-      "now": "d5137d42899320e00578205d7ceeb2ab5c6bb269",
-      "size": 88193
+      "now": "39a0075218ef21a0fca16983724f7ef06683f501",
+      "size": 88215
     },
     {
       "path": "index.html",
       "old": "4ff9527ac5f293946090bba60c45106713f108b7",
-      "now": "0e7e15b1bd7c209027f3310bca0ec808a0bdfc7a",
-      "size": 3456
+      "now": "fb12c6d5a18eae248c5584560d25e137be1c9e14",
+      "size": 3480
     },
     {
       "path": "scripts/public-policy-mobile.cjs",
@@ -101,7 +101,9 @@
     "publicMount": "3/3 actual source + fake DOM tests PASS; real mobile CI fixture updated, pending actual browser run",
     "sql": "23 Prod + 4 Stage synthetic assertions PASS",
     "native": "5 contract +2 paired reader PASS; Stage Java CI pending",
-    "mirror": "Exact source manifest has 136 public inputs, 132 unchanged from V6. No private Owner Panel source enters mirror; legal docs unchanged. Builder exact source guard and static address leak guard."
+    "mirror": "Exact source manifest has 136 public inputs, 132 unchanged from V6. No private Owner Panel source enters mirror; legal docs unchanged. Builder exact source guard and static address leak guard.",
+    "previousOwnerPr": "PR183 initial mobile51594458734 and operational51594458730 PASS; two salary/source tests failed only cache entry regex/current blob prefix, corrected via original strict prefix; rerun all."
   },
-  "scope": "No new contact, no visibility edit, no live publish. Only future founder-confirmed optional contact values and independent website/app visibility; mandatory legal/Play developer contact unchanged."
+  "scope": "No new contact, no visibility edit, no live publish. Only future founder-confirmed optional contact values and independent website/app visibility; mandatory legal/Play developer contact unchanged.",
+  "ownerEntryVersion": "20261224-production-optional-contact-v1-39a0075218ef"
 }
