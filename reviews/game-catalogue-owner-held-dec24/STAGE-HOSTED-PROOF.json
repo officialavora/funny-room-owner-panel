@@ -1,0 +1,38 @@
+{
+  "schema": "funnyroom.game-catalogue-stage-hosted-proof.v1",
+  "sourceApp": "b8161635db67572cf968be2b01d71a24f5bd1868",
+  "sourceCI": "4/4 PASS",
+  "environment": "staging",
+  "migration": "stage_game_catalogue_presentation_founder_guard_dec24",
+  "sqlGitBlob": "2967a445174b98859ecc87fede9e31c0d8a261a9",
+  "checkedAt": "2026-12-24T00:34:00Z",
+  "actual": {
+    "overrides": 0,
+    "mappedComingNonwagering": 21,
+    "existingLoadDefinition": "bc337684a18227dfcedfec9679608d0b",
+    "privateDisplay": {
+      "definition": "5f4e459767a07c7165567faa2a3d5fab",
+      "anon": false,
+      "authenticated": false,
+      "service": false
+    },
+    "ownerLoad": {
+      "definition": "9e5a5ebd82904cf38acd6590e6478802",
+      "anon": false,
+      "authenticated": true,
+      "service": false
+    },
+    "ownerSave": {
+      "definition": "d24d402fcf37aefcb9cc5009ec2765f0",
+      "anon": false,
+      "authenticated": true,
+      "service": false
+    }
+  },
+  "existingSettingsChanged": false,
+  "gameAdmissionChanged": false,
+  "walletChanged": false,
+  "productionChanged": false,
+  "physicalDeviceAcceptance": false,
+  "founderUiAcceptance": "pending"
+}

@@ -16,6 +16,11 @@ export async function showGamePolicyControls({client,document,isCurrent=()=>true
  const online=E('button','Original games · Online room matches');online.type='button';online.onclick=async()=>{if(!current())return;const {showRemainingOnlineControls}=await import('./owner-remaining-online.mjs?v=20261222-mode-copy-1222ad27745c');if(current())await showRemainingOnlineControls({client,document,isCurrent});};shell.append(online);
  const odds=E('button','Wheel amounts & odds · Versions and history');odds.type='button';odds.onclick=async()=>{if(!current())return;const {showWheelOddsReview}=await import('./owner-wheel-odds-review.mjs?v=20261221-wheel-denominations');if(current())await showWheelOddsReview({client,document,isCurrent});};shell.append(odds);
  const funding=E('button','Game funding · Demo / Main readiness');funding.type='button';funding.onclick=async()=>{if(!current())return;const {showFundingReadiness}=await import('./owner-funding-readiness.mjs?v=20261221-funding-readiness');if(current())await showFundingReadiness({client,document,isCurrent});};shell.append(funding);
+ if(client.supabaseUrl==='https://supaxsiylqysvzutwjrw.supabase.co'){
+  const catalogue=E('button','Staging Game catalogue · display and placement');catalogue.type='button';
+  catalogue.onclick=async()=>{if(!current())return;try{const {showGameCatalogueDisplay}=await import('./owner-game-catalogue-display.mjs?v=20261224-stage-placement-b15f2de95d97');if(current())await showGameCatalogueDisplay({client,document,isCurrent,deadlineMs});}catch{if(current())status.textContent='Staging catalogue controls unavailable. Existing settings unchanged.';}};
+  shell.append(catalogue);
+ }
  shell.append(E('h3','Game runtime policy'),E('p','Control the existing Test Coin runtime policy. The current return range is 70–75 percent. Reading changes no switch; payment availability and individual game funding controls remain separate. Real-money mode remains false.'),form,reload,status,close);dialog.append(shell);document.body.append(dialog);
  let live=true,busy=false,actor=null,subscription,snapshot=null,expired=false;
  const pending=new Set(),current=()=>live&&isCurrent(),cancel=()=>{for(const stop of [...pending])stop()};
