@@ -23,6 +23,7 @@ export function mountRewardSummary(doc,win){
  'policy-reward-cashback':['#sender-cashback-current'],'policy-reward-lucky-gift':['#lucky-gift-current','#lucky-gift-salary-current'],
  'policy-reward-ranking':['#monthly-recharge-public-range'],
  'policy-reward-agency':['#agency-policy-current > p'],
+ 'policy-reward-bd':['#bd-ranking-publication-status'],
  'policy-reward-welcome':['#core-reward-signup > p'],
  'policy-reward-check-in':['#core-reward-checkin > p'],
  'policy-reward-tasks':['#core-reward-tasks > p'],

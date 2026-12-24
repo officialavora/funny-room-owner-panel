@@ -1,0 +1,71 @@
+{
+  "schema": "funnyroom.public-rank-publication-review.v1",
+  "state": "source_only_no_live_changes",
+  "files": [
+    {
+      "path": "backend/rank-publication-PREPARED.sql",
+      "before": null,
+      "after": "71dbed858465d026a351068f2c5331a492215f43"
+    },
+    {
+      "path": "download/combined-role-policy.mjs",
+      "before": "54fdd78c361c9963a0e15954eb8d9942d6637e03",
+      "after": "28608d396c9d5c789fd90dd116524df6111141c4"
+    },
+    {
+      "path": "download/index.html",
+      "before": "1483a7cde0d0e5a32c12d7611737475d3d52041f",
+      "after": "4099b0adc0f941d3e02909341fcc3710c35e0d6a"
+    },
+    {
+      "path": "download/rank-publication-contract.mjs",
+      "before": null,
+      "after": "b652cc3edcdacd277ad64655fe53797678824eef"
+    },
+    {
+      "path": "download/rank-publication-contract.test.mjs",
+      "before": null,
+      "after": "88c8259969711cab401e00cb7d8cad1bec465ff4"
+    },
+    {
+      "path": "download/rank-publication-public.mjs",
+      "before": null,
+      "after": "15322a8fcc4f9e6a61a7eaef607b87d7a4a95b2b"
+    },
+    {
+      "path": "download/rank-publication-visibility.test.mjs",
+      "before": null,
+      "after": "23a7832c8bdf966f5b9749ddfb1a7c9b62ae12ca"
+    },
+    {
+      "path": "download/ranking-labels.mjs",
+      "before": null,
+      "after": "50a099a9a0e6da9da114f50257880f0f50e19696"
+    },
+    {
+      "path": "reviews/rank-publication-dec24/sql.test.mjs",
+      "before": null,
+      "after": "1fc06442d089aa64db0b2f602449810784195376"
+    }
+  ],
+  "exactExistingDependencies": {
+    "download/landing-locale.mjs": "80730ae585bbdb3e524cae6f14f16f11af22fbc4",
+    "download/core-reward-public.mjs": "8a983efe1da7bbae743b1aae3fdd644692e9750c",
+    "download/public-site-visibility.mjs": "ce71b8ed75ec8df4bbcc6849d6bd1d89be8db79b"
+  },
+  "actualCanonicalReadback": {
+    "production": "Only Agency weekly catalogue published; no other reward catalogue row. Legacy recharge_weekly explicitly off. Room weekly, CP weekly, Family monthly active separately.",
+    "staging": "Only Agency weekly catalogue draft; no other event reward rows. No legacy recharge row. Stage Family monthly; no public anonymous policy changes.",
+    "weeklyStar": "Held, no current payout."
+  },
+  "scope": "Existing Gift Rewards and BD visibility keys only. Metadata-only published status, not payment. No new role data, draft prizes or amounts, no payout/activation.",
+  "tests": "8/8 local; 7 JS exact 48 locales, UI visibility OFF and stale frontend server-withheld override; PGlite SQL1/1 all 6 linked keys, Gift parent, Rewards parent and site master OFF, malformed manifest, no private draft/amount, ACL, exact production env. PGlite stub hash substituted only in test; prepared SQL guards exact live manifest definition MD5.",
+  "serverVisibilityGate": {
+    "canonicalPrivateManifest": "private.public_site_manifest_v1()",
+    "preimageMd5": "2ba0b928fd6e039321034edd958ed562",
+    "actualRevisionAtAudit": "1",
+    "privateManifestAnonExecute": false,
+    "privateManifestAuthenticatedExecute": false,
+    "mapping": "site_enabled + policy-rewards + relevant linked key; Gift parent also required for five leaderboard rows; BD/PK require own key only. Hidden category is JSON null; hidden recharge legacy state null. Invalid manifest returns SQL NULL. No draft existence/amount."
+  }
+}

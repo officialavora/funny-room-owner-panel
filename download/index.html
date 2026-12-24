@@ -39,7 +39,8 @@
   <script type="module" src="./room-family-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./cp-reward-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
-  <script type="module" src="./combined-role-policy.mjs?v=20261224-canonical-role-pay-v5"></script>
+  <script type="module" src="./combined-role-policy.mjs?v=20261224-rank-publication-v1"></script>
+  <script type="module" src="./rank-publication-public.mjs?v=20261224-rank-publication-v1"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./monthly-recharge-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
 </head>
@@ -349,6 +350,7 @@
         <section class="policy-topic reward-room-entry" id="policy-reward-gifts" aria-labelledby="policy-reward-gifts-title" tabindex="-1">
             <h4 id="policy-reward-gifts-title">Gift Rewards</h4>
             <p class="policy-copy">Gift rewards are separate from sending ordinary gifts. Only the gifts and actions listed in an active event count. Task Gift rewards are not currently active.</p>
+            <div id="rank-publication-current" aria-live="polite"></div>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-cashback" aria-labelledby="policy-reward-cashback-title" tabindex="-1">
             <h4 id="policy-reward-cashback-title">Sender Cashback</h4>
@@ -416,7 +418,7 @@
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-bd" aria-labelledby="policy-reward-bd-title" tabindex="-1">
             <h4 id="policy-reward-bd-title">BD Rewards</h4>
-            <p class="policy-copy">See BD Ranking in the app for any published rewards. BD commission follows its own policy.</p>
+            <p class="policy-copy" id="bd-ranking-publication-status" role="status">Current reward amounts could not be verified.</p>
             <a class="policy-source-link" href="#policy-bd">See BD commission policy</a>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-pk" aria-labelledby="policy-reward-pk-title" tabindex="-1">
