@@ -12,7 +12,7 @@ const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
 const expectedHtml=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
-const exactVersionedAssets=['landing.css','policy-hub.mjs','combined-role-policy.mjs','sender-cashback-public.mjs','svip-rewards-public.mjs','public-site-visibility-bootstrap.mjs','public-site-visibility.css','legacy-brand-redirect.mjs','optional-contact-public.mjs'].map(file=>{
+const exactVersionedAssets=['landing.css','policy-hub.mjs','combined-role-policy.mjs','sender-cashback-public.mjs','svip-rewards-public.mjs','public-site-visibility-bootstrap.mjs','public-site-visibility.css','legacy-brand-redirect.mjs','optional-contact-public.mjs','country-currency-public.mjs','country-currency.css'].map(file=>{
  const escaped=file.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const match=expectedHtml.match(new RegExp(escaped+'\\?v=([A-Za-z0-9._-]+)'));
  assert.ok(match,'versioned published asset '+file);return file+'?v='+match[1];
@@ -350,6 +350,44 @@ async function testCurrentRewardTables(browser){
   assert.deepEqual(errors,[]);await noOverflow(page,390,'current reward summary');results.push({route:'current-reward-tables',status:'PASS'});console.log('PASS verified fixture Agency/PK/Invite/Game/Recharge mobile tables and All Policies summary; no payment');
  }finally{await ctx.close();}
 }
+async function testCountryCurrency(browser){
+ for(const [w,h,mobile] of [[390,844,true],[1366,960,false]]){
+  const ctx=await browser.newContext({viewport:{width:w,height:h},isMobile:mobile,hasTouch:mobile,locale:'en-US',reducedMotion:'reduce'});
+  try{
+   await routes(ctx);
+   const {COUNTRIES}=await import('../download/country-currency-model.mjs');
+   const fixture={schema:'funnyroom.country-currency.v1',revision:'1',enabled:true,markup_bps:1500,base_coins_per_usd:1000000,rates:Object.fromEntries(COUNTRIES.map(([,c])=>[c,c==='INR'?90:c==='PKR'?280:1])),rate_date:'2026-12-24',official:{enabled:false,minimum_minor:10000,maximum_minor:1e12,fee_bps:500},merchant:{enabled:false,minimum_minor:1000,maximum_minor:1e12,fee_bps:0,bonus_bps:0}};
+   await ctx.route('https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_country_currency_display_v1',async r=>{
+    const headers={'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'apikey,content-type','content-type':'application/json'};
+    await r.fulfill(r.request().method()==='OPTIONS'?{status:204,headers}:{status:200,headers,body:JSON.stringify(fixture)});
+   });
+   const page=await ctx.newPage();
+   await page.goto(BASE+'#policy-coin-seller',{waitUntil:'load'});
+   await waitRoute(page,'#policy-coin-seller');
+   const toggle=page.locator('#country-currency-toggle'),panel=page.locator('#country-currency-panel');
+   await toggle.waitFor({state:'visible'});
+   assert.equal(await toggle.evaluate(e=>e.nextElementSibling.id),'policy-language-control');
+   assert.equal(await panel.isVisible(),false);
+   await action(page,'#country-currency-toggle',mobile);
+   await panel.waitFor({state:'visible'});
+   assert.equal(await panel.locator('select option').count(),15);
+   await panel.locator('select').selectOption('INR');
+   await panel.locator('input').fill('100');
+   await page.waitForFunction(()=>document.querySelector('[data-currency-output]').textContent.includes('8,550 INR'));
+   assert.match(await panel.innerText(),/100,000,000/);
+   assert.match(await panel.innerText(),/103.5 INR/);
+   await panel.locator('select').selectOption('PKR');
+   await page.waitForFunction(()=>document.querySelector('[data-currency-output]').textContent.includes('26,600 PKR'));
+   assert.match(await panel.innerText(),/Official Withdrawal · OFF/);
+   await noOverflow(page,w,'country currency');
+   await page.screenshot({path:path.join(shots,'currency-'+w+'.png')});
+   await action(page,'#country-currency-toggle',mobile);
+   await panel.waitFor({state:'hidden'});
+   const totals=await page.locator('#policy-coin-seller tbody tr td:last-child').allTextContents();assert.deepEqual(totals,['550,000,000','1,150,000,000','2,360,000,000','3,600,000,000','6,150,000,000','12,500,000,000']);
+   results.push({width:w,route:'country-currency-fixture',status:'PASS'});
+  }finally{await ctx.close();}
+ }
+}
 async function testOptionalContacts(browser){
  const ctx=await browser.newContext({viewport:{width:320,height:720},isMobile:true,hasTouch:true,locale:'en-US',reducedMotion:'reduce'});
  let rows=approvedContactRows();try{await routes(ctx,{optionalContactRows:()=>rows});const page=await ctx.newPage();page.setDefaultTimeout(15000);await page.goto(BASE+'#policy-room-rewards',{waitUntil:'load'});
@@ -371,6 +409,7 @@ async function testOptionalContacts(browser){
   await testFestivalHidden(browser);
   await testCurrentRewardTables(browser);
   await testOptionalContacts(browser);
+  await testCountryCurrency(browser);
   for(const [w,h,mobile,full] of [[320,720,true,false],[390,844,true,true],[430,932,true,false],[768,1024,true,false],[1366,960,false,false]]){
    await testViewport(browser,w,h,mobile,full);
   }
