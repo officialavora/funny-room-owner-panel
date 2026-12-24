@@ -3,9 +3,11 @@ const inPlay=new Set(['active','temporary','suspended','under_review']);
 const allowedScopes=new Set(['global','country','agency','seller','merchant']);
 const publicId=v=>{const s=String(v??'').trim();if(!/^[1-9]\d{0,18}$/.test(s)||BigInt(s)>9223372036854775807n)throw Error('Enter a valid Permanent ID.');return s;};
 const verifiedMarkers=r=>r&&typeof r.effective==='boolean'&&['starts_at','expires_at','suspended_at','revoked_at'].every(k=>Object.hasOwn(r,k)&&(r[k]===null||typeof r[k]==='string'&&Number.isFinite(Date.parse(r[k]))));
-const canEdit=r=>Boolean(verifiedMarkers(r)&&uuid.test(r.assignment_id)&&inPlay.has(r.status)&&!['root_founder','moderator'].includes(r.role_key));
-export function roleEffectiveLabel(r,now=Date.now()){if(!verifiedMarkers(r))return 'effective status unverified';if(r.effective)return 'effective';if(r.revoked_at!==null)return 'revoked marker · new approved assignment required';if(r.expires_at!==null&&Date.parse(r.expires_at)<=now)return 'expired';if(r.starts_at!==null&&Date.parse(r.starts_at)>now)return 'scheduled';if(r.status==='suspended'||r.suspended_at!==null&&Date.parse(r.suspended_at)<=now)return 'suspended / restore required';return 'not effective';}
-export function roleActionOptions(r,now=Date.now()){if(!canEdit(r))return [];const options=[];if(r.effective)options.push(['Suspend','suspended']);else if(r.revoked_at===null&&(r.expires_at===null||Date.parse(r.expires_at)>now)&&(r.starts_at===null||Date.parse(r.starts_at)<=now)&&(r.status==='suspended'||r.status==='under_review'||r.suspended_at!==null))options.push(['Restore','active']);options.push(['Remove','revoked']);return options;}
+export const requiresNewAppointment=(r,now=Date.now())=>verifiedMarkers(r)&&(r.status==='revoked'||r.status==='expired'||r.revoked_at!==null||(r.expires_at!==null&&Date.parse(r.expires_at)<=now));
+export const blocksNewAppointment=(r,now=Date.now())=>!verifiedMarkers(r)||(!requiresNewAppointment(r,now)&&inPlay.has(r.status));
+const canEdit=(r,now=Date.now())=>Boolean(verifiedMarkers(r)&&uuid.test(r.assignment_id)&&inPlay.has(r.status)&&!requiresNewAppointment(r,now)&&!['root_founder','moderator'].includes(r.role_key));
+export function roleEffectiveLabel(r,now=Date.now()){if(!verifiedMarkers(r))return 'effective status unverified';if(r.revoked_at!==null||r.status==='revoked')return 'revoked marker · new approved assignment required';if(r.status==='expired'||r.expires_at!==null&&Date.parse(r.expires_at)<=now)return 'expired · new approved assignment required';if(r.effective)return 'effective';if(r.starts_at!==null&&Date.parse(r.starts_at)>now)return 'scheduled';if(r.status==='suspended'||r.suspended_at!==null&&Date.parse(r.suspended_at)<=now)return 'suspended / restore required';return 'not effective';}
+export function roleActionOptions(r,now=Date.now()){if(!canEdit(r,now))return [];const options=[];if(r.effective)options.push(['Suspend','suspended']);else if(r.revoked_at===null&&(r.expires_at===null||Date.parse(r.expires_at)>now)&&(r.starts_at===null||Date.parse(r.starts_at)<=now)&&(r.status==='suspended'||r.status==='under_review'||r.suspended_at!==null))options.push(['Restore','active']);options.push(['Remove','revoked']);return options;}
 const roleMatch=(rows, id)=>rows.find(r=>r.assignment_id===id);
 const fingerprint=r=>[r.assignment_id,r.role_key,r.context_type,String(r.context_id),r.status,r.starts_at??null,r.expires_at??null,r.suspended_at??null,r.revoked_at??null,r.effective].join('|');
 
@@ -49,7 +51,7 @@ export function mountScopedRoleControl(root,{client,actor,isCurrent}){
     const b=make('button',verb);b.type='button';b.onclick=()=>{
      const reason=editReason.value.trim();if(reason.length<3)return notice('Enter the reason before changing a role.');
      const args={p_assignment:row.assignment_id,p_status:status,p_reason:reason};
-     confirm(verb+' '+label(row)+' for ID '+id+' in '+row.context_type+':'+row.context_id+'?',()=>apply(snapshot,verb,d=>{const fresh=roleMatch(d.roles,row.assignment_id);return canEdit(fresh)&&fingerprint(fresh)===fingerprint(row);},'owner_set_role_state',args,d=>{const next=roleMatch(d.roles,row.assignment_id);return status==='revoked'?!next||next.status==='revoked':next?.status===status&&next.effective===(status==='active');}));
+     confirm(verb+' '+label(row)+' for ID '+id+' in '+row.context_type+':'+row.context_id+'?',()=>apply(snapshot,verb,d=>{const fresh=roleMatch(d.roles,row.assignment_id);return canEdit(fresh)&&roleActionOptions(fresh).some(([,offered])=>offered===status)&&fingerprint(fresh)===fingerprint(row);},'owner_set_role_state',args,d=>{const next=roleMatch(d.roles,row.assignment_id);return status==='revoked'?!next||next.status==='revoked':next?.status===status&&next.effective===(status==='active');}));
     };line.append(b);
    }
    body.append(line);
@@ -66,10 +68,11 @@ export function mountScopedRoleControl(root,{client,actor,isCurrent}){
     const key=role.value,s=scope.value,context=ctx.value.trim(),reason=editReason.value.trim();
     if(!available.some(x=>x.role_key===key)||!allowedScopes.has(s)||!context||reason.length<3)throw Error('Choose a role and scope and enter a reason.');
     const future=expiry.value?new Date(expiry.value):null;if(future&&(!Number.isFinite(+future)||+future<=Date.now()))throw Error('Choose a future expiry.');
-    const found=d=>d.roles.some(r=>r.role_key===key&&r.context_type===s&&String(r.context_id)===context&&inPlay.has(r.status));
+    const found=d=>d.roles.some(r=>r.role_key===key&&r.context_type===s&&String(r.context_id)===context&&blocksNewAppointment(r));
     if(found({roles:rows}))throw Error('Already assigned in this scope. Use that assignment row.');
+    const priorIDs=new Set(rows.map(r=>r.assignment_id));
     const args={p_user:target,p_role:key,p_context_type:s,p_context_id:context,p_expires_at:future?.toISOString()??null,p_reason:reason,p_primary:false};
-    confirm('Assign '+label(available.find(r=>r.role_key===key))+' to ID '+id+' in '+s+':'+context+'?',()=>apply(snapshot,'Assignment',d=>d.profile.status==='active'&&d.available_roles.some(r=>r.role_key===key)&&!found(d),'owner_assign_multi_role',args,d=>d.roles.some(r=>r.role_key===key&&r.context_type===s&&String(r.context_id)===context&&r.effective===true)));
+    confirm('Assign '+label(available.find(r=>r.role_key===key))+' to ID '+id+' in '+s+':'+context+'?',()=>apply(snapshot,'Assignment',d=>d.profile.status==='active'&&d.available_roles.some(r=>r.role_key===key)&&!found(d),'owner_assign_multi_role',args,d=>d.roles.some(r=>r.role_key===key&&r.context_type===s&&String(r.context_id)===context&&r.effective===true&&!priorIDs.has(r.assignment_id))));
    }catch(e){notice(e.message);}
   };
   body.append(make('p','Role title and scope are separate from real Agency/Host roster, BD/BDM team relationships and staff payroll designation. Use the corresponding verified relationship or payroll control for those actions.'),editReason,role,scope,ctx,expiry,grant);

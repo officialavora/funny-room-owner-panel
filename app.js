@@ -190,7 +190,7 @@ const PAGES={
   const actor=activeSessionUser,session=bootRevision,environment=panelTarget.stage?'staging':'production';
   const current=()=>root.isConnected&&token===navigationRevision&&session===bootRevision&&actor===activeSessionUser&&authority.is_founder===true;
   const roleRoot=$('#owner-scoped-role-root');
-  try{const {mountScopedRoleControl}=await import('./owner-scoped-role-control.mjs?v=bfc95dad8e13');if(current()&&roleRoot?.isConnected)mountScopedRoleControl(roleRoot,{client:supabase,actor,isCurrent:current});}
+  try{const {mountScopedRoleControl}=await import('./owner-scoped-role-control.mjs?v=a573c1cec44c');if(current()&&roleRoot?.isConnected)mountScopedRoleControl(roleRoot,{client:supabase,actor,isCurrent:current});}
   catch{if(current()&&roleRoot)roleRoot.textContent='Scoped roles unavailable. Reopen Authority tree to retry.';}
   if(!current())return;
   try{const {mountBdmAssignedTeamPanel}=await import('./owner-bdm-assigned-team.mjs?v=20261222-bdm-team-43541ecbe983');if(current())mountBdmAssignedTeamPanel(root,{rpc:createBdmAssignedTeamPageRequest(current,actor,environment),environment,isFounder:true});}
