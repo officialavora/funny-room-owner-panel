@@ -6,3 +6,12 @@ test('unknown from missing stale wrong lane malformed receipt',()=>{let r=receip
 test('all live locale labels complete',()=>{const expected=['en','hi','ar','ur','bn','ru','id','ne','tr','es','fr','ja','fil','pa','ml','bho','ta','as','gu','te','mai','mr','kn','or','fa','kok','sw','sd','zh','doi','pt','ko','it','nl','pl','sv','da','nb','ms','th','vi','de','fi','el','ro','he','uk','cs'];assert.deepEqual(rankingLabelLocales,expected);for(const l of expected)for(const k of rankCategories.slice(0,5))assert.ok(rankingLabel(l,k));});
 
 test('server withheld status is distinct from unknown and never exposes legacy state',()=>{let v=receipt();v.categories.wealth=null;v.categories.recharge=null;v.recharge_legacy_state=null;let r=parseRankPublication(v,now);assert.ok(r);assert.equal(currentRankPublication(r,'wealth',now),'withheld');assert.equal(currentRankPublication(r,'recharge',now),'withheld');assert.equal(currentRankPublication(r,'charm',now),'not_published');v.recharge_legacy_state='off';assert.equal(parseRankPublication(v,now),null);v=receipt();v.visibility_revision='0';assert.equal(parseRankPublication(v,now),null);});
+
+test('publication period list preserves cadence and fails closed',async()=>{
+ const {publishedRankPeriods}=await import('./rank-publication-contract.mjs');
+ const v=receipt();v.categories.wealth.daily=true;v.categories.charm.weekly=true;v.categories.games.monthly=true;v.categories.pk.weekly=true;v.categories.bd.daily=true;v.categories.bd.monthly=true;
+ const r=parseRankPublication(v,now);
+ for (const [key,periods] of Object.entries({wealth:['daily'],charm:['weekly'],games:['monthly'],pk:['weekly'],bd:['daily','monthly'],recharge:[],lucky:[]}))assert.deepEqual(publishedRankPeriods(r,key,now),periods);
+ assert.deepEqual(publishedRankPeriods(r,'pk',now+60001),[]);
+ v.categories.pk=null;assert.deepEqual(publishedRankPeriods(parseRankPublication(v,now),'pk',now),[]);
+});

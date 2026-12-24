@@ -24,6 +24,8 @@ export function mountRewardSummary(doc,win){
  'policy-reward-ranking':['#monthly-recharge-public-range'],
  'policy-reward-agency':['#agency-policy-current > p'],
  'policy-reward-bd':['#bd-ranking-publication-status'],
+ 'policy-reward-pk':['#pk-ranking-publication-status','#pk-ranking-safety'],
+ 'policy-reward-game':['#game-ranking-publication-status','#game-ranking-safety'],
  'policy-reward-welcome':['#core-reward-signup > p'],
  'policy-reward-check-in':['#core-reward-checkin > p'],
  'policy-reward-tasks':['#core-reward-tasks > p'],

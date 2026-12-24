@@ -16,3 +16,8 @@ export function currentRankPublication(v,k,now=Date.now()){
  if(k==='recharge'&&v.recharge_legacy_state==='active_unverified')return 'unknown';
  return 'not_published';
 }
+
+// Publication periods are metadata, never a qualification or payment promise.
+export function publishedRankPeriods(v,k,now=Date.now()){
+ return currentRankPublication(v,k,now)==='published'?rankPeriods.filter(p=>v.categories[k][p]):[];
+}
