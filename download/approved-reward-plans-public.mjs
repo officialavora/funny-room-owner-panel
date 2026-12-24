@@ -1,6 +1,6 @@
 import {landingText} from './landing-locale.mjs?v=20261224-role-catalogue-languages-v6';
 import {rankingLabel,rankingPeriodLabel} from './ranking-labels.mjs?v=20261224-rank-publication-v2';
-import {planLabels,planCPHeaders} from './approved-reward-plan-labels.mjs?v=20261224-approved-plans-v1';
+import {planLabels,planCPHeaders,nextRewardPeriod,upcomingReward} from './approved-reward-plan-labels.mjs?v=20261224-single-ranking-reward-v2';
 const ORIGIN='https://officialavora.github.io',PATH='/funny-room-owner-panel/download/';
 const RPC='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_approved_reward_plans_v1',KEY='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ';
 const ids={cp:'policy-reward-cp',family:'policy-reward-family',weekly_star:'policy-reward-weekly-star',invite:'policy-reward-invite',game:'policy-reward-game',svip:'policy-reward-svip'};
@@ -39,12 +39,12 @@ export function renderApprovedPlans(doc,snapshot,now=Date.now()){
  function table(headers,rows){const wrap=E('div'),tbl=E('table'),thead=E('thead'),tr=E('tr'),tbody=E('tbody');wrap.className='policy-table-scroll';tbl.className='policy-catalogue policy-reward-detail';for(const h of headers){const cell=E('th',h);cell.scope='col';tr.append(cell);}thead.append(tr);tbl.append(thead);for(const r of rows){const row=E('tr');r.forEach((n,i)=>{const cell=E(i?'td':'th',n);if(!i)cell.scope='row';row.append(cell);});tbody.append(row);}tbl.append(tbody);wrap.append(tbl);return wrap;}
  function textBlock(s){const p=E('p',s);p.className='policy-copy';return p;}
  for(const k of categories.filter(k=>k!=='svip')){
-  const host=doc.getElementById('approved-plan-'+k);if(!host)continue;host.replaceChildren();const x=v?.plans[k];if(!x||!shown(doc,ids[k]))continue;
-  const head=E('h5',planned+(x.period==='weekly'?' · '+weekly:'')+(x.rank_count?' · Top '+x.rank_count:''));host.append(head);
+  const host=doc.getElementById('approved-plan-'+k);if(!host)continue;host.replaceChildren();const x=v?.plans[k];const visible=!!(x&&shown(doc,ids[k]));const prior=doc.getElementById('current-policy-'+k);if(prior)prior.hidden=visible;if(!visible)continue;
+  const head=E('h5',(x.period==='weekly'?nextRewardPeriod(l):upcomingReward(l))+(x.period==='weekly'?' · '+weekly:'')+(x.rank_count?' · Top '+x.rank_count:''));host.append(head);
   if(k==='cp'){host.append(table(planCPHeaders(l),x.thresholds.map(r=>[String(r.rank),fmt(r.target_coins),fmt(r.reward_coins),fmt((big(r.reward_coins)/2n).toString())])),textBlock(cpNote));}
   else if(k==='family'||k==='weekly_star'){if(k==='weekly_star')host.append(textBlock(rankingLabel(l,'charm')+' · '+perGift));host.append(table([t('catalogue.room.target')],x.qualification_levels.map(n=>[fmt(n)])));}
   else if(k==='invite'){host.append(table([inviteLabel,t('catalogue.room.reward')],[['1',fmt(x.reward_coins)]]),textBlock('Banner = Task Center · '+t('catalogue.room.reward')));}
-  else if(k==='game')host.append(table([gameLabel,t('catalogue.room.reward')],[[fmt(x.target_coins),fmt(x.reward_coins)]]));
+  else if(k==='game')host.append(table([gameLabel,t('catalogue.room.reward')],[[fmt(x.target_coins),fmt(x.reward_coins)+(big(x.reward_coins)*100n===big(x.target_coins)?' (1%)':'')]]));
  }
 }
 export function mountApprovedPlans(doc,win,{read=readApprovedPlans,now=Date.now}={}){
