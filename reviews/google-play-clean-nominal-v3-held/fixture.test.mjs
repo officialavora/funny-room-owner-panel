@@ -1,0 +1,42 @@
+import {PGlite} from '@electric-sql/pglite';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const db=new PGlite();
+const setup=`
+create role anon;create role authenticated;create role service_role;
+create schema private;create schema auth;
+create function auth.uid() returns uuid language sql stable as $$select '11111111-1111-1111-1111-111111111111'::uuid$$;
+create function auth.jwt() returns jsonb language sql stable as $$select jsonb_build_object('iss',current_setting('fixture.iss',true))$$;
+create function private.assert_web_runtime_founder_v1() returns uuid language sql stable as $$select auth.uid()$$;
+create function private.payment_admin_allowed(uuid) returns boolean language sql stable as $$select true$$;
+create table private.usd_instant_global_host_environment_v1(singleton boolean,environment text,project_ref text);
+create table private.payment_packages(id uuid default gen_random_uuid() primary key,provider text default 'google_play',internal_code text,provider_product_id text,coin_amount bigint,version int,display_order int,active boolean,unique(internal_code,version),unique(provider,provider_product_id,version));
+create table private.payment_control_audit(subject_type text,subject_id text,action text,old_value jsonb,new_value jsonb,reason text,changed_by uuid);
+create table private.payment_purchase_intents(id int,package_id uuid,coin_amount bigint,package_version int);
+create function public.owner_create_google_play_package_version(p_internal_code text,p_product_id text,p_coin_amount bigint,p_version integer,p_display_order integer,p_active boolean,p_reason text) returns jsonb language plpgsql security definer set search_path='' as $real$ declare actor uuid:=auth.uid(); new_id uuid; begin if not private.payment_admin_allowed(actor) then raise exception 'payment admin access required' using errcode='42501'; end if; if length(trim(coalesce(p_internal_code,'')))<2 or length(trim(coalesce(p_product_id,'')))<2 or p_coin_amount<=0 or p_version<=0 then raise exception 'invalid package values'; end if; insert into private.payment_packages(internal_code,provider_product_id,coin_amount,version,display_order,active) values(trim(p_internal_code),trim(p_product_id),p_coin_amount,p_version,p_display_order,p_active) returning id into new_id; insert into private.payment_control_audit(subject_type,subject_id,action,old_value,new_value,reason,changed_by) values('package',new_id::text,'create_version','{}',jsonb_build_object('internal_code',trim(p_internal_code),'product_id',trim(p_product_id),'coin_amount',p_coin_amount,'version',p_version,'display_order',p_display_order,'active',p_active),nullif(trim(coalesce(p_reason,'')),''),actor); return jsonb_build_object('package_id',new_id); end $real$;
+`;
+const patch=fs.readFileSync(new URL('../../backend/google-play-clean-nominal-v3-held.sql',import.meta.url),'utf8');
+const old=[763000,1463000,2793000,5593000,11193000,22393000,45493000];
+for(const lane of ['staging','production']){
+ await db.exec('drop schema if exists private cascade;drop schema if exists auth cascade;drop function if exists public.owner_create_google_play_package_version(text,text,bigint,integer,integer,boolean,text);drop function if exists public.owner_prepare_clean_google_play_tiers_v3(integer,text);drop role if exists anon;drop role if exists authenticated;drop role if exists service_role;');
+ await db.exec(setup);
+ const project=lane==='staging'?'supaxsiylqysvzutwjrw':'zspcgyhchaqpiyujyxqp';
+ await db.query('insert into private.usd_instant_global_host_environment_v1 values(true,$1,$2)',[lane,project]);
+ await db.query("select set_config('fixture.iss',$1,false)",['https://'+project+'.supabase.co/auth/v1']);
+ for(let i=0;i<7;i++)await db.query('insert into private.payment_packages(internal_code,provider_product_id,coin_amount,version,display_order,active) values($1,$2,$3,2,$4,$5)',['tier_'+String(i+1).padStart(2,'0'),'sku'+i,old[i],i+1,lane==='production']);
+ await db.exec("insert into private.payment_purchase_intents select 1,id,coin_amount,version from private.payment_packages where display_order=1");
+ const before=(await db.query('select * from private.payment_packages where version=2 order by display_order')).rows;
+ const beforeIntent=(await db.query('select * from private.payment_purchase_intents')).rows;
+ await db.exec(patch);
+ const result=(await db.query("select public.owner_prepare_clean_google_play_tiers_v3(2,'Approved nominal amounts fixture') as v")).rows[0].v;
+ assert.deepEqual(result.coins,[700000,1400000,2800000,5600000,11200000,22400000,45500000]);assert.equal(result.active,false);
+ assert.equal((await db.query('select count(*)::int n from private.payment_packages where version=3 and not active')).rows[0].n,7);
+ assert.deepEqual((await db.query('select * from private.payment_packages where version=2 order by display_order')).rows,before);
+ assert.deepEqual((await db.query('select * from private.payment_purchase_intents')).rows,beforeIntent);
+ await db.query("select public.owner_prepare_clean_google_play_tiers_v3(2,'Approved nominal amounts fixture replay')");
+ assert.equal((await db.query('select count(*)::int n from private.payment_control_audit')).rows[0].n,7);
+ await db.query("select set_config('fixture.iss','https://wrong.example/auth/v1',false)");
+ await assert.rejects(db.query("select public.owner_prepare_clean_google_play_tiers_v3(2,'Wrong issuer fixture reject')"),/FOUNDER_ENVIRONMENT_REQUIRED/);
+ console.log(lane+' PASS exact draft, old package+intent unchanged, idempotent and wrong issuer rejected');
+}
+await db.close();
