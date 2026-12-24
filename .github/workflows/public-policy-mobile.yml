@@ -5,6 +5,7 @@ on:
       - 'download/**'
       - 'scripts/public-policy-mobile.cjs'
       - '.github/workflows/public-policy-mobile.yml'
+      - 'reviews/optional-contact-dec24/optional-contact-public.test.mjs'
   push:
     branches: [main]
     paths:
@@ -28,6 +29,8 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/policy-browser" --no-package-lock --no-save --ignore-scripts --no-audit --no-fund playwright@1.51.1
           "$RUNNER_TEMP/policy-browser/node_modules/.bin/playwright" install --with-deps chromium
           echo "POLICY_PLAYWRIGHT_MODULE=$RUNNER_TEMP/policy-browser/node_modules/playwright" >> "$GITHUB_ENV"
+      - name: Check optional contacts privacy and current mount contract
+        run: node --test reviews/optional-contact-dec24/optional-contact-public.test.mjs
       - name: Check mobile layouts, every policy and reward route, languages and legal documents
         run: node scripts/public-policy-mobile.cjs
       - name: Verify published public site at real Pages URL (main only)

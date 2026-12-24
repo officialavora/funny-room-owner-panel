@@ -5,6 +5,11 @@ const SOURCE_PARENT='7d9ef27d429284de1d16fac4399f89c2633ad4ef';
 const LEGACY='https://officialavora.github.io',BRAND='https://funnyroom.aquazal.com',PREVIEW='https://funnyroom-public-preview.pages.dev',PATH='/funny-room-owner-panel/download/';
 const manifest=[
   {
+    "path": "apple-touch-icon.png",
+    "sha": "6e0d4cfcdd4de0054f9c99bf4e7bca9958b6a293",
+    "size": 38640
+  },
+  {
     "path": "download/agency-reward-current.mjs",
     "sha": "03ef3eccc03b9dafc077f6a1876f4e3e39e78e85",
     "size": 81172
@@ -135,6 +140,11 @@ const manifest=[
     "size": 1850
   },
   {
+    "path": "download/festival-public.mjs",
+    "sha": "72b98a294f0ff5a42ed9c68a04a668b9f0c7ba46",
+    "size": 35669
+  },
+  {
     "path": "download/funny-room-icon.png",
     "sha": "2e81f8b6f3ce0423be64b2a3e42b1749c56ad490",
     "size": 529912
@@ -151,8 +161,8 @@ const manifest=[
   },
   {
     "path": "download/index.html",
-    "sha": "542d548bf024394acab4f0f7f30310a934a3ae53",
-    "size": 48692
+    "sha": "5efc35a75926d52fe214f36dd55fc0cb9600f87d",
+    "size": 48636
   },
   {
     "path": "download/invite/index.html",
@@ -176,8 +186,13 @@ const manifest=[
   },
   {
     "path": "download/landing.css",
-    "sha": "8cb561b9fd973dcca63d7a2efa9b9290d0c99ad7",
-    "size": 32275
+    "sha": "c08e6572b6ad9864e753a3efdac926712dc4ac9a",
+    "size": 32835
+  },
+  {
+    "path": "download/legacy-brand-redirect.mjs",
+    "sha": "f88dea151f4c2fb17625182c0f6990db3b44a434",
+    "size": 5211
   },
   {
     "path": "download/legal-languages.mjs",
@@ -193,6 +208,16 @@ const manifest=[
     "path": "download/monthly-recharge-public.mjs",
     "sha": "f2faf91032f9cf9f004f38b56df0ad685ba57ab1",
     "size": 23424
+  },
+  {
+    "path": "download/optional-contact-contract.mjs",
+    "sha": "caa9c8ed76a82fde0f4661244061dfdd7394d1f7",
+    "size": 4191
+  },
+  {
+    "path": "download/optional-contact-public.mjs",
+    "sha": "d9ceee9260cb5cd6f7d5f43a0f560101ae6385c3",
+    "size": 4268
   },
   {
     "path": "download/policies/ar/child-safety/index.html",
@@ -650,11 +675,6 @@ const manifest=[
     "size": 81553
   },
   {
-    "path": "apple-touch-icon.png",
-    "sha": "6e0d4cfcdd4de0054f9c99bf4e7bca9958b6a293",
-    "size": 38640
-  },
-  {
     "path": "favicon-192.png",
     "sha": "74874db619222d61f391233d340daf4bf5da8679",
     "size": 43166
@@ -663,16 +683,6 @@ const manifest=[
     "path": "favicon-32.png",
     "sha": "89a0b3a4155382cd2a36c787047204ab765c5da0",
     "size": 2268
-  },
-  {
-    "path": "download/legacy-brand-redirect.mjs",
-    "sha": "f88dea151f4c2fb17625182c0f6990db3b44a434",
-    "size": 5211
-  },
-  {
-    "path": "download/festival-public.mjs",
-    "sha": "72b98a294f0ff5a42ed9c68a04a668b9f0c7ba46",
-    "size": 35669
   }
 ];
 const patches=[
@@ -753,6 +763,7 @@ const target=resolve(out);try{await lstat(target);throw Error('output already ex
 const git=(...args)=>execFileSync('git',['-C',repo,...args],{maxBuffer:20*1024*1024});
 if(git('rev-parse',COMMIT+'^{commit}').toString().trim()!==COMMIT)throw Error('source commit mismatch');git('merge-base','--is-ancestor',SOURCE_PARENT,COMMIT);
 const raw=new Map();for(const f of manifest){const b=git('show',COMMIT+':'+f.path);const sha=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');if(sha!==f.sha||b.length!==f.size)throw Error('source mismatch '+f.path);raw.set(f.path,b);}
+const optionalHtml=raw.get('download/index.html').toString('utf8');if(/mailto:officialavora7@gmail\.com|https:\/\/t\.me\/NRI9400/.test(optionalHtml)||!optionalHtml.includes('optional-contact-public.mjs?v=20261224-optional-contact-v1'))throw Error('optional contact static leakage/cache mismatch');
 const deployOrigin=mode==='brand'?BRAND:PREVIEW;
 for(const {p,old,replacement} of patches){const k='download/'+p,s=raw.get(k).toString('utf8');if(s.split(old).length!==2)throw Error('guard mismatch '+p);raw.set(k,Buffer.from("import {resolvePublicPolicyPage} from './public-policy-origin.mjs?v=brand-mirror-v1';\n"+s.replace(old,()=>replacement)));}
 const boundHelper=helper.replace("mode='brand'","mode='"+mode+"'");raw.set('download/public-policy-origin.mjs',Buffer.from(boundHelper));

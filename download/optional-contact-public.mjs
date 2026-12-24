@@ -1,0 +1,21 @@
+import {contactDestination,sameContact,validateContactProjection} from './optional-contact-contract.mjs?v=20261224-optional-contact-v1';
+import {landingText} from './landing-locale.mjs?v=20261224-brand-legacy-v1';
+const ENDPOINT='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_optional_contact_directory_v1';
+const KEY='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ';
+export function mountOptionalPublicContacts(doc,win,fetcher=win.fetch.bind(win)){
+ let page;try{const here=new URL(win.location.href);page=here.protocol==='about:'&&here.pathname==='blank'&&!here.search?new URL(doc.baseURI):here;}catch{return null;}
+ if(page.protocol!=='https:'||!['https://officialavora.github.io','https://funnyroom.aquazal.com','https://funnyroom-aquazal-public.pages.dev','https://funnyroom-public-preview.pages.dev'].includes(page.origin)||!['/funny-room-owner-panel/download/','/funny-room-owner-panel/download/index.html'].includes(page.pathname)||page.username||page.password)return null;
+ const header=doc.querySelector('#optional-support-links'),footer=doc.querySelector('#optional-email-links');if(!header||!footer)return null;
+ let epoch=0,current=null,timer=null,controller=null,stopped=false;
+ const clear=()=>{current=null;header.replaceChildren();footer.replaceChildren();header.hidden=true;footer.hidden=true;};
+ const label=()=>landingText('support.link',doc.documentElement.lang)||'Support';
+ const read=async(signal)=>{const r=await fetcher(ENDPOINT,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_surface:'website'}),signal,cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok||r.redirected)throw Error('Contact unavailable');return validateContactProjection(await r.json(),{environment:'production',surface:'website'});};
+ const render=receipt=>{clear();current=receipt;const external=receipt.channels.filter(c=>c.kind!=='email');for(const c of receipt.channels){const a=doc.createElement('a');const dest=contactDestination(c.kind,c.value);a.href=dest;a.rel='noreferrer';a.textContent=c.kind==='email'?c.value:external.length===1?label():label()+' · '+c.label;a.setAttribute('aria-label',c.kind==='email'?c.value:label()+' · '+c.label);if(c.kind!=='email')a.className='support-link';const arrow=doc.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent=' ↗';a.append(arrow);
+ a.onclick=async ev=>{ev.preventDefault();if(stopped||!current||Date.now()>current.expiresAt)return;const clickEpoch=epoch;try{const abort=new AbortController(),t=win.setTimeout(()=>abort.abort(),5000);let fresh;try{fresh=await read(abort.signal)}finally{win.clearTimeout(t)}if(stopped||clickEpoch!==epoch||doc.visibilityState!=='visible'||!fresh.channels.some(x=>sameContact(x,c)))return;win.location.assign(dest);}catch{clear();}};
+ const target=c.kind==='email'?footer:header;target.append(a);target.hidden=false;}};
+ const refresh=async()=>{if(stopped||doc.visibilityState!=='visible')return;const id=++epoch;controller?.abort();controller=new AbortController();const local=controller;if(!current||Date.now()>=current.expiresAt)clear();const t=win.setTimeout(()=>local.abort(),5000);try{const r=await read(local.signal);if(!stopped&&id===epoch){render(r);win.clearTimeout(timer);timer=win.setTimeout(clear,Math.max(0,r.expiresAt-Date.now()));}}catch{if(!stopped&&id===epoch)clear();}finally{win.clearTimeout(t);}};
+ clear();refresh();const interval=win.setInterval(refresh,8000);const visible=()=>{if(doc.visibilityState==='visible')refresh();else{++epoch;controller?.abort();clear();}};doc.addEventListener('visibilitychange',visible);
+ const mo=new win.MutationObserver(()=>{if(current&&Date.now()<current.expiresAt)render(current);});mo.observe(doc.documentElement,{attributes:true,attributeFilter:['lang']});
+ const stop=()=>{stopped=true;++epoch;controller?.abort();win.clearInterval(interval);win.clearTimeout(timer);doc.removeEventListener('visibilitychange',visible);mo.disconnect();clear();};win.addEventListener('pagehide',()=>{stop();win.addEventListener('pageshow',event=>{if(event.persisted)mountOptionalPublicContacts(doc,win,fetcher);},{once:true});},{once:true});return {stop,refresh};
+}
+if(typeof document!=='undefined')mountOptionalPublicContacts(document,window);

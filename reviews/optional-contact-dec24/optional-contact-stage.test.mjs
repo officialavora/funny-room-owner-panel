@@ -1,0 +1,16 @@
+import {PGlite} from '@electric-sql/pglite';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';const db=new PGlite();
+await db.exec(`create schema private;create schema auth;create role anon;create role authenticated;create role service_role;
+create table private.fixture_auth(actor uuid);insert into private.fixture_auth values('00000000-0000-0000-0000-000000000001');
+create function auth.uid() returns uuid language sql stable as $$select actor from private.fixture_auth$$;
+create function auth.jwt() returns jsonb language sql stable as $$select '{"iss":"https://supaxsiylqysvzutwjrw.supabase.co/auth/v1"}'::jsonb$$;
+create function private.assert_web_runtime_founder_v1() returns uuid language plpgsql stable as $$begin if auth.uid() is null then raise exception 'Founder required';end if;return auth.uid();end$$;
+create function private.require_policy_directory_founder_v2() returns table(actor uuid,sid uuid) language sql stable as $$select auth.uid(),'00000000-0000-0000-0000-000000000002'::uuid$$;
+create table private.usd_instant_global_host_environment_v1(singleton bool,environment text,project_ref text);insert into private.usd_instant_global_host_environment_v1 values(true,'staging','supaxsiylqysvzutwjrw');
+create table private.fixture_vis(site_enabled bool);insert into private.fixture_vis values(true);
+create function private.public_site_manifest_v1() returns jsonb language sql stable as $$select jsonb_build_object('site_enabled',site_enabled) from private.fixture_vis$$;
+create table public.feature_flags(key text primary key,enabled bool,config jsonb,updated_at timestamptz default now(),updated_by uuid);
+alter table public.feature_flags enable row level security;create policy flags_public_read on public.feature_flags for select using(true);grant select on public.feature_flags to anon,authenticated;
+insert into public.feature_flags(key,enabled,config) values('other_flag',true,'{}');
+create table public.audit_log(actor_id uuid,action text,target_type text,target_id text,metadata jsonb);
+grant usage on schema auth,private to anon,authenticated;grant select on private.fixture_auth to anon,authenticated;
+`);await db.exec(readFileSync(new URL('./optional-contact-HELD.sql',import.meta.url),'utf8'));const rows=(await db.query("select public.owner_load_optional_contact_directory_v1() r, public.read_optional_contact_directory_v1('website') w, public.read_optional_contact_directory_v1('app') a")).rows[0];assert.equal(rows.r.environment,'staging');for(const x of Object.values(rows))assert.equal(x.channels.length,0);console.log('Stage empty 4 assertions PASS');await db.close();
