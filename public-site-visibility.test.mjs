@@ -12,6 +12,6 @@ test('DOM surfaces independently hide section, link, combined table and regenera
 test('canonical first manifest reopens the current dynamic policy route only once',async()=>{
  const {mountSiteVisibility}=await import('./download/public-site-visibility.mjs');
  let hashEvents=0;const listeners={},doc={getElementById:()=>null,querySelector:()=>null,querySelectorAll:()=>[],documentElement:{removeAttribute(){}},addEventListener(){}};
- const win={Event:class{constructor(type){this.type=type}},location:{hash:'#policy-room-rewards',replace(){throw Error('unexpected route replacement')}},setTimeout:()=>1,clearTimeout(){},addEventListener:(n,fn)=>listeners[n]=fn,dispatchEvent(e){if(e.type==='hashchange'){hashEvents++;listeners.hashchange?.()}}};
+ const win={Event:class{constructor(type){this.type=type}},location:{hash:'#policy-room-rewards',replace(){throw Error('unexpected route replacement')}},setTimeout:()=>1,clearTimeout(){},addEventListener:(n,fn)=>listeners[n]=fn,removeEventListener:(n)=>delete listeners[n],dispatchEvent(e){if(e.type==='hashchange'){hashEvents++;listeners.hashchange?.()}}};
  const control=mountSiteVisibility(doc,win,{read:async()=>good(),lane:'production',now:()=>now});await Promise.resolve();await Promise.resolve();assert.equal(hashEvents,1);await control.refresh();assert.equal(hashEvents,1);control.stop();
 });

@@ -1,0 +1,10 @@
+#country-currency-toggle[hidden],#country-currency-panel[hidden]{display:none!important}
+#country-currency-panel{flex:1 0 100%;min-width:0;border-top:1px solid var(--line);padding-block:14px}
+#country-currency-panel h3{margin:0 0 10px;font-size:19px;color:var(--accent)}
+.currency-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.currency-fields label{display:grid;gap:4px;font-weight:650}
+.currency-fields input,.currency-fields select{width:100%;min-width:0;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+#country-currency-panel [data-currency-output]{display:grid;gap:6px}
+#country-currency-panel [data-currency-output]>div{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:9px;background:var(--accent-soft);border-radius:8px;font-size:14px}
+#country-currency-panel strong{text-align:end;overflow-wrap:anywhere;color:var(--accent)}
+@media(max-width:440px){.currency-fields{grid-template-columns:1fr}#country-currency-panel [data-currency-output]>div{flex-direction:column;gap:3px}#country-currency-panel strong{text-align:start}}
