@@ -12,7 +12,7 @@ const descriptors=Object.freeze({
  bd:{metric:'eligible_team_gift_coins',selection:'rank_threshold',eligibility:{verified_event_time_team_assignment:true,exclude_refunds_reversals:true,separate_from_commission:true}},
  pk:{metric:'verified_global_random_wins',selection:'highest_completed_only',eligibility:{only_server_verified_global_random:true,exclude_self_room:true,exclude_friend_room:true,exclude_couple_room:true,exclude_manual:true,exclude_ties:true}}
 });
-const RPCS=new Set(['owner_load_bd_pk_held_reward_plan_v1','owner_save_bd_pk_held_reward_plan_v1','owner_load_rank_reward_threshold_draft_v1']);
+const RPCS=new Set(['owner_load_bd_pk_held_reward_plan_v1','owner_save_bd_pk_held_reward_plan_v1','owner_load_rank_reward_threshold_draft_v1','owner_load_pk_global_random_gate_v1','owner_hold_pk_global_random_gate_v1']);
 function fail(msg='Exact held BD/PK proposal unavailable. Reload to verify.'){throw Error(msg);}
 function lane(origin){return ORIGINS[String(origin).replace(/\/$/,'')];}
 function claims(token){
@@ -31,6 +31,8 @@ export function createBdPkHeldRpc({client,actor,origin,isCurrent,timeoutMs=12000
  return async function call(name,args){
    if(busy||!RPCS.has(name)||!isCurrent())fail('Protected plan action unavailable');
    if(!args||typeof args!=='object'||Array.isArray(args))fail();
+   if(name==='owner_load_pk_global_random_gate_v1'&&(lane(origin)!=='staging'||!keys(args,[])))fail('Stage-only PK gate');
+   if(name==='owner_hold_pk_global_random_gate_v1'&&(lane(origin)!=='staging'||!keys(args,['p_expected_enabled','p_enabled'])||args.p_expected_enabled!==true||args.p_enabled!==false))fail('Stage-only drained OFF control');
    if(name==='owner_load_rank_reward_threshold_draft_v1'&&(!keys(args,['p_program'])||args.p_program!=='bd_weekly'))fail();
    if(name==='owner_load_bd_pk_held_reward_plan_v1'&&(!keys(args,['p_category'])||!Object.hasOwn(descriptors,args.p_category)))fail();
    if(name==='owner_save_bd_pk_held_reward_plan_v1'&&(!keys(args,['p_category','p_expected_revision','p_threshold_revision','p_bands','p_reason','p_request_id'])||!Object.hasOwn(descriptors,args.p_category)))fail();
@@ -146,5 +148,55 @@ export async function mountBdPkHeldPlanControls({root,client,actor,origin,isCurr
    finally{if(fresh())localLock(false);}
   });body.append(reason,save);
  }
- await load(true);return fresh();
+ await load(true);if(env==='staging'&&fresh())await mountPkGlobalRandomGate({root,client,actor,origin,isCurrent:fresh,canAct:()=>!busy&&canAct(),lock,confirmAction});return fresh();
+}
+
+export function verifyPkGlobalGate(raw){
+ if(!keys(raw,['environment','enabled','activation_available','payable','waiting_tickets','offered_matches','active_matches'])||raw.environment!=='staging'||typeof raw.enabled!=='boolean'||raw.activation_available!==false||raw.payable!==false||!['waiting_tickets','offered_matches','active_matches'].every(k=>Number.isSafeInteger(raw[k])&&raw[k]>=0))fail('Exact Stage PK gate unavailable');
+ return {...raw};
+}
+export async function holdDrainedPkGlobalGate({call,before,isCurrent}){
+ if(!isCurrent()||!before?.enabled||before.waiting_tickets||before.offered_matches||before.active_matches)fail('Stage PK must drain first');
+ const fresh=verifyPkGlobalGate(await call('owner_load_pk_global_random_gate_v1',{}));
+ if(!isCurrent()||!same(fresh,before))fail('PK gate changed. Reload.');
+ const result=verifyPkGlobalGate(await call('owner_hold_pk_global_random_gate_v1',{p_expected_enabled:true,p_enabled:false}));
+ if(!isCurrent()||result.enabled)fail('OFF outcome unverified.');
+ const after=verifyPkGlobalGate(await call('owner_load_pk_global_random_gate_v1',{}));
+ if(!isCurrent()||!same(result,after)||after.enabled)fail('OFF readback unverified.');
+ return after;
+}
+export async function mountPkGlobalRandomGate({root,client,actor,origin,isCurrent,canAct=()=>true,lock=()=>{},confirmAction=q=>globalThis.confirm?.(q)===true}){
+ if(lane(origin)!=='staging'||!root?.isConnected||!isCurrent()||root.querySelector('[data-pk-global-gate]'))return false;
+ const d=root.ownerDocument,E=(t,s)=>{const x=d.createElement(t);if(s!==undefined)x.textContent=s;return x;};
+ const panel=E('section');panel.dataset.pkGlobalGate='';panel.className='section card';
+ const live=()=>root.isConnected&&panel.isConnected&&isCurrent();
+ const call=createBdPkHeldRpc({client,actor,origin,isCurrent:live});
+ const status=E('p');status.setAttribute('role','status');
+ const reload=E('button','Reload Global PK status'),hold=E('button','Hold Global PK OFF');reload.type=hold.type='button';
+ let snapshot=null,busy=false;
+ const paint=()=>{
+   reload.disabled=busy;
+   hold.disabled=busy||!snapshot?.enabled||Boolean(snapshot.waiting_tickets||snapshot.offered_matches||snapshot.active_matches);
+   if(snapshot)status.textContent='Stage Global Random PK: '+(snapshot.enabled?'ON':'OFF')+'. Waiting: '+snapshot.waiting_tickets+' · Offered: '+snapshot.offered_matches+' · Active: '+snapshot.active_matches+'. Activation not available; no reward payout.';
+ };
+ async function load(initial=false){
+  if(!live()||busy||(!initial&&!canAct()))return;
+  busy=true;snapshot=null;paint();if(!initial)lock(true);status.textContent='Checking exact Stage gate…';
+  try{const r=verifyPkGlobalGate(await call('owner_load_pk_global_random_gate_v1',{}));if(live())snapshot=r;}
+  catch{if(live())status.textContent='Stage gate unavailable. No activation or OFF claim.';}
+  finally{if(live()){busy=false;if(!initial)lock(false);paint();}}
+ }
+ reload.onclick=()=>void load();
+ hold.onclick=async()=>{
+  if(!live()||busy||!canAct()||hold.disabled||!snapshot?.enabled||snapshot.waiting_tickets||snapshot.offered_matches||snapshot.active_matches)return;
+  const before=snapshot;
+  if(!confirmAction('Hold Stage Global Random PK OFF? Existing active, offered or waiting sessions must drain. No reward or payment changes.'))return;
+  if(!live()||!canAct())return;
+  busy=true;paint();lock(true);
+  try{const r=await holdDrainedPkGlobalGate({call,before,isCurrent:live});if(live())snapshot=r;}
+  catch{if(live()){snapshot=null;status.textContent='OFF outcome unverified. Reload before another action.';}}
+  finally{if(live()){busy=false;lock(false);paint();}}
+ };
+ panel.append(E('h5','Global Random PK — Stage gate'),E('p','Existing manual PK is separate. This control can only verify or hold the drained Stage gate OFF.'),status,reload,hold);root.append(panel);
+ await load(true);return live();
 }

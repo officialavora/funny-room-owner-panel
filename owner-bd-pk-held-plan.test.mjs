@@ -1,6 +1,6 @@
 
 import assert from 'node:assert/strict';
-import {validBdPkHeldSession,createBdPkHeldRpc,verifyBdThresholdDraft,verifyBdPkHeldResponse,prepareBdPkHeldSave,readBdPkHeld,saveBdPkHeld,mountBdPkHeldPlanControls} from './owner-bd-pk-held-plan.mjs';
+import {validBdPkHeldSession,createBdPkHeldRpc,verifyBdThresholdDraft,verifyBdPkHeldResponse,prepareBdPkHeldSave,readBdPkHeld,saveBdPkHeld,mountBdPkHeldPlanControls,verifyPkGlobalGate,holdDrainedPkGlobalGate,mountPkGlobalRandomGate} from './owner-bd-pk-held-plan.mjs';
 const actor='00000000-0000-0000-0000-000000000001',req='00000000-0000-0000-0000-000000000011',sid='00000000-0000-0000-0000-000000000021';
 const origin='https://zspcgyhchaqpiyujyxqp.supabase.co',lane='production';
 const claims={iss:origin+'/auth/v1',sub:actor,role:'authenticated',is_anonymous:false,session_id:sid,exp:Math.floor(Date.now()/1000)+3600};
@@ -50,7 +50,7 @@ class El{
  append(...items){for(const v of items){v.parent=this;this.children.push(v);if(this.tag==='select'&&this.children.length===1)this.value=v.value;}}
  replaceChildren(...items){for(const v of this.children)v.parent=null;this.children=[];this.append(...items);}
  setAttribute(k,v){this.attrs[k]=v;}
- querySelectorAll(selector){const matches=e=>selector==='[data-bd-pk-held-plan]'?Object.hasOwn(e.dataset,'bdPkHeldPlan'):selector.split(',').includes(e.tag);const out=[];for(const c of this.children){if(matches(c))out.push(c);out.push(...c.querySelectorAll(selector));}return out;}
+ querySelectorAll(selector){const matches=e=>selector==='[data-bd-pk-held-plan]'?Object.hasOwn(e.dataset,'bdPkHeldPlan'):selector==='[data-pk-global-gate]'?Object.hasOwn(e.dataset,'pkGlobalGate'):selector.split(',').includes(e.tag);const out=[];for(const c of this.children){if(matches(c))out.push(c);out.push(...c.querySelectorAll(selector));}return out;}
  querySelector(s){return this.querySelectorAll(s)[0]||null;}
 }
 const doc={createElement(t){return new El(t,doc)}},root=new El('root',doc);let sharedBusy=true;
@@ -60,3 +60,25 @@ await asyncCheck('mount while parent lock held reads BD only, no duplicate thres
 await asyncCheck('single editor mount',async()=>assert.equal(await mountBdPkHeldPlanControls({root,client:mountedClient,actor,origin,isCurrent:()=>true}),false));
 await asyncCheck('PK changes only wins and amounts, no activation button',async()=>{sharedBusy=false;const select=root.querySelector('select');select.value='pk';select.onchange();await new Promise(r=>setTimeout(r,20));assert.equal(root.querySelectorAll('input').length,21);assert.equal(root.querySelectorAll('input').filter(e=>e.attrs['aria-label']?.startsWith('Verified wins')).length,10);assert(!root.querySelectorAll('button').some(e=>/activate|pay now|publish/i.test(e.textContent)));assert(!sharedBusy);});
 console.log('TOTAL',n);
+
+const gateStage='https://supaxsiylqysvzutwjrw.supabase.co';
+const stageSession=session({...claims,iss:gateStage+'/auth/v1'});
+const gate=enabled=>({environment:'staging',enabled,activation_available:false,payable:false,waiting_tickets:0,offered_matches:0,active_matches:0});
+let gateCalls=[],gateState=gate(true);
+const stageGateClient={supabaseUrl:gateStage,auth:{getSession:async()=>({data:{session:stageSession}})},rpc(name,args){gateCalls.push([name,args]);return {setHeader:async(k,v)=>{assert.equal(v,'Bearer '+stageSession.access_token);if(name==='owner_hold_pk_global_random_gate_v1')gateState=gate(false);return {data:clone(gateState)};}}}};
+const stageGateCall=createBdPkHeldRpc({client:stageGateClient,actor,origin:gateStage,isCurrent:()=>true});
+await asyncCheck('Production cannot read or hold Stage Global PK',async()=>{const c=createBdPkHeldRpc({client,actor,origin,isCurrent:()=>true});const b=calls.length;await assert.rejects(c('owner_load_pk_global_random_gate_v1',{}));await assert.rejects(c('owner_hold_pk_global_random_gate_v1',{p_expected_enabled:true,p_enabled:false}));assert.equal(calls.length,b);});
+await asyncCheck('Stage gate rejects ON and unexpected args without RPC',async()=>{await assert.rejects(stageGateCall('owner_hold_pk_global_random_gate_v1',{p_expected_enabled:false,p_enabled:true}));await assert.rejects(stageGateCall('owner_load_pk_global_random_gate_v1',{p_leak:true}));assert.equal(gateCalls.length,0);});
+check('Stage gate rejects fake payoff or invalid counts',()=>{assert.throws(()=>verifyPkGlobalGate({...gate(true),payable:true}));assert.throws(()=>verifyPkGlobalGate({...gate(true),active_matches:-1}));assert.throws(()=>verifyPkGlobalGate({...gate(true),environment:'production'}));});
+await asyncCheck('drain required, no OFF call when waiting',async()=>{await assert.rejects(holdDrainedPkGlobalGate({call:stageGateCall,before:{...gate(true),waiting_tickets:1},isCurrent:()=>true}));assert.equal(gateCalls.length,0);});
+await asyncCheck('Stage OFF only fresh state and readback',async()=>{assert.equal((await holdDrainedPkGlobalGate({call:stageGateCall,before:gate(true),isCurrent:()=>true})).enabled,false);assert.deepEqual(gateCalls.map(c=>c[0]),['owner_load_pk_global_random_gate_v1','owner_hold_pk_global_random_gate_v1','owner_load_pk_global_random_gate_v1']);assert.deepEqual(gateCalls[1][1],{p_expected_enabled:true,p_enabled:false});});
+await asyncCheck('stale snapshot does not write again',async()=>{await assert.rejects(holdDrainedPkGlobalGate({call:stageGateCall,before:gate(true),isCurrent:()=>true}));assert.equal(gateCalls.filter(c=>c[0]==='owner_hold_pk_global_random_gate_v1').length,1);});
+
+await asyncCheck('Stage gate mount singleton, OFF state has no enable control',async()=>{
+ const root2=new El('root',doc);gateState=gate(false);
+ assert(await mountPkGlobalRandomGate({root:root2,client:stageGateClient,actor,origin:gateStage,isCurrent:()=>true}));
+ assert.equal(await mountPkGlobalRandomGate({root:root2,client:stageGateClient,actor,origin:gateStage,isCurrent:()=>true}),false);
+ assert(root2.querySelectorAll('button').find(e=>e.textContent==='Hold Global PK OFF').disabled);
+ assert(!root2.querySelectorAll('button').some(e=>/activate|enable|pay/i.test(e.textContent)));
+ const root3=new El('root',doc);assert.equal(await mountPkGlobalRandomGate({root:root3,client,actor,origin,isCurrent:()=>true}),false);assert.equal(root3.children.length,0);
+});
