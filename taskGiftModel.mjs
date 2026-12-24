@@ -30,6 +30,7 @@ export function definitionConfig(fields){
  const c={enabled:fields.enabled===true,reward_enabled:fields.reward_enabled===true,reward_permanent:fields.reward_permanent===true};
  for(const [key,min,max] of [['initial_stock',0,1000000],['units_per_reward',1,1000000000],['reward_amount',1,1000000000],['reward_duration_seconds',1,315360000],['daily_user_budget',1,900000000000000]]){const text=integer(fields[key],{min,max,nullable:true});c[key]=text===null?null:Number(text);}
  for(const key of ['icon_path','icon_sha256','reward_currency','reward_code'])c[key]=String(fields[key]??'').trim()||null;
+ if(Object.hasOwn(fields,'offer_expiry_seconds')||Object.hasOwn(fields,'recipient_mode')){const v=integer(fields.offer_expiry_seconds,{min:60,max:31536000,nullable:true});c.offer_expiry_seconds=v===null?null:Number(v);if(!['all','female_only'].includes(fields.recipient_mode))throw Error('Choose recipient eligibility');c.recipient_mode=fields.recipient_mode;}
  if(c.reward_code!==null&&c.reward_code.length>150)throw Error('Cosmetic code must be at most 150 characters');
  if(c.reward_currency!==null&&!TASK_CURRENCIES.includes(c.reward_currency))throw Error('Choose an allowed reward currency');
  if(c.icon_sha256!==null&&!/^[a-f0-9]{64}$/.test(c.icon_sha256))throw Error('Verified asset SHA256 must contain 64 lowercase hex characters');
@@ -37,3 +38,6 @@ export function definitionConfig(fields){
  return c;
 }
 export function programPayload(program,fields){return {p_revision:integer(program.revision,{min:1}),p_enabled:fields.enabled===true,p_coin_budget:integer(fields.daily_coin_budget),p_diamond_budget:integer(fields.daily_diamond_budget),p_usd_budget:integer(fields.daily_usd_budget),p_cosmetic_budget:integer(fields.daily_cosmetic_budget,{max:1000000})};}
+
+export function taskBackpackOffers(state,actor){if(state?.offerMode!=='accept_required_v2'||state.actorId!==actor||!Array.isArray(state.offers))return [];if(state.offers.length>100)throw Error('Task offer response exceeds limit');return state.offers.map(o=>{uuid(o.transferId);uuid(o.senderId);if(o.senderId===actor||!state.gifts.some(g=>g.key===o.giftKey)||!Number.isFinite(Date.parse(o.expiresAt)))throw Error('Invalid Task offer');integer(o.quantity,{min:1,max:9999});return o;});}
+export function taskAcceptedReceipt(data,offer,actor){if(data?.schemaVersion!==2||data.actorId!==actor||data.transferId!==offer.transferId||data.giftKey!==offer.giftKey||data.quantity!==offer.quantity||data.outcome!=='accepted'||data.paidGiftTargetsCounted!==false||!Number.isFinite(Date.parse(data.acceptedAt)))throw Error('Acceptance not confirmed; refresh or retry the same offer.');return data;}

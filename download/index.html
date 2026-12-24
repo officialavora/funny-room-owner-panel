@@ -27,12 +27,12 @@
   <title>Funny Room · Get the app</title>
   <link rel="stylesheet" href="./landing.css?v=20261224-host-summary-v1">
   <link rel="stylesheet" href="./public-site-visibility.css?v=20261224-site-visibility-v3">
-  <script type="module" src="./legacy-brand-redirect.mjs?v=20261224-brand-legacy-v2"></script>
-  <script type="module" src="./public-site-visibility-bootstrap.mjs?v=20261224-site-visibility-v3"></script>
+  <script type="module" src="./legacy-brand-redirect.mjs?v=20261224-brand-legacy-v3"></script>
+  <script type="module" src="./public-site-visibility-bootstrap.mjs?v=20261224-default-rewards-v1"></script>
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs?v=20261224-room-invite-v1"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261224-brand-legacy-v1"></script>
-  <script type="module" src="./agency-reward-current.mjs?v=20261224-role-catalogue-languages-v6"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261224-default-rewards-v1"></script>
+  <script type="module" src="./agency-reward-current.mjs?v=20261224-agency-target-status-v1"></script>
   <script type="module" src="./lucky-policy-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./sender-cashback-public.mjs?v=20261224-host-summary-v1"></script>
   <script type="module" src="./svip-rewards-public.mjs?v=20261224-svip-1percent-plan-v10"></script>
@@ -40,11 +40,12 @@
   <script type="module" src="./room-family-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./cp-reward-public.mjs?v=20261224-cp-coin-only-v2"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
-  <script type="module" src="./approved-reward-plans-public.mjs?v=20261224-star-prize-v8"></script>
-  <script type="module" src="./combined-role-policy.mjs?v=20261224-bd-pk-svip-v6"></script>
+  <script type="module" src="./approved-reward-plans-public.mjs?v=20261224-agency-pk-invite-v1"></script>
+  <script type="module" src="./combined-role-policy.mjs?v=20261224-all-reward-summary-v1"></script>
   <script type="module" src="./rank-publication-public.mjs?v=20261224-rank-publication-v2"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
-  <script type="module" src="./monthly-recharge-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
+  <script type="module" src="./monthly-recharge-public.mjs?v=20261224-monthly-recharge-compact-v1"></script>
+  <script type="module" src="./festival-public.mjs?v=20261224-festival-public-review-v1"></script>
 </head>
 <body class="download-landing">
   <a class="skip-link" href="#download">Skip to downloads</a>
@@ -249,6 +250,7 @@
             <a href="#policy-reward-bd" aria-controls="policy-reward-bd" aria-expanded="false"><span class="reward-type-name">BD Rewards</span></a>
             <a href="#policy-reward-pk" aria-controls="policy-reward-pk" aria-expanded="false"><span class="reward-type-name">PK Rewards</span></a>
             <a href="#policy-reward-game" aria-controls="policy-reward-game" aria-expanded="false"><span class="reward-type-name">Game Rewards</span></a>
+            <a href="#policy-reward-festival" id="festival-reward-tab" data-site-withheld aria-controls="policy-reward-festival" aria-expanded="false"><span class="reward-type-name">Festival Rewards</span></a>
           </div>
         </nav>
         </div>
@@ -454,6 +456,10 @@
             <p class="policy-copy" id="game-ranking-publication-status" role="status"></p><p class="policy-copy" id="game-ranking-safety"></p>
           </div>
             <div id="approved-plan-game"></div>
+          </section>
+        <section class="policy-topic reward-room-entry" id="policy-reward-festival" data-site-withheld aria-labelledby="policy-reward-festival-title" tabindex="-1">
+            <h4 id="policy-reward-festival-title">Festival Rewards</h4>
+            <div id="festival-public-content" aria-live="polite"></div>
           </section>
         <section class="policy-topic" id="combined-reward-summary" aria-labelledby="combined-reward-title"><h3 id="combined-reward-title"></h3><div id="combined-reward-links"></div></section>
       </section>

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "checkedHead": "dc80d033e6e9577a96229cf75d928cdd6f466844",
+  "paths": [
+    {
+      "path": "app.js",
+      "before": "6d10128a322c48f332ef5da940f8a8e735c3989c",
+      "after": "b62a922f4503a0e4c15e0b25a7842afdd62060dd"
+    },
+    {
+      "path": "index.html",
+      "before": "0251d96cc5b2eb048b447219c6bc3adf087d54b2",
+      "after": "d750bf1163f70ef1a308aa877b9b888ed947a1fd"
+    },
+    {
+      "path": "founder-self-host-independent.mjs",
+      "before": null,
+      "after": "beafbe38fc1c0517e739da5a6810b574ed82c514"
+    },
+    {
+      "path": "tests/founder-self-host-independent.test.mjs",
+      "before": null,
+      "after": "a40fc3182e0a023d216e6fc5d3ac54d8a7263ffe"
+    },
+    {
+      "path": "owner-scoped-role-control.mjs",
+      "before": "f658aadb6c48527736a4c7271d5bcd63a23a38e4",
+      "after": "bfc95dad8e13c7396531e45e163788ead2df27d3"
+    },
+    {
+      "path": "tests/owner-role-effective-state.test.mjs",
+      "before": null,
+      "after": "cd4a190bc21117560fefdcb0704cb6f32f6ad121"
+    }
+  ],
+  "backend": {
+    "hostIndependent": "0033130fe9478e00c59a358e89af8f7481eda656",
+    "hostFixture": "7b816faa9afe938c682f095ae04f6d1de4e6bb23",
+    "authority": "08faa8a4d76a86bda398f0e964c9fa75a83d7ccf",
+    "dashboard": "1f4d341e554c144156fb34ed4499c8df2c4f313c",
+    "authorityDashboardFixture": "568724baefcc6e67ed4476d8a290e341c5eeac9f",
+    "testAgencyCommissionHoldReview": "5d838199fe8cc49a0ff4d3ba665b01438e98c30b"
+  },
+  "noLiveRoleToggle": true,
+  "noOtherRoleMutation": true
+}

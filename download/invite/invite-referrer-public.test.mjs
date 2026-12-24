@@ -17,3 +17,5 @@ await import('../legacy-brand-redirect.test.mjs');
 await import('../brand-landing-locale.test.mjs');
 
 await import('../brand-short-redirect.test.mjs');
+
+await import('../default-rewards-navigation.test.mjs');

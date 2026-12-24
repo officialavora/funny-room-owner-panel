@@ -1,5 +1,7 @@
 // Migration for real browser visits ONLY. Native policy readers inject <base> before scripts and must keep HTTP 200.
 const legacy='https://officialavora.github.io',brand='https://funnyroom.aquazal.com',root='/funny-room-owner-panel/download/';
+export const DEFAULT_PUBLIC_REWARDS_HASH='#policy-room-rewards';
+const publicOrigins=new Set([legacy,brand,'https://funnyroom-aquazal-public.pages.dev','https://funnyroom-public-preview.pages.dev']);
 const langs=new Set('en hi ar ur bn ru id ne tr es fr ja fil pa ml bho ta as gu te mai mr kn or fa kok sw sd zh doi pt ko it nl pl sv da nb ms th vi de fi el ro he uk cs'.split(' '));
 const anchors=new Set(('#download #policies #policy-rewards #invite #policy-app-rules #policy-host #policy-agency #policy-bd #policy-bdm #policy-admin #policy-super-admin #policy-coin-seller #policy-tips #policy-all #policy-room-rewards #policy-reward-welcome #policy-reward-check-in #policy-reward-tasks #policy-reward-gifts #policy-reward-cashback #policy-reward-lucky-gift #policy-reward-svip #policy-reward-recharge #policy-reward-invite #policy-reward-birthday #policy-reward-ranking #policy-reward-spin #policy-reward-rocket #policy-reward-weekly-star #policy-reward-family #policy-reward-cp #policy-reward-agency #policy-reward-bd #policy-reward-pk #policy-reward-game #policy-reward-follow #policy-reward-festival #policy-cd #policy-cs-leader #policy-cs #policy-event-manager').split(' '));
 // Exact historical public release tokens only; discard them after migration.
@@ -31,7 +33,14 @@ export function browserBrandDestination({href,topLevel,hasBase,savedLanguage}){
  const data=safePublicQuery(u.search,savedLanguage);if(!data)return null;
  let hash=u.hash;
  if(u.pathname===root+'invite/'||u.pathname===root+'invite/index.html'||data.invite){if(hash&&hash!=='#invite')return null;hash='#invite';}
- return brand+root+data.query+hash;
+ return brand+root+data.query+(hash||DEFAULT_PUBLIC_REWARDS_HASH);
+}
+// Only the first direct real public-browser entry gets a default; close/reopen hashes are never overridden.
+export function initialPublicRewardsHash({href,topLevel,hasBase}){
+ if(topLevel!==true||hasBase!==false||typeof href!=='string'||href.length>1024||/[\s\\]/.test(href))return null;
+ let u;try{u=new URL(href);}catch{return null;}
+ if(!publicOrigins.has(u.origin)||u.username||u.password||![root,root+'index.html'].includes(u.pathname)||u.hash)return null;
+ const data=safePublicQuery(u.search);return data&&!data.invite?DEFAULT_PUBLIC_REWARDS_HASH:null;
 }
 export function redirectLegacyBrowser(win,doc){
  if(!win||!doc||win.top!==win.self||typeof doc.querySelector!=='function'||doc.querySelector('base')!==null)return false;

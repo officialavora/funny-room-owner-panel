@@ -64,22 +64,28 @@ const locale=s=>['hi','ar','ur','bn','ru','id','ne','tr','es','fr','ja','fil','p
 const number=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
 const integer=v=>number.format(BigInt(v));
 const usd=s=>{const c=BigInt(s),r=c%100n;return '$'+integer(c/100n)+(r?'.'+String(r).padStart(2,'0'):'');};
-function compactHi(s){const n=BigInt(s);if(n%10000000n===0n)return integer(n/10000000n)+' करोड़';if(n%100000n===0n)return integer(n/100000n)+' लाख';return integer(n);}
-export function monthlyRechargeRange(rows,language='en'){
+// Exact decimal millions, never rounded; retain full numeric accessible labels.
+export function formatMonthlyRewardCoins(s){
+ const n=BigInt(s);if(n<1000000n)return integer(n);
+ const remainder=String(n%1000000n).padStart(6,'0').replace(/0+$/,'');
+ return integer(n/1000000n)+(remainder?'.'+remainder:'')+'M';
+}
+function rangeText(rows,language,fmt){
  if(!rows?.length)return '';
- const l=locale(language),fmt=l==='hi'?compactHi:integer;
- const first=fmt(rows[0].targetCoins),last=fmt(rows.at(-1).targetCoins);
+ const l=locale(language),first=fmt(rows[0].targetCoins),last=fmt(rows.at(-1).targetCoins);
  return first+(first===last?'':'–'+last)+' '+locales[l].unit;
 }
+export function monthlyRechargeRange(rows,language='en'){return rangeText(rows,language,formatMonthlyRewardCoins);}
+export function fullMonthlyRechargeRange(rows,language='en'){return rangeText(rows,language,integer);}
 // Both visible amount surfaces come from the same validated response.
 export function renderMonthlyRechargePublic(doc,snapshot,{language=doc.documentElement.lang,loading=false,now=Date.now()}={}){
  const range=doc.getElementById('monthly-recharge-public-range'),table=doc.getElementById('monthly-recharge-public-table'),status=doc.getElementById('monthly-recharge-public-status');
  const body=table?.querySelector('tbody');if(!range||!table||!status||!body)return;
  const l=locale(language),copy=locales[l],safe=validateMonthlyRechargePublicSnapshot(snapshot,now);
  const active=safe?.state==='active',message=loading&&!safe?copy.loading:safe?.state==='paused'?copy.paused:copy.missing;
- if(!active){range.textContent=message;status.textContent=message;status.hidden=false;table.hidden=true;body.replaceChildren();return;}
- range.textContent=monthlyRechargeRange(safe.tiers,l);status.hidden=true;status.textContent='';
- const rows=safe.tiers.map(row=>{const tr=doc.createElement('tr'),th=doc.createElement('th'),td=doc.createElement('td');th.scope='row';th.textContent=usd(row.thresholdUsdCents);td.textContent=integer(row.targetCoins);tr.append(th,td);return tr;});
+ if(!active){range.textContent=message;range.removeAttribute('aria-label');range.removeAttribute('title');status.textContent=message;status.hidden=false;table.hidden=true;body.replaceChildren();return;}
+ range.textContent=monthlyRechargeRange(safe.tiers,l);const full=fullMonthlyRechargeRange(safe.tiers,l);range.setAttribute('aria-label',full);range.setAttribute('title',full);status.hidden=true;status.textContent='';
+ const rows=safe.tiers.map(row=>{const tr=doc.createElement('tr'),th=doc.createElement('th'),td=doc.createElement('td');th.scope='row';th.textContent=usd(row.thresholdUsdCents);td.textContent=formatMonthlyRewardCoins(row.targetCoins);const amount=integer(row.targetCoins)+' '+copy.unit;td.setAttribute('aria-label',amount);td.setAttribute('title',amount);tr.append(th,td);return tr;});
  body.replaceChildren(...rows);table.hidden=false;
 }
 export function mountMonthlyRechargePublic(doc,win,{now=Date.now,read=readMonthlyRechargePublicSnapshot}={}){

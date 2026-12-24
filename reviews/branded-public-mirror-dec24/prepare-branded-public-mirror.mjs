@@ -6,8 +6,8 @@ const LEGACY='https://officialavora.github.io',BRAND='https://funnyroom.aquazal.
 const manifest=[
   {
     "path": "download/agency-reward-current.mjs",
-    "sha": "113254b5584bb08f9cffd04362433f1d1261ebd2",
-    "size": 80491
+    "sha": "03ef3eccc03b9dafc077f6a1876f4e3e39e78e85",
+    "size": 81172
   },
   {
     "path": "download/all-policy-short.mjs",
@@ -26,8 +26,8 @@ const manifest=[
   },
   {
     "path": "download/approved-reward-plans-public.mjs",
-    "sha": "04f5dc86f39ceb3822b990c51e7a16ceb2596577",
-    "size": 13337
+    "sha": "5cbeb67dddfcc005689732fd073a11e8ad094591",
+    "size": 16210
   },
   {
     "path": "download/assets/funny-room-page-qr.png",
@@ -101,8 +101,8 @@ const manifest=[
   },
   {
     "path": "download/combined-role-policy.mjs",
-    "sha": "5dca9528e7dcfe07238ae82c39e7f21ce030c855",
-    "size": 83468
+    "sha": "f04728dda0b4bed5162a562844a6b576a6952e36",
+    "size": 84607
   },
   {
     "path": "download/core-reward-public.mjs",
@@ -151,12 +151,12 @@ const manifest=[
   },
   {
     "path": "download/index.html",
-    "sha": "b964c6a85e7599c09c295a84afd4f40b7997f245",
-    "size": 48040
+    "sha": "3e4a25fe18b596a106272395efc96811f17244cf",
+    "size": 48692
   },
   {
     "path": "download/invite/index.html",
-    "sha": "58d6fd22044e1850a625545bc8e8a5eb27776b93",
+    "sha": "931fedf1571c50fe51f80590fe2036f212532827",
     "size": 872
   },
   {
@@ -166,7 +166,7 @@ const manifest=[
   },
   {
     "path": "download/invite/legacy.mjs",
-    "sha": "43f7cc7d17a6b87e5d228586237e8c3c5b550cea",
+    "sha": "e701c013bd66438f3e7b874031788e6432029d8c",
     "size": 448
   },
   {
@@ -191,8 +191,8 @@ const manifest=[
   },
   {
     "path": "download/monthly-recharge-public.mjs",
-    "sha": "802a5f9e9d4059f997ad46d136ca52bde7b1bb30",
-    "size": 22808
+    "sha": "f2faf91032f9cf9f004f38b56df0ad685ba57ab1",
+    "size": 23424
   },
   {
     "path": "download/policies/ar/child-safety/index.html",
@@ -586,12 +586,12 @@ const manifest=[
   },
   {
     "path": "download/policy-hub.mjs",
-    "sha": "26d4b6215294d4badb8937feaf677f09f8ecdca4",
-    "size": 11387
+    "sha": "03e539608edd8cde79f30325ef23884ad3c3670c",
+    "size": 11812
   },
   {
     "path": "download/public-site-visibility-bootstrap.mjs",
-    "sha": "990b0cf45eb60a147db1d8214419202b92d8abcc",
+    "sha": "8611177cf099a9472c3ecbee62e56dd867664bb3",
     "size": 730
   },
   {
@@ -601,8 +601,8 @@ const manifest=[
   },
   {
     "path": "download/public-site-visibility.mjs",
-    "sha": "ce71b8ed75ec8df4bbcc6849d6bd1d89be8db79b",
-    "size": 5036
+    "sha": "5b6568c6ef19cae6b308f6e348e9b5eb9f18801f",
+    "size": 6295
   },
   {
     "path": "download/rank-publication-contract.mjs",
@@ -666,8 +666,13 @@ const manifest=[
   },
   {
     "path": "download/legacy-brand-redirect.mjs",
-    "sha": "cc1cdb03796f58bd9950bd15d47a0b0285b3ce77",
-    "size": 4417
+    "sha": "f88dea151f4c2fb17625182c0f6990db3b44a434",
+    "size": 5211
+  },
+  {
+    "path": "download/festival-public.mjs",
+    "sha": "72b98a294f0ff5a42ed9c68a04a668b9f0c7ba46",
+    "size": 35669
   }
 ];
 const patches=[
@@ -758,11 +763,11 @@ for(const [k,b] of raw){if(!k.endsWith('.html'))continue;let s=b.toString('utf8'
 const files=new Map([...raw].map(([k,b])=>['funny-room-owner-panel/'+k,b]));
 // Public root and legacy legal paths retain query/hash and use exact same-origin destination; JS is external for CSP.
 const alias=(path,targetPath,defaultHash='')=>{const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Funny Room · Official policies</title><meta name="fr-path" content="'+targetPath+'"><meta name="fr-hash" content="'+defaultHash+'"><script src="/fr-public-redirect.js" defer></script></head><body><a href="'+targetPath+defaultHash+'">Open Funny Room</a></body></html>';if(files.has(path))throw Error('alias collision '+path);files.set(path,Buffer.from(html));};
-const shortModule="import {androidInviteInstall} from '/funny-room-owner-panel/download/invite/invite.mjs?v=20261224-room-invite-v1';\nimport {safePublicQuery,safePublicHash} from '/funny-room-owner-panel/download/legacy-brand-redirect.mjs?v=20261224-brand-legacy-v2';\nconst PATH='/funny-room-owner-panel/download/';\nconst SHORT_PATHS=new Set(['/','/app','/app/','/download','/download/','/invite','/invite/','/play','/play/']);\nexport function shortPublicDestination(path,search='',hash=''){\n if(!SHORT_PATHS.has(path)||!safePublicHash(hash))return null;\n const data=safePublicQuery(search);if(!data)return null;\n const inviteOnly=path==='/invite'||path==='/invite/';\n if((inviteOnly||data.invite)&&hash&&hash!=='#invite')return null;\n if(path==='/play'||path==='/play/')return hash?null:androidInviteInstall(data.query);\n return PATH+data.query+((inviteOnly||data.invite)?'#invite':hash||'#download');\n}\nif(typeof document!=='undefined'&&document.documentElement?.dataset?.frPublicShort==='true'){\n const destination=shortPublicDestination(location.pathname,location.search,location.hash);\n if(destination)location.replace(destination);\n}\n";
-const shortApp="<!doctype html><html lang=\"en\" data-fr-public-short=\"true\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Funny Room · Get the app</title><script type=\"module\" src=\"/fr-public-short-routes.mjs\"></script></head><body><a href=\"/funny-room-owner-panel/download/#download\">Open Funny Room</a></body></html>";
-const shortPlay="<!doctype html><html lang=\"en\" data-fr-public-short=\"true\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Funny Room · Google Play</title><script type=\"module\" src=\"/fr-public-short-routes.mjs\"></script></head><body><a href=\"https://play.google.com/store/apps/details?id=com.funnyroomdev.funnyroom\">Open Funny Room</a></body></html>";
+const shortModule="import {androidInviteInstall} from '/funny-room-owner-panel/download/invite/invite.mjs?v=20261224-room-invite-v1';\nimport {safePublicQuery,safePublicHash,DEFAULT_PUBLIC_REWARDS_HASH} from '/funny-room-owner-panel/download/legacy-brand-redirect.mjs?v=20261224-brand-legacy-v3';\nconst PATH='/funny-room-owner-panel/download/';\nconst SHORT_PATHS=new Set(['/','/app','/app/','/download','/download/','/invite','/invite/','/play','/play/']);\nexport function shortPublicDestination(path,search='',hash=''){\n if(!SHORT_PATHS.has(path)||!safePublicHash(hash))return null;\n const data=safePublicQuery(search);if(!data)return null;\n const inviteOnly=path==='/invite'||path==='/invite/';\n if((inviteOnly||data.invite)&&hash&&hash!=='#invite')return null;\n if(path==='/play'||path==='/play/')return hash?null:androidInviteInstall(data.query);\n return PATH+data.query+((inviteOnly||data.invite)?'#invite':hash||DEFAULT_PUBLIC_REWARDS_HASH);\n}\nif(typeof document!=='undefined'&&document.documentElement?.dataset?.frPublicShort==='true'){\n const destination=shortPublicDestination(location.pathname,location.search,location.hash);\n if(destination)location.replace(destination);\n}\n";
+const shortApp="<!doctype html><html lang=\"en\" data-fr-public-short=\"true\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Funny Room · Get the app</title><script type=\"module\" src=\"/fr-public-short-routes.mjs?v=20261224-default-rewards-v1\"></script></head><body><a href=\"/funny-room-owner-panel/download/#policy-room-rewards\">Open Funny Room</a></body></html>";
+const shortPlay="<!doctype html><html lang=\"en\" data-fr-public-short=\"true\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Funny Room · Google Play</title><script type=\"module\" src=\"/fr-public-short-routes.mjs?v=20261224-default-rewards-v1\"></script></head><body><a href=\"https://play.google.com/store/apps/details?id=com.funnyroomdev.funnyroom\">Open Funny Room</a></body></html>";
 files.set('fr-public-short-routes.mjs',Buffer.from(shortModule));files.set('app/index.html',Buffer.from(shortApp));files.set('play/index.html',Buffer.from(shortPlay));
-for(const path of ['index.html','download/index.html','invite/index.html'])files.set(path,Buffer.from((path==='invite/index.html'?shortApp.replace('#download','#invite'):shortApp).replace('Get the app','Official policies')));
+for(const path of ['index.html','download/index.html','invite/index.html'])files.set(path,Buffer.from((path==='invite/index.html'?shortApp.replace('#policy-room-rewards','#invite'):shortApp).replace('Get the app','Official policies')));
 for(const x of manifest){if(/^download\/policies\/(?:[a-z]{2,3}\/)?(?:privacy|terms|community|child-safety|delete-account|complaints)\/index\.html$/.test(x.path)){const rel=x.path.slice('download/policies/'.length);alias(rel,PATH+'policies/'+rel.slice(0,-'index.html'.length));}}
 files.set('fr-public-redirect.js',Buffer.from("(function(){'use strict';const p=document.querySelector('meta[name=fr-path]')?.content,h=document.querySelector('meta[name=fr-hash]')?.content||'';if(typeof p!=='string'||!p.startsWith('/funny-room-owner-panel/download/')||p.includes('..'))return;if(location.search)return;const hash=location.hash||h;if(hash&&!/^#section-[1-9][0-9]?$/.test(hash))return;location.replace(p+hash);})();"));
 files.set('404.html',Buffer.from("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Page not found · Funny Room</title></head><body><main><h1>Page not found</h1><p>This page is unavailable.</p><p><a href=\"/\">Open Funny Room</a></p></main></body></html>"));

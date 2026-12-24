@@ -18,9 +18,9 @@ assert.equal(M.validateMonthlyRechargePublicSnapshot(after,jan-1),null);assert.e
 for(const x of [{environment:'staging'},{publicApproved:false},{state:'paused'},{policyRevision:'0'},{untrusted:'private'},{validUntil:iso(current+60001)},{tiers:[...rows].reverse()},{tiers:[]},{tiers:[{thresholdUsdCents:'10000',targetCoins:'9007199254740992'}]},{tiers:[{thresholdUsdCents:'10000',targetCoins:'1000000',private:'x'}]},{periodEnd:iso(feb)}])assert.equal(M.validateMonthlyRechargePublicSnapshot({...snapshot(),...x},current),null,JSON.stringify(x));
 assert.equal(M.validateMonthlyRechargePublicSnapshot(snapshot(current,rows,'1','paused'),current).state,'paused');
 const wideRows=[{thresholdUsdCents:'10000',targetCoins:'1000000001'},{thresholdUsdCents:'20000',targetCoins:'9007199254740991'}];assert.deepEqual(M.validateMonthlyRechargePublicSnapshot(snapshot(current,wideRows,'2'),current).tiers.map(x=>x.targetCoins),['1000000001','9007199254740991']);assert.equal(M.validateMonthlyRechargePublicSnapshot(snapshot(current,[{thresholdUsdCents:'10000',targetCoins:'10000000000000000'}]),current),null);
-assert.equal(M.monthlyRechargeRange(rows,'en'),'1,000,000–100,000,000 Coins');
-assert.equal(M.monthlyRechargeRange(rows,'hi'),'10 लाख–10 करोड़ कॉइन');
-assert.equal(M.monthlyRechargeRange(rows,'ar'),'1,000,000–100,000,000 عملة');
+assert.equal(M.monthlyRechargeRange(rows,'en'),'1M–100M Coins');
+assert.equal(M.monthlyRechargeRange(rows,'hi'),'1M–100M कॉइन');
+assert.equal(M.monthlyRechargeRange(rows,'ar'),'1M–100M عملة');
 const html=FILES['download/index.html'];
 const hub=FILES['download/policy-hub.mjs'],css=FILES['download/styles.css'];
 const registered=JSON.parse(hub.match(/const rewardSectionHashes=new Set\((.*?)\);/s)[1]);
@@ -48,15 +48,15 @@ const fallbackTimeout=await M.readMonthlyRechargePublicSnapshot(fallbackWin,asyn
 assert.equal(await M.readMonthlyRechargePublicSnapshot({location:{href:PAGE}},async()=>{throw Error('must not fetch')},now),null);
 assert.equal(await M.readMonthlyRechargePublicSnapshot({...win,location:{href:'https://another.example/download/#policy-rewards'}},async()=>{throw Error('must not fetch')},now),null);
 for(const r of [response(snapshot(),{redirected:true}),response(snapshot(),{url:'https://another.example/rpc'}),response(snapshot(),{ok:false}),response(snapshot(),{headers:{get:k=>k==='content-type'?'text/html':null}}),response(snapshot(),{text:async()=>'{broken'}),response(snapshot(),{text:async()=>('x'.repeat(40000))}),response(snapshot(current-60000))])assert.equal(await M.readMonthlyRechargePublicSnapshot(win,async()=>r,now),null);
-class E{constructor(tag='div'){this.tagName=tag;this.textContent='';this.children=[];this.hidden=false;}querySelector(s){return s==='tbody'?this.body:null}replaceChildren(...x){this.children=x;}append(...x){this.children.push(...x)}}
+class E{constructor(tag='div'){this.tagName=tag;this.textContent='';this.children=[];this.hidden=false;this.attrs={};}setAttribute(k,v){this.attrs[k]=v;}removeAttribute(k){delete this.attrs[k];}querySelector(s){return s==='tbody'?this.body:null}replaceChildren(...x){this.children=x;}append(...x){this.children.push(...x)}}
 const range=new E(),table=new E('table'),body=new E('tbody'),status=new E();table.body=body;
 const first=new E();first.textContent='10,000–1,000,000 Coins';const els={'monthly-recharge-public-range':range,'monthly-recharge-public-table':table,'monthly-recharge-public-status':status,'first-recharge':first,'policy-rewards':new E()};
 const docListeners=new Map(),winListeners=new Map();let observer=null;
 const doc={documentElement:{lang:'en'},visibilityState:'visible',getElementById:k=>els[k],createElement:t=>new E(t),addEventListener:(k,v)=>docListeners.set(k,v),removeEventListener:k=>docListeners.delete(k)};
-const assertTen=()=>{assert.equal(body.children.length,10);assert.equal(body.children[0].children[0].textContent,'$100');assert.equal(body.children[5].children[1].textContent,'20,000,000');assert.equal(body.children[9].children[0].textContent,'$10,000');assert.equal(body.children[9].children[1].textContent,'100,000,000');assert.equal(table.hidden,false);};
-M.renderMonthlyRechargePublic(doc,snapshot(),{now:current});assertTen();assert.equal(range.textContent,'1,000,000–100,000,000 Coins');assert.equal(status.hidden,true);
-M.renderMonthlyRechargePublic(doc,snapshot(),{now:current,language:'hi'});assertTen();assert.equal(range.textContent,'10 लाख–10 करोड़ कॉइन');
-M.renderMonthlyRechargePublic(doc,snapshot(jan,nextRows,'2'),{now:jan});assert.equal(body.children[0].children[0].textContent,'$125.50');assert.equal(body.children[0].children[1].textContent,'1,250,000');assert.equal(range.textContent,'1,250,000–2,500,000 Coins');
+const assertTen=()=>{assert.equal(body.children.length,10);assert.equal(body.children[0].children[0].textContent,'$100');assert.equal(body.children[5].children[1].textContent,'20M');assert.equal(body.children[9].children[0].textContent,'$10,000');assert.equal(body.children[9].children[1].textContent,'100M');assert.equal(table.hidden,false);};
+M.renderMonthlyRechargePublic(doc,snapshot(),{now:current});assertTen();assert.equal(range.textContent,'1M–100M Coins');assert.equal(status.hidden,true);
+M.renderMonthlyRechargePublic(doc,snapshot(),{now:current,language:'hi'});assertTen();assert.equal(range.textContent,'1M–100M कॉइन');
+M.renderMonthlyRechargePublic(doc,snapshot(jan,nextRows,'2'),{now:jan});assert.equal(body.children[0].children[0].textContent,'$125.50');assert.equal(body.children[0].children[1].textContent,'1.25M');assert.equal(range.textContent,'1.25M–2.5M Coins');
 M.renderMonthlyRechargePublic(doc,snapshot(current,rows,'1','paused'),{now:current});assert.equal(table.hidden,true);assert.equal(body.children.length,0);assert.equal(range.textContent,'Monthly Recharge Reward is paused.');
 M.renderMonthlyRechargePublic(doc,snapshot(),{now:current+60000});assert.equal(table.hidden,true);assert.equal(body.children.length,0);assert.match(range.textContent,/could not be verified/);
 let clock=current,next=null,reads=0;const timers=new Map();let tid=0;
@@ -67,7 +67,7 @@ const read=async()=>{reads++;return next;};
 const flush=async()=>{for(let i=0;i<5;i++)await Promise.resolve()};
 const advance=async(n)=>{clock=n;for(const [id,t] of [...timers])if(t.at<=clock&&timers.has(id)){timers.delete(id);t.f();}await flush();};
 next=snapshot();const cleanup=M.mountMonthlyRechargePublic(doc,fakeWin,{now:()=>clock,read});await flush();assertTen();assert.equal(reads,1);
-doc.documentElement.lang='hi';observer();assert.equal(range.textContent,'10 लाख–10 करोड़ कॉइन');assertTen();doc.documentElement.lang='en';observer();
+doc.documentElement.lang='hi';observer();assert.equal(range.textContent,'1M–100M कॉइन');assertTen();doc.documentElement.lang='en';observer();
 next=snapshot(current+30000,rows,'1','paused');await advance(current+30000);assert.equal(table.hidden,true);assert.equal(range.textContent,'Monthly Recharge Reward is paused.');assert.equal(reads,2);
 next=snapshot(current+60000);await advance(current+60000);assertTen();assert.equal(reads,3);
 fakeWin.location.hash='#download';winListeners.get('hashchange')();assert.equal(table.hidden,true);assert.equal(timers.size,0);assert.equal(first.textContent,'10,000–1,000,000 Coins');

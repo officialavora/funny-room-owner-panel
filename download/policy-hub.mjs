@@ -2,6 +2,7 @@ import {allPolicyShort} from './all-policy-short.mjs?v=20261224-all-tab-v1';
 import {LEGAL_LANGUAGES} from './legal-languages.mjs?v=20261224-legal-v7';
 import {mountLandingLocale,landingLocale,landingText} from './landing-locale.mjs?v=20261224-brand-legacy-v1';
 import {parsePublicInviteQuery} from './invite/invite.mjs?v=20261224-room-invite-v1';
+import {initialPublicRewardsHash,legacyBrandRedirectStarted} from './legacy-brand-redirect.mjs?v=20261224-brand-legacy-v3';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.
 const languages=new Set(LEGAL_LANGUAGES);
 const documents=new Set(['privacy','terms','community','child-safety','delete-account','complaints']);
@@ -81,6 +82,10 @@ export function mountPolicyHub(doc,win){
  const nav=doc.getElementById('policy-section-nav');
  const picker=doc.getElementById('policy-language');
  if(!nav||!picker)return;
+ if(!legacyBrandRedirectStarted&&typeof doc.querySelector==='function'){
+  const initial=initialPublicRewardsHash({href:win.location?.href,topLevel:win.top===win.self,hasBase:doc.querySelector('base')!==null});
+  if(initial&&typeof win.location?.replace==='function')win.location.replace(initial);
+ }
  const tabs=doc.getElementById('policy-role-tabs');
  const links=[...tabs.querySelectorAll(':scope > a[href^="#policy-"]')];
  const quickLink=doc.querySelector?.('[data-policy-quick-link]');
