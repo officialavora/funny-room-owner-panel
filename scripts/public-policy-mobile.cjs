@@ -7,11 +7,12 @@ const path=require('node:path');
 const { chromium }=require(process.env.POLICY_PLAYWRIGHT_MODULE||'playwright');
 const ROOT=path.resolve(__dirname,'../download');
 const ORIGIN='https://officialavora.github.io';
+const BRAND='https://funnyroom.aquazal.com';
 const PREFIX='/funny-room-owner-panel/download/';
 const BASE=ORIGIN+PREFIX;
 const live=process.argv.includes('--live');
 const expectedHtml=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
-const exactVersionedAssets=['landing.css','policy-hub.mjs','combined-role-policy.mjs','sender-cashback-public.mjs','svip-rewards-public.mjs','public-site-visibility-bootstrap.mjs','public-site-visibility.css'].map(file=>{
+const exactVersionedAssets=['landing.css','policy-hub.mjs','combined-role-policy.mjs','sender-cashback-public.mjs','svip-rewards-public.mjs','public-site-visibility-bootstrap.mjs','public-site-visibility.css','legacy-brand-redirect.mjs'].map(file=>{
  const escaped=file.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  const match=expectedHtml.match(new RegExp(escaped+'\\?v=([A-Za-z0-9._-]+)'));
  assert.ok(match,'versioned published asset '+file);return file+'?v='+match[1];
@@ -22,28 +23,34 @@ const shots=path.resolve(process.env.POLICY_SCREENSHOTS||'policy-browser-evidenc
 fs.mkdirSync(shots,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
 const roomFamilyFixture=()=>{const now=Date.now(),start=new Date(now-86400000).toISOString(),end=new Date(now+86400000).toISOString(),base={state:'active',timing_revision:'0',min_score:'10000000',period_start:start,period_end:end};return {schema:1,environment:'production',observed_at:new Date(now).toISOString(),programs:{room_weekly:{...base,mode:'weekly',winner_limit:0,base_bps:1000,tiers:[10,20,30,40,50,100,200,300,400,500].map(n=>({threshold:String(n*1000000),bps:1000,reward_coins:String(n*100000)})),rank_shares:[],extension:{step_coins:'100000000',examples:[{score:'550000000',reward:'50000000'},{score:'600000000',reward:'60000000'}]},calculation:'completed_milestone'},family_monthly:{...base,mode:'monthly',winner_limit:10,base_bps:0,tiers:[{threshold:'10000000',bps:1000,reward_coins:null}],rank_shares:[3000,2000,1500,1000,700,300,400,300,300,300].map((bps,i)=>({rank:i+1,bps})),extension:null,calculation:'top_rank_shared_pool'}}};};
-async function routes(context){
+async function routes(context,{legacyNativeBase=true,brandAllowed=false}={}){
  await context.route('**/*',async route=>{
   const u=new URL(route.request().url());
+  const cors=brandAllowed&&route.request().headers()['origin']===BRAND?BRAND:ORIGIN;
   if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_site_visibility_v1'){
-   const headers={'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'apikey,content-type'};
+   const headers={'access-control-allow-origin':cors,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'apikey,content-type'};
    if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers});return;}
    const {keys}=await import('../download/public-site-visibility.mjs');
    assert.equal(route.request().method(),'POST');
    await route.fulfill({status:200,headers:{...headers,'content-type':'application/json'},body:JSON.stringify({schema:'funnyroom.public-site.visibility.v1',environment:'production',checked_at:new Date().toISOString(),revision:'1',site_enabled:true,sections:Object.fromEntries(keys.map(k=>[k,true]))})});return;
   }
-  if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_room_family_rewards_v1'){if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,accept'}});return;}await route.fulfill({status:200,headers:{'access-control-allow-origin':ORIGIN,'content-type':'application/json'},body:JSON.stringify(roomFamilyFixture())});return;}
-  if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_global_role_pay_v1'){if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,accept'}});return;}const f=JSON.parse(fs.readFileSync(path.join(ROOT,'canonical-role-pay-fixture.json'),'utf8'));f.observed_at=new Date().toISOString();await route.fulfill({status:200,headers:{'access-control-allow-origin':ORIGIN,'content-type':'application/json'},body:JSON.stringify(f)});return;}
-  if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_lucky_policy_v1'){if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':ORIGIN,'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,accept'}});return;}await route.fulfill({status:200,headers:{'access-control-allow-origin':ORIGIN,'content-type':'application/json'},body:JSON.stringify({schema:1,environment:'production',observed_at:new Date().toISOString(),revision:'cbd6d6978cb513cd9672581149815db3',enabled:true,win_bps:1000,loss_bps:9000,salary_lucky_percent:10,salary_normal_percent:100,diamond_exchange_bps:1000})});return;}
+  if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_room_family_rewards_v1'){if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':cors,'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,accept'}});return;}await route.fulfill({status:200,headers:{'access-control-allow-origin':cors,'content-type':'application/json'},body:JSON.stringify(roomFamilyFixture())});return;}
+  if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_global_role_pay_v1'){if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':cors,'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,accept'}});return;}const f=JSON.parse(fs.readFileSync(path.join(ROOT,'canonical-role-pay-fixture.json'),'utf8'));f.observed_at=new Date().toISOString();await route.fulfill({status:200,headers:{'access-control-allow-origin':cors,'content-type':'application/json'},body:JSON.stringify(f)});return;}
+  if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_lucky_policy_v1'){if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':cors,'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,accept'}});return;}await route.fulfill({status:200,headers:{'access-control-allow-origin':cors,'content-type':'application/json'},body:JSON.stringify({schema:1,environment:'production',observed_at:new Date().toISOString(),revision:'cbd6d6978cb513cd9672581149815db3',enabled:true,win_bps:1000,loss_bps:9000,salary_lucky_percent:10,salary_normal_percent:100,diamond_exchange_bps:1000})});return;}
   // Live mode permits only the public Funny Room download path. Everything else,
   // including the optional external reward RPC, remains fail-closed/offline.
-  if(u.origin!==ORIGIN||!u.pathname.startsWith(PREFIX)){await route.abort();return;}
-  if(live){await route.continue();return;}
+  if(!(u.origin===ORIGIN||(brandAllowed&&u.origin===BRAND))||!u.pathname.startsWith(PREFIX)){await route.abort();return;}
+  const landing=legacyNativeBase&&u.origin===ORIGIN&&[PREFIX,PREFIX+'index.html'].includes(u.pathname);
+  // The historical layout suite verifies the exact legacy/native transport. The native reader
+  // inserts a base before any script; only that marker is reproduced by the test response.
+  const nativeHtml=html=>{assert.ok(/<head\b[^>]*>/i.test(html));assert.doesNotMatch(html,/<base\b/i);const base=u.href.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');return html.replace(/<head\b[^>]*>/i,m=>m+'<base href="'+base+'">');};
+  if(live){if(!landing){await route.continue();return;}const response=await route.fetch({maxRedirects:0});assert.equal(response.status(),200,'legacy HTTP must remain 200');await route.fulfill({response,body:nativeHtml(await response.text())});return;}
   let rel=decodeURIComponent(u.pathname.slice(PREFIX.length));
   if(rel===''||rel.endsWith('/'))rel+='index.html';
   const f=path.resolve(ROOT,rel);
   if(!f.startsWith(ROOT+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){await route.fulfill({status:404,body:'Not found'});return;}
-  await route.fulfill({status:200,contentType:mime[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)});
+  const body=landing?nativeHtml(fs.readFileSync(f,'utf8')):fs.readFileSync(f);
+  await route.fulfill({status:200,contentType:mime[path.extname(f)]||'application/octet-stream',body});
  });
 }
 async function waitForDeploy(){
@@ -263,10 +270,27 @@ async function testViewport(browser,w,h,mobile,full){
  }catch(e){await page.screenshot({path:path.join(shots,prefix+'-FAILED.png'),fullPage:false}).catch(()=>{});throw e;}
  finally{await ctx.close();}
 }
+async function testLegacyBrowserRedirect(browser){
+ const ctx=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'en-US'});
+ try{
+  await routes(ctx,{legacyNativeBase:false,brandAllowed:true});
+  const page=await ctx.newPage();page.setDefaultTimeout(18000);
+  const old=BASE+'?lang=hi#policy-agency',target=BRAND+PREFIX+'?lang=hi#policy-agency';
+  await page.goto(old,{waitUntil:'load'});
+  await page.waitForURL(target,{timeout:18000});
+  await page.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#policy-language')?.value==='hi',null,{timeout:18000});
+  assert.equal(await page.locator('#policy-agency h3').textContent(),'एजेंसी नीति');
+  assert.equal(await page.locator('base').count(),0);
+  if(live)await page.locator('#policy-agency').waitFor({state:'visible'});
+  results.push({route:'legacy-browser-brand',language:'hi',anchor:'#policy-agency',status:'PASS'});
+  console.log('PASS exact legacy browser redirect, Hindi actual text, no native base');
+ }finally{await ctx.close();}
+}
 (async()=>{
  await waitForDeploy();
  const browser=await chromium.launch({headless:true, ...(process.env.POLICY_CHROMIUM?{executablePath:process.env.POLICY_CHROMIUM}: {})});
  try{
+  await testLegacyBrowserRedirect(browser);
   for(const [w,h,mobile,full] of [[320,720,true,false],[390,844,true,true],[430,932,true,false],[768,1024,true,false],[1366,960,false,false]]){
    await testViewport(browser,w,h,mobile,full);
   }
