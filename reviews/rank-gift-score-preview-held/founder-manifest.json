@@ -1,0 +1,130 @@
+{
+  "status": "HELD_STAGE_FOUNDER_BOUNDED_PREVIEW_REVIEW_ONLY",
+  "supersedes": {
+    "manifest": "85df217e5a845c7755d4e91c2d6b075a09411dec",
+    "sql": "bda3546a4a7b4b4083cabd24009783fe7e1eb380",
+    "fixture": "3f6f4ccf086a2ff4c9db66a8eccfbd7fd586b156",
+    "reason": "Tighten real web Founder/session/issuer and explicit service_role revokes; public owner-only one-argument fixed-time read, no arbitrary history."
+  },
+  "artifacts": [
+    {
+      "path": "backend/rank-gift-score-founder-preview-held.sql",
+      "sha256": "7d71562633baac6f4e8131311f104577561f38503e5018582bbc321c0c1a0ed5",
+      "gitBlob": "cd946247bc07440949fed70bdb4b90c4072c5191",
+      "bytes": 7632
+    },
+    {
+      "path": "reviews/rank-gift-score-preview-held/founder-preview.test.mjs",
+      "sha256": "48a7e826050fd1a3ddae71709e6ab23135947cb9c24b9938a467a820d18ff14c",
+      "gitBlob": "ab65da72daacc387fa343beb9b002de90d273f39",
+      "bytes": 17611
+    }
+  ],
+  "authority": {
+    "actualWebFounderFunction": "private.assert_web_runtime_founder_v1()",
+    "actualMd5": "39c254d1b39513ee250dd3d2e1e0e179",
+    "existingStageIssuerExample": {
+      "function": "private.assert_stage_zego_mapping_founder_v1()",
+      "md5": "c403cda25161fe8b41d8cbceccb495ff",
+      "scope": "exact Stage issuer, nonanonymous, UUID session and active auth.sessions row; candidate uses read-only existence, no row lock"
+    },
+    "wrapper": "public.owner_preview_rank_gift_score_held_v1(p_category text)",
+    "allowedCategories": [
+      "wealth",
+      "charm"
+    ],
+    "time": "statement_timestamp() supplied by server only; no caller-supplied historical timestamp or overload",
+    "grant": "wrapper EXECUTE authenticated only; explicit REVOKE ALL PUBLIC,anon,authenticated,service_role before grant",
+    "helper": "private.rank_gift_score_preview_held_v1(text,timestamptz), no app role grants including service_role",
+    "both": "SECURITY DEFINER, empty search_path, exact Stage env+role claim authenticated+issuer+is_anonymous=false+current session+strict web Founder; no raw bearer/token/session ID/actor ID output. No settings, payout, ledger, draft or catalogue writes."
+  },
+  "sourcePreimages": {
+    "loadRankCategory": {
+      "function": "public.load_rank_category(text,text,integer)",
+      "md5": "ddeaa515770b4c3ca53ee189fe85dab7",
+      "scope": "wealth/charm original positive gift total by sender/receiver, no self flag, wallet refund excluded, active profiles; canonical displayed UTC period"
+    },
+    "displayPeriod": {
+      "function": "private.ranking_period_bounds(text)",
+      "md5": "7c1e492b8ef82ada770a4b3504163c0e",
+      "scope": "UTC Monday weekly; do not change"
+    },
+    "legacyDisplay": {
+      "function": "public.get_leaderboard(text,text,integer)",
+      "md5": "fc447d0592b253f5d9e6bc55c39b28aa",
+      "scope": "older source not verified reward authority"
+    },
+    "weeklyStar": {
+      "function": "private.weekly_star_eligible_events_v3(uuid)",
+      "md5": "f24718639320dea117951504cbc48737",
+      "scope": "selected gift per period, receiver score, strict matched sender debit and receiver credit, reversal marker excluded"
+    },
+    "draftReader": {
+      "function": "public.owner_load_rank_reward_threshold_draft_v1(text)",
+      "md5": "13ec7ceca8be420e512a58a142b465c9",
+      "scope": "Founder only, environment verified, threshold_draft_only reward_decided=false activation_available=false"
+    },
+    "draftSaver": {
+      "function": "public.owner_save_rank_reward_threshold_draft_v1(text,bigint,jsonb,integer,text,text,uuid)",
+      "md5": "33a9375d0503be7b54fcf6690aefe773",
+      "scope": "Founder, CAS, immutable new revision only; same values rejected"
+    },
+    "thresholdValidator": {
+      "function": "private.valid_cp_reward_thresholds_v1(jsonb)",
+      "md5": "ad1abf5fe2049d45a815af194ad63411"
+    },
+    "eventRewardReader": {
+      "function": "public.load_ranking_event_rewards_v1(text,text)",
+      "md5": "c36069b3ba5206e756940e632302b4bc",
+      "scope": "authenticated; published or Founder; no unsupported award claims"
+    }
+  },
+  "actualStagePreview": {
+    "currentDisplayUtc": {
+      "start": "2026-12-21T00:00:00Z",
+      "end": "2026-12-28T00:00:00Z",
+      "events": 0,
+      "verifiedEvents": 0,
+      "total": "0"
+    },
+    "riyadhRewardPreview": {
+      "start": "2026-12-20T21:00:00Z",
+      "end": "2026-12-27T21:00:00Z",
+      "events": 0,
+      "verifiedEvents": 0,
+      "total": "0"
+    },
+    "oldDisplayUnchanged": true
+  },
+  "costReadOnly": {
+    "tableStats": {
+      "gift_transactions_live": 0,
+      "wallet_entries_live": 2,
+      "profiles_live": 2,
+      "reversal_markers_live": 0,
+      "threshold_draft_rows": 10
+    },
+    "indexProof": [
+      "gift_transactions_top_gift_observer_v1_idx(created_at,id)",
+      "wallet_entries_gift_reference_cover_v1_idx(reference_id) INCLUDE(reference_type,kind) WHERE gift/room_gift",
+      "gift_transaction_reversal_markers_v1_pkey(gift_transaction_id)",
+      "profiles_pkey(id),profiles_public_id_key(public_id)",
+      "rank_reward_threshold_draft_revisions_v1_pkey(program,revision)"
+    ],
+    "explain": {
+      "method": "EXPLAIN FORMAT JSON, COSTS TRUE, no ANALYZE/no live function execution; exact bounded wealth source CTE with current UTC and Riyadh windows",
+      "estimatedTotalCost": 15.33,
+      "estimatedRows": 2,
+      "usedIndexes": [
+        "wallet_entries_gift_reference_cover_v1_idx",
+        "gift_transaction_reversal_markers_v1_pkey"
+      ],
+      "note": "Stage tiny tables choose some Seq Scan. No new index, no claim of Production scale or runtime benchmark; keep read on explicit Owner action only. Future large-volume production review must separately examine plans and performance."
+    }
+  },
+  "test": {
+    "result": "PASS actual canonical held preview body + exact web Founder authority: current server timestamp only, strict issuer/role/anonymous/session/environment, ordinary/anon/service and direct helper denied, UTC/Riyadh boundaries and ledger proof unchanged, no identity output or mutations",
+    "fixture": "isolated PGlite 0.3.15 actual canonical helper body, exact actual assert_web_runtime_founder definition, synthetic actors/sessions; production not tested or touched. Fixed timestamp verified inside single wrapper statement; arbitrary historical overload denied. No current live deployment or role/ACL change."
+  },
+  "next": "Root review exact guarded Stage-only migration on actual current preimages; then explicit authenticated real Stage Founder Owner Panel read, no synthetic auth in live DB, expect both current windows and no rows if data unchanged. Do not add production/public reader or change UTC display/amounts/payouts. Keep existing threshold drafts and category unit caveats in superseded original manifest."
+}

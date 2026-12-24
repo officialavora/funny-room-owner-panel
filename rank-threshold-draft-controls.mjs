@@ -32,6 +32,65 @@ export function verifyRankThresholdSave(before,args,receipt,after){
  before.current_program_exists!==after.current_program_exists||before.current_program_active!==after.current_program_active||before.current_period_kind!==after.current_period_kind)throw Error('rank draft save readback unverified or current policy changed');
  return after;
 }
+
+const previewPrograms=Object.freeze({wealth_weekly:'wealth',charm_weekly:'charm'});
+const keys=(v,allowed)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===allowed.length&&allowed.every(k=>Object.hasOwn(v,k));
+const uintScore=v=>typeof v==='string'&&/^[1-9][0-9]{0,39}$/.test(v);
+const iso=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(v)&&Number.isFinite(Date.parse(v));
+const winKeys=['starts_at','ends_at','rows'];
+const previewKeys=['kind','status','published','reward_decided','activation_available','score_unit','observed_at','draft_revision','winner_limit','thresholds','current_display_utc','riyadh_score_preview','riyadh_verified_eligibility_preview','riyadh_source_event_count','riyadh_verified_event_count'];
+const mondayStart=(ms,offset)=>{const d=new Date(ms+offset);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.getTime()-offset;};
+export function verifyRankGiftScorePreview(r,{lane,program,draft,now=Date.now()}){
+ const kind=previewPrograms[program],ms=Date.parse(r?.observed_at),fail=()=>{throw Error('Exact current Stage score preview unavailable');};
+ if(lane!=='staging'||!kind||draft?.program!==program||draft.proposed_period_kind!=='weekly'||!keys(r,previewKeys)||r.kind!==kind||r.status!=='score_preview_only'||r.published!==false||r.reward_decided!==false||r.activation_available!==false||r.score_unit!=='original_gift_coins'||!iso(r.observed_at)||!Number.isFinite(now)||Math.abs(now-ms)>120000||r.draft_revision!==draft.revision||r.winner_limit!==draft.proposed_winner_limit||!validRankThresholds(r.thresholds)||JSON.stringify(r.thresholds)!==JSON.stringify(draft.thresholds)||!Number.isSafeInteger(r.riyadh_source_event_count)||r.riyadh_source_event_count<0||!Number.isSafeInteger(r.riyadh_verified_event_count)||r.riyadh_verified_event_count<0||r.riyadh_verified_event_count>r.riyadh_source_event_count)fail();
+ for(const [key,offset] of [['current_display_utc',0],['riyadh_score_preview',10800000],['riyadh_verified_eligibility_preview',10800000]]){
+  const w=r[key],start=mondayStart(ms,offset);
+  if(!keys(w,winKeys)||!iso(w.starts_at)||!iso(w.ends_at)||Date.parse(w.starts_at)!==start||Date.parse(w.ends_at)!==start+604800000||!Array.isArray(w.rows)||w.rows.length>r.winner_limit)fail();
+  let prior=null;
+  for(const [i,row] of w.rows.entries()){
+   if(!keys(row,['rank','score','threshold_bands_reached'])||row.rank!==i+1||!uintScore(row.score)||(prior!==null&&BigInt(row.score)>prior)||row.threshold_bands_reached!==r.thresholds.filter(n=>BigInt(n)<=BigInt(row.score)).length)fail();
+   prior=BigInt(row.score);
+  }
+ }
+ if((r.riyadh_source_event_count===0&&r.riyadh_score_preview.rows.length)||(r.riyadh_verified_event_count===0&&r.riyadh_verified_eligibility_preview.rows.length))fail();
+ return r;
+}
+export async function readRankGiftScorePreview({call,lane,program,draft,isCurrent,now=()=>Date.now()}){
+ if(lane!=='staging'||!Object.hasOwn(previewPrograms,program)||draft?.program!==program||draft.proposed_period_kind!=='weekly'||!isCurrent())throw Error('Current Stage Founder weekly preview required');
+ const r=await call('owner_preview_rank_gift_score_held_v1',{p_category:previewPrograms[program]});
+ if(!isCurrent())throw Error('View changed');
+ return verifyRankGiftScorePreview(r,{lane,program,draft,now:now()});
+}
+function appendRankGiftScorePreview({host,E,btn,call,lane,program,s,alive,canAct,lock,snapshot,working}){
+ if(lane!=='staging'||!Object.hasOwn(previewPrograms,program))return;
+ const section=E('section');section.dataset.rankGiftScorePreview=program;
+ const msg=E('p');msg.setAttribute('role','status');const result=E('div');
+ let loading=false;
+ const current=()=>alive()&&section.isConnected&&snapshot()===s;
+ const load=btn('Preview current weekly scores (read only)',async()=>{
+  if(loading||working()||!canAct()||!current())return;
+  loading=true;lock(true);result.replaceChildren();msg.textContent='Verifying current Stage score preview…';
+  try{
+   const r=await readRankGiftScorePreview({call,lane,program,draft:s,isCurrent:current});
+   if(!current())return;
+   msg.textContent='Verified at server '+new Date(r.observed_at).toISOString()+'. Reload to refresh.';
+   const format=(v,offset)=>new Date(Date.parse(v)+offset).toISOString().replace('T',' ').slice(0,16);
+   for(const [key,title,offset,zone] of [['current_display_utc','Existing ranking · UTC',0,'UTC'],['riyadh_score_preview','Saudi week · original gift score preview',10800000,'Riyadh (UTC+3)'],['riyadh_verified_eligibility_preview','Saudi week · strict ledger evidence preview',10800000,'Riyadh (UTC+3)']]){
+    const w=r[key],box=E('section');box.append(E('h6',title),E('p',format(w.starts_at,offset)+' → '+format(w.ends_at,offset)+' '+zone+' (end exclusive).'));
+    if(w.rows.length){const table=E('table'),head=E('thead'),hr=E('tr'),body=E('tbody');
+     ['Score position','Original gift coins','Draft bands reached'].forEach(x=>hr.append(E('th',x)));head.append(hr);table.append(head,body);
+     for(const v of w.rows){const row=E('tr');[String(v.rank),BigInt(v.score).toLocaleString('en-IN'),String(v.threshold_bands_reached)+' / '+r.thresholds.length].forEach(x=>row.append(E('td',x)));body.append(row);}box.append(table);
+    }else box.append(E('p','No score rows in this window.'));
+    result.append(box);
+   }
+   result.append(E('p','Saudi source gift events: '+r.riyadh_source_event_count+'; events with strict matched ledger evidence: '+r.riyadh_verified_event_count+'.'),E('p','Threshold bands are draft comparisons, not qualification, winning ranks, awards or settlement. No award amount is decided.'));
+  }catch{if(current()){result.replaceChildren();msg.textContent='Verified current Stage preview unavailable. Reload to retry.';}}
+  finally{loading=false;if(alive()){lock(false);if(current()&&s.proposed_period_kind!=='weekly')load.disabled=true;}}
+ });
+ if(s.proposed_period_kind!=='weekly')msg.textContent='Current saved draft is not weekly; score preview unavailable.';
+ section.append(E('h5','Stage Founder · current score evidence'),E('p','Read-only comparison against the saved threshold revision, not unsaved editor values. The existing UTC ranking is unchanged. Riyadh and strict ledger evidence are preview-only; no eligibility, payout or activation.'),...(s.proposed_period_kind==='weekly'?[load]:[]),msg,result);host.append(section);
+}
+
 export async function renderRankThresholdDraftControls({root,call,actor,lane,program,isCurrent,canAct,lock,confirmAction,requestId}){
  const alive=()=>root.isConnected&&isCurrent();
  if(!alive()||!Object.hasOwn(programs,program))return false;
@@ -60,6 +119,7 @@ export async function renderRankThresholdDraftControls({root,call,actor,lane,pro
    }catch{if(alive()){snapshot=null;renderUnavailable();status.textContent='Outcome unverified. Reload before retrying.';}}
    finally{working=false;if(alive())lock(false);}
   });host.append(save);
+  appendRankGiftScorePreview({host,E,btn,call,lane,program,s,alive,canAct,lock,snapshot:()=>snapshot,working:()=>working});
  };
  const renderUnavailable=()=>host.replaceChildren(E('h5',heading),E('p','Exact saved draft unavailable. Current rank policy untouched.'),status,btn('Reload Rank threshold draft',async()=>{if(!alive()||!canAct()||working)return;working=true;lock(true);try{snapshot=await read();if(alive())render(snapshot);}catch{if(alive())status.textContent='Readback unavailable';}finally{working=false;if(alive())lock(false);}}));
  try{snapshot=await read();if(alive())render(snapshot);}catch{if(alive())renderUnavailable();}

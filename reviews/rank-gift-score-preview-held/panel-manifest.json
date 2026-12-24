@@ -1,0 +1,62 @@
+{
+  "scope": "Stage Founder read-only current Sending/Receiving score evidence, no settings/activation/payout/public/Production UI changes",
+  "base": "ff1f684",
+  "files": [
+    {
+      "path": "rank-threshold-draft-controls.mjs",
+      "before": "52449fd441dcb26274c1e7a5f2c08843330960ee",
+      "after": "efd093c692cafca76fbd4e7ec7ac52b5b1f0d6a6"
+    },
+    {
+      "path": "campaign-timing-controls.mjs",
+      "before": "d9654266c0e9cbee113506c64366f0afa3d8463d",
+      "after": "7dd481927501d118c1c9afa48b9afb76355b556c"
+    },
+    {
+      "path": "app.js",
+      "before": "92fd634a7509f4939c533a9521eef7edc4e037fb",
+      "after": "955830002cecaff1ef343d71650e81e7adfb441e"
+    },
+    {
+      "path": "index.html",
+      "before": "394d4bd77ac987cfaed35655e8f0577af2b307e6",
+      "after": "e585189c09b11490c350ce4ee251e02fb58ae2c3"
+    },
+    {
+      "path": "tests/rank-gift-score-preview.test.mjs",
+      "before": null,
+      "after": "40712317895f5ae142f618a33cdb799f40ac7a38"
+    }
+  ],
+  "server": {
+    "stageMigration": "stage_rank_gift_current_founder_preview_dec24",
+    "rootReadback": {
+      "wrapper": "1dda1e16c629b3992be955c61b934f10",
+      "helper": "7e8bf37e1e6f1a3537fdee0440cd54dd",
+      "originalLoad": "ddeaa515770b4c3ca53ee189fe85dab7",
+      "originalBounds": "7c1e492b8ef82ada770a4b3504163c0e",
+      "draftCount": 10,
+      "wrapperAuth": true,
+      "wrapperAnonService": false,
+      "helperDirect": false
+    },
+    "sqlBlob": "cd946247bc07440949fed70bdb4b90c4072c5191",
+    "sqlFixtureBlob": "ab65da72daacc387fa343beb9b002de90d273f39",
+    "sqlManifestBlob": "68a8e20c0f6af2e7b566bde32c28219ce400c779"
+  },
+  "evidence": {
+    "portableFixture": "4/4 exact fixture bodies V8 harness; no native Node CI run",
+    "cache": "20261224-production-owner-index-private-media-955830002cec",
+    "existingSalaryImportUnchanged": true,
+    "actualBrowser": "not accessed; root to verify after integration",
+    "actualStageSourceEventsPrior": 0,
+    "actualStageStrictEventsPrior": 0
+  },
+  "restrictions": [
+    "No Git tree, commit or ref changes",
+    "No hosted deployment",
+    "No real award, balance, settings, draft, ACL or schedule writes",
+    "No user ID output",
+    "No dates accepted by RPC; uses server current statement_timestamp"
+  ]
+}
