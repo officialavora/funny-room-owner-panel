@@ -151,12 +151,12 @@ const manifest=[
   },
   {
     "path": "download/index.html",
-    "sha": "f78621b9b3049e3122214a229e345ca440170d89",
+    "sha": "b964c6a85e7599c09c295a84afd4f40b7997f245",
     "size": 48040
   },
   {
     "path": "download/invite/index.html",
-    "sha": "227c1cc3fb96e71259d8d09c2a3e987019de76dc",
+    "sha": "58d6fd22044e1850a625545bc8e8a5eb27776b93",
     "size": 872
   },
   {
@@ -166,8 +166,8 @@ const manifest=[
   },
   {
     "path": "download/invite/legacy.mjs",
-    "sha": "e84b130a8b8831defb4df2252a8223b245542b5b",
-    "size": 488
+    "sha": "43f7cc7d17a6b87e5d228586237e8c3c5b550cea",
+    "size": 448
   },
   {
     "path": "download/landing-locale.mjs",
@@ -666,8 +666,8 @@ const manifest=[
   },
   {
     "path": "download/legacy-brand-redirect.mjs",
-    "sha": "ae0dbe535a370ee7824e8276273e2fe394c88db8",
-    "size": 3252
+    "sha": "cc1cdb03796f58bd9950bd15d47a0b0285b3ce77",
+    "size": 4417
   }
 ];
 const patches=[
@@ -758,7 +758,7 @@ for(const [k,b] of raw){if(!k.endsWith('.html'))continue;let s=b.toString('utf8'
 const files=new Map([...raw].map(([k,b])=>['funny-room-owner-panel/'+k,b]));
 // Public root and legacy legal paths retain query/hash and use exact same-origin destination; JS is external for CSP.
 const alias=(path,targetPath,defaultHash='')=>{const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Funny Room · Official policies</title><meta name="fr-path" content="'+targetPath+'"><meta name="fr-hash" content="'+defaultHash+'"><script src="/fr-public-redirect.js" defer></script></head><body><a href="'+targetPath+defaultHash+'">Open Funny Room</a></body></html>';if(files.has(path))throw Error('alias collision '+path);files.set(path,Buffer.from(html));};
-const shortModule="import {parsePublicInviteQuery,androidInviteInstall} from '/funny-room-owner-panel/download/invite/invite.mjs?v=20261224-room-invite-v1';\nconst PATH='/funny-room-owner-panel/download/';\nconst policyHash=/^#(?:policies|policy-(?:app-rules|host|agency|bd|bdm|coin-seller|tips|all|admin|super-admin|rewards|room-rewards|reward-(?:welcome|check-in|tasks|gifts|cashback|lucky-gift|svip|recharge|invite|birthday|ranking|agency|bd|pk|game|spin|rocket|family|cp|weekly-star)))$/;\nexport function shortPublicDestination(path,search='',hash=''){\n if(!['/','/app','/app/','/download','/download/','/invite','/invite/','/play','/play/'].includes(path))return null;\n const invite=parsePublicInviteQuery(search);\n if(path==='/play'||path==='/play/')return androidInviteInstall(search);\n const data=invite?'?'+invite.kind+'='+encodeURIComponent(invite.key):'';\n if(path==='/invite'||path==='/invite/')return PATH+data+'#invite';\n const safeHash=hash==='#invite'||hash==='#download'||policyHash.test(hash)?hash:invite?'#invite':'#download';\n return PATH+data+safeHash;\n}\nif(typeof document!=='undefined'&&document.documentElement?.dataset?.frPublicShort==='true'){\n const destination=shortPublicDestination(location.pathname,location.search,location.hash);\n if(destination)location.replace(destination);\n}\n";
+const shortModule="import {androidInviteInstall} from '/funny-room-owner-panel/download/invite/invite.mjs?v=20261224-room-invite-v1';\nimport {safePublicQuery,safePublicHash} from '/funny-room-owner-panel/download/legacy-brand-redirect.mjs?v=20261224-brand-legacy-v2';\nconst PATH='/funny-room-owner-panel/download/';\nconst SHORT_PATHS=new Set(['/','/app','/app/','/download','/download/','/invite','/invite/','/play','/play/']);\nexport function shortPublicDestination(path,search='',hash=''){\n if(!SHORT_PATHS.has(path)||!safePublicHash(hash))return null;\n const data=safePublicQuery(search);if(!data)return null;\n const inviteOnly=path==='/invite'||path==='/invite/';\n if((inviteOnly||data.invite)&&hash&&hash!=='#invite')return null;\n if(path==='/play'||path==='/play/')return hash?null:androidInviteInstall(data.query);\n return PATH+data.query+((inviteOnly||data.invite)?'#invite':hash||'#download');\n}\nif(typeof document!=='undefined'&&document.documentElement?.dataset?.frPublicShort==='true'){\n const destination=shortPublicDestination(location.pathname,location.search,location.hash);\n if(destination)location.replace(destination);\n}\n";
 const shortApp="<!doctype html><html lang=\"en\" data-fr-public-short=\"true\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Funny Room · Get the app</title><script type=\"module\" src=\"/fr-public-short-routes.mjs\"></script></head><body><a href=\"/funny-room-owner-panel/download/#download\">Open Funny Room</a></body></html>";
 const shortPlay="<!doctype html><html lang=\"en\" data-fr-public-short=\"true\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Funny Room · Google Play</title><script type=\"module\" src=\"/fr-public-short-routes.mjs\"></script></head><body><a href=\"https://play.google.com/store/apps/details?id=com.funnyroomdev.funnyroom\">Open Funny Room</a></body></html>";
 files.set('fr-public-short-routes.mjs',Buffer.from(shortModule));files.set('app/index.html',Buffer.from(shortApp));files.set('play/index.html',Buffer.from(shortPlay));

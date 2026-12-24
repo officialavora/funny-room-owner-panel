@@ -1,8 +1,8 @@
-import {legacyInviteDestination} from './invite.mjs';
-import {legacyBrandRedirectStarted,safeLanguage} from '../legacy-brand-redirect.mjs?v=20261224-brand-legacy-v1';
-if(!legacyBrandRedirectStarted){
- const next=new URL(legacyInviteDestination(window.location.search),window.location.href);
- const langs=new URLSearchParams(window.location.search).getAll('lang');
- if(langs.length===1&&safeLanguage(langs[0]))next.searchParams.set('lang',langs[0]);
- window.location.replace(next.href);
+import {legacyBrandRedirectStarted,safePublicQuery} from '../legacy-brand-redirect.mjs?v=20261224-brand-legacy-v2';
+if(!legacyBrandRedirectStarted&&window.top===window.self&&!document.querySelector('base')){
+ const query=safePublicQuery(window.location.search);
+ if(query&&(!window.location.hash||window.location.hash==='#invite')){
+  const next=new URL('../'+query.query+'#invite',window.location.href);
+  window.location.replace(next.href);
+ }
 }

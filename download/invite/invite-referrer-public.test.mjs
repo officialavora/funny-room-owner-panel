@@ -15,3 +15,5 @@ assert.deepEqual(parsePublicInviteQuery('?room=1234'),{kind:'room',key:'1234'});
 // Operational readiness workflow already invokes this fixture; execute both new contract suites here.
 await import('../legacy-brand-redirect.test.mjs');
 await import('../brand-landing-locale.test.mjs');
+
+await import('../brand-short-redirect.test.mjs');
