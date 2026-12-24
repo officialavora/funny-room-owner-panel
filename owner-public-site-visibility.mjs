@@ -1,4 +1,12 @@
-import {keys,validateManifest} from './download/public-site-visibility.mjs?v=20261224-site-visibility-v1';
+import {keys,validateManifest,visible} from './download/public-site-visibility.mjs?v=20261224-site-visibility-v1';
+// Read-only preview of effective public presentation; never sends a notification.
+export function previewVisibilityChanges(before,after){
+ if(!before||!after||typeof before.site_enabled!=='boolean'||typeof after.site_enabled!=='boolean'||keys.some(k=>typeof before.sections?.[k]!=='boolean'||typeof after.sections?.[k]!=='boolean'))throw Error('Invalid visibility change preview');
+ const out=[];
+ if(before.site_enabled!==after.site_enabled)out.push({section:'site_enabled',operation:after.site_enabled?'show':'hide'});
+ for(const k of keys)if(visible(before,k)!==visible(after,k))out.push({section:k,operation:visible(after,k)?'show':'hide'});
+ return out;
+}
 export async function attachPublicSiteVisibility({root,client,actor,lane,isCurrent}){
  let busy=false,receipt=null;
  const current=()=>isCurrent()&&root.isConnected;
@@ -12,10 +20,12 @@ export async function attachPublicSiteVisibility({root,client,actor,lane,isCurre
  add('site_enabled','Public website ON');
  for(const key of keys)add(key,key.replace(/^policy-reward-/,'Reward: ').replace(/^policy-/,'').replaceAll('-',' '));
  const reasonLabel=el('label','Reason (5–500 characters)');const reason=el('textarea');reason.required=true;reason.minLength=5;reason.maxLength=500;reasonLabel.append(reason);form.append(reasonLabel);
+ const preview=el('div');preview.setAttribute('aria-live','polite');form.append(preview);const proposed=()=>({site_enabled:checks.site_enabled.checked,sections:Object.fromEntries(keys.map(k=>[k,checks[k].checked]))});function paint(){preview.replaceChildren(el('h4','Public visibility change preview'));if(!receipt)return;const changes=previewVisibilityChanges(receipt,proposed());preview.append(el('p',changes.length?'Effective public display changes only; no content deletion or notification is sent by this preview.':'No effective public display change.'));const list=el('ul');for(const x of changes)list.append(el('li',(x.operation==='show'?'Show: ':'Hide: ')+x.section.replace(/^policy-reward-/,'Reward: ').replace(/^policy-/,'').replaceAll('-',' ')));if(changes.length)preview.append(list);}for(const box of Object.values(checks))box.addEventListener('change',paint);
  const save=el('button','Save visibility');save.type='submit';save.className='primary';form.append(save);form.hidden=true;
  const reload=el('button','Refresh current visibility');reload.type='button';
- root.replaceChildren(heading,note,status,reload,form);
- function show(m){if(!current())return;receipt=m;checks.site_enabled.checked=m.site_enabled;for(const k of keys)checks[k].checked=m.sections[k];reason.value='';form.hidden=false;status.textContent='Verified '+lane+' · revision '+m.revision;}
+ const notices=el('section');notices.dataset.policyNoticeControl='';root.replaceChildren(heading,note,status,reload,form,notices);
+ void import('./owner-policy-change-notice-control.mjs?v=d144ecee4afb').then(({attachPolicyNoticeControl})=>{if(current())return attachPolicyNoticeControl({root:notices,client,actor,lane,isCurrent:current});}).catch(()=>{if(current())notices.textContent='Policy notification settings unavailable; no notification sent.';});
+ function show(m){if(!current())return;receipt=m;checks.site_enabled.checked=m.site_enabled;for(const k of keys)checks[k].checked=m.sections[k];reason.value='';form.hidden=false;paint();status.textContent='Verified '+lane+' · revision '+m.revision;}
  function lock(v){busy=v;save.disabled=v;reload.disabled=v;for(const c of Object.values(checks))c.disabled=v;reason.disabled=v}
  async function load(){if(!current()||busy)return;lock(true);form.hidden=true;receipt=null;try{show(await rpc('owner_load_public_site_visibility_v1'))}catch{if(current())status.textContent='Visibility unavailable; no change made.'}finally{if(current())lock(false)}}
  reload.addEventListener('click',load);
