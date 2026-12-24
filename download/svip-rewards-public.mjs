@@ -1,3 +1,5 @@
+import {readApprovedPlans,parseApprovedPlans,formatPlanMillions,approvedPlanStatus} from './approved-reward-plans-public.mjs?v=20261224-approved-plans-v1';
+import {landingText} from './landing-locale.mjs?v=20261224-role-catalogue-languages-v6';
 const ORIGIN='https://officialavora.github.io',PATH='/funny-room-owner-panel/download/';
 export const SVIP_CATALOG_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_svip_reward_catalog_public_v1';
 export const SVIP_WAVE_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/load_svip_mic_wave_public_catalog_v1';
@@ -44,36 +46,44 @@ export async function readSvipCatalog(doc,win,fetcher=win.fetch?.bind(win),now=D
 export function publicVisibleTiers(safe){return safe.tiers.map(t=>({...t,assets:t.assets}));}
 // The owner requested a reward-only public policy: no asset names, media, previews,
 // purchase cosmetics or wave fetch. Owner catalogue/entitlements are not modified.
-export function renderSvipCatalog(doc,snapshot,{loading=false,now=Date.now()}={}){
+export function renderSvipCatalog(doc,snapshot,{loading=false,now=Date.now(),planSnapshot=null}={}){
  const host=doc.getElementById('svip-catalogue-list'),status=doc.getElementById('svip-catalogue-status'),summary=doc.getElementById('svip-catalogue-summary');if(!host||!status||!summary)return;
  const l=lang(doc.documentElement.lang),w=copy[l],p=periodCopy[l],safe=validateSvipCatalog(snapshot,now);
+ const plan=parseApprovedPlans(planSnapshot,now)?.plans.svip??null;
  summary.textContent=p[1];host.replaceChildren();
  if(!safe||!safe.tiers.length){status.textContent=loading?w.loading:w.missing;return;}
  const el=(tag,s='',className='')=>{const n=doc.createElement(tag);if(s)n.textContent=s;if(className)n.className=className;return n;};
  const byTier=new Map(safe.tiers.filter(t=>t.tier>=1&&t.tier<=10).map(t=>[t.tier,t]));
+ const plannedByTier=new Map((plan?.tiers??[]).map(t=>[t.tier,t]));
  const active=t=>t?.dailyEnabled===true&&t.dailyCoins!=='0';
  status.textContent=byTier.size===10?'':w.missing;
  const daily=el('section','','svip-period-section svip-daily-section'),list=el('div','','svip-monthly-list');
+ const grid=(node)=>{node.style.display='grid';node.style.gridTemplateColumns='minmax(0,.9fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr)';node.style.columnGap='6px';node.style.alignItems='center';node.style.width='100%';return node;};
+ if(plan){
+  daily.append(el('p',approvedPlanStatus(l),'svip-tier-note'));
+  const columns=grid(el('div','','svip-tier-top'));columns.append(el('strong',w.tier),el('strong',p[1]),el('strong',w.days),el('strong',landingText('catalogue.pack.total',l)||landingText('catalogue.pack.total','en')));daily.append(columns);
+ }
  for(let n=1;n<=10;n++){
-  const tier=byTier.get(n),card=el('article','','svip-tier-card'),heading=el('h5',w.tier+' '+n);
+  const tier=byTier.get(n),proposal=plannedByTier.get(n),card=el('article','','svip-tier-card'),heading=el('h5',w.tier+' '+n);
   const top=el('div','','svip-tier-top');
-  top.append(heading,el('span',active(tier)?tier.dailyCoins+' '+w.coin:'—','svip-daily-state'));card.append(top);list.append(card);
+  if(plan){grid(top);top.append(heading,el('span',proposal?formatPlanMillions(proposal.daily_coins):'—','svip-daily-state'),el('span',proposal?String(proposal.days):'—','svip-tier-duration'),el('span',proposal?formatPlanMillions(proposal.total_coins):'—','svip-daily-state'));}
+  else top.append(heading,el('span',active(tier)?tier.dailyCoins+' '+w.coin:'—','svip-daily-state'));
+  card.append(top);list.append(card);
  }
  daily.append(list);
- // No amounts or payment promise until the matching tier is actually active.
- if(byTier.size===10&&[...byTier.values()].every(t=>t.dailyCoins==='0'&&!t.dailyEnabled))daily.append(el('p',p[2],'svip-tier-note'));
+ if(!plan&&byTier.size===10&&[...byTier.values()].every(t=>t.dailyCoins==='0'&&!t.dailyEnabled))daily.append(el('p',p[2],'svip-tier-note'));
  host.append(daily);
 }
-export function mountSvipCatalog(doc,win,{read=readSvipCatalog,now=Date.now}={}){
- const detail=doc.getElementById('policy-reward-svip');if(!detail)return;let snapshot=null,serial=0,timer=null,expiry=null,loading=false,renderLanguage=lang(doc.documentElement.lang);
+export function mountSvipCatalog(doc,win,{read=readSvipCatalog,readPlan=readApprovedPlans,now=Date.now}={}){
+ const detail=doc.getElementById('policy-reward-svip');if(!detail)return;let snapshot=null,planSnapshot=null,serial=0,timer=null,expiry=null,loading=false,renderLanguage=lang(doc.documentElement.lang);
  const visible=()=>doc.visibilityState!=='hidden'&&!!detail.getClientRects().length;
- const render=()=>renderSvipCatalog(doc,snapshot,{loading,now:now()});
+ const render=()=>renderSvipCatalog(doc,snapshot,{loading,now:now(),planSnapshot});
  function clear(){if(timer!==null)win.clearTimeout(timer);if(expiry!==null)win.clearTimeout(expiry);timer=expiry=null;}
- async function refresh(){if(!visible())return;clear();const id=++serial;loading=true;if(!snapshot)render();const r=await read(doc,win,undefined,now);if(id!==serial||!visible())return;const next=validateSvipCatalog(r,now());const old=snapshot;loading=false;snapshot=next;
-  if(!old||!next||JSON.stringify(old.tiers)!==JSON.stringify(next.tiers)||renderLanguage!==lang(doc.documentElement.lang))render();renderLanguage=lang(doc.documentElement.lang);
-  if(snapshot)expiry=win.setTimeout(()=>{snapshot=null;render();},Math.max(0,Date.parse(snapshot.checkedAt)+60010-now()));timer=win.setTimeout(refresh,30000);
+ async function refresh(){if(!visible())return;clear();const id=++serial;loading=true;if(!snapshot)render();const [r,p]=await Promise.all([read(doc,win,undefined,now),readPlan(doc,win,undefined,now)]);if(id!==serial||!visible())return;const next=validateSvipCatalog(r,now()),nextPlan=parseApprovedPlans(p,now());const old=snapshot,oldPlan=planSnapshot;loading=false;snapshot=next;planSnapshot=nextPlan;
+  if(!old||!next||JSON.stringify(old.tiers)!==JSON.stringify(next.tiers)||JSON.stringify(oldPlan?.plans.svip)!==JSON.stringify(nextPlan?.plans.svip)||renderLanguage!==lang(doc.documentElement.lang))render();renderLanguage=lang(doc.documentElement.lang);
+  if(snapshot)expiry=win.setTimeout(()=>{snapshot=null;planSnapshot=null;render();},Math.max(0,Math.min(Date.parse(snapshot.checkedAt)+60010,planSnapshot?Date.parse(planSnapshot.checked_at)+60005:Infinity)-now()));timer=win.setTimeout(refresh,30000);
  }
- function route(){if(visible())void refresh();else{serial++;clear();snapshot=null;loading=false;render();}}
+ function route(){if(visible())void refresh();else{serial++;clear();snapshot=null;planSnapshot=null;loading=false;render();}}
  doc.getElementById('policy-language')?.addEventListener('change',()=>{renderLanguage=lang(doc.documentElement.lang);render();});win.addEventListener('hashchange',route);doc.addEventListener('visibilitychange',route);win.addEventListener('pagehide',()=>{serial++;clear();});route();
 }
 if(typeof document!=='undefined')mountSvipCatalog(document,window);

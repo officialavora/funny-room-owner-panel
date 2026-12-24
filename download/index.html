@@ -34,11 +34,12 @@
   <script type="module" src="./agency-reward-current.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./lucky-policy-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./sender-cashback-public.mjs?v=20261224-host-summary-v1"></script>
-  <script type="module" src="./svip-rewards-public.mjs?v=20261224-svip-reward-only-v2"></script>
+  <script type="module" src="./svip-rewards-public.mjs?v=20261224-svip-1percent-plan-v3"></script>
   <script type="module" src="./rank-reward-window-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./room-family-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./cp-reward-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
+  <script type="module" src="./approved-reward-plans-public.mjs?v=20261224-approved-plans-v1"></script>
   <script type="module" src="./combined-role-policy.mjs?v=20261224-rank-publication-v2"></script>
   <script type="module" src="./rank-publication-public.mjs?v=20261224-rank-publication-v2"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
@@ -375,6 +376,7 @@
         <section class="policy-topic reward-room-entry" id="policy-reward-invite" aria-labelledby="policy-reward-invite-title" tabindex="-1">
             <h4 id="policy-reward-invite-title">Invite Rewards</h4>
             <p class="policy-copy">Open Invite Friends in Funny Room to find your invite code, if available, Who Invited You and Invited by You. An eligible new account can link to an inviter once. Sharing an invite alone does not grant Coins. Only individual active tasks shown in the app can grant their stated rewards; no separate Invite Coin reward is currently published.</p>
+            <div id="approved-plan-invite"></div>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-birthday" aria-labelledby="policy-reward-birthday-title" tabindex="-1">
             <h4 id="policy-reward-birthday-title">Birthday</h4>
@@ -399,16 +401,19 @@
         <section class="policy-topic reward-room-entry" id="policy-reward-weekly-star" aria-labelledby="policy-reward-weekly-star-title" tabindex="-1">
             <h4 id="policy-reward-weekly-star-title">Weekly Star</h4>
             <p class="policy-copy">Weekly Star is designed as a separate weekly receiving ranking for each designated gift, without combining scores across different gifts. The score resets each new weekly period. No active Weekly Star gift list or reward amounts are currently published.</p>
+            <div id="approved-plan-weekly_star"></div>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-family" aria-labelledby="policy-reward-family-title" tabindex="-1">
             <h4 id="policy-reward-family-title">Family Rewards</h4>
             <p class="policy-copy" id="rank-window-family_monthly" role="status">Checking the current reward period…</p>
             <div id="rank-detail-family_monthly"><p role="status" class="policy-copy">Checking current rewards…</p></div>
+            <div id="approved-plan-family"></div>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-cp" aria-labelledby="policy-reward-cp-title" tabindex="-1">
             <h4 id="policy-reward-cp-title">CP Rewards</h4>
             <p class="policy-copy" id="rank-window-cp_weekly" role="status">Checking the current reward period…</p>
             <p class="policy-copy" id="cp-reward-current" role="status">Checking current CP rewards…</p><div class="policy-table-scroll" id="cp-coin-bands" hidden></div><div class="policy-table-scroll" id="cp-rank-rewards" hidden></div>
+            <div id="approved-plan-cp"></div>
           </section>
         <section class="policy-topic reward-room-entry" id="policy-reward-agency" aria-labelledby="policy-reward-agency-title" tabindex="-1">
             <h4 id="policy-reward-agency-title">Agency Rewards</h4>
@@ -428,7 +433,8 @@
         <section class="policy-topic reward-room-entry" id="policy-reward-game" aria-labelledby="policy-reward-game-title" tabindex="-1">
             <h4 id="policy-reward-game-title">Game Rewards</h4>
             <p class="policy-copy" id="game-ranking-publication-status" role="status"></p><p class="policy-copy" id="game-ranking-safety"></p>
-        </section>
+          <div id="approved-plan-game"></div>
+          </section>
         <section class="policy-topic" id="combined-reward-summary" aria-labelledby="combined-reward-title"><h3 id="combined-reward-title"></h3><div id="combined-reward-links"></div></section>
       </section>
     </main>

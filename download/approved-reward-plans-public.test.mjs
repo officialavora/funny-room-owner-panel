@@ -1,0 +1,12 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {parseApprovedPlans,renderApprovedPlans,formatPlanMillions} from './approved-reward-plans-public.mjs';
+import {planLabels,planCPHeaders,planLocales} from './approved-reward-plan-labels.mjs';
+const payload=JSON.parse(fs.readFileSync(new URL('./live-plan-receipt.json',import.meta.url))),now=Date.parse(payload.checked_at);
+class N{constructor(tag){this.tag=tag;this.children=[];this.attrs={};}append(...a){this.children.push(...a)}replaceChildren(...a){this.children=a}hasAttribute(k){return !!this.attrs[k]}}
+const keys={cp:'cp',family:'family',weekly_star:'weekly-star',invite:'invite',game:'game'};
+const d={documentElement:Object.assign(new N('html'),{lang:'en'}),nodes:Object.fromEntries(Object.entries(keys).flatMap(([k,v])=>[['approved-plan-'+k,new N('div')],['policy-reward-'+v,new N('section')]])),createElement:t=>new N(t),getElementById(id){return this.nodes[id]}};
+const all=n=>[n,...n.children.flatMap(all)], words=k=>all(d.nodes['approved-plan-'+k]).map(n=>n.textContent||'').join(' ');
+test('verified six section receipt and stale or malformed rejected',()=>{assert.ok(parseApprovedPlans(payload,now));assert.equal(parseApprovedPlans(payload,now+60001),null);const x=structuredClone(payload);x.plans.svip.tiers[9].total_coins='1';assert.equal(parseApprovedPlans(x,now),null);assert.equal(formatPlanMillions('300000000'),'300M')});
+test('CP pair split, Family and Star thresholds, Invite and Game specification show distinct planned status',()=>{renderApprovedPlans(d,payload,now);for(const k of Object.keys(keys))assert.match(words(k),/Approved plan/);assert.match(words('cp'),/20,000,000/);assert.match(words('cp'),/10,000,000/);assert.match(words('family'),/1,000,000,000/);assert.match(words('weekly_star'),/1,000,000,000/);assert.match(words('invite'),/1,000,000/);assert.match(words('game'),/10,000,000/)});
+test('public visibility and null plan fail closed',()=>{d.nodes['policy-reward-cp'].attrs['data-site-withheld']=true;renderApprovedPlans(d,payload,now);assert.equal(words('cp'),'');delete d.nodes['policy-reward-cp'].attrs['data-site-withheld'];const x=structuredClone(payload);x.plans.invite=null;renderApprovedPlans(d,x,now);assert.equal(words('invite'),'');});
+test('48 localized label sets and headers',()=>{assert.equal(planLocales.length,48);for(const l of planLocales){assert.equal(planLabels(l).length,5);assert.equal(planCPHeaders(l).length,4)}});
