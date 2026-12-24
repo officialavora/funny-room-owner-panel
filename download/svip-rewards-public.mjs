@@ -37,63 +37,32 @@ export async function readSvipCatalog(doc,win,fetcher=win.fetch?.bind(win),now=D
  const options={method:'GET',mode:'cors',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json',apikey:KEY}};if(typeof win.AbortSignal?.timeout==='function')options.signal=win.AbortSignal.timeout(8000);
  const r=await fetcher(SVIP_CATALOG_URL,options);if(!r?.ok||r.redirected||(r.url&&r.url!==SVIP_CATALOG_URL)||!/^application\/json(?:\s*;|$)/i.test(r.headers?.get('content-type')??''))return null;
  const body=await r.text();if(typeof body!=='string'||body.length>100000)return null;const catalog=validateSvipCatalog(JSON.parse(body),now());if(!catalog)return null;
- try{const w=await fetcher(SVIP_WAVE_URL,options);if(!w?.ok||w.redirected||(w.url&&w.url!==SVIP_WAVE_URL)||!/^application\/json(?:\s*;|$)/i.test(w.headers?.get('content-type')??''))return catalog;const text=await w.text();if(typeof text!=='string'||text.length>16000)return catalog;const waves=JSON.parse(text);if(!Array.isArray(waves)||waves.length>10)return catalog;
- const byTier=new Map();for(const x of waves){if(!exact(x,['tier','kind','code','title','asset_url'])||!Number.isSafeInteger(x.tier)||x.tier<1||x.tier>10||x.kind!=='mic_wave'||x.code!=='svip_mic_wave_'+x.tier||typeof x.title!=='string'||x.title.length>120||!(x.asset_url===null||typeof x.asset_url==='string')||byTier.has(x.tier))return catalog;byTier.set(x.tier,{kind:'mic_wave',code:x.code,title:x.title,previewUrl:approvedPreview(x.asset_url,'mic_wave',x.code)});}
- return validateSvipCatalog({...catalog,tiers:catalog.tiers.map(t=>({...t,assets:[...t.assets.filter(a=>a.kind!=='mic_wave'),...(byTier.has(t.tier)?[byTier.get(t.tier)]:[])]}))},now())||catalog;
- }catch{return catalog;}
+ return catalog;
  }catch{return null;}
 }
 // Every server-confirmed active tier is listed, even when its asset slots are not yet configured.
 export function publicVisibleTiers(safe){return safe.tiers.map(t=>({...t,assets:t.assets}));}
+// The owner requested a reward-only public policy: no asset names, media, previews,
+// purchase cosmetics or wave fetch. Owner catalogue/entitlements are not modified.
 export function renderSvipCatalog(doc,snapshot,{loading=false,now=Date.now()}={}){
  const host=doc.getElementById('svip-catalogue-list'),status=doc.getElementById('svip-catalogue-status'),summary=doc.getElementById('svip-catalogue-summary');if(!host||!status||!summary)return;
- const l=lang(doc.documentElement.lang),w=copy[l],safe=validateSvipCatalog(snapshot,now);
- summary.textContent=w.summary;
- host.replaceChildren();if(!safe||!safe.tiers.length){status.textContent=loading?w.loading:w.missing;return;}status.textContent='';
+ const l=lang(doc.documentElement.lang),w=copy[l],p=periodCopy[l],safe=validateSvipCatalog(snapshot,now);
+ summary.textContent=p[1];host.replaceChildren();
+ if(!safe||!safe.tiers.length){status.textContent=loading?w.loading:w.missing;return;}
  const el=(tag,s='',className='')=>{const n=doc.createElement(tag);if(s)n.textContent=s;if(className)n.className=className;return n;};
- const p=periodCopy[l],monthly=el('section','','svip-period-section'),daily=el('section','','svip-period-section svip-daily-section');
- monthly.append(el('h4',p[0],'svip-period-heading'));
- daily.append(el('h4',p[1],'svip-period-heading'));
- const list=el('div','','svip-monthly-list');
- for(const tier of publicVisibleTiers(safe)){
-  const card=el('article','','svip-tier-card'),heading=el('h5',w.tier+' '+tier.tier);
-  const top=el('div','','svip-tier-top');top.append(heading,el('span',tier.days+' '+w.days,'svip-tier-duration'));card.append(top);
-  const benefitKinds=kinds.filter(k=>tier.assets.some(a=>a.kind===k));
-  if(benefitKinds.length)card.append(el('p',benefitKinds.map(k=>w[k]).join(' · '),'svip-tier-benefits'));
-  const previews=el('details','','svip-tier-previews');previews.append(el('summary',w.view,'svip-view'));
-  let hasPreview=false;
-  for(const kind of kinds){
-   const rows=tier.assets.filter(x=>x.kind===kind);
-   if(!rows.length)continue;
-   for(const a of rows){const row=el('div','','svip-asset-row'),label=el('div','','svip-asset-label');
-    label.append(el('strong',w[kind]),el('small',a.title,'svip-asset-name'));row.append(label);
-    const asset=getSafeDerivative(tier.tier,a.kind,a.code,a.previewUrl);
-    if(!asset)continue;
-    hasPreview=true;
-    const button=el('button',w.view,'svip-view'),preview=el('div','','svip-media-preview');button.type='button';button.setAttribute('aria-expanded','false');preview.hidden=true;
-    const noSave=e=>{e.preventDefault();};preview.addEventListener('contextmenu',noSave);preview.addEventListener('dragstart',noSave);preview.style.webkitTouchCallout='none';preview.style.userSelect='none';
-    button.onclick=()=>{
-     if(!preview.hidden){preview.querySelector('video')?.pause();preview.replaceChildren();preview.hidden=true;button.textContent=w.view;button.setAttribute('aria-expanded','false');return;}
-     const video=asset.type==='video/mp4',media=el(video?'video':'img');media.draggable=false;media.referrerPolicy='no-referrer';media.style.pointerEvents='none';media.style.webkitTouchCallout='none';media.style.userSelect='none';
-     media.addEventListener('contextmenu',noSave);media.addEventListener('dragstart',noSave);media.src=asset.url;
-     let play;
-     if(video){media.controls=false;media.playsInline=true;media.muted=true;media.preload='metadata';media.disablePictureInPicture=true;media.disableRemotePlayback=true;media.setAttribute('controlsList','nodownload noremoteplayback nofullscreen');media.setAttribute('aria-label',a.title);play=el('button',w.play,'svip-view');play.type='button';play.onclick=async()=>{if(media.paused){try{await media.play();play.textContent=w.pause;}catch{play.textContent=w.play;}}else{media.pause();play.textContent=w.play;}};media.addEventListener('ended',()=>{play.textContent=w.play;});}
-     else{media.alt=a.title;media.loading='lazy';}
-     media.onerror=()=>{preview.replaceChildren(el('p',w.unavailable));};preview.replaceChildren(...(play?[media,play]:[media]));preview.hidden=false;button.textContent=w.hide;button.setAttribute('aria-expanded','true');
-    };row.append(button);previews.append(row,preview);
-   }
-  }
-  if(!tier.assets.length)card.append(el('p',w.notConfigured,'svip-tier-note'));
-  if(hasPreview){previews.addEventListener('toggle',()=>{if(!previews.open){for(const v of previews.querySelectorAll('video'))v.pause();}});card.append(previews);}
-  if(tier.purchaseCoins!=='0')card.append(el('p',w.purchaseOn+' '+tier.purchaseCoins+' '+w.coin,'svip-tier-note'));
-  list.append(card);
+ const byTier=new Map(safe.tiers.filter(t=>t.tier>=1&&t.tier<=10).map(t=>[t.tier,t]));
+ const active=t=>t?.dailyEnabled===true&&t.dailyCoins!=='0';
+ status.textContent=byTier.size===10?'':w.missing;
+ const daily=el('section','','svip-period-section svip-daily-section'),list=el('div','','svip-monthly-list');
+ for(let n=1;n<=10;n++){
+  const tier=byTier.get(n),card=el('article','','svip-tier-card'),heading=el('h5',w.tier+' '+n);
+  const top=el('div','','svip-tier-top');
+  top.append(heading,el('span',active(tier)?tier.dailyCoins+' '+w.coin:'—','svip-daily-state'));card.append(top);list.append(card);
  }
- monthly.append(list);
- const dailyActive=safe.tiers.filter(t=>t.dailyEnabled&&t.dailyCoins!=='0');
- if(safe.tiers.length&&safe.tiers.every(t=>t.dailyCoins==='0'))daily.append(el('p',p[2],'svip-tier-note'));
- if(!dailyActive.length)daily.append(el('p',w.dailyOff,'svip-daily-state'));
- else for(const t of safe.tiers)daily.append(el('p',w.tier+' '+t.tier+' · '+(t.dailyEnabled&&t.dailyCoins!=='0'?w.dailyOn+' '+t.dailyCoins+' '+w.coin:w.dailyOff),'svip-daily-state'));
- host.append(monthly,daily,el('p',w.note,'svip-tier-note'));
+ daily.append(list);
+ // No amounts or payment promise until the matching tier is actually active.
+ if(byTier.size===10&&[...byTier.values()].every(t=>t.dailyCoins==='0'&&!t.dailyEnabled))daily.append(el('p',p[2],'svip-tier-note'));
+ host.append(daily);
 }
 export function mountSvipCatalog(doc,win,{read=readSvipCatalog,now=Date.now}={}){
  const detail=doc.getElementById('policy-reward-svip');if(!detail)return;let snapshot=null,serial=0,timer=null,expiry=null,loading=false,renderLanguage=lang(doc.documentElement.lang);
