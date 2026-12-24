@@ -88,7 +88,7 @@ export function verifyRecurringAdmission(before,args,receipt,after){
  JSON.stringify(after.current)!==JSON.stringify(before.current))throw Error('Recurring admission readback unverified');
  return after;
 }
-export async function renderRecurringRewardControls({root,call,actor,lane,isCurrent,canAct,lock,confirmAction,requestId,clock=Date.now}){
+export async function renderRecurringRewardControls({root,call,actor,lane,isCurrent,canAct,lock,confirmAction,requestId,clock=Date.now,excludePrograms=[]}){
  const alive=()=>root.isConnected&&isCurrent();
  if(!alive())return false;
  const doc=root.ownerDocument,E=(tag,text)=>{const x=doc.createElement(tag);if(text!==undefined)x.textContent=text;return x;};
@@ -97,7 +97,7 @@ export async function renderRecurringRewardControls({root,call,actor,lane,isCurr
  const host=E('section');host.dataset.recurringRewardSchedule='';
  root.append(host);
  let running=false;
- for(const program of programs){
+ for(const program of programs.filter(p=>!excludePrograms.includes(p))){
   if(!alive())return false;
   const node=E('section'),status=E('p');status.setAttribute('role','status');host.append(node);
   let snapshot;
