@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "base": "7bcfa8",
+  "scope": "HELD first true static visible edit slice: policy-tips only; directory owns add/remove, dynamic unchanged; no public/credential/ingest/activation/broadcast.",
+  "exactSource": [
+    {
+      "path": "download/index.html",
+      "sha": "542d548bf024394acab4f0f7f30310a934a3ae53"
+    },
+    {
+      "path": "download/landing-locale.mjs",
+      "sha": "d865bb04906c64d5495aba467ea54519a6c3c3db"
+    }
+  ],
+  "producerSourceDigest": "1f06ee2b1304fe4bff33b55981ef24d2a1fdacdd11ee49ae8c739f5a5b7d7c41",
+  "files": [
+    {
+      "path": "reviews/policy-static-proof-dec24/static-proof-producer.mjs",
+      "sha": "e527512a4052ebc64e13cfcf3019b8655a7887cb"
+    },
+    {
+      "path": "reviews/policy-static-proof-dec24/static-proof-producer.test.mjs",
+      "sha": "0173d833588c3558cfc8aaafac180e259877e301"
+    },
+    {
+      "path": "reviews/policy-static-proof-dec24/static-publication-HELD.sql",
+      "sha": "f67a417f770ebbd8403b5fcab762a88710489094"
+    },
+    {
+      "path": "reviews/policy-static-proof-dec24/static-publication-fixture.mjs",
+      "sha": "6fe73941f78a75a5fde19aac62c76eb211c2a250"
+    }
+  ],
+  "canonicalRecorderMd5": "cce6d516daa4d499140c2852ec29928f",
+  "testEvidence": {
+    "producer": "5/5 exact actual Tips fragment + 48-locale arrays tests",
+    "sql": "23/23 PGlite assertions, exact canonical recorder and SQL preimage verified; synthetic gate ON only in disposable fixture",
+    "existingVerifier": "5/5 previous"
+  },
+  "admissionBlockers": [
+    "Current branded direct upload has no protected trusted producer release attestation and Founder consent/challenge store; never trust caller-provided provenanceVerified flag; actual authenticated build worker must supply inputs privately.",
+    "No deployed approved manifest, private verifier ingest, or actual producer identity/ACL; no credentials or public route granted.",
+    "Exact artifact archive must be the approved manifest-free payload from which file map is extracted; manifest is a separate sidecar to avoid circular digest. No file-map self assertion in real adapter.",
+    "Only explicit Founder current session with verified fresh canonical visibility; no historical backfill. No source beyond supported Tips. Full combined static/dynamic producer for mixed sections remains held."
+  ]
+}
