@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "checkedHead": "767910756750dc81266961c8432eadca736e78a1",
+  "rows": [
+    {
+      "path": "download/index.html",
+      "old": "542d548bf024394acab4f0f7f30310a934a3ae53",
+      "now": "5efc35a75926d52fe214f36dd55fc0cb9600f87d",
+      "size": 48636
+    },
+    {
+      "path": "download/landing.css",
+      "old": "8cb561b9fd973dcca63d7a2efa9b9290d0c99ad7",
+      "now": "c08e6572b6ad9864e753a3efdac926712dc4ac9a",
+      "size": 32835
+    },
+    {
+      "path": "download/optional-contact-contract.mjs",
+      "old": null,
+      "now": "caa9c8ed76a82fde0f4661244061dfdd7394d1f7",
+      "size": 4191
+    },
+    {
+      "path": "download/optional-contact-public.mjs",
+      "old": null,
+      "now": "d9ceee9260cb5cd6f7d5f43a0f560101ae6385c3",
+      "size": 4268
+    },
+    {
+      "path": "official-contact.js",
+      "old": "473f24fd537aaed659de52645c229b4c2a4c8135",
+      "now": "c59d9104b492e8ac4e02cb8c0ba98148cea1eff1",
+      "size": 4663
+    },
+    {
+      "path": "app.js",
+      "old": "d7b9b149b6adbaeb468a77dd6b8a1370f1625433",
+      "now": "39a0075218ef21a0fca16983724f7ef06683f501",
+      "size": 88215
+    },
+    {
+      "path": "index.html",
+      "old": "4ff9527ac5f293946090bba60c45106713f108b7",
+      "now": "fb12c6d5a18eae248c5584560d25e137be1c9e14",
+      "size": 3480
+    },
+    {
+      "path": "scripts/public-policy-mobile.cjs",
+      "old": "a8e668af880a6417eaa24814b5e4710c357c89bd",
+      "now": "57e470452f8b894bcaac33f378e8ae56ac0a52d2",
+      "size": 51443
+    },
+    {
+      "path": "reviews/optional-contact-dec24/optional-contact-public.test.mjs",
+      "old": null,
+      "now": "e00ab11de6473cc89a925b1cf1ad8a4217f98f96",
+      "size": 4002
+    },
+    {
+      "path": ".github/workflows/public-policy-mobile.yml",
+      "old": "84f06f8404f8124f2ac5422a52b7551632c5be22",
+      "now": "e26732e404aaa1fa7a2f6d628a27b97b0241c14b",
+      "size": 1858
+    },
+    {
+      "path": "reviews/branded-public-mirror-dec24/prepare-branded-public-mirror.mjs",
+      "old": "7f75d02b3298f03efc998ee54563e5b902ce883d",
+      "now": "0cf0943acf895f7f9f566f400db2b0faa3cce5fc",
+      "size": 33103
+    },
+    {
+      "path": "reviews/optional-contact-dec24/optional-contact-HELD.sql",
+      "old": null,
+      "now": "e478b1f57959b8f41b081a4f61d1b5215ca91960"
+    },
+    {
+      "path": "reviews/optional-contact-dec24/optional-contact-production.test.mjs",
+      "old": null,
+      "now": "262a5dd3a2c9a583fe6cab902b00c3b2143f91ac"
+    },
+    {
+      "path": "reviews/optional-contact-dec24/optional-contact-stage.test.mjs",
+      "old": null,
+      "now": "a9ea97b2c66a6a7c688621e6f7b49de3c65a07f6"
+    }
+  ],
+  "publicSourceCount": 136,
+  "previousPublicSourceCount": 134,
+  "unchangedPublicSourceCount": 132,
+  "sourceBuilder": "reviews/branded-public-mirror-dec24/prepare-branded-public-mirror.mjs",
+  "moduleVersion": "20261224-optional-contact-v1",
+  "backend": {
+    "sql": "e478b1f57959b8f41b081a4f61d1b5215ca91960",
+    "actual": "Stage and Production applied by root; no contact value or visibility changed."
+  },
+  "native": {
+    "checkedHead": "70d0a79e01082e1c430e760f8dc0331666a500b6",
+    "manifest": "8421754a224addc9b65bddf9c809ce0454658099"
+  },
+  "evidence": {
+    "publicMount": "3/3 actual source + fake DOM tests PASS; real mobile CI fixture updated, pending actual browser run",
+    "sql": "23 Prod + 4 Stage synthetic assertions PASS",
+    "native": "5 contract +2 paired reader PASS; Stage Java CI pending",
+    "mirror": "Exact source manifest has 136 public inputs, 132 unchanged from V6. No private Owner Panel source enters mirror; legal docs unchanged. Builder exact source guard and static address leak guard.",
+    "previousOwnerPr": "PR183 initial mobile51594458734 and operational51594458730 PASS; two salary/source tests failed only cache entry regex/current blob prefix, corrected via original strict prefix; rerun all."
+  },
+  "scope": "No new contact, no visibility edit, no live publish. Only future founder-confirmed optional contact values and independent website/app visibility; mandatory legal/Play developer contact unchanged.",
+  "ownerEntryVersion": "20261224-production-optional-contact-v1-39a0075218ef"
+}

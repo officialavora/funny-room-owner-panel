@@ -394,3 +394,9 @@ body { overflow-wrap: anywhere; }
 #policy-host .host-summary-grid li[hidden]{display:none}
 #policy-host .host-summary-grid a{font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:360px){#policy-host .host-summary-grid{column-gap:10px}}
+
+/* Optional contacts: preserve the single approved header/footer link geometry, wrap only if Founder later adds more. */
+#optional-support-links { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:0 12px; min-width:0; max-width:58%; }
+#optional-support-links a { overflow-wrap:anywhere; text-align:end; }
+#optional-email-links { display:flex; flex:0 1 auto; flex-direction:column; gap:6px; min-width:0; max-width:58%; text-align:end; overflow-wrap:anywhere; }
+#optional-email-links a { font-weight:650; overflow-wrap:anywhere; }
