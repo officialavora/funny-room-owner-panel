@@ -1,4 +1,4 @@
-import {readApprovedPlans,parseApprovedPlans,formatPlanMillions,approvedPlanStatus} from './approved-reward-plans-public.mjs?v=20261224-bd-pk-svip-v6';
+import {readApprovedPlans,parseApprovedPlans,formatPlanMillions,approvedPlanStatus} from './approved-reward-plans-public.mjs?v=20261224-bd-pk-panel-v7';
 import {landingText} from './landing-locale.mjs?v=20261224-role-catalogue-languages-v6';
 const ORIGIN='https://officialavora.github.io',PATH='/funny-room-owner-panel/download/';
 export const SVIP_CATALOG_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_svip_reward_catalog_public_v1';

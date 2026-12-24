@@ -1,6 +1,6 @@
 import {landingText} from './landing-locale.mjs?v=20261224-role-catalogue-languages-v6';
 import {rankingLabel,rankingPeriodLabel} from './ranking-labels.mjs?v=20261224-rank-publication-v2';
-import {planLabels,planCPHeaders,nextRewardPeriod,upcomingReward,familyPlanLabels,pkPlanLabels,proposedReward} from './approved-reward-plan-labels.mjs?v=20261224-bd-pk-svip-v6';
+import {planLabels,planCPHeaders,nextRewardPeriod,upcomingReward,familyPlanLabels,pkPlanLabels,proposedReward,targetCoinLabel} from './approved-reward-plan-labels.mjs?v=20261224-bd-pk-panel-v7';
 const ORIGIN='https://officialavora.github.io',PATH='/funny-room-owner-panel/download/';
 const RPC='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_approved_reward_plans_v1',KEY='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ';
 const ids={cp:'policy-reward-cp',family:'policy-reward-family',weekly_star:'policy-reward-weekly-star',invite:'policy-reward-invite',game:'policy-reward-game',svip:'policy-reward-svip',agency:'policy-reward-agency',bd:'policy-reward-bd',pk:'policy-reward-pk'};
@@ -48,7 +48,7 @@ export function renderApprovedPlans(doc,snapshot,now=Date.now()){
   else if(k==='family'&&x.rank_shares){const w=familyPlanLabels(l),pct=b=>String(b/100)+'%',pool=100000000n;host.append(table([planCPHeaders(l)[0]+' (≥'+m(x.minimum_score)+')',w[2]+' · '+pct(x.pool_bps),t('catalogue.room.reward')+' ('+w[4]+': 100M)'],x.rank_shares.map((b,i)=>[String(i+1),pct(b),m(String(pool*BigInt(b)/10000n))])),textBlock(w[3]+' × '+pct(x.pool_bps)+' · '+m(x.qualification_levels[0])+'–'+m(x.qualification_levels.at(-1))),textBlock(w[5]+' '+pct(x.role_bps[0])+' · '+x.role_bps.slice(1).map((b,i)=>w[6]+' '+(i+1)+': '+pct(b)).join(' / ')));}
  else if(k==='family'||k==='weekly_star'){if(k==='weekly_star')host.append(textBlock(rankingLabel(l,'charm')+' · '+perGift));host.append(table([t('catalogue.room.target')],x.qualification_levels.map(n=>[fmt(n)])));}
   else if(k==='invite'){host.append(table([inviteLabel,t('catalogue.room.reward')],[['1',fmt(x.reward_coins)]]),textBlock('Banner = Task Center · '+t('catalogue.room.reward')));}
-  else if(k==='bd'){const rate=x.bands.every(r=>big(r.reward_coins)*1000n===big(r.target));host.append(table([planCPHeaders(l)[0],t('catalogue.room.target'),t('catalogue.room.reward')+(rate?' (0.1%)':'')],x.bands.map(r=>[String(r.tier),m(r.target),m(r.reward_coins)])));}
+  else if(k==='bd'){const rate=x.bands.every(r=>big(r.reward_coins)*1000n===big(r.target));host.append(table([planCPHeaders(l)[0],targetCoinLabel(l),t('catalogue.room.reward')+(rate?' (0.1%)':'')],x.bands.map(r=>[String(r.tier),m(r.target),m(r.reward_coins)])));}
   else if(k==='pk'){const w=pkPlanLabels(l);host.append(table([w[0],t('catalogue.room.reward')],x.bands.map(r=>[r.target,m(r.reward_coins)])),textBlock(w[1]));}
   else if(k==='agency'){host.append(table([planCPHeaders(l)[0],t('catalogue.room.reward')+' (≥'+formatPlanMillions(x.minimum_score)+')'],x.rewards.map(r=>[String(r.rank),fmt(r.coins)])));}
   else if(k==='game')host.append(table([gameLabel,t('catalogue.room.reward')],[[fmt(x.target_coins),fmt(x.reward_coins)+(big(x.reward_coins)*100n===big(x.target_coins)?' (1%)':'')]]));
