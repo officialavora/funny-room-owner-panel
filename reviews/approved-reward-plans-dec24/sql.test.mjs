@@ -72,4 +72,10 @@ let plans=(await read()).plans;assert.equal(plans.agency.rewards.length,10);asse
 await db.exec('update private.svip_club_daily_policies_v1 set amount=123000000 where tier=4');assert.equal((await read()).plans.svip.tiers[3].daily_coins,'123000000');assert.equal((await read()).plans.svip.tiers[3].total_coins,'3690000000');n+=2;
 await db.exec("update private.manifest_fixture set v=jsonb_set(v,'{sections,policy-reward-agency}','false')");assert.equal((await read()).plans.agency,null);n++;
 console.log('PASS final',n,'synthetic SQL checks including saved Agency and dynamic SVIP amount');
+await db.exec("update private.manifest_fixture set v=jsonb_set(v,'{sections,policy-reward-family}','true');create table private.family_reward_weekly_terms_held_v1(singleton boolean,qualified boolean,admitted boolean,threshold_bands jsonb,min_score bigint,pool_bps int,shares int[],role_bps int[])");
+await db.query('insert into private.family_reward_weekly_terms_held_v1 values(true,false,false,$1,100000000,1000,ARRAY[3000,2000,1500,1000,700,500,400,300,300,300],ARRAY[3000,3500,2100,1400])',[fixture.family.qualification_levels]);
+const prev4=(await db.query("select md5(pg_get_functiondef('public.read_public_approved_reward_plans_v1()'::regprocedure)) h")).rows[0].h;
+let sql4=fs.readFileSync('approved-reward-plans-v4-PREPARED.sql','utf8').replace('2ba0b928fd6e039321034edd958ed562',hash).replace('f91461f55fb74bb6e5c25736756af362',prev4);await db.exec(sql4);
+const f=(await read()).plans.family;assert.equal(f.pool_bps,1000);assert.equal(f.minimum_score,'100000000');assert.equal(f.rank_shares[5],500);n+=3;await db.exec('update private.family_reward_weekly_terms_held_v1 set shares[6]=300');assert.equal((await read()).plans.family,null);n++;
+console.log('PASS final',n,'synthetic contract checks inc full Family share plan');
 await db.close();
