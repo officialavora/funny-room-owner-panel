@@ -1,0 +1,40 @@
+{
+  "schema": "funnyroom.owner-pages-private-source-exclusion.review.v1",
+  "main": "7defcc270e6a9e6ba043d9d1800672f9cdf9a2df",
+  "held": "5020e067d2b9f1ae9411d035ef6e79f8ce73654f",
+  "actualPages": {
+    "source": "Deploy from a branch",
+    "branch": "main",
+    "directory": "/ (root)",
+    "lastDeployedRun": "51844847788",
+    "defaultJekyll": true,
+    "configAbsent": true,
+    "harmlessKnownReviewHead": "HTTP/2 200; text/html; content-length349"
+  },
+  "files": [
+    {
+      "path": "_config.yml",
+      "sha": "7304945050434a9ad97e23531734a67a58a735eb"
+    },
+    {
+      "path": "reviews/pages-privacy-guard-dec25/packaging.test.py",
+      "sha": "15cfc101c24c0fab556d242cb4b5bf705ff9b974"
+    }
+  ],
+  "proof": {
+    "offlineExactInventoryMain": {
+      "files": 1193,
+      "denied": 477,
+      "requiredPreserved": 480
+    },
+    "offlineExactInventoryHeld": {
+      "files": 1228,
+      "denied": 508,
+      "requiredPreserved": 480
+    },
+    "globPrefix": "PASS",
+    "referenceScan": "307 non-test Owner/public JS/HTML files; no excluded-path references except compiled-OFF Stage private mock dynamic import already caught by try/catch",
+    "realJekyllOutput": "not tested, Ruby/Jekyll absent in worker; required actual Pages build output and postdeploy 404 before claiming privacy"
+  },
+  "admission": "no live deployment, no auth/access/financial or production source changes; config exclusion of mock blocks HTTP delivery; previously prepared private mock module not in main; held app may attempt missing import in Stage Founder Commerce, catches 404 and shows no UI. Separate future private host required for actual private data, static Pages are public."
+}
