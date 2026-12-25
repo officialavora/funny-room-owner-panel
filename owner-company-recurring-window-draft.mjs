@@ -1,6 +1,9 @@
-// Stage-only Founder recurring draft metadata. No request-window adapter or payout action.
+// Exact Founder recurring draft metadata per lane. No request-window adapter or payout action.
 import {normalizeCompanyWindowRead} from './owner-company-window-preview.mjs?v=20261225-held-7aea6a0257d6';
 export const STAGE_COMPANY_ORIGIN='https://supaxsiylqysvzutwjrw.supabase.co';
+export const PRODUCTION_COMPANY_ORIGIN='https://zspcgyhchaqpiyujyxqp.supabase.co';
+const laneOrigin=Object.freeze({staging:STAGE_COMPANY_ORIGIN,production:PRODUCTION_COMPANY_ORIGIN});
+const validLane=environment=>Object.hasOwn(laneOrigin,environment);
 const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x);
 const v4=x=>uuid(x)&&x[14]==='4';
 const rev=x=>typeof x==='string'&&/^[1-9][0-9]{0,18}$/.test(x)&&BigInt(x)<=9223372036854775807n;
@@ -21,17 +24,17 @@ export function normalizeRecurringConfig(c){
  if(a[0].day_through>=a[1].day_from||[28,29,30,31].some(n=>Math.min(a[0].day_through,n)>=Math.min(a[1].day_from,n)))return undefined;
  return {short_month_rule:c.short_month_rule,windows:a};
 }
-export function normalizeRecurringReceipt(x){
- if(x?.schema!==1||x.environment!=='staging'||x.route!=='company_usd'||x.zone!=='Asia/Riyadh'||!rev(x.revision)||typeof x.configured!=='boolean'||NONE.some(k=>x[k]!==false))return null;
+export function normalizeRecurringReceipt(x,environment='staging'){
+ if(!validLane(environment)||x?.schema!==1||x.environment!==environment||x.route!=='company_usd'||x.zone!=='Asia/Riyadh'||!rev(x.revision)||typeof x.configured!=='boolean'||NONE.some(k=>x[k]!==false))return null;
  const config=normalizeRecurringConfig(x.config);if(config===undefined||x.configured!==(config!==null))return null;
  const p=x.current_policy;if(!p||!rev(p.revision)||p.minimum_minor!=='10000'||p.fee_bps!==500||['request_enabled','request_admitted','settlement_enabled','settlement_admitted'].some(k=>p[k]!==false))return null;
  const old=normalizeCompanyWindowRead({...x.existing_single_rule,route:'company_usd',zone:'Asia/Riyadh',changes_payout_gate:false});if(!old)return null;
  return {revision:x.revision,config,configured:x.configured,currentPolicy:{revision:p.revision,minimumMinor:p.minimum_minor,feeBps:p.fee_bps,requestEnabled:false,requestAdmitted:false,settlementEnabled:false,settlementAdmitted:false},oldRule:old};
 }
-function claims(s,actor,now){try{
+function claims(s,actor,now,origin){try{
  if(s?.user?.id!==actor||typeof s.access_token!=='string')return null;const raw=s.access_token.split('.');if(raw.length!==3)return null;
  const b=raw[1].replace(/-/g,'+').replace(/_/g,'/');const c=JSON.parse(atob(b+'='.repeat((4-b.length%4)%4)));
- if(c.sub!==actor||c.iss!==STAGE_COMPANY_ORIGIN+'/auth/v1'||c.role!=='authenticated'||c.is_anonymous!==false||!uuid(c.session_id)||!Number.isSafeInteger(c.exp)||c.exp*1000<=now)return null;
+ if(c.sub!==actor||c.iss!==origin+'/auth/v1'||c.role!=='authenticated'||c.is_anonymous!==false||!uuid(c.session_id)||!Number.isSafeInteger(c.exp)||c.exp*1000<=now)return null;
  return c;
 }catch{return null}}
 function reasonValid(reason){return typeof reason==='string'&&reason===reason.trim()&&reason.length>=8&&reason.length<=250&&!/[\x00-\x1f\x7f]/.test(reason)}
@@ -42,20 +45,20 @@ export function riyadhPreviewUtc(value){
  const at=new Date(value+':00+03:00');return Number.isNaN(at.getTime())?null:at.toISOString();
 }
 export function createRecurringDraftApi({client,actorId,origin,environment,isCurrent,now=Date.now}){
- if(origin!==STAGE_COMPANY_ORIGIN||environment!=='staging'||client?.supabaseUrl?.replace(/\/$/,'')!==origin||!uuid(actorId)||!client.auth?.getSession||typeof isCurrent!=='function')throw Error('Exact Stage Founder context required');
+ if(!validLane(environment)||origin!==laneOrigin[environment]||client?.supabaseUrl?.replace(/\/$/,'')!==origin||!uuid(actorId)||!client.auth?.getSession||typeof isCurrent!=='function')throw Error('Exact Founder lane context required');
  let boundSession=null;
  async function call(name,args){
   let timer,expired=false;const abort=new AbortController();
   try{return await Promise.race([(async()=>{
    if(!isCurrent())throw Error('Panel changed');
-   const before=await client.auth.getSession(),s=before.data?.session,c=claims(s,actorId,now());
+   const before=await client.auth.getSession(),s=before.data?.session,c=claims(s,actorId,now(),origin);
    if(before.error||!c||boundSession&&boundSession!==c.session_id||!isCurrent()||expired)throw Error('Account or session changed');
    if(!boundSession)boundSession=c.session_id;
    let q=client.rpc(name,args).setHeader('Authorization','Bearer '+s.access_token);
    if(typeof q.abortSignal!=='function')throw Error('Protected cancellation unavailable');q=q.abortSignal(abort.signal);
-   const r=await q,after=await client.auth.getSession(),a=claims(after.data?.session,actorId,now());
+   const r=await q,after=await client.auth.getSession(),a=claims(after.data?.session,actorId,now(),origin);
    if(r.error||after.error||!a||a.session_id!==boundSession||!isCurrent()||expired)throw Error('Draft result not verified');
-   if(!normalizeRecurringReceipt(r.data))throw Error('Unexpected Stage draft receipt');
+   if(!normalizeRecurringReceipt(r.data,environment))throw Error('Unexpected current-lane draft receipt');
    return r.data;
   })(),new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;abort.abort();reject(Error('Draft command timed out'));},15000)})])}
   finally{clearTimeout(timer);}
@@ -67,11 +70,12 @@ export function createRecurringDraftApi({client,actorId,origin,environment,isCur
   preview:(revision,at)=>{if(!rev(revision)||typeof at!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(at)||Number.isNaN(Date.parse(at)))throw Error('Exact preview timestamp required');return call('owner_preview_company_two_windows_draft_v1',{p_expected_revision:revision,p_at:at});}
  });
 }
-export function createRecurringDraftController({api,newId=()=>globalThis.crypto.randomUUID(),isCurrent=()=>true}){
+export function createRecurringDraftController({api,newId=()=>globalThis.crypto.randomUUID(),isCurrent=()=>true,environment='staging'}){
+ if(!validLane(environment))throw Error('Exact draft lane required');
  let current=null,pending=null,busy=false;
  const guard=()=>{if(busy||!isCurrent())throw Error('Draft operation unavailable')};
  const state=()=>({current:current&&copy(current),pending:pending!==null,busy});
- const checked=raw=>{const x=normalizeRecurringReceipt(raw);if(!x)throw Error('Draft receipt not verified');return x};
+ const checked=raw=>{const x=normalizeRecurringReceipt(raw,environment);if(!x)throw Error('Draft receipt not verified');return x};
  const consistent=(a,b)=>same(a.currentPolicy,b.currentPolicy)&&same(a.oldRule,b.oldRule);
  async function load(){guard();busy=true;try{const x=checked(await api.load());if(!isCurrent())throw Error('Panel changed');current=x;return state()}catch(e){current=null;throw e}finally{busy=false}}
  async function send(){
@@ -98,10 +102,10 @@ export function createRecurringDraftController({api,newId=()=>globalThis.crypto.
  });
 }
 export function mountRecurringCompanyDraft(root,{api,isCurrent,environment}){
- if(!root||environment!=='staging'||!api||typeof isCurrent!=='function')throw Error('Stage draft only');
+ if(!root||!validLane(environment)||!api||typeof isCurrent!=='function')throw Error('Exact Founder draft lane only');
  const d=root.ownerDocument,el=(tag,text='')=>{const e=d.createElement(tag);e.textContent=text;return e;};
  const box=el('section');box.className='section card';const status=el('p');status.setAttribute('role','status');const current=el('p','Draft not loaded.'),result=el('p');
- const controller=createRecurringDraftController({api,isCurrent:()=>box.isConnected&&isCurrent()});
+ const controller=createRecurringDraftController({api,environment,isCurrent:()=>box.isConnected&&isCurrent()});
  const button=(label,fn)=>{const b=el('button',label);b.type='button';b.onclick=fn;return b};
  const input=(parent,label,type)=>{const l=el('label',label),i=el('input');i.type=type;l.append(i);parent.append(l);return i};
  const fields=el('fieldset');const mode=el('select');for(const [value,label] of [['','Choose short-month rule'],['reject_nonexistent','Use days 1–28 only (valid every month)'],['clamp_to_last_day','Clamp missing 29–31 to last day (no overlap)']]){const o=el('option',label);o.value=value;mode.append(o)}fields.append(mode);
@@ -122,6 +126,6 @@ export function mountRecurringCompanyDraft(root,{api,isCurrent,environment}){
  const retryBtn=button('Retry identical unresolved draft command',()=>void run(()=>controller.retry(),true));
  const previewBtn=button('Preview saved draft at selected time',async()=>{const utc=riyadhPreviewUtc(at.value);if(!utc){status.textContent='Choose a valid Riyadh date and time.';return;}const p=await run(()=>controller.preview(utc));if(p&&isCurrent()&&box.isConnected)result.textContent=p.configured?(p.match?'Would match recurring window '+p.window:'Outside configured windows')+' · '+p.localAt+' Riyadh · Preview only.':'No recurring windows configured.';});
  function sync(){if(!isCurrent()||!box.isConnected)return;const s=controller.state();current.textContent=currentText(s.current);fields.disabled=running||s.busy||s.pending||!s.current;saveBtn.disabled=clearBtn.disabled=fields.disabled;loadBtn.disabled=running;retryBtn.hidden=!s.pending;retryBtn.disabled=running||!s.pending;previewBtn.disabled=running||s.pending||!s.current;}
- fields.append(saveBtn,clearBtn);box.prepend(el('h3','Official withdrawal recurring windows — Stage draft'),el('p','Two monthly windows, not a limit of two requests. No dates are seeded. Saving only prepares draft metadata; the existing request rule, admission and payout stay unchanged.'),loadBtn,current,status,fields,retryBtn);box.append(previewBtn,result);root.replaceChildren(box);sync();
+ fields.append(saveBtn,clearBtn);box.prepend(el('h3','Official withdrawal recurring windows — '+(environment==='staging'?'Stage':'Production')+' draft'),el('p','Two monthly windows, not a limit of two requests. No dates are seeded. Saving only prepares draft metadata; the existing request rule, admission and payout stay unchanged.'),loadBtn,current,status,fields,retryBtn);box.append(previewBtn,result);root.replaceChildren(box);sync();
  return ()=>box.remove();
 }

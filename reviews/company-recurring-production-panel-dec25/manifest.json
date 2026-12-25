@@ -1,0 +1,32 @@
+{
+  "schema": "funnyroom.production-company-draft-panel.held.v1",
+  "base": "282b95bd8b8edceea3fbd05c1fc1fcbd156a2132",
+  "files": [
+    {
+      "path": "owner-company-recurring-window-draft.mjs",
+      "before": "10012d2a3e8da687424f650f6e723978915ea366",
+      "after": "cf35c5bd91ef7d0a210d5cc4b29199b3ace5d920"
+    },
+    {
+      "path": "owner-company-recurring-window-draft.test.mjs",
+      "before": "306fcd154fbb1ab89d3089d9727d5f7fe482660c",
+      "after": "51aa9c1f308f18ed867c5f6a1e7d0fd58a144d9c"
+    },
+    {
+      "path": "app.js",
+      "before": "d4ea2a15d916919d60459142c0610796c81b87fe",
+      "after": "abd8c6eec4776bdf960af7f34a1bb56738afb26a"
+    },
+    {
+      "path": "index.html",
+      "before": "07b0784b88cf34d07bf8287531d78329e9076b8d",
+      "after": "ce8b91c89964f5d58f473f0830c7cbc9a77d1cae"
+    },
+    {
+      "path": "tests/agency-bd-commission-mount-dec25.test.mjs",
+      "before": "eeb4c03e6af4ec8928bfe42a89801bf58ac8660e",
+      "after": "1ef7321beaa6e0602fd31a23cc6cf3fa6581f70a"
+    }
+  ],
+  "scope": "Existing exact Stage and now Production Founder-only metadata draft editor, explicit exact origins and actor/session JWT issuer/expiry bound before and after calls, cross-lane receipts rejected in API/controller, existing Stage preview untouched. Existing production old policy/payout gate all false and no runtime schedule control added. Missing/unverified server disables all editing. Only explicit metadata save, clear/preview and exact retry as before. No payout, request, settlement, schedule activation or actual writes. Four new tests and exact historical app/index inverse proof. Root Node actual pending; V8 syntax and exact predecessor byte reconstruction pass."
+}

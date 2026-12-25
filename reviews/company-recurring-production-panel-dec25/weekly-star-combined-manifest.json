@@ -1,0 +1,21 @@
+{
+  "schema": "funnyroom.company-draft-weekly-star-panel.combined.held.v1",
+  "base": "282b95bd8b8edceea3fbd05c1fc1fcbd156a2132",
+  "donors": [
+    "c694e8670a37790abfa52ada5bc60bd6015f99ed",
+    "ddb47f161d2753939509ad95d98cb3ef67f5bfce"
+  ],
+  "files": {
+    "app.js": "b4e143d8b37e857f42d2c5c1b0624d61457c7faf",
+    "index.html": "c337eeac36f44d99d0e5ef7a0462bcf0365c802b",
+    "tests/agency-bd-commission-mount-dec25.test.mjs": "bd75ec5a3bfdcb5da58b18ab160b1fd45933427c",
+    "owner-company-recurring-window-draft.mjs": "cf35c5bd91ef7d0a210d5cc4b29199b3ace5d920",
+    "owner-company-recurring-window-draft.test.mjs": "51aa9c1f308f18ed867c5f6a1e7d0fd58a144d9c",
+    "reviews/company-recurring-production-panel-dec25/manifest.json": "b943332a9018a77a3ff92bc247738fd84434be1f",
+    "owner-weekly-star-reservation-held.mjs": "53e79802731c05def52e0bd6ac30ead823bc1336",
+    "owner-weekly-star-tracking-read.mjs": "8f506706fd2e373c29a9517f9948e9fcb94b541c",
+    "reviews/weekly-star-stage-tracking-dec25/manifest.json": "c3eaa59256b0ae0e03bf0aabcf30b1e1eb812616",
+    "tests/weekly-star-tracking-read.test.mjs": "f3824463af3163f9d93859127b13fbe49edada8b"
+  },
+  "scope": "Exact narrow Production Founder Company metadata editor + existing Stage Weekly Star read/reservation; Stage/Prod lane guards unchanged. App weekly cache donor differs exact one cache token on base; combined app reverses it to exact Company donor bytes; index exact tag new app SHA. Historical fixture asserts combined exact hashes, inverses Weekly then Company then all prior proof. No actual fee, payout, admission, activation, dates or refs changed. Root independent Node tests pending."
+}

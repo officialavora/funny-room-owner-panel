@@ -1,0 +1,47 @@
+{
+  "schema": "funnyroom.owner-stage-weekly-star-tracking.review.v1",
+  "parent": "282b95bd8b8edceea3fbd05c1fc1fcbd156a2132",
+  "base_tree": "ca8245d64e8d1d997964886696d510c64e245fce",
+  "scope": "Stage-only Founder held score observation; no payout, activation, qualification, snapshot, or Production/public changes.",
+  "files": [
+    {
+      "path": "app.js",
+      "before": "d4ea2a15d916919d60459142c0610796c81b87fe",
+      "after": "c5068d3cb8fc5797a308c2d5a80e14b3ff73a645"
+    },
+    {
+      "path": "owner-weekly-star-reservation-held.mjs",
+      "before": "865145c9f559e5884c247ab2984f813e7edc1736",
+      "after": "53e79802731c05def52e0bd6ac30ead823bc1336"
+    },
+    {
+      "path": "owner-weekly-star-tracking-read.mjs",
+      "before": null,
+      "after": "8f506706fd2e373c29a9517f9948e9fcb94b541c"
+    },
+    {
+      "path": "tests/weekly-star-tracking-read.test.mjs",
+      "before": null,
+      "after": "f3824463af3163f9d93859127b13fbe49edada8b"
+    }
+  ],
+  "backend": {
+    "migration_repo": "officialavora/funny-room",
+    "migration_blob": "bcfb0837c5b7199177248e30cb1a25aa65f41f1e",
+    "fixture_bootstrap": "68fde317f50b59ec789e31ff3403fc0f38e059c5",
+    "fixture_assertions": "60df786b7f233c1ff3306477d7ecc1be7030df94",
+    "stage_actual_applied": true,
+    "production_changed": false,
+    "root_verified_pg17": true
+  },
+  "tests": {
+    "exact_old_reservation": "1b977ab36471a5753d99d0f1952d6b4afb761eee",
+    "exact_new_fixture": "f3824463af3163f9d93859127b13fbe49edada8b",
+    "node_combined_passed": 7,
+    "node_combined_failed": 0,
+    "app_syntax": "PASS from exact old local app d4ea2a15 + sole cache-token source replacement",
+    "command": "node --test tests/owner-weekly-star-reservation-held.test.mjs tests/weekly-star-tracking-read.test.mjs; node --check app.js",
+    "execution": "exact modules and both test sources loaded via data URLs in local Node; no filesystem writes. Full operational CI not rerun. Backend PG17 proof supplied by root.",
+    "publish_cache": "index.html app.js cache query remains original in detached review; root must bump exact app token on authorized publication."
+  }
+}

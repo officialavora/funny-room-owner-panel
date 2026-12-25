@@ -13,11 +13,24 @@ test('exact predecessor reconstruction and cache continuity',()=>{
  const prev=salary.replace(newChunk,'').replace(" const staffInputs=['staffPayrollRole',",oldMount+"\n const staffInputs=['staffPayrollRole',");
  assert.equal(hash(prev),'903ec56d2ec4c8e3c8f8455becf873bae3063df0');
  // Invert only the subsequent exact Agency/Withdrawal cache-tag changes, then retain the original predecessor proof.
- assert.equal(hash(app),'d4ea2a15d916919d60459142c0610796c81b87fe');
- assert.equal(hash(index),'07b0784b88cf34d07bf8287531d78329e9076b8d');
+ assert.equal(hash(app),'b4e143d8b37e857f42d2c5c1b0624d61457c7faf');
+ assert.equal(app.split('owner-weekly-star-reservation-held.mjs?v=20261225-score-held-53e79802731c').length-1,1);
+ const preWeeklyApp=app.replace('owner-weekly-star-reservation-held.mjs?v=20261225-score-held-53e79802731c','owner-weekly-star-reservation-held.mjs?v=20261225-held-865145c9f559');
+ assert.equal(hash(preWeeklyApp),'abd8c6eec4776bdf960af7f34a1bb56738afb26a');
+ const priorMount=" if(panelTarget.stage===false&&panelTarget.url==='https://zspcgyhchaqpiyujyxqp.supabase.co'&&current()){const dr=$('#content').ownerDocument.createElement('div');dr.id='company-recurring-window-draft';$('#usd-withdrawal-root').after(dr);const co=panelTarget.url,dc=()=>dr.isConnected&&current()&&panelTarget.stage===false&&panelTarget.url===co;import('./owner-company-recurring-window-draft.mjs?v=20261225-held-cf35c5bd91ef').then(({mountRecurringCompanyDraft,createRecurringDraftApi})=>{if(dc())mountRecurringCompanyDraft(dr,{environment:'production',api:createRecurringDraftApi({client:supabase,actorId:actor,origin:co,environment:'production',isCurrent:dc}),isCurrent:dc});}).catch(()=>{if(dc())dr.textContent='Production recurring draft controls unavailable. Existing withdrawal rule unchanged.';});}\\n";
+ assert.equal(preWeeklyApp.split(priorMount).length-1,1);
+ const priorApp=preWeeklyApp.replace(priorMount,'').replace('owner-company-recurring-window-draft.mjs?v=20261225-held-cf35c5bd91ef','owner-company-recurring-window-draft.mjs?v=20261225-held-10012d2a3e8d');
+ assert.equal(hash(priorApp),'d4ea2a15d916919d60459142c0610796c81b87fe');
+ assert.equal(hash(index),'c337eeac36f44d99d0e5ef7a0462bcf0365c802b');
+ assert.equal(index.split('app.js?v=20261225-production-invite-recharge-held-b4e143d8b37e').length-1,1);
+ const preWeeklyIndex=index.replace('app.js?v=20261225-production-invite-recharge-held-b4e143d8b37e','app.js?v=20261225-production-invite-recharge-held-abd8c6eec477');
+ assert.equal(hash(preWeeklyIndex),'ce8b91c89964f5d58f473f0830c7cbc9a77d1cae');
+ assert.equal(preWeeklyIndex.split('app.js?v=20261225-production-invite-recharge-held-abd8c6eec477').length-1,1);
+ const priorIndex=preWeeklyIndex.replace('app.js?v=20261225-production-invite-recharge-held-abd8c6eec477','app.js?v=20261225-production-invite-recharge-held-d4ea2a15d916');
+ assert.equal(hash(priorIndex),'07b0784b88cf34d07bf8287531d78329e9076b8d');
  const restore=(source,from,to,count)=>{assert.equal(source.split(from).length-1,count);return source.split(from).join(to);};
- const previousApp=restore(restore(restore(app,'./campaign-timing-controls.mjs?v=20261225-agency-stage-tracking-c9dc7d796340','./campaign-timing-controls.mjs?v=20261225-user-event-held-8f467ba2f46a',1),'./usd-finance.js?v=20261225-withdrawal-expiry-ad7e5a683597','./usd-finance.js?v=20261222-withdrawal-6809a37c1c95',2),'./merchant-resolution.mjs?v=20261225-expiry-7d485bf3493c','./merchant-resolution.mjs?v=20261220',1);
- const previousIndex=restore(index,'app.js?v=20261225-production-invite-recharge-held-d4ea2a15d916','app.js?v=20261225-production-invite-recharge-held-45ce239a121f',1);
+ const previousApp=restore(restore(restore(priorApp,'./campaign-timing-controls.mjs?v=20261225-agency-stage-tracking-c9dc7d796340','./campaign-timing-controls.mjs?v=20261225-user-event-held-8f467ba2f46a',1),'./usd-finance.js?v=20261225-withdrawal-expiry-ad7e5a683597','./usd-finance.js?v=20261222-withdrawal-6809a37c1c95',2),'./merchant-resolution.mjs?v=20261225-expiry-7d485bf3493c','./merchant-resolution.mjs?v=20261220',1);
+ const previousIndex=restore(priorIndex,'app.js?v=20261225-production-invite-recharge-held-d4ea2a15d916','app.js?v=20261225-production-invite-recharge-held-45ce239a121f',1);
  assert.equal(hash(previousApp),'45ce239a121f598c51a468c518e3a4a83c074b87');
  assert.equal(hash(previousIndex),'12d691325bb41061f043c57735a5622edde6bd4b');
  assert.equal(hash(previousApp.replace('salary-policy.js?v=20261225-production-invite-recharge-held-1d2627190955','salary-policy.js?v=20261225-production-invite-recharge-held-903ec56d2ec4')),'9d59cd650e7c74c627d76647e532a802807318d9');
