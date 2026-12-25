@@ -1,0 +1,22 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {createHash} from 'node:crypto';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'),app=read('app.js'),bdm=read('owner-bdm-commission-draft.mjs'),hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+test('exact Stage-only held mounts and Production legacy continuity',()=>{
+ const lane=app.match(/const stageHeld=([^;]+),prodExisting=([^;]+);/);assert.ok(lane);
+ const select=new Function('panelTarget','to','return ['+lane[1]+','+lane[2]+'];');
+ const S='https://supaxsiylqysvzutwjrw.supabase.co',P='https://zspcgyhchaqpiyujyxqp.supabase.co';
+ assert.deepEqual(select({stage:true},S),[true,false]);assert.deepEqual(select({stage:false},P),[false,true]);assert.deepEqual(select({stage:true},P),[false,false]);assert.deepEqual(select({stage:false},S),[false,false]);assert.deepEqual(select({stage:true},'https://example.invalid'),[false,false]);
+ assert.match(app,/if\(stageHeld\|\|prodExisting\)void import\(stageHeld\?'\.\/campaign-timing-controls\.mjs[^']+':'\.\/production-existing-campaign-timing-controls\.mjs/);
+ assert.match(app,/if\(stageHeld\|\|prodExisting\)void import\(stageHeld\?'\.\/invite-qualification-draft\.mjs[^']+':'\.\/production-existing-invite-qualification-draft\.mjs/);
+ assert.match(app,/if\(dl\(\)&&panelTarget.stage===true&&di==='https:\/\/supaxsiylqysvzutwjrw.supabase.co'\)\{const agency/);
+ assert.match(app,/if\(dl\(\)&&panelTarget.stage===false&&di==='https:\/\/zspcgyhchaqpiyujyxqp.supabase.co'\)\{const agency/);
+ assert.match(app,/if\(dl\(\)&&panelTarget.stage===true&&di==='https:\/\/supaxsiylqysvzutwjrw.supabase.co'&&page==='giftRankEvents'\)\{const eventRoot/);
+ assert.match(app,/if\(panelTarget.stage!==true\|\|panelTarget.url!=='https:\/\/supaxsiylqysvzutwjrw.supabase.co'\)return;\s+const birthdayRoot/);
+ assert.match(app,/if\(panelTarget.stage&&authority.is_founder===true\)\{const sr=\$\('#content'\)/);
+ assert.match(bdm,/if\(environment!=='staging'\)\{reviewBox.hidden=true;reviewPrepare.disabled=true;return;/);
+ assert.match(bdm,/environment!=='staging'&&\['owner_read_bdm_review_readiness_v1','owner_prepare_bdm_review_epoch_v1'\]/);
+ assert.match(bdm,/reviewPrepare.onclick=async\(\)=>\{if\(environment!=='staging'\|\|/);
+ assert.equal(hash(read('production-existing-rank-threshold-draft-controls.mjs')),'efd093c692cafca76fbd4e7ec7ac52b5b1f0d6a6');
+ assert.equal(hash(read('production-existing-bd-pk-held-plan.mjs')),'882e1e6442a31886849aa5e59c1a20a7b10d6480');
+ assert.equal(hash(read('production-existing-invite-qualification-draft.mjs')),'ea215fe4e6ff3da31f6f090bf70c7863533721b2');
+ assert.doesNotMatch(read('production-existing-campaign-timing-controls.mjs'),/owner-bd-pk-held-plan\.mjs\?v=20261225|rank-threshold-draft-controls\.mjs\?v=20261225/);
+});

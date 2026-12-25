@@ -6,18 +6,20 @@
     {
       "path": "app.js",
       "before": "1fd5bf7120bfa75218eba0c4012cda66d71d5502",
-      "after": "6d65d44d233e81e67e1803668a8921e18b5efdff",
+      "after": "edd7154063b0dd06c9e03587765eb096b0f5340d",
       "prior_held": "21e6467990a86c3c4216de4390fafda140099fa6",
       "prior_merchant": "6c9a72f01256097a6a7ca359b91d9ec145a25d1a",
-      "prior_bdm": "78bf8a7187da42d8c8df4836ec4a6f4b07b42f17"
+      "prior_bdm": "78bf8a7187da42d8c8df4836ec4a6f4b07b42f17",
+      "prior_stage_web": "6d65d44d233e81e67e1803668a8921e18b5efdff"
     },
     {
       "path": "index.html",
       "before": "109e75edde80a672861c5dbe450fe2cc9fdd4c1d",
-      "after": "6b65025a773bdd7645f7d115dd1fb02ab0916484",
+      "after": "46eb1aa6292e76735fdd19a6b5c7c68c91bdbedc",
       "prior_held": "c374b6297c330440e7c3b730945a16960dfb94e7",
       "prior_merchant": "dde32c1f2676b340f0715d5f996b04faca58af41",
-      "prior_bdm": "0fb632199ee6dddf31ed234ff13dad5409f91cd6"
+      "prior_bdm": "0fb632199ee6dddf31ed234ff13dad5409f91cd6",
+      "prior_stage_web": "6b65025a773bdd7645f7d115dd1fb02ab0916484"
     },
     {
       "path": "agency-flat-reward-held.mjs",
@@ -40,10 +42,11 @@
     {
       "path": "tests/agency-flat-reward-held.test.mjs",
       "before": null,
-      "after": "3262507c5f0f27d95186902631c09cec451b1eb4",
+      "after": "3c08b1306e317e37de3efd6bb5097d66ab4010b1",
       "previous_fixture": "6a19e97ba6d9e168de576b6116a8d6ba85016f8f",
       "prior_merchant": "47dd554094d886344100b487d6d4da631207f172",
-      "prior_bdm": "0cc2bd0e8895e693c66d5137d2e169a62e3aa6ea"
+      "prior_bdm": "0cc2bd0e8895e693c66d5137d2e169a62e3aa6ea",
+      "prior_stage_web": "3262507c5f0f27d95186902631c09cec451b1eb4"
     },
     {
       "path": "owner-birthday-reward-preview.mjs",
@@ -124,7 +127,8 @@
     {
       "path": "owner-bdm-commission-draft.mjs",
       "before": "06fbe92f27f017e9075f2e1cdbe5d887a8f21215",
-      "after": "09813a2f7467de1bc189e7f4957b1566cb822983"
+      "after": "c3bf83251d7b484b6521f49e37d578d1d11cc0ff",
+      "prior_stage_web": "09813a2f7467de1bc189e7f4957b1566cb822983"
     },
     {
       "path": "tests/bdm-registration-readiness-dec25.test.mjs",
@@ -140,6 +144,31 @@
       "path": "tests/owner-stage-web-readiness.test.mjs",
       "before": null,
       "after": "cbfe88d7e4bc2978c14b3d8f89a4529a0bd86fb4"
+    },
+    {
+      "path": "production-existing-campaign-timing-controls.mjs",
+      "before": null,
+      "after": "633c5b748c4bea61b3451fec2ca1a7e6d41f6054"
+    },
+    {
+      "path": "production-existing-rank-threshold-draft-controls.mjs",
+      "before": null,
+      "after": "efd093c692cafca76fbd4e7ec7ac52b5b1f0d6a6"
+    },
+    {
+      "path": "production-existing-bd-pk-held-plan.mjs",
+      "before": null,
+      "after": "882e1e6442a31886849aa5e59c1a20a7b10d6480"
+    },
+    {
+      "path": "production-existing-invite-qualification-draft.mjs",
+      "before": null,
+      "after": "ea215fe4e6ff3da31f6f090bf70c7863533721b2"
+    },
+    {
+      "path": "tests/owner-lane-scope-dec25.test.mjs",
+      "before": null,
+      "after": "bd4993e34bb228ab7cdccac00f196a95ffc80757"
     }
   ],
   "exact_cache_hunks": [
@@ -201,12 +230,16 @@
     "prior_root_run": "18/18 exact owner f8df2c, including Agency141 and PGlite both",
     "combined_bdm_run": "pending root rerun",
     "current_stage_web_v8_parser_assertions": 15,
-    "combined_stage_web_run": "pending root exact rerun"
+    "combined_stage_web_run": "pending root exact rerun",
+    "prior_root_21_pass": true,
+    "current_lane_scope_v8_lane_matrix": true,
+    "exact_inverse_app_bdm": true,
+    "current_combined_rerun": "pending root"
   },
   "preimages_verified": true,
   "all_after_blobs_readback_verified": true,
-  "prior_combined_commit": "8e85ea56bbc98bbe0c68f673d490311eb8047420",
-  "prior_manifest": "9a97636ab5c00f76b2c766e0477d9cbf04b9a6ee",
+  "prior_combined_commit": "20366a118f982860bdac2c9dd074595571dcd7f8",
+  "prior_manifest": "aab162c4fb6695e92726f844c14a9b8e91029719",
   "bdm_module_manifest": "744d10a1a4e8f2b7d75a975c1e26fc43796f8e09",
   "bdm": {
     "stage_only_readback": true,
@@ -224,5 +257,85 @@
     "no_admission": true,
     "no_ipa": true,
     "no_prod_calls": true
-  }
+  },
+  "lane_scope_hunks": [
+    {
+      "before": "if(dl()){const agency=gr.ownerDocument.createElement('button');agency.type='button';agency.className='btn';agency.textContent='Agency · flat held reward plan';agency.onclick=()=>{if(dl())void go('banners',{focusAgencyFlat:true});};gr.prepend(agency);}",
+      "after": "if(dl()&&panelTarget.stage===true&&di==='https://supaxsiylqysvzutwjrw.supabase.co'){const agency=gr.ownerDocument.createElement('button');agency.type='button';agency.className='btn';agency.textContent='Agency · flat held reward plan';agency.onclick=()=>{if(dl()&&panelTarget.stage===true)void go('banners',{focusAgencyFlat:true});};gr.prepend(agency);}if(dl()&&panelTarget.stage===false&&di==='https://zspcgyhchaqpiyujyxqp.supabase.co'){const agency=gr.ownerDocument.createElement('button');agency.type='button';agency.className='btn';agency.textContent='Agency · next-week Top10';agency.onclick=async()=>{if(!dl())return;try{const {showAgencyTop10Admission}=await import('./agency-top10-admission-control.mjs?v=20261224-next-week-6920e67a76d1');if(dl())await showAgencyTop10Admission({client:supabase,document:gr.ownerDocument,origin:di,actor:da,isCurrent:dl});}catch{if(dl())toast('Agency next-week admission unavailable. Reload to verify.');}};gr.prepend(agency);}"
+    },
+    {
+      "before": "if(dl()&&page==='giftRankEvents'){const eventRoot",
+      "after": "if(dl()&&panelTarget.stage===true&&di==='https://supaxsiylqysvzutwjrw.supabase.co'&&page==='giftRankEvents'){const eventRoot"
+    },
+    {
+      "before": "const eventCurrent=()=>eventRoot.isConnected&&dl()&&page==='giftRankEvents';",
+      "after": "const eventCurrent=()=>eventRoot.isConnected&&dl()&&panelTarget.stage===true&&page==='giftRankEvents';"
+    },
+    {
+      "before": "void import('./campaign-timing-controls.mjs?v=20261225-agency-flat-held-0bbbf247eac9').then",
+      "after": "const stageHeld=panelTarget.stage===true&&to==='https://supaxsiylqysvzutwjrw.supabase.co',prodExisting=panelTarget.stage===false&&to==='https://zspcgyhchaqpiyujyxqp.supabase.co';if(stageHeld||prodExisting)void import(stageHeld?'./campaign-timing-controls.mjs?v=20261225-agency-flat-held-0bbbf247eac9':'./production-existing-campaign-timing-controls.mjs?v=633c5b748c4b').then"
+    },
+    {
+      "before": "focusProgram:focus?.focusAgencyFlat===true?'agency_weekly':null",
+      "after": "focusProgram:stageHeld&&focus?.focusAgencyFlat===true?'agency_weekly':null"
+    },
+    {
+      "before": "void import('./invite-qualification-draft.mjs?v=20261225-invite-recharge-held-2475d65a5b68').then",
+      "after": "if(stageHeld||prodExisting)void import(stageHeld?'./invite-qualification-draft.mjs?v=20261225-invite-recharge-held-2475d65a5b68':'./production-existing-invite-qualification-draft.mjs?v=ea215fe4e6ff').then"
+    },
+    {
+      "before": "Gift ranking events and Room Reward appearance retain their existing separate navigation.</p><div id=\"birthday-reward-held-preview\"></div>'))return;",
+      "after": "Gift ranking events and Room Reward appearance retain their existing separate navigation.</p>'+(panelTarget.stage===true&&panelTarget.url==='https://supaxsiylqysvzutwjrw.supabase.co'?'<div id=\"birthday-reward-held-preview\"></div>':'')))return;"
+    },
+    {
+      "before": "  const birthdayRoot=$('#birthday-reward-held-preview'),origin=panelTarget.url;",
+      "after": "  if(panelTarget.stage!==true||panelTarget.url!=='https://supaxsiylqysvzutwjrw.supabase.co')return;\n  const birthdayRoot=$('#birthday-reward-held-preview'),origin=panelTarget.url;"
+    },
+    {
+      "before": "&&page==='ownerRewardsIndex'&&panelTarget.url===origin;",
+      "after": "&&page==='ownerRewardsIndex'&&panelTarget.stage===true&&panelTarget.url===origin;"
+    },
+    {
+      "before": "owner-bdm-commission-draft.mjs?v=20261225-nonposting-registration-held-v1",
+      "after": "owner-bdm-commission-draft.mjs?v=20261225-stage-scope-c3bf83251d7b"
+    }
+  ],
+  "bdm_scope_hunks": [
+    {
+      "before": "if(!safe()||!['owner_load_bdm_commission_authority_draft_v1','owner_save_bdm_commission_authority_draft_v1','owner_read_bdm_review_readiness_v1','owner_prepare_bdm_review_epoch_v1'].includes(name))throw Error('BDM authority page changed.');",
+      "after": "if(!safe()||!['owner_load_bdm_commission_authority_draft_v1','owner_save_bdm_commission_authority_draft_v1','owner_read_bdm_review_readiness_v1','owner_prepare_bdm_review_epoch_v1'].includes(name)||environment!=='staging'&&['owner_read_bdm_review_readiness_v1','owner_prepare_bdm_review_epoch_v1'].includes(name))throw Error('BDM authority page changed.');"
+    },
+    {
+      "before": "async function loadReadiness(){readiness=null;reviewBox.hidden=false;",
+      "after": "async function loadReadiness(){readiness=null;if(environment!=='staging'){reviewBox.hidden=true;reviewPrepare.disabled=true;return;}reviewBox.hidden=false;"
+    },
+    {
+      "before": "reviewPrepare.onclick=async()=>{if(busy||!safe()||!readiness?.prepare_available||!current)return;",
+      "after": "reviewPrepare.onclick=async()=>{if(environment!=='staging'||busy||!safe()||!readiness?.prepare_available||!current)return;"
+    }
+  ],
+  "lane_scope_index": {
+    "old": "app.js?v=20261225-owner-reward-merchant-bdm-ios-stage-held-6d65d44d233e",
+    "new": "app.js?v=20261225-owner-lane-scope-held-edd7154063b0"
+  },
+  "production_preserved_legacy": {
+    "campaign_original": "837612c0e162d1f278ffbe10a75672568870243a",
+    "rebind_only": "633c5b748c4bea61b3451fec2ca1a7e6d41f6054",
+    "rank": "efd093c692cafca76fbd4e7ec7ac52b5b1f0d6a6",
+    "bd_pk": "882e1e6442a31886849aa5e59c1a20a7b10d6480",
+    "invite": "ea215fe4e6ff3da31f6f090bf70c7863533721b2",
+    "agency_existing_route": true,
+    "bdm_draft_unchanged": true,
+    "merchant_read_only_existing_both": true
+  },
+  "stage_only_actual_rpc_absent_prod": [
+    "agency-flat",
+    "birthday",
+    "invite-v3",
+    "weekly-event",
+    "pk-winning",
+    "bdm-review",
+    "stage-web"
+  ],
+  "held_only": true
 }

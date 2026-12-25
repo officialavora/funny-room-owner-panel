@@ -50,10 +50,19 @@ for(const lane of ['staging','production']){
 }
 console.log(JSON.stringify({assertions:n,result:'PASS exact held Agency + existing threshold integration, single mount, preserved legacy winner count, revision rebind only'}));
 
-const candidateSources=Object.fromEntries(['agency-flat-reward-held.mjs','rank-threshold-draft-controls.mjs','campaign-timing-controls.mjs','app.js','index.html','owner-withdrawal-route-readiness.mjs','owner-bdm-commission-draft.mjs','owner-stage-web-readiness.mjs'].map(p=>[p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')]));
+const candidateSources=Object.fromEntries(['agency-flat-reward-held.mjs','rank-threshold-draft-controls.mjs','campaign-timing-controls.mjs','app.js','index.html','owner-withdrawal-route-readiness.mjs','owner-bdm-commission-draft.mjs','owner-stage-web-readiness.mjs','production-existing-campaign-timing-controls.mjs','production-existing-rank-threshold-draft-controls.mjs','production-existing-bd-pk-held-plan.mjs','production-existing-invite-qualification-draft.mjs'].map(p=>[p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')]));
 import {createHash} from 'node:crypto';
 const gitBlob=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
-const src=candidateSources;
+const terminal=candidateSources,src={...terminal};
+const scopeManifest=JSON.parse(fs.readFileSync(new URL('../reviews/combined-owner-rewards-merchant-dec25/manifest.json',import.meta.url),'utf8'));
+for(const h of [...scopeManifest.lane_scope_hunks].reverse()){eq(src['app.js'].split(h.after).length,2);src['app.js']=src['app.js'].replace(h.after,h.before);}
+eq(gitBlob(src['app.js']),'6d65d44d233e81e67e1803668a8921e18b5efdff');
+for(const h of [...scopeManifest.bdm_scope_hunks].reverse()){eq(src['owner-bdm-commission-draft.mjs'].split(h.after).length,2);src['owner-bdm-commission-draft.mjs']=src['owner-bdm-commission-draft.mjs'].replace(h.after,h.before);}
+eq(gitBlob(src['owner-bdm-commission-draft.mjs']),'09813a2f7467de1bc189e7f4957b1566cb822983');
+eq(terminal['index.html'].split(scopeManifest.lane_scope_index.new).length,2);src['index.html']=terminal['index.html'].replace(scopeManifest.lane_scope_index.new,scopeManifest.lane_scope_index.old);eq(gitBlob(src['index.html']),'6b65025a773bdd7645f7d115dd1fb02ab0916484');
+eq(gitBlob(terminal['production-existing-rank-threshold-draft-controls.mjs']),'efd093c692cafca76fbd4e7ec7ac52b5b1f0d6a6');eq(gitBlob(terminal['production-existing-bd-pk-held-plan.mjs']),'882e1e6442a31886849aa5e59c1a20a7b10d6480');eq(gitBlob(terminal['production-existing-invite-qualification-draft.mjs']),'ea215fe4e6ff3da31f6f090bf70c7863533721b2');
+const prodCampaign=terminal['production-existing-campaign-timing-controls.mjs'].replace('./production-existing-rank-threshold-draft-controls.mjs?v=efd093c692ca','./rank-threshold-draft-controls.mjs?v=20261224-stage-score-preview-efd093c692ca').replace('./production-existing-bd-pk-held-plan.mjs?v=882e1e6442a3','./owner-bd-pk-held-plan.mjs?v=20261224-production-pk-held-gate-882e1e6442a3');eq(gitBlob(prodCampaign),'837612c0e162d1f278ffbe10a75672568870243a');
+eq(terminal['index.html'].includes('app.js?v=20261225-owner-lane-scope-held-'+gitBlob(terminal['app.js']).slice(0,12)),true);
 const pin=(path,dependency)=>gitBlob(src[dependency]).slice(0,12);
 eq(src['app.js'].includes('showAgencyTop10Admission'),false,'no superseded admission route');
 eq((src['app.js'].match(/Agency · flat held reward plan/g)||[]).length,1);
