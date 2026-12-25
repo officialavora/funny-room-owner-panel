@@ -1,0 +1,7 @@
+{
+  "schema": "funnyroom.company-runtime-agency-fixture-pin.review.v1",
+  "base": "cfd54a9ff76fb23f8c71fa3f7cb46f7b7d34559f",
+  "helperBefore": "64bcdf593ac9b3e4e03c51a8ccb371bb762034cc",
+  "helperAfter": "395298aedb3a980c1e8f56d161e3b1fb4b901ba6",
+  "scope": "One explicitly named historical Agency fixture projection added. Exact raw current hash db3931ea pinned; exact import/read hunk inverse count1, old hash ef5c7402 pinned; roundtrip fetched blob decode and inverse equal exact prior source. All original manifest hash assertions preserved. Test only; no runtime/ref."
+}
