@@ -1,0 +1,38 @@
+{
+  "schema": "funnyroom.monthly-recharge-january-schedule.held.v1",
+  "parent": "b8996da65f51d14c80b0bf7bc36d13c0c7c11f11",
+  "files": [
+    {
+      "path": "app.js",
+      "before": "fd4395af4502c4e1d37d14350a4a2819258f99fe",
+      "after": "9d59cd650e7c74c627d76647e532a802807318d9"
+    },
+    {
+      "path": "index.html",
+      "before": "476f1bcfdd5bf1ecfe15d3923093f179d4bd1f61",
+      "after": "1ef2a93e8bcca4401dc0751304051a7e97d1b593"
+    },
+    {
+      "path": "owner-monthly-recharge-january-schedule.mjs",
+      "before": null,
+      "after": "b1ad701aff434dcce470fdf4fefa4887d4bb4e58"
+    },
+    {
+      "path": "owner-monthly-recharge-january-schedule.test.mjs",
+      "before": null,
+      "after": "7e8f68162918172b449a4028bd348e2b12e98d41"
+    }
+  ],
+  "tests": {
+    "controller": "21/21 pass via Node test using data URL exact donor module",
+    "appSyntax": "node --input-type=module --check PASS",
+    "isolatedSqlFixture": "18c87dee985e725c7d1df6f783994dc6a196aeee",
+    "isolatedSqlAssertions": 92
+  },
+  "server": {
+    "stageScheduleMd5": "093d8534bd4967614076430998daae8f",
+    "prodScheduleMd5": "20e5c5cd38c0807ff81f0eec33246b43",
+    "currentState": "both Dec only rev1; job24 Stage and job35 Prod active each minute; grants0, claims0; Jan absent"
+  },
+  "scope": "Existing Founder-only Rewards controls; exact Stage and Production actor/origin/session; fixed January boundary, no dates/rates editable; explicit confirm only; no impersonation, no automatic call, no retry after ambiguous; verified schedule server receipt plus state/draft readback; no hosted writes/ref/publish. Birthday held stays unchanged. Future control can pin actual January only; preview never asserts existing January admission."
+}

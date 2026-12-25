@@ -1,0 +1,110 @@
+{
+  "schema": "funnyroom.stage-company-recurring-owner-draft-held.v1",
+  "base": "514038f67d27ca8e1b8def69aa91bf04db782f6c",
+  "scope": "Source-only Stage Founder controls connecting already-installed inert draft API; no real write, no published main/ref or deployment, no pending approval target change; Production exact prior behavior.",
+  "changes": [
+    {
+      "path": "owner-company-recurring-window-draft.mjs",
+      "sha": "10012d2a3e8da687424f650f6e723978915ea366",
+      "preimage": null
+    },
+    {
+      "path": "owner-company-recurring-window-draft.test.mjs",
+      "sha": "306fcd154fbb1ab89d3089d9727d5f7fe482660c",
+      "preimage": null
+    },
+    {
+      "path": "app.js",
+      "sha": "fd4395af4502c4e1d37d14350a4a2819258f99fe",
+      "preimage": "a4ff819b365891ed5ab29d3ccbe8a010055daafd"
+    },
+    {
+      "path": "index.html",
+      "sha": "476f1bcfdd5bf1ecfe15d3923093f179d4bd1f61",
+      "preimage": "49931c960c7b7c8b0016a681874f84b0c12dfa3b"
+    }
+  ],
+  "unchanged": {
+    "localOneMonthPreview": "7aea6a0257d6eebe90f4c4f402e08e7f630504b8",
+    "localPreviewFixture": "108004bb7103a3dcfe167fa07dfb82c602e64073",
+    "backendManifest": "69c45cae571251d30928d8b25f46c7d4c0df4f6a",
+    "backendSql": "601133a5d03c52dbd48c02397d2ab0ec246f555f",
+    "backendFixture": "0f9cd945671d0c43cbff92b8b5affdfe0df9c199"
+  },
+  "actual": {
+    "stage": {
+      "at": "2026-12-25 14:59:35.516255+00",
+      "draft": [
+        {
+          "config": null,
+          "revision": 1,
+          "actor_unset": true,
+          "changed_unset": true
+        }
+      ],
+      "audit": 0,
+      "policy": {
+        "fee_bps": 500,
+        "revision": 1,
+        "minimum_minor": 10000,
+        "request_enabled": false,
+        "request_admitted": false,
+        "settlement_enabled": false,
+        "settlement_admitted": false
+      },
+      "old_rule": {
+        "route": "company_usd",
+        "ends_on": null,
+        "day_from": null,
+        "opens_at": null,
+        "revision": 0,
+        "closes_at": null,
+        "starts_on": null,
+        "day_through": null,
+        "monthly_max": null,
+        "open_for_requests": true
+      },
+      "rpc": [
+        {
+          "md5": "6cc77639163f02eaeb55b2396ccb7dbb",
+          "anon": false,
+          "auth": true,
+          "name": "owner_load_company_two_windows_draft_v1",
+          "service": false
+        },
+        {
+          "md5": "651a9d2ddbc5727d775373c410dc4bac",
+          "anon": false,
+          "auth": true,
+          "name": "owner_preview_company_two_windows_draft_v1",
+          "service": false
+        },
+        {
+          "md5": "f105f0a52c1fd5f3a23f6d34aa26f731",
+          "anon": false,
+          "auth": true,
+          "name": "owner_save_company_two_windows_draft_v1",
+          "service": false
+        }
+      ]
+    },
+    "production": {
+      "at": "2026-12-25 14:59:41.785821+00",
+      "draft_absent": true,
+      "audit_absent": true,
+      "load_absent": true,
+      "save_absent": true,
+      "preview_absent": true
+    },
+    "backendQualification": "Root verified exact PGlite126/126 and Stage-only inert DDL applied; current fresh independent read confirms null rev1 audit0 and all three auth-only RPC hashes."
+  },
+  "contract": "No seed dates, explicit short-month rule and recurring windows 1–31, all 28–31 calendar lengths nonoverlap, optional all-day/time. Read only preview of saved recurring revision; Save/Clear writes draft metadata only if exact Stage active Founder session and reason+confirmation; old single rule/monthly count and company policy/payout gate unchanged. Duplicate exact UUID command receipt must match intended config/revision and reload exact fresh state including current policy and old rule. Any mismatch/timeout retains pending immutable command in memory, blocks new edits; current read alone does not clear pending; explicit identical retry only, bound session. No local storage, no arbitrary API, no Production route.",
+  "tests": {
+    "command": "node --test owner-company-recurring-window-draft.test.mjs owner-company-window-preview.test.mjs",
+    "newExpected": 10,
+    "existingExpected": 5,
+    "isolatedActualV8Assertions": 11,
+    "scope": "Pure exact config/receipt/time/controller same-command retry; no real RPC. Actual Node suite to be run by root."
+  },
+  "pending": "User must choose actual two recurring windows and short-month semantics (or retain unconfigured), explicit separate decision whether additionally limit two requests/month. Draft metadata save is not active request schedule; no request-path adapter or financial activation in this work."
+}

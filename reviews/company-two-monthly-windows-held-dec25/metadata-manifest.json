@@ -1,0 +1,124 @@
+{
+  "schema": "funnyroom.stage-company-two-recurring-windows-held.v1",
+  "scope": "Stage-only founder metadata draft; no apply/admission/settlement/financial changes, no seeded dates, no hosted migration",
+  "files": [
+    {
+      "path": "reviews/company-two-monthly-windows-held-dec25/metadata.sql",
+      "sha": "601133a5d03c52dbd48c02397d2ab0ec246f555f"
+    },
+    {
+      "path": "reviews/company-two-monthly-windows-held-dec25/metadata.test.mjs",
+      "sha": "0f9cd945671d0c43cbff92b8b5affdfe0df9c199"
+    }
+  ],
+  "actual": {
+    "stagePins": {
+      "at": "2026-12-25 14:54:31.010178+00",
+      "pins": [
+        {
+          "md5": "39c254d1b39513ee250dd3d2e1e0e179",
+          "signature": "private.assert_web_runtime_founder_v1()"
+        },
+        {
+          "md5": "2ab78f1aa16a82e69c1986a8fae2c846",
+          "signature": "private.assert_usd_request_window_v1(text,uuid,timestamp with time zone)"
+        },
+        {
+          "md5": "23812cb07be08da01927d54e0c81306f",
+          "signature": "public.owner_load_usd_request_window_v1(text)"
+        },
+        {
+          "md5": "1b9ebe3ccf494795b0d2dfd9d514e05b",
+          "signature": "public.owner_save_usd_request_window_v1(text,bigint,boolean,date,date,integer,integer,time without time zone,time without time zone,integer,text)"
+        },
+        {
+          "md5": "05f04d401c7d44f9e2a42e46c97913e7",
+          "signature": "public.request_company_usd_withdrawal_v1(uuid,bigint,bigint,text,text,text)"
+        },
+        {
+          "md5": "b7c7659fb97ab568c23b943c4db247d7",
+          "signature": "public.request_company_usd_withdrawal_v1(uuid,bigint,bigint,text,text,text,uuid)"
+        },
+        {
+          "md5": "cda44315cfedfda19e14d22cc77ef7ce",
+          "signature": "public.owner_review_company_usd_withdrawal_v1(uuid,uuid,bigint,text,text,text,bigint,text,boolean)"
+        }
+      ]
+    },
+    "staging": {
+      "at": "2026-12-25 14:54:40.67445+00",
+      "policy": {
+        "fee_bps": 500,
+        "revision": 1,
+        "minimum_minor": 10000,
+        "request_enabled": false,
+        "request_admitted": false,
+        "settlement_enabled": false,
+        "settlement_admitted": false
+      },
+      "old_rule": {
+        "route": "company_usd",
+        "ends_on": null,
+        "day_from": null,
+        "opens_at": null,
+        "revision": 0,
+        "closes_at": null,
+        "starts_on": null,
+        "day_through": null,
+        "monthly_max": null,
+        "open_for_requests": true
+      },
+      "requests": 0,
+      "payments": 0,
+      "draft_absent": true,
+      "command_absent": true,
+      "load_absent": true,
+      "save_absent": true,
+      "preview_absent": true
+    },
+    "production": {
+      "at": "2026-12-25 14:54:42.989848+00",
+      "policy": {
+        "fee_bps": 500,
+        "revision": 1,
+        "minimum_minor": 10000,
+        "request_enabled": false,
+        "request_admitted": false,
+        "settlement_enabled": false,
+        "settlement_admitted": false
+      },
+      "old_rule": {
+        "route": "company_usd",
+        "ends_on": null,
+        "day_from": null,
+        "opens_at": null,
+        "revision": 0,
+        "closes_at": null,
+        "starts_on": null,
+        "day_through": null,
+        "monthly_max": null,
+        "open_for_requests": true
+      },
+      "requests": 0,
+      "payments": 0,
+      "draft_absent": true,
+      "command_absent": true,
+      "load_absent": true,
+      "save_absent": true,
+      "preview_absent": true
+    }
+  },
+  "priorOwnerLocalPreview": "ae858004c7585b81840a754ea16bac5aadeb0c48",
+  "api": {
+    "load": "owner_load_company_two_windows_draft_v1() -> schema, env, route, zone, revision string, configured, config/null, all no-effect flags, actual existing single rule and current company policy",
+    "save": "owner_save_company_two_windows_draft_v1(p_expected_revision bigint,p_request uuid v4,p_config jsonb|SQL null,p_reason text 8–250 chars) -> same receipt + draft_changed, request_id, command_receipt=true, requires_current_reload=true; private CAS/idempotency only",
+    "preview": "owner_preview_company_two_windows_draft_v1(p_expected_revision bigint,p_at timestamptz) -> exact current draft + preview configured/would_match/window_index/local_at/month_days, no apply",
+    "config": "Exactly short_month_rule and windows[2], each exactly day_from/day_through integer1..31, opens_at/closes_at both null all-day or both HH:MM (start<close). Ordered nonoverlapping ranges for every Gregorian month length. Owner selects reject_nonexistent (all dates≤28 to recur every month) OR clamp_to_last_day (validated no overlap for 28,29,30,31); no default. SQL null clears held draft only. Do not prepopulate examples as actual dates.",
+    "guard": "Exact Stage Founder/current session/JWT iss/sub/role/is_anonymous/exp, active profile, existing Stage project singleton; no anon/service/direct private table/helper grants, RLS both draft/command tables. Wrong lane/stale revision/colliding request/session rejected. Exact duplicate returns original command receipt, caller must reload current."
+  },
+  "mustPreserve": "Existing company rule and optional monthly_max remain untouched. Current draft does not implement an active schedule or set a request cap; actual owner decision on dates/short-month semantics and whether additionally cap request count still needed before any future request-path adapter. No actual payout grant, balance, bank, provider, merchant, request or receipt mutation.",
+  "tests": {
+    "command": "node reviews/company-two-monthly-windows-held-dec25/metadata.test.mjs",
+    "scope": "Isolated PGlite synthetic preimages, only seven MD5 constants substituted in fixture for synthetic stub donors; real metadata SQL byte-exact actual guard; checks wrong lane/donor/legacy config, null config, auth/issuer/session/replay and exact old rows/functions, 28–31 calendar boundaries. V8 fixture JS syntax PASS; actual Node/PGlite root execution pending."
+  }
+}
