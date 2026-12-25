@@ -50,7 +50,7 @@ for(const lane of ['staging','production']){
 }
 console.log(JSON.stringify({assertions:n,result:'PASS exact held Agency + existing threshold integration, single mount, preserved legacy winner count, revision rebind only'}));
 
-const candidateSources=Object.fromEntries(['agency-flat-reward-held.mjs','rank-threshold-draft-controls.mjs','campaign-timing-controls.mjs','app.js','index.html'].map(p=>[p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')]));
+const candidateSources=Object.fromEntries(['agency-flat-reward-held.mjs','rank-threshold-draft-controls.mjs','campaign-timing-controls.mjs','app.js','index.html','owner-withdrawal-route-readiness.mjs'].map(p=>[p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')]));
 import {createHash} from 'node:crypto';
 const gitBlob=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
 const src=candidateSources;
@@ -62,6 +62,19 @@ eq(src['campaign-timing-controls.mjs'].includes("data-rank-threshold-draft=\"age
 eq(src['rank-threshold-draft-controls.mjs'].includes('agency-flat-reward-held.mjs?v='+pin('rank-threshold-draft-controls.mjs','agency-flat-reward-held.mjs')),true);
 eq(src['campaign-timing-controls.mjs'].includes('rank-threshold-draft-controls.mjs?v=20261225-agency-flat-held-'+pin('campaign-timing-controls.mjs','rank-threshold-draft-controls.mjs')),true);
 eq(src['app.js'].includes('campaign-timing-controls.mjs?v=20261225-agency-flat-held-'+pin('app.js','campaign-timing-controls.mjs')),true);
-eq(src['index.html'].includes('app.js?v=20261225-production-invite-recharge-held-'+pin('index.html','app.js')),true);
+// Preserve the exact previous six-reward cache chain by reversing only the reviewed Merchant import hunk.
+const oldMerchant='owner-withdrawal-route-readiness.mjs?v=20261222-withdrawal-readiness-f1f6d0026fca';
+const currentMerchant='owner-withdrawal-route-readiness.mjs?v=20261225-merchant-opening-'+pin('app.js','owner-withdrawal-route-readiness.mjs');
+eq(src['app.js'].split(currentMerchant).length,2);
+const priorApp=src['app.js'].replace(currentMerchant,oldMerchant);
+eq(gitBlob(priorApp),'21e6467990a86c3c4216de4390fafda140099fa6');
+const priorIndexToken='app.js?v=20261225-production-invite-recharge-held-'+gitBlob(priorApp).slice(0,12);
+const terminalIndexToken='app.js?v=20261225-owner-reward-merchant-held-'+pin('index.html','app.js');
+eq(src['index.html'].split(terminalIndexToken).length,2);
+const priorIndex=src['index.html'].replace(terminalIndexToken,priorIndexToken);
+eq(gitBlob(priorIndex),'c374b6297c330440e7c3b730945a16960dfb94e7');
+eq(priorIndex.includes(priorIndexToken),true);
+eq(src['index.html'].includes(terminalIndexToken),true);
+eq(src['index.html'].includes(priorIndexToken),false);
 eq(/owner_admit_|settle_agency_week|run_agency_weekly|wallet_entries/.test(src['agency-flat-reward-held.mjs']),false);
 console.log(JSON.stringify({assertions:n,result:'PASS exact held Agency source route and content-addressed import chain'}));

@@ -36,9 +36,8 @@
     {
       "path": "tests/agency-flat-reward-held.test.mjs",
       "before": null,
-      "after": "6a19e97ba6d9e168de576b6116a8d6ba85016f8f",
-      "sha256": "83c3924368c74b8188401cd9260a23967f70d3bc41e2a19ee088f9477154bfc4",
-      "source_test_supersedes": "e46500b77e01229eb060be7022b2ae23c19740b0"
+      "after": "47dd554094d886344100b487d6d4da631207f172",
+      "previous_fixture": "6a19e97ba6d9e168de576b6116a8d6ba85016f8f"
     },
     {
       "path": "owner-birthday-reward-preview.mjs",
@@ -145,8 +144,17 @@
   "tests": {
     "merchant_pure_v8_assertions_passed": 13,
     "existing_six_control_assertions_passed_prior": 54,
-    "combined_local_suite": "pending independent executor"
+    "combined_local_suite": "pending independent executor",
+    "prior_local_combined": "16 tests pass, two failed: historical app cache terminal assertion and inherited fixture missing from local materialization",
+    "dependency": {
+      "path": "reviews/invite-reference-terms-held/invite-reference-terms-held.sql",
+      "blob": "2ffe4d404f5eed9fe442964f040ae97933cb9e56",
+      "inherited": true
+    },
+    "cache_chain": "exact predecessor reconstruction and terminal content-addressed check; root rerun pending"
   },
   "preimages_verified": true,
-  "all_after_blobs_readback_verified": true
+  "all_after_blobs_readback_verified": true,
+  "prior_combined_commit": "e94421774bf1f6e774f01d877b14e5174fb70503",
+  "prior_manifest": "d3a9b50b14c728786445d09d71c622b6bd652e5a"
 }
