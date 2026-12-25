@@ -1,0 +1,22 @@
+{
+  "scope": "Stage Agency/BD first commission controls mount only; preserve Production staff workspace and unchanged commission guards",
+  "preimages": {
+    "salary-policy.js": "903ec56d2ec4c8e3c8f8455becf873bae3063df0",
+    "app.js": "9d59cd650e7c74c627d76647e532a802807318d9",
+    "index.html": "911161a4c534d22ad49de6bfc6eafbaf6387f2e7"
+  },
+  "postimages": {
+    "salary-policy.js": "1d26271909554436e9d6d48b0b61920cd3cb3889",
+    "app.js": "45ce239a121f598c51a468c518e3a4a83c074b87",
+    "index.html": "12d691325bb41061f043c57735a5622edde6bd4b",
+    "tests/agency-bd-commission-mount-dec25.test.mjs": "fbc5d8983b7a7c19057ea3a5869ee3097ec0284e"
+  },
+  "proof": "Exact predecessor source reconstruction and V8 direct extracted mount statement six Stage/Production lock cases pass; real browser read and Node fixture pending root verification",
+  "notPerformed": [
+    "Host or Agency/BD gate change",
+    "actual salary payout",
+    "deployment",
+    "reference update",
+    "staff scope broadening"
+  ]
+}

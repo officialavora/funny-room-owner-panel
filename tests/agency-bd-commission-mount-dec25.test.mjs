@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+const salary=read('salary-policy.js'),app=read('app.js'),index=read('index.html');
+const oldMount=" firstCommission=mountFirstCommissionControls({anchor:q('staffPayrollTerms').closest('fieldset'),rpc,live,environment:environment.toLowerCase(),isPageBusy:()=>busy||uncertain});";
+const newMount=" firstCommission=mountFirstCommissionControls({anchor:q('staffPayrollTerms')?.closest('fieldset')||q('salaryCatalogueSave').closest('fieldset'),rpc,live,environment:environment.toLowerCase(),isPageBusy:()=>busy||uncertain});";
+const newChunk=" // Agency/BD commission controls are lane-neutral; the fixed staff workspace remains Production-only.\n"+newMount+"\n";
+test('exact predecessor reconstruction and cache continuity',()=>{
+ assert.equal(hash(salary),'1d26271909554436e9d6d48b0b61920cd3cb3889');
+ const prev=salary.replace(newChunk,'').replace(" const staffInputs=['staffPayrollRole',",oldMount+"\n const staffInputs=['staffPayrollRole',");
+ assert.equal(hash(prev),'903ec56d2ec4c8e3c8f8455becf873bae3063df0');
+ assert.equal(hash(app.replace('salary-policy.js?v=20261225-production-invite-recharge-held-1d2627190955','salary-policy.js?v=20261225-production-invite-recharge-held-903ec56d2ec4')),'9d59cd650e7c74c627d76647e532a802807318d9');
+ assert.equal(hash(index.replace('app.js?v=20261225-production-invite-recharge-held-45ce239a121f','app.js?v=20261225-production-invite-recharge-held-9d59cd650e7c')),'911161a4c534d22ad49de6bfc6eafbaf6387f2e7');
+ assert.equal(salary.split('firstCommission=mountFirstCommissionControls').length,2);
+ assert.ok(salary.includes(" }\n"+newChunk+' await load();\n}'));
+ assert.ok(salary.includes("if(origin==='https://zspcgyhchaqpiyujyxqp.supabase.co'){\n const staffKeys="));
+ assert.match(salary,/anchor\.parentElement\?\.querySelector\('#firstCommissionPolicyControls'\)/);
+});
+for(const env of ['Staging','Production'])test(env+' uses correct anchored mount, same RPC/live and busy semantics',()=>{
+ const catalogue={name:'catalogue'},staff={name:'staff'}, rpc=()=>{throw Error('no request')},live=()=>true;const calls=[];
+ const q=id=>id==='staffPayrollTerms'?(env==='Production'?{closest:selector=>{assert.equal(selector,'fieldset');return staff}}:null):id==='salaryCatalogueSave'?{closest:selector=>{assert.equal(selector,'fieldset');return catalogue}}:null;
+ const run=new Function('q','rpc','live','environment','mountFirstCommissionControls','busy','uncertain','let firstCommission;'+newMount+'return firstCommission;');
+ for(const [busy,uncertain] of [[false,false],[true,false],[false,true]]) {
+  const result=run(q,rpc,live,env,x=>{calls.push(x);return x;},busy,uncertain);
+  assert.equal(result.anchor,env==='Production'?staff:catalogue);assert.equal(result.environment,env.toLowerCase());assert.equal(result.rpc,rpc);assert.equal(result.live,live);assert.equal(result.isPageBusy(),busy||uncertain);
+ }
+ assert.equal(calls.length,3);
+});
