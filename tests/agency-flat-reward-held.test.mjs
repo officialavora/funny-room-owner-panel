@@ -50,7 +50,7 @@ for(const lane of ['staging','production']){
 }
 console.log(JSON.stringify({assertions:n,result:'PASS exact held Agency + existing threshold integration, single mount, preserved legacy winner count, revision rebind only'}));
 
-const candidateSources=Object.fromEntries(['agency-flat-reward-held.mjs','rank-threshold-draft-controls.mjs','campaign-timing-controls.mjs','app.js','index.html','owner-withdrawal-route-readiness.mjs','owner-bdm-commission-draft.mjs'].map(p=>[p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')]));
+const candidateSources=Object.fromEntries(['agency-flat-reward-held.mjs','rank-threshold-draft-controls.mjs','campaign-timing-controls.mjs','app.js','index.html','owner-withdrawal-route-readiness.mjs','owner-bdm-commission-draft.mjs','owner-stage-web-readiness.mjs'].map(p=>[p,fs.readFileSync(new URL('../'+p,import.meta.url),'utf8')]));
 import {createHash} from 'node:crypto';
 const gitBlob=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
 const src=candidateSources;
@@ -69,15 +69,24 @@ eq(src['app.js'].split(currentMerchant).length,2);
 const oldBdm='owner-bdm-commission-draft.mjs?v=20261224-bdm-review-06fbe92f27f0',currentBdm='owner-bdm-commission-draft.mjs?v=20261225-nonposting-registration-held-v1';
 eq(gitBlob(src['owner-bdm-commission-draft.mjs']),'09813a2f7467de1bc189e7f4957b1566cb822983');
 eq(src['app.js'].split(currentBdm).length,2);
-const merchantApp=src['app.js'].replace(currentBdm,oldBdm);
+const stageMount="</div>':''}`))return;wire();if(panelTarget.stage&&authority.is_founder===true){const sr=$('#content').ownerDocument.createElement('div');sr.id='stage-web-readiness';$('#content').append(sr);const sa=activeSessionUser,sb=bootRevision,so=panelTarget.url,sc=()=>sr.isConnected&&token===navigationRevision&&sb===bootRevision&&sa===activeSessionUser&&authority.is_founder===true&&panelTarget.stage&&panelTarget.url===so;import('./owner-stage-web-readiness.mjs?v=20261225-iphone-stage-held-c3135d7856fe').then(({mountStageWebReadiness,createStageWebStatusReader})=>{if(sc())mountStageWebReadiness(sr,{read:createStageWebStatusReader({client:supabase,origin:so,environment:'staging',actor:sa,isCurrent:sc}),isCurrent:sc});}).catch(()=>{if(sc())sr.textContent='Stage mobile web status unavailable. No admission or release confirmed.';});}const siteRoot=$('#public-site-visibility-settings');",priorStageMount="</div>':''}`))return;wire();const siteRoot=$('#public-site-visibility-settings');";
+eq(gitBlob(src['owner-stage-web-readiness.mjs']),'c3135d7856fe994803d3568e7c4b1555905dbdf8');
+eq(src['app.js'].split(stageMount).length,2);
+const bdmApp=src['app.js'].replace(stageMount,priorStageMount);
+eq(gitBlob(bdmApp),'78bf8a7187da42d8c8df4836ec4a6f4b07b42f17');
+const merchantApp=bdmApp.replace(currentBdm,oldBdm);
 eq(gitBlob(merchantApp),'6c9a72f01256097a6a7ca359b91d9ec145a25d1a');
 const priorApp=merchantApp.replace(currentMerchant,oldMerchant);
 eq(gitBlob(priorApp),'21e6467990a86c3c4216de4390fafda140099fa6');
 const priorIndexToken='app.js?v=20261225-production-invite-recharge-held-'+gitBlob(priorApp).slice(0,12);
 const merchantIndexToken='app.js?v=20261225-owner-reward-merchant-held-'+gitBlob(merchantApp).slice(0,12);
-const terminalIndexToken='app.js?v=20261225-owner-reward-merchant-bdm-held-'+pin('index.html','app.js');
+const bdmIndexToken='app.js?v=20261225-owner-reward-merchant-bdm-held-'+gitBlob(bdmApp).slice(0,12);
+const terminalIndexToken='app.js?v=20261225-owner-reward-merchant-bdm-ios-stage-held-'+pin('index.html','app.js');
 eq(src['index.html'].split(terminalIndexToken).length,2);
-const merchantIndex=src['index.html'].replace(terminalIndexToken,merchantIndexToken);
+const bdmIndex=src['index.html'].replace(terminalIndexToken,bdmIndexToken);
+eq(gitBlob(bdmIndex),'0fb632199ee6dddf31ed234ff13dad5409f91cd6');
+eq(bdmIndex.includes(bdmIndexToken),true);
+const merchantIndex=bdmIndex.replace(bdmIndexToken,merchantIndexToken);
 eq(gitBlob(merchantIndex),'dde32c1f2676b340f0715d5f996b04faca58af41');
 eq(merchantIndex.includes(merchantIndexToken),true);
 const priorIndex=merchantIndex.replace(merchantIndexToken,priorIndexToken);
