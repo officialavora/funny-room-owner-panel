@@ -1,0 +1,152 @@
+{
+  "schema": "funnyroom.owner-panel.six-rewards-merchant-opening-held.v1",
+  "base": "4951ca961bfb86f0954c041594ca2e28fda3e1c3",
+  "prior_exact_held_manifest": "565670b1aa5605216995da915e96b078ffe8ed8d",
+  "files": [
+    {
+      "path": "app.js",
+      "before": "1fd5bf7120bfa75218eba0c4012cda66d71d5502",
+      "after": "6c9a72f01256097a6a7ca359b91d9ec145a25d1a",
+      "prior_held": "21e6467990a86c3c4216de4390fafda140099fa6"
+    },
+    {
+      "path": "index.html",
+      "before": "109e75edde80a672861c5dbe450fe2cc9fdd4c1d",
+      "after": "dde32c1f2676b340f0715d5f996b04faca58af41",
+      "prior_held": "c374b6297c330440e7c3b730945a16960dfb94e7"
+    },
+    {
+      "path": "agency-flat-reward-held.mjs",
+      "before": null,
+      "after": "0f37cb0382765234f2b8ce7d12d6ee5ba1b33cdd",
+      "sha256": "e21766fe83674b351beff56ff5b66bd699df95bbc53fbee120acdb3b8aa2b36c"
+    },
+    {
+      "path": "rank-threshold-draft-controls.mjs",
+      "before": "efd093c692cafca76fbd4e7ec7ac52b5b1f0d6a6",
+      "after": "d0ac573d4de14a089facfc8772655d9c0fd17056",
+      "sha256": "09c7724b520a2b2af1c5a9decdf33bad831c30b851b542ff034030caab8820ad"
+    },
+    {
+      "path": "campaign-timing-controls.mjs",
+      "before": "837612c0e162d1f278ffbe10a75672568870243a",
+      "after": "0bbbf247eac9b5957b5905774823b79fc14ff88c",
+      "sha256": "d1cdbf683cf298009e04b4fe26067f63a38e3feb0d478dca1706fc3eafab882d"
+    },
+    {
+      "path": "tests/agency-flat-reward-held.test.mjs",
+      "before": null,
+      "after": "6a19e97ba6d9e168de576b6116a8d6ba85016f8f",
+      "sha256": "83c3924368c74b8188401cd9260a23967f70d3bc41e2a19ee088f9477154bfc4",
+      "source_test_supersedes": "e46500b77e01229eb060be7022b2ae23c19740b0"
+    },
+    {
+      "path": "owner-birthday-reward-preview.mjs",
+      "before": null,
+      "after": "665dd5a264ee46ab44ec547e7baab0741eff12f1",
+      "sha256": "94fccba7a365eb44be624b803a0180d09d1bac70fed0c0e2c78c2c2fa6ad50cb"
+    },
+    {
+      "path": "tests/owner-birthday-reward-preview.test.mjs",
+      "before": null,
+      "after": "088b7349f4eda89ce1bda5e13a0bd1dc37e62ab8",
+      "sha256": "7b66cc71802906a4671be2aaf24341eacc20b34863365af974b08ce28884d607"
+    },
+    {
+      "path": "reviews/invite-recharge-terms-held-dec25/metadata.sql",
+      "before": null,
+      "after": "5a76b48d61e4d1dab7f8f437ed5f714cba5d77a4",
+      "sha256": "4f02461107e9155096b5774cde74f2b60b26daa31cfbead606f99daf6518d135"
+    },
+    {
+      "path": "reviews/invite-recharge-terms-held-dec25/sql.test.mjs",
+      "before": null,
+      "after": "4d540ce2a6986b83c564ae39e1ed5fa78283893f",
+      "sha256": "71c15f08828be15fa5ce7466e675dd58c2879a6d0ef8a33927f1c7bb103faf79"
+    },
+    {
+      "path": "owner-invite-recharge-terms.mjs",
+      "before": null,
+      "after": "ca7c21c7fbc7b26c691f662fa115ea408fa11dd8",
+      "sha256": "2cc0c550d2c3f1c44ef28ab0bccb8736fbd94a877ce0e478636a5a6ee30788c4"
+    },
+    {
+      "path": "owner-invite-recharge-terms.test.mjs",
+      "before": null,
+      "after": "73b5b1465e8836ab894240a87c13c1f9b13de8a4",
+      "sha256": "002b14abd39621cd7f43c2a219ff6518e8edabaf6018abd2a1e8144fca1d6c2d"
+    },
+    {
+      "path": "invite-qualification-draft.mjs",
+      "before": "ea215fe4e6ff3da31f6f090bf70c7863533721b2",
+      "after": "2475d65a5b681c4ae05ed45976f15a835f609ca3",
+      "sha256": "4bc788aafc886eccef14d450dfcec2722d2ee732ab1cb2467ed3dda39111d715"
+    },
+    {
+      "path": "owner-weekly-event-reward-preview.mjs",
+      "before": null,
+      "after": "c8461010343dde59e38058216b5bde14a00aab97",
+      "sha256": "d9de45de366545abb8418e18ba21b27dfb38506dee888ab668464ebd46b3bb75"
+    },
+    {
+      "path": "tests/owner-weekly-event-reward-preview.test.mjs",
+      "before": null,
+      "after": "2ebc075d14a919324b86f81fef7d9395654148de",
+      "sha256": "44bd18a2a1fdfd6fa9e079a79dce75e0a43522092978c531c1b8106649eaa565"
+    },
+    {
+      "path": "owner-bd-pk-held-plan.mjs",
+      "before": "882e1e6442a31886849aa5e59c1a20a7b10d6480",
+      "after": "5edfcf733c771cb171ea88e4dba1600290577e4f",
+      "sha256": "1ab7de345fa508bb48d1fe05e3e6b3cfee591da4b9129d4a367ee65a21260b86"
+    },
+    {
+      "path": "owner-bd-pk-held-plan.test.mjs",
+      "before": "50bb6331944c8169b31a6304804498ec0d62d4f8",
+      "after": "ac70779cf8eb4c816ed2a05e34c95b4f4aff3726",
+      "sha256": "e816dede8fd3eb398643c0dbc6c43853083c25bba348e4a3740a52bfea6cd453"
+    },
+    {
+      "path": "owner-withdrawal-route-readiness.mjs",
+      "before": "f1f6d0026fcaa28e97ed9125a1c8a488d5cb9b49",
+      "after": "96789d63e3807bc49f71e1ff58852bce1631a0e4"
+    },
+    {
+      "path": "reviews/merchant-opening-readiness-dec25/merchant-opening-readiness.test.mjs",
+      "before": null,
+      "after": "778b7354d7e40ba00ca13d952168da8c35951c58"
+    }
+  ],
+  "exact_cache_hunks": [
+    {
+      "path": "app.js",
+      "old": "owner-withdrawal-route-readiness.mjs?v=20261222-withdrawal-readiness-f1f6d0026fca",
+      "new": "owner-withdrawal-route-readiness.mjs?v=20261225-merchant-opening-96789d63e380"
+    },
+    {
+      "path": "index.html",
+      "old": "app.js?v=20261225-production-invite-recharge-held-21e6467990a8",
+      "new": "app.js?v=20261225-owner-reward-merchant-held-6c9a72f01256"
+    }
+  ],
+  "guard": {
+    "approval": "held review only",
+    "production_and_staging_read_only": "exact lane opening readiness, no admission",
+    "stage_paid_guard_required": true,
+    "explicit_role_certificate_required": true,
+    "existing_legacy_routes_preserved": true,
+    "no_automatic_certification": true,
+    "no_payment": true,
+    "no_rate_or_policy_changes": true,
+    "public_download_tree_unchanged": true,
+    "no_ref": true,
+    "no_publish": true
+  },
+  "tests": {
+    "merchant_pure_v8_assertions_passed": 13,
+    "existing_six_control_assertions_passed_prior": 54,
+    "combined_local_suite": "pending independent executor"
+  },
+  "preimages_verified": true,
+  "all_after_blobs_readback_verified": true
+}

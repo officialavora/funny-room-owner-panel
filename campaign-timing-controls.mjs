@@ -1,13 +1,13 @@
 import {TIMING_CHOICES,laneForOrigin,campaignTimingContext,prepareCampaignTiming,presetEnd,verifyCampaignTimingSave} from './campaign-timing-contract.mjs';
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
-export async function showCampaignTimingControls({root,client,actor,origin,isCurrent,confirmAction=q=>globalThis.confirm?.(q)===true,requestId=()=>globalThis.crypto.randomUUID()}){
+export async function showCampaignTimingControls({root,client,actor,origin,isCurrent,focusProgram=null,confirmAction=q=>globalThis.confirm?.(q)===true,requestId=()=>globalThis.crypto.randomUUID()}){
  const lane=laneForOrigin(origin),live=()=>root?.isConnected&&isCurrent();
  if(!lane||laneForOrigin(client?.supabaseUrl)!==lane||!uuid(actor)||!live()||root.querySelector('[data-campaign-timing]'))return false;
  const d=root.ownerDocument,E=(t,text)=>{const x=d.createElement(t);if(text!==undefined)x.textContent=text;return x;};
  const card=E('section');card.className='card section';card.dataset.campaignTiming='';
  const status=E('p');status.setAttribute('role','status');const list=E('div'),editor=E('div'),programs=E('div'),festival=E('div');
  const search=E('input');search.placeholder='Search saved campaign drafts';search.setAttribute('aria-label','Search campaign drafts');
- let ctx=null,busy=false,blocked=false,offset=0,total=0,epoch=0;
+ let ctx=null,busy=false,blocked=false,offset=0,total=0,epoch=0,pendingFocus=focusProgram==='agency_weekly';
  const button=(text,fn)=>{const b=E('button',text);b.type='button';b.onclick=fn;return b;};
  const reload=button('Load saved drafts',()=>void load(0)),prev=button('Previous',()=>void load(Math.max(0,offset-20))),next=button('Next',()=>void load(offset+20));
  card.append(E('h3','Reward & event timing'),E('p','Set one-off Saudi duration or explicit dates on saved, never-published campaign drafts. Existing amounts, eligibility, claim flags and assets stay unchanged. Timing does not activate or repeat an event.'),search,reload,prev,next,status,list,editor,programs,festival);root.append(card);
@@ -31,8 +31,8 @@ export async function showCampaignTimingControls({root,client,actor,origin,isCur
  try{const {renderCPSplitOwnerProgress}=await import('./cp-split-owner-progress.mjs?v=20261223-current-split-progress');if(live())await renderCPSplitOwnerProgress({root:programs,call,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock});}catch{if(live())programs.append(E('p','CP transition progress unavailable.'));}
  try{const {renderRankRewardAssets}=await import('./rank-reward-assets.mjs?v=20261223-ranked-assets-held');if(live())await renderRankRewardAssets({root:programs,client,call,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','Future rank assets unavailable. Current rewards unchanged.'));}
  try{const {renderCPFixedPlan}=await import('./cp-fixed-plan-controls.mjs?v=20261223-cp-fixed-pair-held');if(live())await renderCPFixedPlan({root:programs,call,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','CP fixed pair plan unavailable. Current CP reward unchanged.'));}
- try{const {renderRankThresholdDraftControls}=await import('./rank-threshold-draft-controls.mjs?v=20261224-stage-score-preview-efd093c692ca');for(const program of ['room_weekly','family_monthly','agency_weekly','wealth_weekly','charm_weekly','lucky_weekly','recharge_weekly','games_weekly','bd_weekly'])if(live())await renderRankThresholdDraftControls({root:programs,call,actor,lane,program,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','Rank threshold-only editors unavailable. Existing live rules unchanged.'));}
- try{const {mountBdPkHeldPlanControls}=await import('./owner-bd-pk-held-plan.mjs?v=20261224-production-pk-held-gate-882e1e6442a3');if(live())await mountBdPkHeldPlanControls({root:programs,client,actor,origin,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','BD/PK held proposed rewards unavailable. No current reward changed.'));}
+ try{const {renderRankThresholdDraftControls}=await import('./rank-threshold-draft-controls.mjs?v=20261225-agency-flat-held-d0ac573d4de1');for(const program of ['room_weekly','family_monthly','agency_weekly','wealth_weekly','charm_weekly','lucky_weekly','recharge_weekly','games_weekly','bd_weekly'])if(live())await renderRankThresholdDraftControls({root:programs,call,actor,lane,program,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','Rank threshold-only editors unavailable. Existing live rules unchanged.'));}
+ try{const {mountBdPkHeldPlanControls}=await import('./owner-bd-pk-held-plan.mjs?v=20261225-bd-pk-flat-held-5edfcf733c77');if(live())await mountBdPkHeldPlanControls({root:programs,client,actor,origin,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','BD/PK held proposed rewards unavailable. No current reward changed.'));}
  }
  async function showFestival(){
   festival.replaceChildren(E('h4','Submitted user Festival timing'),E('p','Correct future dates on an existing, unpublished user submission. Original request, creator, gifts and review status stay unchanged. This does not publish, activate or grant rewards.'));
@@ -78,6 +78,7 @@ export async function showCampaignTimingControls({root,client,actor,origin,isCur
    for(const c of r.rows)list.append(button(c.title+' · '+c.status,()=>void select(c.id)));
    status.textContent='Saved draft list verified. No event settings changed.';
    await showRecurring();
+   if(pendingFocus&&live()&&token===epoch){pendingFocus=false;programs.querySelector('[data-rank-threshold-draft="agency_weekly"]')?.scrollIntoView?.({block:'start',behavior:'instant'});}
    await showFestival();
   }catch(e){if(live()){blocked=true;status.textContent=e.message;}}
   finally{if(live()&&token===epoch)lock(false);}

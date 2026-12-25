@@ -8,8 +8,11 @@ export function createWithdrawalReadinessPanelRpc({client,actorId,origin,environ
   const c=JSON.parse(atob(raw));return c.sub===actorId&&c.iss===origin+'/auth/v1'&&c.role==='authenticated'&&c.is_anonymous!==true;
  }catch{return false;}};
  return async(name,args)=>{
-  if(!isCurrent()||name!=='owner_withdrawal_route_readiness_v1'||args?.p_environment!==environment||
-   Object.keys(args).sort().join(',')!=='p_environment,p_merchant_public_id')throw Error('Read outside current Founder Withdrawal page');
+  const general=name==='owner_withdrawal_route_readiness_v1'&&args?.p_environment===environment&&Object.keys(args).sort().join(',')==='p_environment,p_merchant_public_id';
+  const exactName=environment==='staging'?'owner_read_merchant_usd_internal_stage_v1':'owner_read_merchant_usd_internal_prod_v1';
+  const exactId=args?.p_public_id;
+  const exact=name===exactName&&args&&Object.keys(args).join(',')==='p_public_id'&&(exactId===null||typeof exactId==='string'&&/^[1-9][0-9]{0,18}$/.test(exactId)&&BigInt(exactId)<=9223372036854775807n);
+  if(!isCurrent()||(!general&&!exact))throw Error('Read outside current Founder Withdrawal page');
   let timer,expired=false;const abort=new AbortController();
   try{return await Promise.race([(async()=>{
    const before=await client.auth.getSession(),s=before.data?.session;
@@ -22,6 +25,28 @@ export function createWithdrawalReadinessPanelRpc({client,actorId,origin,environ
   })(),new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;abort.abort();reject(Error('Withdrawal readiness timed out'));},15000);})]);}
   finally{clearTimeout(timer);}
  };
+}
+// Strict prospective opening proof. A mirror equality/cert count alone never admits a payment.
+const openingReasons={
+ founder_excluded:'Founder excluded',no_explicit_role:'Explicit Merchant assignment missing',
+ protected_account:'Protected account',frozen:'Wallet held',merchant_profile_missing_or_unconfigured:'Active Merchant limits missing',
+ existing_active_settlement:'Existing unresolved settlement',public_wallet_missing:'Public wallet missing',
+ private_wallet_missing:'Private mirror missing',balance_mismatch:'Wallet/mirror mismatch',
+ canonical_witness_missing:'Canonical ledger witness missing',certificate_missing:'Reviewed certificate missing',
+ certificate_not_current:'Certificate no longer matches latest ledger',reviewable_exact_opening:'Exact prospective opening verified'
+};
+const count=x=>Number.isSafeInteger(x)&&x>=0;
+export function verifiedMerchantOpening(x,{environment,selected=false,now=Date.now()}={}){
+ const p=x?.wallet_status?.reconciliation_preview,rs=p?.reasonCounts,stamp=typeof p?.testedAt==='string'?Date.parse(p.testedAt):NaN;
+ if(!['staging','production'].includes(environment)||x?.environment!==environment||x.route!=='usd_to_merchant_coins'||
+  x.external_cash!==false||x.wallet_equality_only!==true||typeof x.enabled!=='boolean'||!count(x.revision)||x.revision<1||
+  p?.schemaVersion!==1||p.route!=='usd_to_merchant_coins'||p.balanceWrites!==false||p.certificationWrites!==false||
+  p.externalCash!==false||p.openingOnly!==true||!Number.isFinite(stamp)||stamp>now+5000||now-stamp>120000||
+  !rs||typeof rs!=='object'||Array.isArray(rs)||!Object.keys(rs).every(k=>Object.hasOwn(openingReasons,k)&&count(rs[k]))||
+  !count(p.reviewable_exact_opening)||(rs.reviewable_exact_opening??0)!==p.reviewable_exact_opening)return null;
+ const total=Object.values(rs).reduce((a,b)=>a+b,0);
+ if(!count(total)||(selected&&total>1)||x.wallet_status.total!==total)return null;
+ return {enabled:x.enabled,revision:x.revision,eligible:p.reviewable_exact_opening,reasonLines:Object.entries(rs).map(([k,v])=>openingReasons[k]+': '+v),checkedAt:p.testedAt};
 }
 // Read-only companion inside existing Owner Withdrawal, not a new wallet or route.
 export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent}){
@@ -40,7 +65,7 @@ export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent}){
   no_explicit_active_merchant:'No explicit active Merchant role',wallet_held:'Wallet under hold',
   public_wallet_missing:'Public coin wallet missing',coin_mirror_missing:'Private coin mirror missing',coin_mirror_disagrees:'Wallet and mirror disagree',
   withdrawal_profile_missing_or_inactive:'Withdrawal profile missing or inactive',matching_wallet_not_certified:'Wallets match but certification is absent',
-  certified_mirror_observed:'Certified mirror observed; no request authorized by this check'
+  certified_mirror_observed:'Certified mirror observed; exact current opening proof is shown separately. No request authorized by this check'
  };
  id.oninput=()=>{serial++;check.disabled=false;status.textContent='';lines.replaceChildren();};
  check.onclick=async()=>{
@@ -50,7 +75,7 @@ export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent}){
   }
   check.disabled=true;status.textContent='Checking current server controls…';lines.replaceChildren();
   try{
-   const r=await rpc('owner_withdrawal_route_readiness_v1',{p_environment:environment,p_merchant_public_id:value||null});
+   const [r,opening]=await Promise.all([rpc('owner_withdrawal_route_readiness_v1',{p_environment:environment,p_merchant_public_id:value||null}),rpc(environment==='staging'?'owner_read_merchant_usd_internal_stage_v1':'owner_read_merchant_usd_internal_prod_v1',{p_public_id:value||null})]);
    if(!current(i))return;if(r?.error)throw Error('Could not check');
    const x=(r&&Object.hasOwn(r,'data'))?r.data:r;
    const o=x?.ordinary,m=x?.merchant_internal,c=x?.company_external,p=x?.pin;
@@ -63,12 +88,19 @@ export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent}){
     ||m.wallets_with_mirror_equality>m.actual_active_roles||m.certified_with_equal_wallets>m.wallets_with_mirror_equality
     ||!n(p?.legacy_nonpin_client_paths)||p?.legacy_nonpin_client_paths>4||p?.required_for_current_protected_wrappers!==true
     ||c?.workflow!=='manual_proof_attestation_not_provider_connector'||e?.status!=='provider_settlement_not_attested'||u?.status!=='no_verified_urgent_contract_or_policy')throw Error('Unexpected route state');
+   const verified=verifiedMerchantOpening(opening,{environment,selected:Boolean(value)});
+   if(!verified)throw Error('Exact Merchant opening proof unavailable');
+   if(!value&&verified.eligible>m.actual_active_roles)throw Error('Merchant readiness counts disagree');
+   const routeOn=m.enabled&&verified.enabled,ready=verified.eligible>0;
    const ordinary=x=>o.enabled&&o.mode==='enabled'&&o.merchant&&x;
    const desc=[
     'Ordinary Merchant withdrawal • Coin '+on(ordinary(o.coin))+' • Diamond '+on(ordinary(o.diamond))+' • Seller balance '+on(ordinary(o.seller)),
     'Legacy Company route: '+on(o.enabled&&o.mode==='enabled'&&o.official),
-    'Merchant USD → Coins: '+on(m.enabled)+' • min '+dollars(m.min_minor)+' • fee '+(m.fee_bps/100)+'% • '+m.coins_per_usd+' Coins/USD. No external payout.',
+    'Merchant USD → Coins: '+(m.enabled===verified.enabled?on(routeOn):'HOLD (gate mismatch)')+' • min '+dollars(m.min_minor)+' • fee '+(m.fee_bps/100)+'% • '+m.coins_per_usd+' Coins/USD. No external payout.',
     'Merchant readiness: '+m.certified_with_equal_wallets+' certified / '+m.actual_active_roles+' explicitly active • '+m.wallets_with_mirror_equality+' matching wallets.',
+    'Exact prospective opening: '+verified.eligible+' • '+(ready?'reviewed opening observed; only server-side request checks can authorize conversion':'NOT READY — no eligible certified Merchant'),
+    ...verified.reasonLines,
+    'Certificate requires current matching wallet, independent canonical ledger witness and Founder-reviewed reference. No automatic certification or payout is performed.',
     'Company external USD: requests '+on(c.request_enabled&&c.request_admitted)+' • settlement '+on(c.settlement_enabled&&c.settlement_admitted)+' • min '+dollars(c.min_minor)+' • fee '+(c.fee_bps/100)+'%. Manual proof, not provider-connected.',
     'External Merchant cash: no verified provider settlement.',
     'Urgent cash withdrawal: no verified contract or policy delivered.',
