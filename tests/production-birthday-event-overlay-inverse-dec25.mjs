@@ -1,8 +1,20 @@
 // Only project exact Birthday/Event successor app/index to its immutable 92dd parent.
 import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+// Exact Merchant pending attestation source successor. Historical tests alone may invert.
+export function beforeMerchantPendingOverlay(raw,p){
+ if(!['app.js','index.html','merchant-resolution.mjs'].includes(p))return raw(p);
+ const m=JSON.parse(raw('reviews/merchant-pending-attestation-dec25/combined-panel-manifest.json'));assert.equal(m.parent,'8214701ab2c1e054afd8884c79913533f0e20b78');
+ const current=raw(p);
+ if(p==='merchant-resolution.mjs'){const x=m.source,pins=['47d2c9d3882070738e49d686a73ff48c14b4579d','7d485bf3493c201593de31f31eb8132bc14902f4'];assert.deepEqual([x.after_sha,x.before_sha],pins);assert.equal(hash(current),pins[0]);assert.equal(current.slice(x.offset,x.offset+x.after.length),x.after);const prior=current.slice(0,x.offset)+x.before+current.slice(x.offset+x.after.length);assert.equal(hash(prior),pins[1]);return prior;}
+ assert.equal(hash(raw('merchant-resolution.mjs')),'47d2c9d3882070738e49d686a73ff48c14b4579d');
+ const pins=p==='app.js'?['7115cd7dfa851d4cec15c1cbe6b56b13ab2e82e3','337e410d7ef5452468bfdf20d3e36105e92e757a']:['af79f4e7b4dad6cb243182d4ba6ea2587416e9fa','19a77120a6495600aa95e196fd03e5abbebaf472'];
+ assert.equal(hash(current),pins[0]);const changes=p==='app.js'?m.cache.changes:[{before:m.cache.indexFrom,after:m.cache.indexTo}];assert.equal(changes.length,p==='app.js'?2:1);
+ let prior=current;for(const x of changes){assert.equal(prior.split(x.after).length,2);prior=prior.replace(x.after,()=>x.before);}assert.equal(hash(prior),pins[1]);return prior;
+}
 // Exact Company guard successor: historical review only, never a runtime read.
-export function beforeCompanyAcceptanceOverlay(raw,p){
+export function beforeCompanyAcceptanceOverlay(input,p){
+ const raw=f=>beforeMerchantPendingOverlay(input,f);
  if(!['app.js','index.html','usd-finance.js','usd-finance-owner.mjs'].includes(p))return raw(p);
  const m=JSON.parse(raw('reviews/company-acceptance-guard-dec25/combined-panel-manifest.json'));assert.equal(m.parent,'b1869b48631b700f19adfa3657b5210189b93c2a');
  const current=raw(p);

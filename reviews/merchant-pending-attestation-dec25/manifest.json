@@ -1,0 +1,21 @@
+{
+  "kind": "held-Founder-Merchant-pending-only-return-attestation",
+  "sql": "09fb00ddf4029a5f15e1a6ce4b5b4381d2dea985",
+  "genuinePgFixture": "b9f2ab5a4af16bce0fb72de5b0e9e5525ff48c21",
+  "uiBefore": "7d485bf3493c201593de31f31eb8132bc14902f4",
+  "uiAfter": "47d2c9d3882070738e49d686a73ff48c14b4579d",
+  "uiTest": "817a8b724721c0238145d10c0c2ed6efd048efad",
+  "appBefore": "337e410d7ef5452468bfdf20d3e36105e92e757a",
+  "appMountBefore": "showMerchantResolution({root:$('#merchant-resolution-root'),rpc,isCurrent:current})",
+  "appMountAfter": "showMerchantResolution({root:$('#merchant-resolution-root'),rpc,client:supabase,actorId:actor,origin:panelTarget.url,environment,isCurrent:current})",
+  "cacheBefore": "./merchant-resolution.mjs?v=20261225-expiry-7d485bf3493c",
+  "cacheAfter": "./merchant-resolution.mjs?v=20261225-pending-attestation-47d2c9d38820",
+  "history": {
+    "stage": 0,
+    "production": 3,
+    "historicalPending": 1
+  },
+  "noMutation": true,
+  "allLiveGatesUnchanged": true,
+  "sourceContracts": "same underlying refund, auto expiry and merchant user routes; salary uses canonical USD"
+}
