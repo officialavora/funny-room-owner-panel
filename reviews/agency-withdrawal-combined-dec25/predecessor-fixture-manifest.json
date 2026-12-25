@@ -1,0 +1,13 @@
+{
+  "schema": "funnyroom.agency-bd-predecessor-projection.held.v1",
+  "base": "dda1fcc61fca35d509a01b99ea6abfe192457eca",
+  "previousCombinedManifest": "6b67c475ab8eb77b776593f7bc4486b53b7a7c36",
+  "file": {
+    "path": "tests/agency-bd-commission-mount-dec25.test.mjs",
+    "before": "fbc5d8983b7a7c19057ea3a5869ee3097ec0284e",
+    "after": "eeb4c03e6af4ec8928bfe42a89801bf58ac8660e"
+  },
+  "proof": "Current exact app/index hash asserted; inverses enforce counts, reconstructed prior app/index byte-equal fetched prior 8692980 exact source. Original predecessor hash assertions and actual Stage/Prod mount & lock tests unchanged. Root Node execution pending.",
+  "runtimeChanges": 0,
+  "deployment": false
+}

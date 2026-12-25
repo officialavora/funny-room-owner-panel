@@ -12,8 +12,16 @@ test('exact predecessor reconstruction and cache continuity',()=>{
  assert.equal(hash(salary),'1d26271909554436e9d6d48b0b61920cd3cb3889');
  const prev=salary.replace(newChunk,'').replace(" const staffInputs=['staffPayrollRole',",oldMount+"\n const staffInputs=['staffPayrollRole',");
  assert.equal(hash(prev),'903ec56d2ec4c8e3c8f8455becf873bae3063df0');
- assert.equal(hash(app.replace('salary-policy.js?v=20261225-production-invite-recharge-held-1d2627190955','salary-policy.js?v=20261225-production-invite-recharge-held-903ec56d2ec4')),'9d59cd650e7c74c627d76647e532a802807318d9');
- assert.equal(hash(index.replace('app.js?v=20261225-production-invite-recharge-held-45ce239a121f','app.js?v=20261225-production-invite-recharge-held-9d59cd650e7c')),'911161a4c534d22ad49de6bfc6eafbaf6387f2e7');
+ // Invert only the subsequent exact Agency/Withdrawal cache-tag changes, then retain the original predecessor proof.
+ assert.equal(hash(app),'d4ea2a15d916919d60459142c0610796c81b87fe');
+ assert.equal(hash(index),'07b0784b88cf34d07bf8287531d78329e9076b8d');
+ const restore=(source,from,to,count)=>{assert.equal(source.split(from).length-1,count);return source.split(from).join(to);};
+ const previousApp=restore(restore(restore(app,'./campaign-timing-controls.mjs?v=20261225-agency-stage-tracking-c9dc7d796340','./campaign-timing-controls.mjs?v=20261225-user-event-held-8f467ba2f46a',1),'./usd-finance.js?v=20261225-withdrawal-expiry-ad7e5a683597','./usd-finance.js?v=20261222-withdrawal-6809a37c1c95',2),'./merchant-resolution.mjs?v=20261225-expiry-7d485bf3493c','./merchant-resolution.mjs?v=20261220',1);
+ const previousIndex=restore(index,'app.js?v=20261225-production-invite-recharge-held-d4ea2a15d916','app.js?v=20261225-production-invite-recharge-held-45ce239a121f',1);
+ assert.equal(hash(previousApp),'45ce239a121f598c51a468c518e3a4a83c074b87');
+ assert.equal(hash(previousIndex),'12d691325bb41061f043c57735a5622edde6bd4b');
+ assert.equal(hash(previousApp.replace('salary-policy.js?v=20261225-production-invite-recharge-held-1d2627190955','salary-policy.js?v=20261225-production-invite-recharge-held-903ec56d2ec4')),'9d59cd650e7c74c627d76647e532a802807318d9');
+ assert.equal(hash(previousIndex.replace('app.js?v=20261225-production-invite-recharge-held-45ce239a121f','app.js?v=20261225-production-invite-recharge-held-9d59cd650e7c')),'911161a4c534d22ad49de6bfc6eafbaf6387f2e7');
  assert.equal(salary.split('firstCommission=mountFirstCommissionControls').length,2);
  assert.ok(salary.includes(" }\n"+newChunk+' await load();\n}'));
  assert.ok(salary.includes("if(origin==='https://zspcgyhchaqpiyujyxqp.supabase.co'){\n const staffKeys="));
