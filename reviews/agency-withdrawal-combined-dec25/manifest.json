@@ -1,0 +1,58 @@
+{
+  "schema": "funnyroom.agency-withdrawal-combined.held.v1",
+  "base": "869298071c9b98f180769e7c29271ec4188e2828",
+  "baseTree": "f3f97e0da8c45028eeef5d99e45408bc2da54311",
+  "files": [
+    {
+      "path": "app.js",
+      "before": "45ce239a121f598c51a468c518e3a4a83c074b87",
+      "after": "d4ea2a15d916919d60459142c0610796c81b87fe"
+    },
+    {
+      "path": "index.html",
+      "before": "12d691325bb41061f043c57735a5622edde6bd4b",
+      "after": "07b0784b88cf34d07bf8287531d78329e9076b8d"
+    },
+    {
+      "path": "campaign-timing-controls.mjs",
+      "before": "8f467ba2f46abbfd0865d865ec10bbf972e6fc71",
+      "after": "c9dc7d796340293b47b34baaaf9791ba8277c676"
+    },
+    {
+      "path": "agency-stage-tracking.mjs",
+      "before": null,
+      "after": "cfb1b759c8366f4ee04f69b349985f597106d3ac"
+    },
+    {
+      "path": "tests/agency-stage-tracking-dec25.test.mjs",
+      "before": null,
+      "after": "a683758a2360f6212955723d847577212ca10d2a"
+    },
+    {
+      "path": "merchant-resolution.mjs",
+      "before": "b17b1e1deb2574cc8d8afd25901578363d68a318",
+      "after": "7d485bf3493c201593de31f31eb8132bc14902f4"
+    },
+    {
+      "path": "usd-finance-owner.mjs",
+      "before": "6be95cedca6e116c8308017f2ad52c121a131bd3",
+      "after": "05eba3579cd9a0a05bc821149819312a64f25c78"
+    },
+    {
+      "path": "usd-finance.js",
+      "before": "6809a37c1c95056401fa02fde61339821eacd29d",
+      "after": "ad7e5a683597baefafa19aa8889e0320c880e714"
+    },
+    {
+      "path": "tests/withdrawal-expiry-controls-dec25.test.mjs",
+      "before": null,
+      "after": "21d408c0b188c7f38101bba4eed7e716c9d8440f"
+    }
+  ],
+  "donors": {
+    "app": "2bb8db4c8cb775310bb2fa4fe0fb731e9e58a5fc",
+    "usd": "2582d3a81d33b24854878f3760be7d6584c68fa2"
+  },
+  "validation": "Exact base donor app differs only Stage campaign import cache. Agency timing only one additive Stage branch. Merchant/USD exact donor source; USD owner dependency cache plus top-level app two USD import caches, direct merchant import cache, index app SHA. Pure V8 syntax passes five runtime modules (ES imports stripped for parsing); root Node test and exact integration pending. Embedded merchant fixture exact donor bytes. No ref or deployment.",
+  "scope": "Held review only. Stage-only future Agency tracking, backwards-compatible withdrawal policy expiry/manual controls, no actual switch, dates, schedule, role, payment or payout mutation."
+}
