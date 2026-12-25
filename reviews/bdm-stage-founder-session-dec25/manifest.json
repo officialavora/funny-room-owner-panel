@@ -1,0 +1,33 @@
+{
+  "kind": "Stage-only-held-bdm-draft-session-and-readiness-review",
+  "source": "actual Stage RPC and current Owner Panel",
+  "oldPanelModule": "c3bf83251d7b484b6521f49e37d578d1d11cc0ff",
+  "oldApp": "77ec35d2ddd32bdd78978abfc137fee424f831c2",
+  "sql": "611373135805124558bfef77ea4202671e407bd6",
+  "sqlFixture": "0d7482c2ba6f3b01a405f65216afb3ae7fb668ac",
+  "module": "a1e5ed836d4cbc20820d233ee267a3b4ee53ff6c",
+  "moduleFixture": "b73e26e511373d1c70cc603b02a60c266bc7a24a",
+  "appNarrowCache": {
+    "before": "owner-bdm-commission-draft.mjs?v=20261225-stage-scope-c3bf83251d7b",
+    "after": "owner-bdm-commission-draft.mjs?v=20261225-stage-session-a1e5ed836d4c"
+  },
+  "stageActual": {
+    "draftRevision": 1,
+    "proposedEnabled": true,
+    "rateBps": 150,
+    "minimumMinor": 500000,
+    "waiver": true,
+    "gateReady": false,
+    "gateRevision": 1,
+    "epochs": 0,
+    "assignedTeams": 0,
+    "activeBdm": 0,
+    "firstApprovalProof": 0,
+    "policyReviewEpochs": 1,
+    "periodReceipts": 0
+  },
+  "productionUnchanged": true,
+  "payable": false,
+  "applied": false,
+  "tests": "synthetic fixtures prepared; actual Node/PGlite pending root"
+}
