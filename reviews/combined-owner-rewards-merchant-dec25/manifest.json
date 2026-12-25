@@ -6,14 +6,16 @@
     {
       "path": "app.js",
       "before": "1fd5bf7120bfa75218eba0c4012cda66d71d5502",
-      "after": "6c9a72f01256097a6a7ca359b91d9ec145a25d1a",
-      "prior_held": "21e6467990a86c3c4216de4390fafda140099fa6"
+      "after": "78bf8a7187da42d8c8df4836ec4a6f4b07b42f17",
+      "prior_held": "21e6467990a86c3c4216de4390fafda140099fa6",
+      "prior_merchant": "6c9a72f01256097a6a7ca359b91d9ec145a25d1a"
     },
     {
       "path": "index.html",
       "before": "109e75edde80a672861c5dbe450fe2cc9fdd4c1d",
-      "after": "dde32c1f2676b340f0715d5f996b04faca58af41",
-      "prior_held": "c374b6297c330440e7c3b730945a16960dfb94e7"
+      "after": "0fb632199ee6dddf31ed234ff13dad5409f91cd6",
+      "prior_held": "c374b6297c330440e7c3b730945a16960dfb94e7",
+      "prior_merchant": "dde32c1f2676b340f0715d5f996b04faca58af41"
     },
     {
       "path": "agency-flat-reward-held.mjs",
@@ -36,8 +38,9 @@
     {
       "path": "tests/agency-flat-reward-held.test.mjs",
       "before": null,
-      "after": "47dd554094d886344100b487d6d4da631207f172",
-      "previous_fixture": "6a19e97ba6d9e168de576b6116a8d6ba85016f8f"
+      "after": "0cc2bd0e8895e693c66d5137d2e169a62e3aa6ea",
+      "previous_fixture": "6a19e97ba6d9e168de576b6116a8d6ba85016f8f",
+      "prior_merchant": "47dd554094d886344100b487d6d4da631207f172"
     },
     {
       "path": "owner-birthday-reward-preview.mjs",
@@ -114,6 +117,16 @@
       "path": "reviews/merchant-opening-readiness-dec25/merchant-opening-readiness.test.mjs",
       "before": null,
       "after": "778b7354d7e40ba00ca13d952168da8c35951c58"
+    },
+    {
+      "path": "owner-bdm-commission-draft.mjs",
+      "before": "06fbe92f27f017e9075f2e1cdbe5d887a8f21215",
+      "after": "09813a2f7467de1bc189e7f4957b1566cb822983"
+    },
+    {
+      "path": "tests/bdm-registration-readiness-dec25.test.mjs",
+      "before": null,
+      "after": "bab08ccf42b013d0bf8d91f979ca185d00271adf"
     }
   ],
   "exact_cache_hunks": [
@@ -126,6 +139,16 @@
       "path": "index.html",
       "old": "app.js?v=20261225-production-invite-recharge-held-21e6467990a8",
       "new": "app.js?v=20261225-owner-reward-merchant-held-6c9a72f01256"
+    },
+    {
+      "path": "app.js",
+      "old": "owner-bdm-commission-draft.mjs?v=20261224-bdm-review-06fbe92f27f0",
+      "new": "owner-bdm-commission-draft.mjs?v=20261225-nonposting-registration-held-v1"
+    },
+    {
+      "path": "index.html",
+      "old": "app.js?v=20261225-owner-reward-merchant-held-6c9a72f01256",
+      "new": "app.js?v=20261225-owner-reward-merchant-bdm-held-78bf8a7187da"
     }
   ],
   "guard": {
@@ -151,10 +174,20 @@
       "blob": "2ffe4d404f5eed9fe442964f040ae97933cb9e56",
       "inherited": true
     },
-    "cache_chain": "exact predecessor reconstruction and terminal content-addressed check; root rerun pending"
+    "cache_chain": "exact predecessor reconstruction and terminal content-addressed check; root rerun pending",
+    "prior_root_run": "18/18 exact owner f8df2c, including Agency141 and PGlite both",
+    "combined_bdm_run": "pending root rerun"
   },
   "preimages_verified": true,
   "all_after_blobs_readback_verified": true,
-  "prior_combined_commit": "e94421774bf1f6e774f01d877b14e5174fb70503",
-  "prior_manifest": "d3a9b50b14c728786445d09d71c622b6bd652e5a"
+  "prior_combined_commit": "f8df2c0ccf0339bc04ebc9ef3700aab7c79164c0",
+  "prior_manifest": "b99d4924aad1dfd0ec6c5f82fcbda2a49ac23884",
+  "bdm_module_manifest": "744d10a1a4e8f2b7d75a975c1e26fc43796f8e09",
+  "bdm": {
+    "stage_only_readback": true,
+    "payout_held": true,
+    "registration_unavailable": true,
+    "production_unchanged": true,
+    "backend_manifest": "6ed8165c1e77938835a5697a20cdfbe83d6007db"
+  }
 }
