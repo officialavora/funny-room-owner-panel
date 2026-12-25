@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
 import {verifyInviteRechargeOwner,mountInviteRechargeOwnerTerms} from '../owner-invite-recharge-terms.mjs';
-import {beforeBirthdayEventOverlay} from './production-birthday-event-overlay-inverse-dec25.mjs';
-const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+import {beforeBirthdayEventOverlay,beforeStageFamilyOverlay} from './production-birthday-event-overlay-inverse-dec25.mjs';
+const raw=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),read=p=>beforeStageFamilyOverlay(raw,p),hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
 const origin='https://zspcgyhchaqpiyujyxqp.supabase.co',actor='11111111-1111-4111-8111-111111111111',sid='22222222-2222-4222-8222-222222222222';
 const receipt={schema:'invite-recharge-reward-terms-v3',environment:'production',revision:'1',supersedes_reference_revision:'1',status:'owner_selected_pending_qualification',basis_points:50,earning_window:'30_days',earning_window_days:30,earning_window_options:['15_days','30_days','lifetime'],metric:'verified_paid_recharge_base_coins',beneficiary:'inviter',calculation:'cumulative_floor_once_per_source',source:'owner_confirmed_proposal_20261225',qualified:false,admitted:false,payable:false,cutover_at:null,backfill_allowed:false,activation_available:false,actor_id:actor};
 class E{constructor(){this.dataset={};this.children=[];this.isConnected=true;}append(...x){this.children.push(...x)}replaceChildren(...x){this.children=x}setAttribute(){}querySelector(s){if(s==='[data-invite-recharge-terms]')return this.children.find(c=>Object.hasOwn(c.dataset??{},'inviteRechargeTerms'))??null;return null;}}
@@ -17,7 +17,7 @@ test('exact wrapper mount replacement preserves qualification route and historic
  const m=JSON.parse(read('reviews/production-invite-recharge-held-dec25/panel-manifest.json'));assert.equal(m.parent,'92dd272d');assert.equal(m.entries.length,1);
  for(const x of [...m.entries,...m.cache_delta]){const s=read(x.path);assert.equal(hash(s),x.after_sha);assert.equal(s.split(x.after).length,2);assert.equal(hash(s.replace(x.after,()=>x.before)),x.before_sha);}
  const p='production-existing-invite-qualification-draft.mjs',s=read(p);assert.match(s,/mountInviteRechargeOwnerTerms/);assert.doesNotMatch(s,/mountInviteReferenceOwnerTerms/);assert.match(s,/owner_create_invite_qualification_draft_v1/);assert.match(s,/owner_save_invite_qualification_draft_v1/);
- assert.equal(hash(beforeBirthdayEventOverlay(read,p)),'ea215fe4e6ff3da31f6f090bf70c7863533721b2');assert.equal(hash(beforeBirthdayEventOverlay(read,'app.js')),'6c5104510034420ed9ecdd366081e01b63f2f7d3');assert.equal(hash(beforeBirthdayEventOverlay(read,'index.html')),'af9232d0268e8de9507622a5482ccba962682bf7');
+ assert.equal(hash(beforeBirthdayEventOverlay(raw,p)),'ea215fe4e6ff3da31f6f090bf70c7863533721b2');assert.equal(hash(beforeBirthdayEventOverlay(raw,'app.js')),'6c5104510034420ed9ecdd366081e01b63f2f7d3');assert.equal(hash(beforeBirthdayEventOverlay(raw,'index.html')),'af9232d0268e8de9507622a5482ccba962682bf7');
  assert.ok(read('app.js').includes('production-existing-invite-qualification-draft.mjs?v=20261225-recharge-terms-held-'+hash(s).slice(0,12)));assert.ok(read('index.html').includes('app.js?v=20261225-production-invite-recharge-held-'+hash(read('app.js')).slice(0,12)));
  assert.equal(hash(read('owner-invite-recharge-terms.mjs')),'ca7c21c7fbc7b26c691f662fa115ea408fa11dd8');
 });

@@ -26,5 +26,19 @@
       "before": "app.js?v=20261225-production-invite-recharge-held-b5e2a37a4816",
       "after": "app.js?v=20261225-production-invite-recharge-held-77ec35d2ddd3"
     }
+  ],
+  "historical_fixture_successors": [
+    {
+      "path": "tests/production-birthday-event-mount-dec25.test.mjs",
+      "before_sha": "299a23b490ffdefc2b2d639b4ccd1fa700eaf3bf",
+      "after_sha": "a57465c654ef50a0b0aeb7bca7e6b712da704881",
+      "scope": "Read exact pre-stage score overlay for historical source/cache assertions; all prior assertions retained."
+    },
+    {
+      "path": "tests/production-invite-recharge-mount-dec25.test.mjs",
+      "before_sha": "bdfc18c4cbe50e0e6747b835522bdfc3d476bf65",
+      "after_sha": "9d0ef1eb5d4f3faccfaec9352e762d6f2d1d3ccd",
+      "scope": "Read exact pre-stage score overlay for historical source/cache assertions; all prior assertions retained."
+    }
   ]
 }

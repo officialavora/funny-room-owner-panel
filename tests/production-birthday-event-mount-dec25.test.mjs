@@ -1,5 +1,6 @@
+import {beforeStageFamilyOverlay} from './production-birthday-event-overlay-inverse-dec25.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
-const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+const raw=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),read=p=>beforeStageFamilyOverlay(raw,p),hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
 test('exact six files reverse to original 92dd272d, mount only existing correct routes',()=>{
  const m=JSON.parse(read('reviews/production-birthday-event-held-dec25/panel-manifest.json'));
  assert.equal(m.parent,'92dd272d');assert.equal(m.entries.length,6);
