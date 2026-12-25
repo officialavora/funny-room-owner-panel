@@ -1,6 +1,6 @@
 import {allPolicyShort} from './all-policy-short.mjs?v=20261224-all-tab-v1';
 import {LEGAL_LANGUAGES} from './legal-languages.mjs?v=20261224-legal-v7';
-import {mountLandingLocale,landingLocale,landingText} from './landing-locale.mjs?v=20261224-brand-legacy-v1';
+import {mountLandingLocale,landingLocale,landingText} from './landing-locale.mjs?v=20261225-withdrawal-availability-v1';
 import {parsePublicInviteQuery} from './invite/invite.mjs?v=20261224-room-invite-v1';
 import {initialPublicRewardsHash,legacyBrandRedirectStarted} from './legacy-brand-redirect.mjs?v=20261224-brand-legacy-v3';
 const legacyDirectoryHashes=new Set(['#policy-cd','#policy-cs-leader','#policy-cs','#policy-event-manager']); // Retired public bookmarks only.

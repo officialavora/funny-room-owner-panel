@@ -400,3 +400,8 @@ body { overflow-wrap: anywhere; }
 #optional-support-links a { overflow-wrap:anywhere; text-align:end; }
 #optional-email-links { display:flex; flex:0 1 auto; flex-direction:column; gap:6px; min-width:0; max-width:58%; text-align:end; overflow-wrap:anywhere; }
 #optional-email-links a { font-weight:650; overflow-wrap:anywhere; }
+
+/* Current program stays visible in a concise verified summary if an upcoming table is shown. */
+.current-family-compact,.current-cp-compact{display:none}
+#current-policy-family[data-compact-current="true"] #rank-detail-family_monthly > :not(.current-family-compact),#current-policy-cp[data-compact-current="true"] #cp-coin-bands,#current-policy-cp[data-compact-current="true"] #cp-rank-rewards{display:none!important}
+#current-policy-family[data-compact-current="true"] .current-family-compact,#current-policy-cp[data-compact-current="true"] .current-cp-compact:not(:empty){display:block}
