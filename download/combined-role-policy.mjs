@@ -32,7 +32,8 @@ export function mountRewardSummary(doc,win){
  'policy-reward-recharge':['#core-reward-first_recharge > p'],
  'policy-reward-spin':['#core-reward-spin > p'],
  'policy-reward-rocket':['#core-reward-rocket > p']
- };let summaries=[];const futureRank=['policy-reward-cp','policy-reward-family','policy-reward-weekly-star','policy-reward-invite','policy-reward-game','policy-reward-agency','policy-reward-bd','policy-reward-pk'].includes(target.id);const futureHeadline=futureRank?target.querySelector('[id^="approved-plan-"] > h5')?.textContent?.trim():null;if(futureHeadline&&target.id!=='policy-reward-invite')summaries.push(futureHeadline);
+ };let summaries=[];const futureRank=['policy-reward-cp','policy-reward-family','policy-reward-weekly-star','policy-reward-invite','policy-reward-game','policy-reward-agency','policy-reward-bd','policy-reward-pk'].includes(target.id);const futureHeadline=futureRank?target.querySelector('[id^="approved-plan-"] > h5')?.textContent?.trim():null;const compactCurrent=!!futureHeadline&&['policy-reward-cp','policy-reward-family'].includes(target.id);if(futureHeadline&&target.id!=='policy-reward-invite'&&!compactCurrent)summaries.push(futureHeadline);
+ if(compactCurrent){const selectors=target.id==='policy-reward-cp'?['#rank-window-cp_weekly','#cp-reward-current','#current-cp-compact-bands']:['#rank-window-family_monthly','.current-family-compact'];for(const q of selectors){const value=target.querySelector(q)?.textContent?.trim();if(value)summaries.push(value);}summaries.push(futureHeadline);}
  // Only summarize the exact currently rendered held plan. Never revive a legacy flat Invite receipt.
  if(futureHeadline&&['policy-reward-invite','policy-reward-game'].includes(target.id)){
   const plan=target.querySelector('[id^="approved-plan-"]');

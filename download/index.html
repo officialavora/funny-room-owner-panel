@@ -25,7 +25,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="1024x1024" href="./funny-room-icon.png">
   <title>Funny Room · Get the app</title>
-  <link rel="stylesheet" href="./landing.css?v=20261224-optional-contact-v1">
+  <link rel="stylesheet" href="./landing.css?v=20261225-exact-current-reward-v1">
   <link rel="stylesheet" href="./public-site-visibility.css?v=20261224-site-visibility-v3">
   <link rel="stylesheet" href="./country-currency.css?v=20261224-v1">
   <script type="module" src="./country-currency-public.mjs?v=20261224-v1"></script>
@@ -33,17 +33,17 @@
   <script type="module" src="./public-site-visibility-bootstrap.mjs?v=20261224-verified-transport-v2"></script>
   <script src="./app.js" defer></script>
   <script type="module" src="./invite/invite.mjs?v=20261224-room-invite-v1"></script>
-  <script type="module" src="./policy-hub.mjs?v=20261224-default-rewards-v1"></script>
+  <script type="module" src="./policy-hub.mjs?v=20261225-withdrawal-availability-v1"></script>
   <script type="module" src="./agency-reward-current.mjs?v=20261224-agency-target-status-v1"></script>
   <script type="module" src="./lucky-policy-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./sender-cashback-public.mjs?v=20261224-host-summary-v1"></script>
   <script type="module" src="./svip-rewards-public.mjs?v=20261224-svip-1percent-plan-v10"></script>
   <script type="module" src="./rank-reward-window-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
-  <script type="module" src="./room-family-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
-  <script type="module" src="./cp-reward-public.mjs?v=20261224-cp-coin-only-v2"></script>
+  <script type="module" src="./room-family-public.mjs?v=20261225-exact-current-reward-v1"></script>
+  <script type="module" src="./cp-reward-public.mjs?v=20261225-exact-current-reward-v1"></script>
   <script type="module" src="./role-pay-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
-  <script type="module" src="./approved-reward-plans-public.mjs?v=20261224-agency-pk-invite-v1"></script>
-  <script type="module" src="./combined-role-policy.mjs?v=20261224-all-reward-summary-v2"></script>
+  <script type="module" src="./approved-reward-plans-public.mjs?v=20261225-exact-current-reward-v1"></script>
+  <script type="module" src="./combined-role-policy.mjs?v=20261225-exact-current-reward-v1"></script>
   <script type="module" src="./rank-publication-public.mjs?v=20261224-rank-publication-v2"></script>
   <script type="module" src="./host-instant-public.mjs?v=20261224-role-catalogue-languages-v6"></script>
   <script type="module" src="./monthly-recharge-public.mjs?v=20261224-monthly-recharge-compact-v1"></script>
@@ -341,7 +341,7 @@
         <section class="policy-topic" id="policy-tips" aria-labelledby="policy-tips-title" tabindex="-1">
           <h3 class="policy-group-title" id="policy-tips-title">Tips</h3>
           <p class="policy-copy">Confirm names and permanent IDs before a transfer, and save the receipt. Use Report for harmful conduct and Block for unwanted contact. Share an issue, approximate time and relevant reference with Support, not passwords, verification codes, PINs or payment credentials.</p>
-          <p class="policy-copy">When available: Merchant withdrawal requests open daily, with a $10 minimum and no fee. Official (Company) withdrawals are limited to one request per calendar month, with a $100 minimum and a 5% fee.</p>
+          <p class="policy-copy">Merchant USD → Coins: currently unavailable; minimum $10 and no fee when enabled. Official (Company) USD withdrawal: currently unavailable; minimum $100 and a 5% fee when enabled. Request times are set by the Owner.</p>
         </section>
         <section class="policy-topic reward-room-entry" id="policy-room-rewards" aria-labelledby="policy-room-rewards-title" tabindex="-1">
             <h4 id="policy-room-rewards-title">Room Rewards</h4>
@@ -431,7 +431,7 @@
             <h4 id="policy-reward-cp-title">CP Rewards</h4>
             <div id="current-policy-cp">
             <p class="policy-copy" id="rank-window-cp_weekly" role="status">Checking the current reward period…</p>
-            <p class="policy-copy" id="cp-reward-current" role="status">Checking current CP rewards…</p><div class="policy-table-scroll" id="cp-coin-bands" hidden></div><div class="policy-table-scroll" id="cp-rank-rewards" hidden></div>
+            <p class="policy-copy" id="cp-reward-current" role="status">Checking current CP rewards…</p><p class="policy-copy current-cp-compact" id="current-cp-compact-bands"></p><div class="policy-table-scroll" id="cp-coin-bands" hidden></div><div class="policy-table-scroll" id="cp-rank-rewards" hidden></div>
             </div>
             <div id="approved-plan-cp"></div>
           </section>
