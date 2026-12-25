@@ -1,37 +1,41 @@
 import {TIMING_CHOICES,laneForOrigin,campaignTimingContext,prepareCampaignTiming,presetEnd,verifyCampaignTimingSave} from './campaign-timing-contract.mjs';
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
-export async function showCampaignTimingControls({root,client,actor,origin,isCurrent,confirmAction=q=>globalThis.confirm?.(q)===true,requestId=()=>globalThis.crypto.randomUUID()}){
+export async function showCampaignTimingControls({root,client,actor,origin,isCurrent,focusProgram=null,confirmAction=q=>globalThis.confirm?.(q)===true,requestId=()=>globalThis.crypto.randomUUID()}){
  const lane=laneForOrigin(origin),live=()=>root?.isConnected&&isCurrent();
  if(!lane||laneForOrigin(client?.supabaseUrl)!==lane||!uuid(actor)||!live()||root.querySelector('[data-campaign-timing]'))return false;
  const d=root.ownerDocument,E=(t,text)=>{const x=d.createElement(t);if(text!==undefined)x.textContent=text;return x;};
  const card=E('section');card.className='card section';card.dataset.campaignTiming='';
  const status=E('p');status.setAttribute('role','status');const list=E('div'),editor=E('div'),programs=E('div'),festival=E('div');
  const search=E('input');search.placeholder='Search saved campaign drafts';search.setAttribute('aria-label','Search campaign drafts');
- let ctx=null,busy=false,blocked=false,offset=0,total=0,epoch=0;
+ let ctx=null,busy=false,blocked=false,offset=0,total=0,epoch=0,pendingFocus=focusProgram==='agency_weekly';
  const button=(text,fn)=>{const b=E('button',text);b.type='button';b.onclick=fn;return b;};
  const reload=button('Load saved drafts',()=>void load(0)),prev=button('Previous',()=>void load(Math.max(0,offset-20))),next=button('Next',()=>void load(offset+20));
  card.append(E('h3','Reward & event timing'),E('p','Set one-off Saudi duration or explicit dates on saved, never-published campaign drafts. Existing amounts, eligibility, claim flags and assets stay unchanged. Timing does not activate or repeat an event.'),search,reload,prev,next,status,list,editor,programs,festival);root.append(card);
  function lock(on){busy=on;for(const x of card.querySelectorAll('button,input,select'))x.disabled=on||blocked&&x!==reload;prev.disabled=on||blocked||offset<=0;next.disabled=on||blocked||offset+20>=total;}
  function bounded(p){let timer;return Promise.race([Promise.resolve(p),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Request timed out. Reload before another action.')),12000);})]).finally(()=>clearTimeout(timer));}
- async function session(){
+ async function session(strictFlat=false){
   if(!live())throw Error('Page changed');const r=await bounded(client.auth.getSession()),s=r.data?.session,k=s?.access_token;
   if(r.error||s?.user?.id!==actor||typeof k!=='string'||k.split('.').length!==3||!live())throw Error('Founder session changed');
-  const j=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(j.iss!==origin+'/auth/v1'||j.sub!==actor||j.role!=='authenticated'||[true,'true'].includes(j.is_anonymous))throw Error('Wrong Founder session');return k;
+  const j=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(j.iss!==origin+'/auth/v1'||j.sub!==actor||j.role!=='authenticated'||[true,'true'].includes(j.is_anonymous))throw Error('Wrong Founder session');if(strictFlat&&(lane!=='production'||origin!=='https://zspcgyhchaqpiyujyxqp.supabase.co'||(j.is_anonymous!==false&&j.is_anonymous!=='false')||!uuid(j.session_id)))throw Error('Exact Production Founder session required');return k;
  }
  async function call(name,args={}){
-  const token=await session();const r=await bounded(client.rpc(name,args).setHeader('Authorization','Bearer '+token));if(r.error||await session()!==token)throw Error('Exact result unavailable. Reload before editing.');return r.data;
+  const strictFlat=['owner_load_agency_flat_reward_plan_held_v1','owner_save_agency_flat_reward_plan_held_v1'].includes(name);const token=await session(strictFlat);const r=await bounded(client.rpc(name,args).setHeader('Authorization','Bearer '+token));if(r.error||await session(strictFlat)!==token)throw Error('Exact result unavailable. Reload before editing.');return r.data;
  }
  async function showRecurring(){
   programs.replaceChildren(E('h4','Recurring ranking schedules (current backend)'),E('p','These existing settlement schedules are separate from one-off drafts. Changing a live/previously settled cadence uses a protected next-period plan. Saved plans stay held until qualified; this editor never activates rewards.'));
   try{const r=await call('load_ranking_reward_config_v1');if(!live())return;if(!Array.isArray(r?.programs))throw Error('Current programs unavailable');const known=new Set(['room_weekly','cp_weekly','family_monthly']);for(const p of r.programs)if(known.has(p?.program)&&['daily','weekly','monthly'].includes(p.period_kind)&&typeof p.active==='boolean')programs.append(E('p',String(p.label||p.program)+' · '+p.period_kind+' · '+(p.active?'On':'Off')));}catch{if(live())programs.append(E('p','Current recurring programs could not be verified.'));}
   try{const {renderRecurringRewardControls}=await import('./recurring-reward-controls.mjs?v=20261224-family-chain-scope-30f6a9db60f6');if(live())await renderRecurringRewardControls({root:programs,call,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId,excludePrograms:['family_monthly']});}catch{if(live())programs.append(E('p','Protected prospective schedule editor unavailable. Existing cadence unchanged.'));}
-  try{const {renderFamilyChainReserve}=await import('./family-joint-chain-controls.mjs?v=20261224-family-held-reserve-7fd858dd392d');if(live())await renderFamilyChainReserve({root:programs,call,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','Joint Family January schedule unavailable. Existing monthly cadence unchanged.'));}
+  let familyScoreRoot=null;
+  const familyCall=async(name,args={})=>{if(familyScoreRoot&&['owner_load_family_weekly_chain_held_v1','owner_reserve_family_weekly_chain_v1','owner_cancel_family_weekly_chain_held_v1'].includes(name)){familyScoreRoot.remove();familyScoreRoot=null;}return call(name,args);};
+  try{const {renderFamilyChainReserve}=await import('./family-joint-chain-controls.mjs?v=20261224-family-held-reserve-7fd858dd392d');if(live())await renderFamilyChainReserve({root:programs,call:familyCall,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','Joint Family January schedule unavailable. Existing monthly cadence unchanged.'));}
+  if(lane==='production'&&origin==='https://zspcgyhchaqpiyujyxqp.supabase.co'&&live())try{const {mountProductionFamilyHeldScore}=await import('./owner-production-family-held-score.mjs?v=20261225-held-6de98b5882a2');if(live()){familyScoreRoot=E('div');programs.append(familyScoreRoot);const scoreRoot=familyScoreRoot;await mountProductionFamilyHeldScore({root:scoreRoot,client,actor,origin,isCurrent:()=>scoreRoot.isConnected&&live()&&familyScoreRoot===scoreRoot,canAct:()=>!busy&&!blocked});}}catch{if(familyScoreRoot){familyScoreRoot.remove();familyScoreRoot=null;}}
+
   try{const {renderCPThresholdDraftControls}=await import('./cp-threshold-draft-controls.mjs?v=20261223-cp-threshold-only');if(live())await renderCPThresholdDraftControls({root:programs,call,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','CP threshold-only editor unavailable. Current CP policy untouched.'));}
  try{const {renderCPCurrentRewardControls}=await import('./cp-current-reward-controls.mjs?v=20261223-cp-effective-method');if(live())await renderCPCurrentRewardControls({root:programs,call,isCurrent:live,canAct:()=>!busy&&!blocked,lock});}catch{if(live())programs.append(E('p','Current CP Coin Reward unavailable.'));}
  try{const {renderCPSplitOwnerProgress}=await import('./cp-split-owner-progress.mjs?v=20261223-current-split-progress');if(live())await renderCPSplitOwnerProgress({root:programs,call,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock});}catch{if(live())programs.append(E('p','CP transition progress unavailable.'));}
  try{const {renderRankRewardAssets}=await import('./rank-reward-assets.mjs?v=20261223-ranked-assets-held');if(live())await renderRankRewardAssets({root:programs,client,call,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','Future rank assets unavailable. Current rewards unchanged.'));}
  try{const {renderCPFixedPlan}=await import('./cp-fixed-plan-controls.mjs?v=20261223-cp-fixed-pair-held');if(live())await renderCPFixedPlan({root:programs,call,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','CP fixed pair plan unavailable. Current CP reward unchanged.'));}
- try{const {renderRankThresholdDraftControls}=await import('./production-existing-rank-threshold-draft-controls.mjs?v=efd093c692ca');for(const program of ['room_weekly','family_monthly','agency_weekly','wealth_weekly','charm_weekly','lucky_weekly','recharge_weekly','games_weekly','bd_weekly'])if(live())await renderRankThresholdDraftControls({root:programs,call,actor,lane,program,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','Rank threshold-only editors unavailable. Existing live rules unchanged.'));}
+ try{const {renderRankThresholdDraftControls}=await import('./production-existing-rank-threshold-draft-controls.mjs?v=e5c8a98d3eab');for(const program of ['room_weekly','family_monthly','agency_weekly','wealth_weekly','charm_weekly','lucky_weekly','recharge_weekly','games_weekly','bd_weekly'])if(live())await renderRankThresholdDraftControls({root:programs,call,actor,lane,program,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','Rank threshold-only editors unavailable. Existing live rules unchanged.'));}
  try{const {mountBdPkHeldPlanControls}=await import('./production-existing-bd-pk-held-plan.mjs?v=882e1e6442a3');if(live())await mountBdPkHeldPlanControls({root:programs,client,actor,origin,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','BD/PK held proposed rewards unavailable. No current reward changed.'));}
  }
  async function showFestival(){
@@ -78,6 +82,7 @@ export async function showCampaignTimingControls({root,client,actor,origin,isCur
    for(const c of r.rows)list.append(button(c.title+' · '+c.status,()=>void select(c.id)));
    status.textContent='Saved draft list verified. No event settings changed.';
    await showRecurring();
+   if(pendingFocus&&live()&&token===epoch){pendingFocus=false;programs.querySelector('[data-rank-threshold-draft="agency_weekly"]')?.scrollIntoView?.({block:'start',behavior:'instant'});}
    await showFestival();
   }catch(e){if(live()){blocked=true;status.textContent=e.message;}}
   finally{if(live()&&token===epoch)lock(false);}
