@@ -57,6 +57,8 @@ const terminal=candidateSources,src={...terminal};
 const scopeManifest=JSON.parse(fs.readFileSync(new URL('../reviews/combined-owner-rewards-merchant-dec25/manifest.json',import.meta.url),'utf8'));
 for(const h of [...scopeManifest.lane_scope_hunks].reverse()){eq(src['app.js'].split(h.after).length,2);src['app.js']=src['app.js'].replace(h.after,h.before);}
 eq(gitBlob(src['app.js']),'6d65d44d233e81e67e1803668a8921e18b5efdff');
+for(const h of [...scopeManifest.campaign_scope_hunks].reverse()){eq(src['campaign-timing-controls.mjs'].split(h.after).length,2);src['campaign-timing-controls.mjs']=src['campaign-timing-controls.mjs'].replace(h.after,h.before);}
+eq(gitBlob(src['campaign-timing-controls.mjs']),'0bbbf247eac9b5957b5905774823b79fc14ff88c');
 for(const h of [...scopeManifest.bdm_scope_hunks].reverse()){eq(src['owner-bdm-commission-draft.mjs'].split(h.after).length,2);src['owner-bdm-commission-draft.mjs']=src['owner-bdm-commission-draft.mjs'].replace(h.after,h.before);}
 eq(gitBlob(src['owner-bdm-commission-draft.mjs']),'09813a2f7467de1bc189e7f4957b1566cb822983');
 eq(terminal['index.html'].split(scopeManifest.lane_scope_index.new).length,2);src['index.html']=terminal['index.html'].replace(scopeManifest.lane_scope_index.new,scopeManifest.lane_scope_index.old);eq(gitBlob(src['index.html']),'6b65025a773bdd7645f7d115dd1fb02ab0916484');

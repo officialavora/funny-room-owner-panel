@@ -6,22 +6,24 @@
     {
       "path": "app.js",
       "before": "1fd5bf7120bfa75218eba0c4012cda66d71d5502",
-      "after": "791840595bf0227678fa32023d5d8710e25b7e4f",
+      "after": "a4ff819b365891ed5ab29d3ccbe8a010055daafd",
       "prior_held": "21e6467990a86c3c4216de4390fafda140099fa6",
       "prior_merchant": "6c9a72f01256097a6a7ca359b91d9ec145a25d1a",
       "prior_bdm": "78bf8a7187da42d8c8df4836ec4a6f4b07b42f17",
       "prior_stage_web": "6d65d44d233e81e67e1803668a8921e18b5efdff",
-      "prior_lane_scope": "edd7154063b0dd06c9e03587765eb096b0f5340d"
+      "prior_lane_scope": "edd7154063b0dd06c9e03587765eb096b0f5340d",
+      "prior_weekly_star": "791840595bf0227678fa32023d5d8710e25b7e4f"
     },
     {
       "path": "index.html",
       "before": "109e75edde80a672861c5dbe450fe2cc9fdd4c1d",
-      "after": "d109b0f5406b5ba95c97c463407f7bcaf8d82f89",
+      "after": "49931c960c7b7c8b0016a681874f84b0c12dfa3b",
       "prior_held": "c374b6297c330440e7c3b730945a16960dfb94e7",
       "prior_merchant": "dde32c1f2676b340f0715d5f996b04faca58af41",
       "prior_bdm": "0fb632199ee6dddf31ed234ff13dad5409f91cd6",
       "prior_stage_web": "6b65025a773bdd7645f7d115dd1fb02ab0916484",
-      "prior_lane_scope": "46eb1aa6292e76735fdd19a6b5c7c68c91bdbedc"
+      "prior_lane_scope": "46eb1aa6292e76735fdd19a6b5c7c68c91bdbedc",
+      "prior_weekly_star": "d109b0f5406b5ba95c97c463407f7bcaf8d82f89"
     },
     {
       "path": "agency-flat-reward-held.mjs",
@@ -38,17 +40,19 @@
     {
       "path": "campaign-timing-controls.mjs",
       "before": "837612c0e162d1f278ffbe10a75672568870243a",
-      "after": "0bbbf247eac9b5957b5905774823b79fc14ff88c",
-      "sha256": "d1cdbf683cf298009e04b4fe26067f63a38e3feb0d478dca1706fc3eafab882d"
+      "after": "8f467ba2f46abbfd0865d865ec10bbf972e6fc71",
+      "sha256": "d1cdbf683cf298009e04b4fe26067f63a38e3feb0d478dca1706fc3eafab882d",
+      "prior_weekly_star": "0bbbf247eac9b5957b5905774823b79fc14ff88c"
     },
     {
       "path": "tests/agency-flat-reward-held.test.mjs",
       "before": null,
-      "after": "3c08b1306e317e37de3efd6bb5097d66ab4010b1",
+      "after": "78becf1b72e37d8839eca3873fbfdd5c08aa4cdc",
       "previous_fixture": "6a19e97ba6d9e168de576b6116a8d6ba85016f8f",
       "prior_merchant": "47dd554094d886344100b487d6d4da631207f172",
       "prior_bdm": "0cc2bd0e8895e693c66d5137d2e169a62e3aa6ea",
-      "prior_stage_web": "3262507c5f0f27d95186902631c09cec451b1eb4"
+      "prior_stage_web": "3262507c5f0f27d95186902631c09cec451b1eb4",
+      "prior_weekly_star": "3c08b1306e317e37de3efd6bb5097d66ab4010b1"
     },
     {
       "path": "owner-birthday-reward-preview.mjs",
@@ -181,6 +185,26 @@
       "path": "tests/owner-weekly-star-reservation-held.test.mjs",
       "before": null,
       "after": "1b977ab36471a5753d99d0f1952d6b4afb761eee"
+    },
+    {
+      "path": "owner-user-event-reward-draft.mjs",
+      "before": null,
+      "after": "015ceb2cc47213bfa1f4cf861719fe48690b1cb7"
+    },
+    {
+      "path": "tests/owner-user-event-reward-draft.test.mjs",
+      "before": null,
+      "after": "9cbdcee4462e3a47bb041df3b5401cd268d2ded5"
+    },
+    {
+      "path": "owner-company-window-preview.mjs",
+      "before": null,
+      "after": "7aea6a0257d6eebe90f4c4f402e08e7f630504b8"
+    },
+    {
+      "path": "owner-company-window-preview.test.mjs",
+      "before": null,
+      "after": "108004bb7103a3dcfe167fa07dfb82c602e64073"
     }
   ],
   "exact_cache_hunks": [
@@ -248,12 +272,15 @@
     "exact_inverse_app_bdm": true,
     "current_combined_rerun": "pending root",
     "weekly_star_v8_assertions_passed": 16,
-    "combined_weekly_star_run": "pending root"
+    "combined_weekly_star_run": "pending root",
+    "prior_root_exact_24_pass": true,
+    "user_event_v8_assertions_passed": 16,
+    "combined_event_preview_run": "pending root"
   },
   "preimages_verified": true,
   "all_after_blobs_readback_verified": true,
-  "prior_combined_commit": "12088280bd02f9b1d9133a46d87f4a8c52dcd4ad",
-  "prior_manifest": "09f21e882b7db0c283a7e675e043bb34624da84a",
+  "prior_combined_commit": "bfb9c9116afac1ade33ff602bca70562f2c27cf2",
+  "prior_manifest": "327a3cec7d18fc415e929c6be3abfc66b809a75c",
   "bdm_module_manifest": "744d10a1a4e8f2b7d75a975c1e26fc43796f8e09",
   "bdm": {
     "stage_only_readback": true,
@@ -316,6 +343,14 @@
     {
       "before": "gr.prepend(star);}if(dl()&&panelTarget.stage===true&&di==='https://supaxsiylqysvzutwjrw.supabase.co'&&page==='giftRankEvents'){const eventRoot",
       "after": "gr.prepend(star);}if(dl()&&panelTarget.stage===true&&di==='https://supaxsiylqysvzutwjrw.supabase.co'&&page==='giftRankEvents'){const ws=gr.ownerDocument.createElement('div');gr.append(ws);const wc=()=>ws.isConnected&&dl()&&panelTarget.stage===true&&page==='giftRankEvents';import('./owner-weekly-star-reservation-held.mjs?v=20261225-held-865145c9f559').then(({mountWeeklyStarReservation})=>{if(wc())mountWeeklyStarReservation({root:ws,client:supabase,actor:da,origin:di,isCurrent:wc});}).catch(()=>{if(wc())ws.textContent='Weekly Star held reservation unavailable. No activation or payout.';});}if(dl()&&panelTarget.stage===true&&di==='https://supaxsiylqysvzutwjrw.supabase.co'&&page==='giftRankEvents'){const eventRoot"
+    },
+    {
+      "before": "./campaign-timing-controls.mjs?v=20261225-agency-flat-held-0bbbf247eac9",
+      "after": "./campaign-timing-controls.mjs?v=20261225-user-event-held-8f467ba2f46a"
+    },
+    {
+      "before": " const optionalWithdrawalViews=[",
+      "after": " if(panelTarget.stage===true&&panelTarget.url==='https://supaxsiylqysvzutwjrw.supabase.co'&&current()){const cr=$('#content').ownerDocument.createElement('div');cr.id='company-two-window-preview';$('#usd-withdrawal-root').after(cr);const co=panelTarget.url,cc=()=>cr.isConnected&&current()&&panelTarget.stage===true&&panelTarget.url===co;import('./owner-company-window-preview.mjs?v=20261225-held-7aea6a0257d6').then(({mountCompanyWindowPreview,createCompanyWindowRead})=>{if(cc())mountCompanyWindowPreview(cr,{environment:'staging',read:createCompanyWindowRead({client:supabase,actorId:actor,origin:co,environment:'staging',isCurrent:cc}),isCurrent:cc});}).catch(()=>{if(cc())cr.textContent='Official two-window local preview unavailable. No schedule changed.';});}\n const optionalWithdrawalViews=["
     }
   ],
   "bdm_scope_hunks": [
@@ -334,7 +369,7 @@
   ],
   "lane_scope_index": {
     "old": "app.js?v=20261225-owner-reward-merchant-bdm-ios-stage-held-6d65d44d233e",
-    "new": "app.js?v=20261225-owner-lane-scope-held-791840595bf0"
+    "new": "app.js?v=20261225-owner-lane-scope-held-a4ff819b3658"
   },
   "production_preserved_legacy": {
     "campaign_original": "837612c0e162d1f278ffbe10a75672568870243a",
@@ -365,5 +400,26 @@
     "no_payout": true,
     "no_activation": true,
     "requires_exact_revision_week_and_explicit_confirmation": true
+  },
+  "campaign_scope_hunks": [
+    {
+      "before": "detail.replaceChildren(E('h5',e.title),E('p','Original request: '+e.original_starts_on+' – '+e.original_ends_on+' · Current: '+e.starts_on+' – '+e.ends_on));",
+      "after": "detail.replaceChildren(E('h5',e.title),E('p','Original request: '+e.original_starts_on+' – '+e.original_ends_on+' · Current: '+e.starts_on+' – '+e.ends_on));\n   if(lane==='staging'&&origin==='https://supaxsiylqysvzutwjrw.supabase.co'&&e.status==='submitted'){const rr=E('div');detail.append(rr);const rc=()=>rr.isConnected&&live()&&detail.contains(rr);import('./owner-user-event-reward-draft.mjs?v=20261225-stage-held-015ceb2cc472').then(({mountSubmittedEventRewardDraft})=>{if(rc())mountSubmittedEventRewardDraft({root:rr,client,actor,origin,event:e.id,isCurrent:rc,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}).catch(()=>{if(rc())rr.textContent='Submitted Event reward draft unavailable. No review or payout changed.';});}"
+    }
+  ],
+  "user_event_reward_draft": {
+    "stage_only": true,
+    "submitted_existing_only": true,
+    "backend_source": "7a677c6e045897e3b4e847eec53eb09ef8a6caa9",
+    "read": "owner_load_user_event_reward_draft_v1",
+    "save": "owner_save_user_event_reward_draft_v1",
+    "no_seed_amount": true,
+    "no_review_or_payout": true
+  },
+  "official_window_preview": {
+    "stage_only": true,
+    "local_only": true,
+    "no_save_no_activation": true,
+    "not_request_count_limit": true
   }
 }
