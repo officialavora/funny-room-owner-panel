@@ -1,0 +1,29 @@
+{
+  "scope": "Existing Production invite qualification campaign untouched; replace only obsolete held reference v2 editor with canonical held v3; no historical terms or payout change",
+  "parent": "92dd272d",
+  "entries": [
+    {
+      "path": "production-existing-invite-qualification-draft.mjs",
+      "before_sha": "ea215fe4e6ff3da31f6f090bf70c7863533721b2",
+      "after_sha": "e63d142d3c72900974fe967cef7db7ea3418a660",
+      "before": "ive())try{const {mountInviteReferenceOwnerTerms}=await import('./owner-invite-reference-terms.mjs?v=b4bd9c06cde9');if(live())await mountInviteReferenceOwnerTerms({root,client,actor,origin,isCurrent:live,confirmAction});}catch{if(live())status.textContent+=' Invit",
+      "after": "ane==='production'&&origin==='https://zspcgyhchaqpiyujyxqp.supabase.co'&&live())try{const {mountInviteRechargeOwnerTerms}=await import('./owner-invite-recharge-terms.mjs?v=ca7c21c7fbc7');if(live())await mountInviteRechargeOwnerTerms({root,client,actor,origin,isCurrent:live,confirmAction});}catch{if(live())status.textContent+=' Held Invite recharg"
+    }
+  ],
+  "cache_delta": [
+    {
+      "path": "app.js",
+      "before_sha": "b79404009c9bbb60104c21f60347fdc7f5d9ef39",
+      "after_sha": "b5e2a37a48169f1e1098ef7af576b9b72b17e812",
+      "before": "ea215fe4e6ff",
+      "after": "20261225-recharge-terms-held-e63d142d3c72"
+    },
+    {
+      "path": "index.html",
+      "before_sha": "a19aa7c104cfcfdc5ae8a1fcc44e6f309521bc97",
+      "after_sha": "8dd906d5a5e1d6757adfa06d93ba0556309d1d64",
+      "before": "79404009c9b",
+      "after": "5e2a37a4816"
+    }
+  ]
+}

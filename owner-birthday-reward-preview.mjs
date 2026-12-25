@@ -33,7 +33,7 @@ export function createBirthdayPreviewReader({client,actor,origin,isCurrent}){
   const r=await client.auth.getSession(),s=r.data?.session,k=s?.access_token;
   if(r.error||!isCurrent()||s?.user?.id!==actor||typeof k!=='string'||k.split('.').length!==3)throw Error('Current Founder session required.');
   let p;try{p=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));}catch{throw Error('Invalid local session.');}
-  if(p.iss!==origin+'/auth/v1'||p.sub!==actor||p.role!=='authenticated'||(p.is_anonymous!==undefined&&p.is_anonymous!==false&&p.is_anonymous!=='false')||!uuid(p.session_id))throw Error('Current local Founder session required.');
+  if(p.iss!==origin+'/auth/v1'||p.sub!==actor||p.role!=='authenticated'||(origin==='https://zspcgyhchaqpiyujyxqp.supabase.co'?(p.is_anonymous!==false&&p.is_anonymous!=='false'):(p.is_anonymous!==undefined&&p.is_anonymous!==false&&p.is_anonymous!=='false'))||!uuid(p.session_id))throw Error('Current local Founder session required.');
   return k;
  }
  async function rpc(name,args){
@@ -69,7 +69,7 @@ export async function attachBirthdayRewardPreview({root,client,actor,origin,isCu
  card.append(el('h4','Birthday Reward · held policy'),el('p','Birthday recipient’s eligible received Coins on their birthday day. One reward per birthday occurrence is planned. The examples below use one flat reward percentage and are not active or payable. Between/above examples, calendar timing and settlement are not configured. Birthday Banner is separate and unchanged.'),refresh,status,body);root.append(card);
  function lock(v){busy=v;refresh.disabled=v;for(const e of body.querySelectorAll('input,textarea,button'))e.disabled=v;}
  async function load(){if(!live()||busy)return;current=null;body.replaceChildren();lock(true);status.textContent='Checking saved Founder draft…';
-  try{const r=await reader.read();if(live()){current=r;render(r);status.textContent='Saved held preview · revision '+r.revision;}}
+  try{const r=await reader.read();if(live()){current=r;render(r);status.textContent=(lanes[origin]==='production'?'Verified Production held preview · no activation or payout · revision ':'Saved held preview · revision ')+r.revision;}}
   catch{if(live())status.textContent='Held Birthday Reward policy unavailable. Nothing has changed.';}
   finally{if(live())lock(false);}
  }

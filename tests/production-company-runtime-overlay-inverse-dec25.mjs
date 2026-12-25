@@ -1,6 +1,7 @@
 // Historical Agency/Family inverse reader. Never used by runtime or generalized to other paths.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {beforeBirthdayEventOverlay} from './production-birthday-event-overlay-inverse-dec25.mjs';
 const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
 export function historicalAgencyFamilyRead(raw,p){
  if(p==='tests/production-agency-flat-held-dec25.test.mjs'){
@@ -10,8 +11,8 @@ export function historicalAgencyFamilyRead(raw,p){
   const prior=rawTest.replace(from,()=>to);assert.equal(hash(prior),'ef5c7402c89728db5ee2c8b27d7e4d4f03079d44','exact prior Agency fixture');
   return prior;
  }
- if(p!=='app.js'&&p!=='index.html')return raw(p);
- const app=raw('app.js'),index=raw('index.html');
+ if(p!=='app.js'&&p!=='index.html')return beforeBirthdayEventOverlay(raw,p);
+ const app=beforeBirthdayEventOverlay(raw,'app.js'),index=beforeBirthdayEventOverlay(raw,'index.html');
  assert.equal(hash(app),'6c5104510034420ed9ecdd366081e01b63f2f7d3','raw current app');
  assert.equal(hash(index),'af9232d0268e8de9507622a5482ccba962682bf7','raw current index');
  assert.equal(hash(raw('usd-finance.js')),'07f64b56d839b1cc6df83533df58a7f48d356c16','exact runtime view');
