@@ -1,0 +1,37 @@
+{
+  "schema": "funnyroom.company-runtime-panel-combined.held.v1",
+  "base": "decd2239601b01c8eda135c04e428ad3d535d10f",
+  "files": [
+    {
+      "path": "app.js",
+      "before": "c98c279324fced52ae2e82150058f52a0b32e0ad",
+      "after": "6c5104510034420ed9ecdd366081e01b63f2f7d3"
+    },
+    {
+      "path": "index.html",
+      "before": "e2a33f98caf6d7fa59949f84cdef795d3c80115b",
+      "after": "af9232d0268e8de9507622a5482ccba962682bf7"
+    },
+    {
+      "path": "usd-finance.js",
+      "before": "ad7e5a683597baefafa19aa8889e0320c880e714",
+      "after": "07f64b56d839b1cc6df83533df58a7f48d356c16"
+    },
+    {
+      "path": "owner-company-runtime-control.mjs",
+      "before": null,
+      "after": "26f23a80626a94439212f9985ee340fcd834e9fe"
+    },
+    {
+      "path": "tests/owner-company-runtime-control.test.mjs",
+      "before": null,
+      "after": "a81ac4eca802d7b5b45283d6f7aab8eceddb8a6e"
+    },
+    {
+      "path": "tests/agency-bd-commission-mount-dec25.test.mjs",
+      "before": "f14496c9b28a93a3b772b22dbc28273f0f9e894d",
+      "after": "8eeff80327074c2c7c4c632814d000722632c292"
+    }
+  ],
+  "scope": "Exact Stage/Production Founder lane, validated schedule windows, strict actor/session JWT, explicit current-lane draft and confirmation, no-effect gates remain OFF, exact command revision and fresh readback. Runtime breaker only; Production legacy manual review controls unchanged. Unknown outcome locks repeat until verified reload. Existing Agency/Family donor retained, historical fixture exact inverse proves combined app/cache changes and old Stage/Prod mount checks. V8 syntax/inverse exact PASS, root actual Node pending. No ref/publication or setting/payout change."
+}
