@@ -1,8 +1,18 @@
 // Only project exact Birthday/Event successor app/index to its immutable 92dd parent.
 import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+// Exact recruitment and banner draft successor, historical test-only projection.
+export function beforeRecruitmentBannerOverlay(raw,p){
+ if(!['app.js','index.html','banner-workspace.js'].includes(p))return raw(p);
+ const m=JSON.parse(raw('reviews/recruitment-banner-draft-dec25/panel-manifest.json'));assert.equal(m.parent,'8fe98fd211eedbb037c603120ede3c1d27e54e2d');const current=raw(p);
+ if(p==='banner-workspace.js'){const x=m.banner,pins=['cc8f9dcb23d0a9aeb9773c8047bcbd6580667a3a','ad25c16cc1eb5d2029b43dad90ce33c32662ff40'];assert.deepEqual([x.after_sha,x.before_sha],pins);assert.equal(hash(current),pins[0]);assert.equal(current.slice(x.offset,x.offset+x.after.length),x.after);const prior=current.slice(0,x.offset)+x.before+current.slice(x.offset+x.after.length);assert.equal(hash(prior),pins[1]);return prior;}
+ assert.equal(hash(raw('owner-region-recruitment-review.mjs')),'02610b3cc764c7550484998179bd3321745a9ee9');assert.equal(hash(raw('banner-workspace.js')),'cc8f9dcb23d0a9aeb9773c8047bcbd6580667a3a');
+ const pins=p==='app.js'?['29243416085528949babe25765258c47dd43161e','7115cd7dfa851d4cec15c1cbe6b56b13ab2e82e3']:['6ae43d5e514c016002a64b5c56a381e2b9fb9f36','af79f4e7b4dad6cb243182d4ba6ea2587416e9fa'];
+ assert.equal(hash(current),pins[0]);const changes=p==='app.js'?m.cache.changes:[{before:m.cache.indexFrom,after:m.cache.indexTo}];assert.equal(changes.length,p==='app.js'?2:1);let prior=current;for(const x of changes){assert.equal(prior.split(x.after).length,2);prior=prior.replace(x.after,()=>x.before);}assert.equal(hash(prior),pins[1]);return prior;
+}
 // Exact Merchant pending attestation source successor. Historical tests alone may invert.
-export function beforeMerchantPendingOverlay(raw,p){
+export function beforeMerchantPendingOverlay(input,p){
+ const raw=f=>beforeRecruitmentBannerOverlay(input,f);
  if(!['app.js','index.html','merchant-resolution.mjs'].includes(p))return raw(p);
  const m=JSON.parse(raw('reviews/merchant-pending-attestation-dec25/combined-panel-manifest.json'));assert.equal(m.parent,'8214701ab2c1e054afd8884c79913533f0e20b78');
  const current=raw(p);
