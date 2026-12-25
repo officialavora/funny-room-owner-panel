@@ -1,0 +1,15 @@
+{
+  "kind": "held-company-acceptance-breaker-review",
+  "sql": "852b0225b84d5df03046ace18f0d48ddd40f4398",
+  "genuinePGFixture": "41dc913c53e027cf204fc9d43794c7c0fc2ecfaa",
+  "uiArgsBefore": "05eba3579cd9a0a05bc821149819312a64f25c78",
+  "uiArgsAfter": "265826fa9639639f233815707219a04ad0994a30",
+  "uiViewBefore": "07f64b56d839b1cc6df83533df58a7f48d356c16",
+  "uiViewAfter": "a44d46f286de43fb91e1694eec2016d176026fc6",
+  "uiTest": "e608219bf2802d26c717f8991e8a522c62be6dbd",
+  "appBefore": "77ec35d2ddd32bdd78978abfc137fee424f831c2",
+  "cacheBefore": "./usd-finance.js?v=20261225-withdrawal-runtime-07f64b56d839",
+  "cacheAfter": "./usd-finance.js?v=20261225-company-acceptance-guard-a44d46f286de",
+  "applied": false,
+  "verify": "fresh PG17 local no service / real user / wallet or payment"
+}

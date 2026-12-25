@@ -1,8 +1,23 @@
 // Only project exact Birthday/Event successor app/index to its immutable 92dd parent.
 import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+// Exact Company guard successor: historical review only, never a runtime read.
+export function beforeCompanyAcceptanceOverlay(raw,p){
+ if(!['app.js','index.html','usd-finance.js','usd-finance-owner.mjs'].includes(p))return raw(p);
+ const m=JSON.parse(raw('reviews/company-acceptance-guard-dec25/combined-panel-manifest.json'));assert.equal(m.parent,'b1869b48631b700f19adfa3657b5210189b93c2a');
+ const current=raw(p);
+ if(p==='app.js'||p==='index.html'){
+  assert.equal(hash(raw('usd-finance.js')),'a44d46f286de43fb91e1694eec2016d176026fc6');assert.equal(hash(raw('usd-finance-owner.mjs')),'265826fa9639639f233815707219a04ad0994a30');
+  const pins=p==='app.js'?['337e410d7ef5452468bfdf20d3e36105e92e757a','c0badfd2bd5d16f644591a923e995b71645198ca','./usd-finance.js?v=20261225-company-acceptance-guard-a44d46f286de','./usd-finance.js?v=20261225-withdrawal-runtime-07f64b56d839',2]:['19a77120a6495600aa95e196fd03e5abbebaf472','b5a46c4c69107aca7c03287f3cde878c8cc7dff3','app.js?v=20261225-production-invite-recharge-held-337e410d7ef5','app.js?v=20261225-production-invite-recharge-held-c0badfd2bd5d',1];
+  assert.equal(hash(current),pins[0]);assert.equal(current.split(pins[2]).length,pins[4]+1);const prior=current.split(pins[2]).join(pins[3]);assert.equal(hash(prior),pins[1]);return prior;
+ }
+ const pins=p==='usd-finance.js'?['a44d46f286de43fb91e1694eec2016d176026fc6','07f64b56d839b1cc6df83533df58a7f48d356c16']:['265826fa9639639f233815707219a04ad0994a30','05eba3579cd9a0a05bc821149819312a64f25c78'],x=m.entries.find(x=>x.path===p);
+ assert.deepEqual([x.after_sha,x.before_sha],pins);assert.equal(hash(current),pins[0]);assert.equal(current.slice(x.offset,x.offset+x.after.length),x.after);
+ const prior=current.slice(0,x.offset)+x.before+current.slice(x.offset+x.after.length);assert.equal(hash(prior),pins[1]);return prior;
+}
 // Exact BDM Stage session successor cache-only inverse to e8225; no runtime projection.
-export function beforeBdmStageSessionOverlay(raw,p){
+export function beforeBdmStageSessionOverlay(input,p){
+ const raw=f=>beforeCompanyAcceptanceOverlay(input,f);
  if(p!=='app.js'&&p!=='index.html')return raw(p);
  assert.equal(hash(raw('owner-bdm-commission-draft.mjs')),'a1e5ed836d4cbc20820d233ee267a3b4ee53ff6c');
  const pins=p==='app.js'?['c0badfd2bd5d16f644591a923e995b71645198ca','77ec35d2ddd32bdd78978abfc137fee424f831c2','owner-bdm-commission-draft.mjs?v=20261225-stage-session-a1e5ed836d4c','owner-bdm-commission-draft.mjs?v=20261225-stage-scope-c3bf83251d7b']:['b5a46c4c69107aca7c03287f3cde878c8cc7dff3','584e7c7038369c3ad5bd73366dff6dad358c0e25','app.js?v=20261225-production-invite-recharge-held-c0badfd2bd5d','app.js?v=20261225-production-invite-recharge-held-77ec35d2ddd3'];

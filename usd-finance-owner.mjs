@@ -25,9 +25,16 @@ export function ownerUsdArgs(kind,snapshot,fields){
  if(kind==='recharge')return {p_expected_revision:revision,p_enabled:Boolean(fields.enabled),p_coins_per_usd:positive(fields.rate),p_max_minor:positive(fields.cap),p_reason:reason(fields.reason)};
  throw Error('Unsupported USD control.');
 }
+export function companyReviewActions(row,policy,runtimeVerified){
+ if(runtimeVerified!==true||typeof policy?.settlement_admitted!=='boolean'||typeof policy?.settlement_enabled!=='boolean')return [];
+ const ready=policy.settlement_admitted&&policy.settlement_enabled;
+ if(row?.status==='pending')return ready?['approve','reject','cancel']:['reject','cancel'];
+ if(row?.status==='approved')return ready?['mark_paid']:[];
+ return [];
+}
 export function ownerCompanyReviewArgs(row,action,fields,id=secureCommandId()){
  if(!companyUuid(id)||!companyUuid(row?.requestId)||!companyMinor(row?.version)||!['approve','reject','cancel','mark_paid'].includes(action))throw Error('Reload Company request before reviewing.');
- if(action==='approve'&&row.status!=='pending'||action==='mark_paid'&&row.status!=='approved'||action==='reject'&&!['pending','approved'].includes(row.status)||action==='cancel'&&row.status!=='pending')throw Error('Request state does not allow this review.');
+ if(action==='approve'&&row.status!=='pending'||action==='mark_paid'&&row.status!=='approved'||action==='reject'&&row.status!=='pending'||action==='cancel'&&row.status!=='pending')throw Error('Request state does not allow this review.');
  if(['reject','cancel'].includes(action)&&fields.noExternalPayment!==true)throw Error('Explicitly confirm no external payment was made before refunding.');
  const paid=action==='mark_paid';if(paid&&(!companyMinor(fields.paidMinor)||fields.paidMinor!==row.netMinor||typeof fields.reference!=='string'||fields.reference.length<8||fields.reference.length>160||typeof fields.proof!=='string'||fields.proof.length<8||fields.proof.length>500||/[\x00-\x1f\x7f]/.test(fields.reference+fields.proof)))throw Error('Exact immutable net cents, transaction reference and proof reference required.');
  return {p_command:id,p_request:row.requestId,p_expected_version:row.version,p_action:action,p_note:reason(fields.reason),p_external_reference:paid?fields.reference:null,p_paid_minor:paid?fields.paidMinor:null,p_proof_reference:paid?fields.proof:null,p_no_external_payment:['reject','cancel'].includes(action)};
