@@ -1,0 +1,30 @@
+{
+  "parent": "9ba7dfeb7126d50c9ea9047ef370924784c57d7c",
+  "scope": "Staging Founder read-only Family held score observer; no Production change/mutation",
+  "rpc": "owner_preview_family_weekly_score_current_v1",
+  "body_md5": "315d251b84fb8d6bb207feec0432c7ac",
+  "module_sha": "e5facb0c82f3b524202cc72a7118fec952da4bf8",
+  "entries": [
+    {
+      "path": "campaign-timing-controls.mjs",
+      "before_sha": "c9dc7d796340293b47b34baaaf9791ba8277c676",
+      "after_sha": "e81aee8ae6850b75cba0b4c32ebbca34671b6b41",
+      "before": "  try{const {renderFamilyChainReserve}=await import('./family-joint-chain-controls.mjs?v=20261224-family-held-reserve-7fd858dd392d');if(live())await renderFamilyChainReserve({root:programs,call,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','Joint Family January schedule unavailable. Existing monthly cadence unchanged.'));}",
+      "after": "  let familyScoreRoot=null;\n  const familyCall=async(name,args={})=>{if(familyScoreRoot&&['owner_load_family_weekly_chain_held_v1','owner_reserve_family_weekly_chain_v1','owner_cancel_family_weekly_chain_held_v1'].includes(name)){familyScoreRoot.remove();familyScoreRoot=null;}return call(name,args);};\n  try{const {renderFamilyChainReserve}=await import('./family-joint-chain-controls.mjs?v=20261224-family-held-reserve-7fd858dd392d');if(live())await renderFamilyChainReserve({root:programs,call:familyCall,actor,lane,isCurrent:live,canAct:()=>!busy&&!blocked,lock,confirmAction,requestId});}catch{if(live())programs.append(E('p','Joint Family January schedule unavailable. Existing monthly cadence unchanged.'));}\n  if(lane==='staging'&&origin==='https://supaxsiylqysvzutwjrw.supabase.co'&&live())try{const {mountStageFamilyCurrent}=await import('./owner-stage-family-current-score.mjs?v=20261225-held-e5facb0c82f3');if(live()){familyScoreRoot=E('div');programs.append(familyScoreRoot);const scoreRoot=familyScoreRoot;await mountStageFamilyCurrent({root:scoreRoot,client,actor,origin,isCurrent:()=>scoreRoot.isConnected&&live()&&familyScoreRoot===scoreRoot,canAct:()=>!busy&&!blocked});}}catch{if(familyScoreRoot){familyScoreRoot.remove();familyScoreRoot=null;}}"
+    },
+    {
+      "path": "app.js",
+      "before_sha": "b5e2a37a48169f1e1098ef7af576b9b72b17e812",
+      "after_sha": "77ec35d2ddd32bdd78978abfc137fee424f831c2",
+      "before": "./campaign-timing-controls.mjs?v=20261225-agency-stage-tracking-c9dc7d796340",
+      "after": "./campaign-timing-controls.mjs?v=20261225-family-stage-score-e81aee8ae685"
+    },
+    {
+      "path": "index.html",
+      "before_sha": "8dd906d5a5e1d6757adfa06d93ba0556309d1d64",
+      "after_sha": "584e7c7038369c3ad5bd73366dff6dad358c0e25",
+      "before": "app.js?v=20261225-production-invite-recharge-held-b5e2a37a4816",
+      "after": "app.js?v=20261225-production-invite-recharge-held-77ec35d2ddd3"
+    }
+  ]
+}

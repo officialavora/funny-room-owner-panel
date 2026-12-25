@@ -1,7 +1,16 @@
 // Only project exact Birthday/Event successor app/index to its immutable 92dd parent.
 import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
-export function beforeBirthdayEventOverlay(raw,p){
+// Exact Stage Family observer overlay only; feed the immutable 9ba predecessor to historical readers.
+export function beforeStageFamilyOverlay(raw,p){
+ if(!['app.js','index.html','campaign-timing-controls.mjs'].includes(p))return raw(p);
+ const m=JSON.parse(raw('reviews/stage-family-current-score-dec25/manifest.json'));assert.equal(m.parent,'9ba7dfeb7126d50c9ea9047ef370924784c57d7c');
+ const pins={'app.js':['77ec35d2ddd32bdd78978abfc137fee424f831c2','b5e2a37a48169f1e1098ef7af576b9b72b17e812'],'index.html':['584e7c7038369c3ad5bd73366dff6dad358c0e25','8dd906d5a5e1d6757adfa06d93ba0556309d1d64'],'campaign-timing-controls.mjs':['e81aee8ae6850b75cba0b4c32ebbca34671b6b41','c9dc7d796340293b47b34baaaf9791ba8277c676']}[p],x=m.entries.find(x=>x.path===p),current=raw(p);
+ assert.deepEqual([x.after_sha,x.before_sha],pins);assert.equal(hash(current),pins[0]);assert.equal(current.split(x.after).length,2);
+ const prior=current.replace(x.after,()=>x.before);assert.equal(hash(prior),pins[1]);return prior;
+}
+export function beforeBirthdayEventOverlay(input,p){
+ const raw=f=>beforeStageFamilyOverlay(input,f);
  if(p==='production-existing-invite-qualification-draft.mjs'){
   const m=JSON.parse(raw('reviews/production-invite-recharge-held-dec25/panel-manifest.json')),x=m.entries.find(x=>x.path===p),current=raw(p);assert.equal(m.parent,'92dd272d');assert.deepEqual([x.after_sha,x.before_sha],['e63d142d3c72900974fe967cef7db7ea3418a660','ea215fe4e6ff3da31f6f090bf70c7863533721b2']);assert.equal(hash(current),x.after_sha);assert.equal(current.split(x.after).length,2);const prior=current.replace(x.after,()=>x.before);assert.equal(hash(prior),x.before_sha);return prior;
  }
