@@ -1,8 +1,17 @@
 // Only project exact Birthday/Event successor app/index to its immutable 92dd parent.
 import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+// Exact BDM Stage session successor cache-only inverse to e8225; no runtime projection.
+export function beforeBdmStageSessionOverlay(raw,p){
+ if(p!=='app.js'&&p!=='index.html')return raw(p);
+ assert.equal(hash(raw('owner-bdm-commission-draft.mjs')),'a1e5ed836d4cbc20820d233ee267a3b4ee53ff6c');
+ const pins=p==='app.js'?['c0badfd2bd5d16f644591a923e995b71645198ca','77ec35d2ddd32bdd78978abfc137fee424f831c2','owner-bdm-commission-draft.mjs?v=20261225-stage-session-a1e5ed836d4c','owner-bdm-commission-draft.mjs?v=20261225-stage-scope-c3bf83251d7b']:['b5a46c4c69107aca7c03287f3cde878c8cc7dff3','584e7c7038369c3ad5bd73366dff6dad358c0e25','app.js?v=20261225-production-invite-recharge-held-c0badfd2bd5d','app.js?v=20261225-production-invite-recharge-held-77ec35d2ddd3'];
+ const current=raw(p);assert.equal(hash(current),pins[0]);assert.equal(current.split(pins[2]).length,2);
+ const prior=current.replace(pins[2],()=>pins[3]);assert.equal(hash(prior),pins[1]);return prior;
+}
 // Exact Stage Family observer overlay only; feed the immutable 9ba predecessor to historical readers.
-export function beforeStageFamilyOverlay(raw,p){
+export function beforeStageFamilyOverlay(input,p){
+ const raw=f=>beforeBdmStageSessionOverlay(input,f);
  if(!['app.js','index.html','campaign-timing-controls.mjs'].includes(p))return raw(p);
  const m=JSON.parse(raw('reviews/stage-family-current-score-dec25/manifest.json'));assert.equal(m.parent,'9ba7dfeb7126d50c9ea9047ef370924784c57d7c');
  const pins={'app.js':['77ec35d2ddd32bdd78978abfc137fee424f831c2','b5e2a37a48169f1e1098ef7af576b9b72b17e812'],'index.html':['584e7c7038369c3ad5bd73366dff6dad358c0e25','8dd906d5a5e1d6757adfa06d93ba0556309d1d64'],'campaign-timing-controls.mjs':['e81aee8ae6850b75cba0b4c32ebbca34671b6b41','c9dc7d796340293b47b34baaaf9791ba8277c676']}[p],x=m.entries.find(x=>x.path===p),current=raw(p);
