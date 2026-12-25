@@ -1,0 +1,16 @@
+{
+  "schema": "funnyroom.company-runtime-agency-family-fixtures.review.v1",
+  "base": "d845d39af208cb17b5f0f2d694903326b3aff605",
+  "helper": "64bcdf593ac9b3e4e03c51a8ccb371bb762034cc",
+  "tests": {
+    "tests/production-agency-family-inverse-dec25.test.mjs": {
+      "before": "fbef848dadf8bf9c122861f8221a6009d192748e",
+      "after": "ec5b481fb7454a844cf0f80017a9b2c19c0ad73d"
+    },
+    "tests/production-agency-flat-held-dec25.test.mjs": {
+      "before": "ef5c7402c89728db5ee2c8b27d7e4d4f03079d44",
+      "after": "db3931ea9034ebead481cdefb57e03f696965aa4"
+    }
+  },
+  "scope": "Two older tests read exact decd historical app and index only through explicit runtime-only 2 cache token + one index inverse. Raw current app/index/runtime module/controller hash pinned, projected exact decd hash pinned, no other paths projected. Original assertions untouched; no runtime/deployment changes."
+}

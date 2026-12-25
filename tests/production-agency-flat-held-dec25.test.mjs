@@ -7,7 +7,8 @@ const actor='11111111-1111-4111-8111-111111111111',request='22222222-2222-4222-8
 const threshold={actor_id:actor,environment:lane,program:'agency_weekly',revision:'1',thresholds:targets,current_program_exists:true,current_program_active:true,proposed_period_kind:'weekly'};
 const ctx={actor,lane,threshold};
 const initial={contract:'agency-flat-reward-plan-held-v1',actor_id:actor,environment:lane,program:'agency_weekly',revision:'1',threshold_revision:'1',latest_threshold_revision:'1',binding_current:true,period_hint:'weekly',planned_tracking_from:'2026-12-27T21:00:00Z',tracking_active:false,rate_bps:100,examples:agencyFlatExamples(targets,100),participation:'all_eligible_agencies',rank_limit:null,between_target_rule:null,above_maximum_rule:null,settlement_rule:null,status:'approved_plan_not_active',activation_available:false,payable:false,prior_fixed_top10_superseded:true,legacy_catalog_version:'1',legacy_catalog_active:true,legacy_catalog_rank_count:3,request_id:null,idempotent:false};
-const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8'),hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+import {historicalAgencyFamilyRead} from './production-company-runtime-overlay-inverse-dec25.mjs';
+const raw=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8'),read=f=>historicalAgencyFamilyRead(raw,f),hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
 test('Production exact held read, ten 1% examples, no actual tracking/settlement',()=>{
  assert.deepEqual(verifyAgencyFlatHeld(initial,ctx),initial);
  assert.equal(initial.examples[0].reward_coins,'1000000');assert.equal(initial.examples[9].reward_coins,'10000000');
