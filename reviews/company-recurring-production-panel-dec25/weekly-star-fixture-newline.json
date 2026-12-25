@@ -1,0 +1,7 @@
+{
+  "schema": "funnyroom.combined-panel-fixture-newline.review.v1",
+  "parent": "b91c9bc097b8b8d5ca0d8f528e50dd3a7cd01a23",
+  "before": "bd75ec5a3bfdcb5da58b18ab160b1fd45933427c",
+  "after": "f14496c9b28a93a3b772b22dbc28273f0f9e894d",
+  "scope": "One existing historical fixture literal corrected from backslash-n to actual newline escape. Exact fetched blob readback decodes newline and matches unique current donor line; reconstructed base app bytes exact. No runtime change or assertion weakening."
+}
