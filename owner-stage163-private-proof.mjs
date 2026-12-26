@@ -1,0 +1,82 @@
+// Exact held Stage163 candidate, not deployed or signing-admitted. Explicit actions only.
+// Existing MP3 helper is injected from the exact verified Owner source; no alternative transport.
+export const STAGE='https://supaxsiylqysvzutwjrw.supabase.co';
+export const SOURCE='df58e7e03769f1040bf9bc9c040df32b58b4aaaf';
+export const TREE='7d207f3ba43c3918b2c27b4ead4d4b0406017919';
+export const RAW='70afe2b334b31664c514f6b44cfc7bb400aaae2daad01897900783e531fe70a9';
+export const CLOCK_DDL_MD5='9a16e6b08919b5761747f15d7b9dcc83';
+export const FIXTURE_SHA='34357ed05e21c4adfe95c9d3fa7c74907ff25e3c50418f498339716b6df3833a';
+export const FIXTURE_BYTES=1452;
+export const ACTOR_DOMAIN='funnyroom/stage-private-mp3-clock-actor-binding-v1';
+const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const HASH=/^[a-f0-9]{64}$/;
+const OLD='96c8d713c27f9b0394ea15d46fa6fbc269815987b895c5f2b1438ee9f595ccea';
+export const HELD_PIN=Object.freeze({source:SOURCE,tree:TREE,rawProjectionSha256:RAW,versionCode:163,innerSealSha256:'9977d225fa735e2563d8b4079beef69e9d9f2773be5576a2d48414ec376b0b43',expectedActorBindingSha256:'e6cc99ae32f7f82f74477863d0ff563fe0a2971310abe5ddb2396a5c82adda47',fixtureSha256:FIXTURE_SHA,fixtureBytes:FIXTURE_BYTES,reviewedAdmission:true});
+function check(ok){if(!ok)throw Error('Current private Stage candidate proof unavailable.');}
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+const digest=async b=>hex(await crypto.subtle.digest('SHA-256',b));
+export function validPin(p){
+ return !!p&&p.source===SOURCE&&p.tree===TREE&&p.rawProjectionSha256===RAW&&p.versionCode===163&&HASH.test(p.innerSealSha256??'')&&p.innerSealSha256!==OLD&&HASH.test(p.expectedActorBindingSha256??'')&&p.fixtureSha256===FIXTURE_SHA&&p.fixtureBytes===FIXTURE_BYTES&&p.reviewedAdmission===true;
+}
+export async function actorBinding(actor,inner){
+ check(UUID.test(actor)&&HASH.test(inner)&&inner!==OLD);
+ return digest(new TextEncoder().encode(ACTOR_DOMAIN+'\n'+actor+'\n'+inner));
+}
+function identity(session,validateSession,wall){
+ validateSession(session); const parts=session?.access_token?.split('.');check(parts?.length===3);
+ const c=JSON.parse(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/')));
+ check(c.iss===STAGE+'/auth/v1'&&c.sub===session?.user?.id&&UUID.test(c.sub)&&UUID.test(c.session_id)&&c.role==='authenticated'&&c.is_anonymous===false&&Number.isSafeInteger(c.exp)&&Number.isFinite(wall())&&c.exp>Math.floor(wall()/1000));
+ return {actor:c.sub,session:c.session_id,accessToken:session.access_token};
+}
+export function createCandidateWorkflow({pin=HELD_PIN,client,origin,actor,isCurrent,validateSession,verifyMp3,publicKey,wall=()=>Date.now(),monotonic=()=>performance.now()}){
+ // No RPC, fixture read, network or grant before exact reviewed source, seal and actor proof pins.
+ check(validPin(pin)&&origin===STAGE&&client?.supabaseUrl?.replace(/\/$/,'')===STAGE&&UUID.test(actor)&&typeof validateSession==='function'&&isCurrent()===true);
+ const fixed=Object.freeze({...pin});
+ let active=false, workflowIdentity=null;
+ const boundIdentity=async()=>{check(isCurrent()===true);const s=await client.auth.getSession();check(!s.error);const i=identity(s.data?.session,validateSession,wall);check(i.actor===actor&&await actorBinding(i.actor,fixed.innerSealSha256)===fixed.expectedActorBindingSha256);if(workflowIdentity)check(workflowIdentity.actor===i.actor&&workflowIdentity.session===i.session);else workflowIdentity={actor:i.actor,session:i.session};return i;};
+ const same=(a,b)=>a.actor===b.actor&&a.session===b.session;
+ const sourceFields=()=>({source:SOURCE,tree:TREE,rawProjectionSha256:RAW,versionCode:fixed.versionCode,innerSealSha256:fixed.innerSealSha256,actorBindingContract:'stage-private-mp3-clock-actor-binding-v1',actorBindingSha256:fixed.expectedActorBindingSha256,environment:'staging',projectRef:'supaxsiylqysvzutwjrw',releaseAdmitted:false});
+ const readClock=async()=>{
+  check(!active);active=true;try{const before=await boundIdentity(),started=monotonic();
+   const r=await client.rpc('load_weekly_opening_payload_v1').setHeader('Authorization','Bearer '+before.accessToken);
+   const elapsed=monotonic()-started,after=await boundIdentity(),observed=wall();check(!r.error&&same(before,after)&&isCurrent()===true);
+   const x=r.data;check(x?.clock_contract==='weekly-opening-clock-v1'&&x.clock_actor===actor);
+   const begin=Date.parse(x.server_now),end=Date.parse(x.server_valid_until);
+   check(Number.isFinite(begin)&&end-begin===30000&&Number.isFinite(elapsed)&&elapsed>=0&&elapsed<=10000&&Number.isFinite(observed)&&begin<=observed&&observed<end&&wall()<end);
+   return {schema:'stage-opening-clock-observation-held-v2',...sourceFields(),clockContract:x.clock_contract,functionMd5Expected:CLOCK_DDL_MD5,actorEchoVerified:true,actualStageClockReadbackVerified:true,readOnly:true,providerMutation:false,serverNow:new Date(begin).toISOString(),serverValidUntil:new Date(end).toISOString(),verifiedAt:new Date(observed).toISOString(),roundTripMs:Math.ceil(elapsed)};
+  }finally{active=false;}
+ };
+ const runMp3=async({file,onProgress=()=>{}})=>{
+  check(!active&&typeof verifyMp3==='function'&&file?.size===FIXTURE_BYTES);active=true;
+  try{const before=await boundIdentity(),bytes=new Uint8Array(await file.arrayBuffer());check(bytes.length===FIXTURE_BYTES&&await digest(bytes)===FIXTURE_SHA&&isCurrent()===true);
+   // Same actor AND same authenticated session, including the existing helper's finally cleanup.
+   const validateSame=s=>{const i=identity(s,validateSession,wall);check(same(before,i));};
+   const observation=await verifyMp3({client,publicKey,isCurrent,validateSession:validateSame,file,onProgress});
+   const after=await boundIdentity();check(same(before,after)&&observation?.kind==='authenticated-stage-server-observation'&&observation.assetSha256===FIXTURE_SHA&&observation.verifiedRangeSha256===FIXTURE_SHA&&observation.bytes===FIXTURE_BYTES&&observation.rangeBytes===FIXTURE_BYTES&&observation.phoneTested===false&&Number.isSafeInteger(observation.revision)&&observation.revision>0&&Number.isFinite(Date.parse(observation.verifiedAt)));
+   return {schema:'stage-private-mp3-candidate-panel-observation-v1',...sourceFields(),kind:observation.kind,verifiedAt:observation.verifiedAt,assetSha256:observation.assetSha256,bytes:observation.bytes,rangeBytes:observation.rangeBytes,verifiedRangeSha256:observation.verifiedRangeSha256,revision:observation.revision,sourceBound:true,serverWindowClosureVerified:false,independentHostedProofRequired:true,phoneTested:false,releaseAdmitted:false};
+  }finally{active=false;}
+ };
+ return {readClock,runMp3};
+}
+// The actual source/inner/version and independently derived opaque actor binding are pinned.
+// Existing verified Founder session validator and MP3 helper are injected by the Stage-only mount.
+export function configuredWorkflow(options){if(!validPin(HELD_PIN))return null;return createCandidateWorkflow({...options,pin:HELD_PIN});}
+
+export function mountStage163PrivateProof({root,...options}){
+ if(!root?.isConnected||options.origin!==STAGE||options.isCurrent()!==true||root.querySelector('[data-stage163-private-proof]'))return;
+ const flow=configuredWorkflow(options);if(!flow)return;
+ const d=root.ownerDocument,section=d.createElement('section'),node=(tag,txt)=>{const e=d.createElement(tag);if(txt)e.textContent=txt;return e;};
+ section.dataset.stage163PrivateProof='';const heading=node('h3','Stage163 private source-bound verification');
+ const note=node('p','One private mechanical test fixture only. The exact approved server rehearsal window must be opened separately before running. No global MP3 or voice change, release, signing or phone acceptance.');
+ const file=node('input');file.type='file';file.accept='.mp3,audio/mpeg';file.setAttribute('aria-label','Exact approved 1452-byte private Stage fixture');
+ const confirm=node('input');confirm.type='checkbox';const label=node('label',' Confirm the separately verified current private window');label.prepend(confirm);
+ const mp3=node('button','Run one private Stage163 MP3 test'),clock=node('button','Read current Stage163 clock');mp3.type=clock.type='button';
+ const status=node('p');status.setAttribute('role','status');const mp3Proof=node('pre'),clockProof=node('pre');mp3Proof.setAttribute('aria-label','Stage163 private MP3 panel observation');clockProof.setAttribute('aria-label','Stage163 fresh clock observation');
+ section.append(heading,note,file,label,mp3,status,mp3Proof,clock,clockProof);root.append(section);
+ let active=false,attempted=false,seq=0;
+ const sync=()=>{mp3.disabled=active||attempted||confirm.checked!==true||!file.files?.[0]||options.isCurrent()!==true;clock.disabled=active||options.isCurrent()!==true;};
+ file.onchange=()=>{confirm.checked=false;sync();};confirm.onchange=sync;
+ mp3.onclick=async()=>{if(mp3.disabled)return;active=true;attempted=true;sync();mp3Proof.textContent='';try{const r=await flow.runMp3({file:file.files[0],onProgress:t=>{if(options.isCurrent())status.textContent=t;}});if(options.isCurrent()){mp3Proof.textContent=JSON.stringify(r,null,2);status.textContent='Private bytes matched. Independent hosted window closure remains required.';}}catch{if(options.isCurrent())status.textContent='Private verification unavailable or cleanup unconfirmed. Do not retry before independent review.';}finally{active=false;sync();}};
+ clock.onclick=async()=>{if(clock.disabled)return;const turn=++seq;active=true;sync();clockProof.textContent='';try{const r=await flow.readClock();if(!options.isCurrent()||turn!==seq)return;clockProof.textContent=JSON.stringify(r,null,2);const wait=Math.max(0,Date.parse(r.serverValidUntil)-Date.now());setTimeout(()=>{if(turn===seq)clockProof.textContent='Clock observation expired. Read again if required.';},wait);}catch{if(options.isCurrent()&&turn===seq)clockProof.textContent='Clock read unavailable.';}finally{active=false;sync();}};
+ sync();return section;
+}

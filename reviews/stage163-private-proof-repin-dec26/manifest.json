@@ -1,0 +1,58 @@
+{
+  "status": "HELD_REPIN_SOURCE_ONLY_NOT_DEPLOYED",
+  "parent": "11f4ae302378715997ab26eae016081482097259",
+  "heldProcedureParent": "92a5c36af909e66611c3fcb0f2c4463ca95c4816",
+  "source": "df58e7e03769f1040bf9bc9c040df32b58b4aaaf",
+  "tree": "7d207f3ba43c3918b2c27b4ead4d4b0406017919",
+  "rawProjectionSha256": "70afe2b334b31664c514f6b44cfc7bb400aaae2daad01897900783e531fe70a9",
+  "versionCode": 163,
+  "stageRuntime": "private-stage-android-native-v24-combined-dec27-163-df58e7e0",
+  "innerSealSha256": "9977d225fa735e2563d8b4079beef69e9d9f2773be5576a2d48414ec376b0b43",
+  "memberManifestSha256": "3e9d30ee5d0edc8ee32a6e9b40d538c94a3bbd30980c11a2b4c2f5c9f1ce534b",
+  "innerReceiptSha256": "0a4bcd04e1c3aca9fe476ce36b54b2cf06a950db256f43eeb7f114a8c2a5189a",
+  "innerReceiptBytes": 1410,
+  "actorBinding": {
+    "contract": "stage-private-mp3-clock-actor-binding-v1",
+    "sha256": "e6cc99ae32f7f82f74477863d0ff563fe0a2971310abe5ddb2396a5c82adda47",
+    "checked": "2026-12-26T20:22:31.610822Z",
+    "actualPriorFounderMatchWithValidSession": 1,
+    "identitiesExposed": false
+  },
+  "actualUi": {
+    "existingStageFounderAuthenticated": true,
+    "rootFounderVisible": true,
+    "privateMp3Off": true,
+    "oldClockExpired": true,
+    "noActionsTaken": true
+  },
+  "module": "07197aacded001eca96858a5b705843aa57960fc",
+  "test": "053227e89f9f81f10f261a81cc0d4db59939ea2d",
+  "previousHelper": "801b53a295510b0395dfd34b6598c464e61a2eda",
+  "oldClockUnchanged": "02f76dcf634c3621bc677b49ea437c842da1fd8e",
+  "historicalInverse": "e744978b088cafbc560a906afa2b7fd0362a1b48",
+  "historicalFixture": "8355368e61ef3fb52f3d72dd4939cdc8bfa06fda",
+  "runtimeInverse": [
+    {
+      "path": "app.js",
+      "before_sha": "df8632b2d75c42a5fcf3cf9d6340353821349236",
+      "after_sha": "d7f7ef45d37bf65ca60fa88e9b3a0692cbf5e5af",
+      "before": "  if(!current())return;const {mountPrivateMp3Test}=await import('./owner-private-mp3-test.mjs?v=20261218-stage150');if(!current())return;\n  mountPrivateMp3Test({root:$('#content'),client:supabase,publicKey:panelTarget.key,isCurrent:current,validateSession:validateStagePanelSession});\n  const clockRoot=$('#content'),clockActor=activeSessionUser,clockCurrent=()=>clockRoot.isConnected&&current()&&panelTarget.stage===true&&panelTarget.url==='https://supaxsiylqysvzutwjrw.supabase.co'&&activeSessionUser===clockActor&&!!clockActor;\n  if(clockCurrent())try{const {mountStageOpeningClock}=await import('./owner-stage-opening-clock-held.mjs?v=20261226-stage-clock-02f76dcf634c');if(clockCurrent())mountStageOpeningClock({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession});}catch{/* Existing Stage MP3 remains usable. */}",
+      "after": "  if(!current())return;\n  const clockRoot=$('#content'),clockActor=activeSessionUser,clockCurrent=()=>clockRoot.isConnected&&current()&&panelTarget.stage===true&&panelTarget.url==='https://supaxsiylqysvzutwjrw.supabase.co'&&activeSessionUser===clockActor&&!!clockActor;\n  if(clockCurrent())try{const [{verifyOwnStageMp3},{mountStage163PrivateProof}]=await Promise.all([import('./owner-private-mp3-test.mjs?v=20261218-stage150'),import('./owner-stage163-private-proof.mjs?v=20261226-stage163-07197aacded0')]);if(clockCurrent())mountStage163PrivateProof({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession,publicKey:panelTarget.key,verifyMp3:verifyOwnStageMp3});}catch{/* Existing private MP3 controls remain unchanged. */}"
+    },
+    {
+      "path": "index.html",
+      "before_sha": "99fa5d0f7df0ccfb60b201ac1bd39a3c5d72fd5c",
+      "after_sha": "30ac1c470516fe5f45efc0e4a50cc4ef8443410f",
+      "before": "app.js?v=20261225-production-invite-recharge-held-df8632b2d75c",
+      "after": "app.js?v=20261225-production-invite-recharge-held-d7f7ef45d37b"
+    }
+  ],
+  "fixtureScope": "Owner authorized exact 1452-byte nonmusical SHA34357ed05e21c4adfe95c9d3fa7c74907ff25e3c50418f498339716b6df3833a. No fixture bytes embedded. Explicit separately verified root window before action. One attempt per mount; current same actor and session sticky across clock/MP3. Actual independent hosted proof and close/revoke mandatory, no release admission. Existing global control untouched and Production mount unreachable.",
+  "tests": {
+    "newExpected": 9,
+    "oldClockExpected": 8,
+    "oldStageFamilyHistoryExpected": "existing+one exact inverse test",
+    "actual": "not executed by donor; root independent Node and exact source review required"
+  },
+  "limits": "No current private window/fixture upload, no backend change, UI read only, no actual clock or MP3 action, signing, source branch movement, deployment or CI."
+}

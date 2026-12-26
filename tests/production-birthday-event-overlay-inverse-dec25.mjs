@@ -3,7 +3,16 @@ import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
 // Exact recruitment and banner draft successor, historical test-only projection.
 // Exact private Seller control successor; only app/index are inverted for historical tests.
-export function beforeStageOpeningClockOverlay(raw,p){
+// Exact Stage163 private proof successor; historical source-only inverse, never runtime code.
+export function beforeStage163ProofOverlay(raw,p){
+ if(!['app.js','index.html'].includes(p))return raw(p);
+ const m=JSON.parse(raw('reviews/stage163-private-proof-repin-dec26/manifest.json'));assert.equal(m.parent,'11f4ae302378715997ab26eae016081482097259');assert.equal(hash(raw('owner-stage163-private-proof.mjs')),'07197aacded001eca96858a5b705843aa57960fc');assert.equal(hash(raw('owner-private-mp3-test.mjs')),'801b53a295510b0395dfd34b6598c464e61a2eda');
+ const x=m.runtimeInverse.find(v=>v.path===p),pins=p==='app.js'?['d7f7ef45d37bf65ca60fa88e9b3a0692cbf5e5af','df8632b2d75c42a5fcf3cf9d6340353821349236']:['30ac1c470516fe5f45efc0e4a50cc4ef8443410f','99fa5d0f7df0ccfb60b201ac1bd39a3c5d72fd5c'],current=raw(p);
+ assert.deepEqual([x.after_sha,x.before_sha],pins);assert.equal(hash(current),pins[0]);assert.equal(current.split(x.after).length,2);
+ const prior=current.replace(x.after,()=>x.before);assert.equal(hash(prior),pins[1]);return prior;
+}
+export function beforeStageOpeningClockOverlay(input,p){
+ const raw=f=>beforeStage163ProofOverlay(input,f);
  if(!['app.js','index.html'].includes(p))return raw(p);
  const m=JSON.parse(raw('reviews/stage-opening-clock-held-dec26/manifest.json'));assert.equal(m.parent,'5a4bb602df9865b60ad672ae783f7c9ac5262947');assert.equal(hash(raw('owner-stage-opening-clock-held.mjs')),'02f76dcf634c3621bc677b49ea437c842da1fd8e');
  const x=m.runtimeInverse.find(v=>v.path===p),pins=p==='app.js'?['df8632b2d75c42a5fcf3cf9d6340353821349236','17c53bd081eaf44d614a2fc9aa45107057746635']:['99fa5d0f7df0ccfb60b201ac1bd39a3c5d72fd5c','f0fe9ab9b781f8b2ed23a15640b71320ffba132e'],current=raw(p);
