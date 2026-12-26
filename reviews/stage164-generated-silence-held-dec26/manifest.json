@@ -1,0 +1,111 @@
+{
+  "status": "HELD_STAGE164_GENERATED_SILENCE_QUALIFIED_SOURCE_NOT_DEPLOYED",
+  "parent": "354be9dba3ba41a75d8626aa4247e70481b8e4f4",
+  "source": "80f1e441b79d6545f3b98b8d14a7e389f09631d4",
+  "tree": "54e101fd41d587a332fadd1a5daa443e39521fcf",
+  "version": 164,
+  "rawProjectionSha256": "b6873f5c9e3d564b291a2bb30ebaba677ef1c7428087cd6b21047dd8dfa9f40d",
+  "actualRawCompactSha256": "bbbee45ce5fe248145901f7b15ec340bbc4e8b8a322d3e44f3c8608a9636a96b",
+  "innerSealSha256": "b977d1ec2d58bacdfb1929e45e4a2b02a68132ad8bbcd122ab11fd9d731dc38b",
+  "actorBindingSha256": "36e1da9b96b436c436122010be53d62099649acb7c1c8e58c762ea4b91b2e81b",
+  "actualActorDerivation": {
+    "checkedAt": "2026-12-26T23:22:54.729976Z",
+    "priorScopeCount": 1,
+    "matchedPriorFounderCount": 1,
+    "oldBindingVerified": true,
+    "noActiveEpoch": true
+  },
+  "actualOpeningPreflight": {
+    "checked_at": "2026-12-26 23:24:34.594369+00",
+    "stage_lane": 1,
+    "prior_epoch_sha256": "fd1fe72e5c4cebab1744c0c413b4ea3ceb0afdcd9bef0c1d20cbe84ea7e27da9",
+    "prior": {
+      "expired": true,
+      "release": "9977d225fa735e2563d8b4079beef69e9d9f2773be5576a2d48414ec376b0b43",
+      "revoked": true
+    },
+    "prior_scope_closed": 1,
+    "no_active_epoch": true,
+    "prior_session_valid_count": 1,
+    "owned_private_room": 1,
+    "active_member_count": 0,
+    "playing": 0,
+    "live_intents": 0,
+    "live_tickets": 0,
+    "new_proof_count": 0,
+    "mp3": {
+      "ready": false,
+      "enabled": false,
+      "revision": 1
+    },
+    "voice": {
+      "enabled": false,
+      "revision": 1,
+      "provider_null": true
+    },
+    "private_bucket": 1,
+    "body_hashes": {
+      "private.is_founder(uuid)": "e325f855903f80a8b3a1576006cf4ffe",
+      "public.load_weekly_opening_payload_v1()": "9a16e6b08919b5761747f15d7b9dcc83",
+      "stage_room_mp3_review.active_epoch_v3(boolean)": "1f291c5f62357c8610bab8cd1d3c811c",
+      "public.stage_mp3_broker_v1(uuid,uuid,text,jsonb)": "11c410d33afab0eb15251b543e9efaaf",
+      "stage_room_mp3_review.epoch_on_window_write_v3()": "a811d7687ca74be599a7692463b8c221",
+      "public.stage_mp3_ticket_cache_v1(text,text,jsonb)": "f51f635861f76ceb0756ad128eba01e6",
+      "public.owner_set_stage_mp3_test_scope_v1(uuid,boolean)": "999c854b680296c295a5100f448ffce8",
+      "stage_room_mp3_review.owner_set_preview_v1(uuid,boolean)": "762e81cf6e7ca1ca8c5fca4bb45afc32",
+      "stage_room_mp3_review.owner_service_ready(stage_room_mp3_review.owner_mode_control)": "a07a506a8ea427257a1f6d8c395d65c5"
+    }
+  },
+  "fixture": {
+    "contract": "funnyroom-generated-silence-mpeg1-l3-v1",
+    "bytes": 1664,
+    "sha256": "bee60910abe1838f680955df461ef8343165c8613ecb8683be9f491d3b9d6a67",
+    "generatorUnchanged": "04465dce19f558dfbe82cd33034cdd3dd2e776e0",
+    "oldObservationNotReused": true
+  },
+  "files": {
+    "module": "2e6cf534e99ce2ad8d79012e3bc08f3f8a44c67c",
+    "oldModuleUnchanged": "f9c72b3eaf0b491d0bad84d2d7d58b02e10bbd47",
+    "oldHelperUnchanged": "801b53a295510b0395dfd34b6598c464e61a2eda",
+    "test": "bdf0d374e558dafed1c962093ca49c4370f2b192",
+    "inverse": "8a8cf564b0e8d9a19e5c7a4f18c7a9b08d1370c4",
+    "historicalFixture": "583e6a53452f88e68c3811d320ef525f4e740a8a",
+    "open-HELD.sql": "f3d6e8d938e70a1fd9dd60008a73f744c94a2691",
+    "close-HELD.sql": "5ea4669473ca971fd2e123dd24fcb5f9dc93d5c6",
+    "proof-read-only.sql": "de8847f0dcc14fd7926a3b2535e98b2175af71fe"
+  },
+  "runtimeInverse": [
+    {
+      "path": "app.js",
+      "before_sha": "d1a462e4e5a5e95b3a62a05f135e2699edc4afd2",
+      "after_sha": "68ff288c62d7f65d5ea6f397d2dbbca036620833",
+      "before": "  if(clockCurrent())try{const [{verifyOwnStageMp3},{mountStage163PrivateProof}]=await Promise.all([import('./owner-private-mp3-test.mjs?v=20261218-stage150'),import('./owner-stage163-generated-proof.mjs?v=20261226-stage163-silence-f9c72b3eaf0b')]);if(clockCurrent())mountStage163PrivateProof({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession,publicKey:panelTarget.key,verifyMp3:verifyOwnStageMp3});}catch{/* Existing private MP3 controls remain unchanged. */}",
+      "after": "  if(clockCurrent())try{const [{verifyOwnStageMp3},{mountStage164PrivateProof}]=await Promise.all([import('./owner-private-mp3-test.mjs?v=20261218-stage150'),import('./owner-stage164-generated-proof.mjs?v=20261226-stage164-silence-2e6cf534e99c')]);if(clockCurrent())mountStage164PrivateProof({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession,publicKey:panelTarget.key,verifyMp3:verifyOwnStageMp3});}catch{/* Existing private MP3 controls remain unchanged. */}"
+    },
+    {
+      "path": "index.html",
+      "before_sha": "d598b9a9d6c010beb3f6daba7a8976e651348e27",
+      "after_sha": "9bd929d949f1f5cbde4bb51d2b8b37249b560128",
+      "before": "app.js?v=20261225-production-invite-recharge-held-d1a462e4e5a5",
+      "after": "app.js?v=20261225-production-invite-recharge-held-68ff288c62d7"
+    }
+  ],
+  "heldSql": {
+    "open": "f3d6e8d938e70a1fd9dd60008a73f744c94a2691",
+    "close": "5ea4669473ca971fd2e123dd24fcb5f9dc93d5c6",
+    "proof": "de8847f0dcc14fd7926a3b2535e98b2175af71fe",
+    "approvalPlaceholder": "EXACT_NEW_SYNTHETIC_QA_APPROVAL_REFERENCE",
+    "epochHashPlaceholder": "EXACT_OPEN_EPOCH_SHA256",
+    "newExplicitApprovalRequired": true,
+    "independentDeploymentReadbackAndFreshPreflightRequired": true,
+    "noExecution": true
+  },
+  "tests": {
+    "actualNode20": "PASS; exact immutable current pin + positive synthetic actor-transformed module only; no provider calls",
+    "historicalInverse": "Actual Node15/15 PASS via exact local immutable prior corpus and in-memory new four review/entry files; no assertions removed",
+    "sqlHeldNegative": "Actual isolated PGlite unreplaced open fails before execution, old-epoch close rejects and prior row unchanged; no hosted execution or positive hosted claim"
+  },
+  "releaseAdmitted": false,
+  "signed": false,
+  "phoneTested": false
+}
