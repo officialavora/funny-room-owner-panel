@@ -1,0 +1,24 @@
+{
+  "parent": "89ea3b202023516de0099b2a55b71e06e68a4680",
+  "module": "owner-weekly-star-production-held.mjs",
+  "module_sha": "37b20c59777251da98251219bb906cee8ebae677",
+  "fixture": "owner-weekly-star-production-held.test.mjs",
+  "fixture_sha": "6b41042e59b1f8bb6c498e2af684cc9a119bebf1",
+  "runtimeInverse": [
+    {
+      "path": "app.js",
+      "before_sha": "fa8ce9e7ece62aa74d85bd7ee5380a9bb36dce54",
+      "after_sha": "17c53bd081eaf44d614a2fc9aa45107057746635",
+      "before": "if(dl()&&((panelTarget.stage===true&&di==='https://supaxsiylqysvzutwjrw.supabase.co')||(panelTarget.stage===false&&di==='https://zspcgyhchaqpiyujyxqp.supabase.co'))&&page==='giftRankEvents'){const eventRoot=",
+      "after": "if(dl()&&panelTarget.stage===false&&di==='https://zspcgyhchaqpiyujyxqp.supabase.co'&&page==='giftRankEvents'){const ps=gr.ownerDocument.createElement('div');gr.append(ps);const pc=()=>ps.isConnected&&dl()&&panelTarget.stage===false&&page==='giftRankEvents';import('./owner-weekly-star-production-held.mjs?v=20261226-score-only-37b20c597772').then(({mountProductionWeeklyStar})=>{if(pc())mountProductionWeeklyStar({root:ps,client:supabase,actor:da,origin:di,isCurrent:pc});}).catch(()=>{if(pc())ps.textContent='Production score-only tracking unavailable. No payout or activation.';});}if(dl()&&((panelTarget.stage===true&&di==='https://supaxsiylqysvzutwjrw.supabase.co')||(panelTarget.stage===false&&di==='https://zspcgyhchaqpiyujyxqp.supabase.co'))&&page==='giftRankEvents'){const eventRoot="
+    },
+    {
+      "path": "index.html",
+      "before_sha": "3c15ca794f7052f89f22bf0422ac4dadd6849997",
+      "after_sha": "f0fe9ab9b781f8b2ed23a15640b71320ffba132e",
+      "before": "app.js?v=20261225-production-invite-recharge-held-fa8ce9e7ece6",
+      "after": "app.js?v=20261225-production-invite-recharge-held-17c53bd081ea"
+    }
+  ],
+  "scope": "Production-only Founder held score/reservation observer. No payout, activation, live mutation, or CP change."
+}

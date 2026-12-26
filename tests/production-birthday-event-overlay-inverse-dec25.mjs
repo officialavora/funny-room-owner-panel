@@ -3,7 +3,15 @@ import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
 // Exact recruitment and banner draft successor, historical test-only projection.
 // Exact private Seller control successor; only app/index are inverted for historical tests.
-export function beforePrivateSellerOverlay(raw,p){
+export function beforeProductionWeeklyOverlay(raw,p){
+ if(!['app.js','index.html'].includes(p))return raw(p);
+ const m=JSON.parse(raw('reviews/private-seller-weekly-combined-dec26/manifest.json'));assert.equal(m.parent,'89ea3b202023516de0099b2a55b71e06e68a4680');assert.equal(hash(raw('owner-weekly-star-production-held.mjs')),'37b20c59777251da98251219bb906cee8ebae677');
+ const x=m.runtimeInverse.find(v=>v.path===p),pins=p==='app.js'?['17c53bd081eaf44d614a2fc9aa45107057746635','fa8ce9e7ece62aa74d85bd7ee5380a9bb36dce54']:['f0fe9ab9b781f8b2ed23a15640b71320ffba132e','3c15ca794f7052f89f22bf0422ac4dadd6849997'],current=raw(p);
+ assert.deepEqual([x.after_sha,x.before_sha],pins);assert.equal(hash(current),pins[0]);assert.equal(current.split(x.after).length,2);
+ const prior=current.replace(x.after,()=>x.before);assert.equal(hash(prior),pins[1]);return prior;
+}
+export function beforePrivateSellerOverlay(input,p){
+ const raw=f=>beforeProductionWeeklyOverlay(input,f);
  if(!['app.js','index.html'].includes(p))return raw(p);
  const m=JSON.parse(raw('reviews/private-seller-panel-qualified-dec26/manifest.json'));
  assert.equal(m.parent,'d54f6bb5c8b54857fe4478f784e55d4e7877f877');assert.equal(m.previousRuntime,'7defcc270e6a9e6ba043d9d1800672f9cdf9a2df');
