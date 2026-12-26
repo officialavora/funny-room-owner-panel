@@ -4,7 +4,16 @@ const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').updat
 // Exact recruitment and banner draft successor, historical test-only projection.
 // Exact private Seller control successor; only app/index are inverted for historical tests.
 // Exact Stage163 private proof successor; historical source-only inverse, never runtime code.
-export function beforeStage163ProofOverlay(raw,p){
+// Exact app-owned silence diagnostic successor; inverse only inside historical source tests.
+export function beforeStage163GeneratedSilenceOverlay(raw,p){
+ if(!['app.js','index.html'].includes(p))return raw(p);
+ const m=JSON.parse(raw('reviews/stage163-generated-silence-held-dec26/manifest.json'));assert.equal(m.parent,'d7e3eeda08786bd40383fb137a023890f0973240');assert.equal(hash(raw('owner-stage163-generated-proof.mjs')),'f9c72b3eaf0b491d0bad84d2d7d58b02e10bbd47');assert.equal(hash(raw('owner-stage163-generated-silence.mjs')),'04465dce19f558dfbe82cd33034cdd3dd2e776e0');assert.equal(hash(raw('owner-stage163-private-proof.mjs')),'07197aacded001eca96858a5b705843aa57960fc');
+ const x=m.runtimeInverse.find(v=>v.path===p),pins=p==='app.js'?['d1a462e4e5a5e95b3a62a05f135e2699edc4afd2','d7f7ef45d37bf65ca60fa88e9b3a0692cbf5e5af']:['d598b9a9d6c010beb3f6daba7a8976e651348e27','30ac1c470516fe5f45efc0e4a50cc4ef8443410f'],current=raw(p);
+ assert.deepEqual([x.after_sha,x.before_sha],pins);assert.equal(hash(current),pins[0]);assert.equal(current.split(x.after).length,2);
+ const prior=current.replace(x.after,()=>x.before);assert.equal(hash(prior),pins[1]);return prior;
+}
+export function beforeStage163ProofOverlay(input,p){
+ const raw=f=>beforeStage163GeneratedSilenceOverlay(input,f);
  if(!['app.js','index.html'].includes(p))return raw(p);
  const m=JSON.parse(raw('reviews/stage163-private-proof-repin-dec26/manifest.json'));assert.equal(m.parent,'11f4ae302378715997ab26eae016081482097259');assert.equal(hash(raw('owner-stage163-private-proof.mjs')),'07197aacded001eca96858a5b705843aa57960fc');assert.equal(hash(raw('owner-private-mp3-test.mjs')),'801b53a295510b0395dfd34b6598c464e61a2eda');
  const x=m.runtimeInverse.find(v=>v.path===p),pins=p==='app.js'?['d7f7ef45d37bf65ca60fa88e9b3a0692cbf5e5af','df8632b2d75c42a5fcf3cf9d6340353821349236']:['30ac1c470516fe5f45efc0e4a50cc4ef8443410f','99fa5d0f7df0ccfb60b201ac1bd39a3c5d72fd5c'],current=raw(p);

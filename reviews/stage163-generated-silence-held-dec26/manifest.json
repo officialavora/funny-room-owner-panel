@@ -1,0 +1,73 @@
+{
+  "status": "HELD_NEW_APP_OWNED_SILENCE_DIAGNOSTIC_NOT_DEPLOYED",
+  "parent": "d7e3eeda08786bd40383fb137a023890f0973240",
+  "source": "df58e7e03769f1040bf9bc9c040df32b58b4aaaf",
+  "tree": "7d207f3ba43c3918b2c27b4ead4d4b0406017919",
+  "version": 163,
+  "rawProjectionSha256": "70afe2b334b31664c514f6b44cfc7bb400aaae2daad01897900783e531fe70a9",
+  "innerSealSha256": "9977d225fa735e2563d8b4079beef69e9d9f2773be5576a2d48414ec376b0b43",
+  "actorBindingSha256": "e6cc99ae32f7f82f74477863d0ff563fe0a2971310abe5ddb2396a5c82adda47",
+  "fixture": {
+    "contract": "funnyroom-generated-silence-mpeg1-l3-v1",
+    "bytes": 1664,
+    "sha256": "bee60910abe1838f680955df461ef8343165c8613ecb8683be9f491d3b9d6a67",
+    "origin": "independent literal standard MPEG headers + zero side/main data; no old/user file, no local access or external audio",
+    "oldFixtureRetiredForThisCandidate": true,
+    "rootIndependentDecoder": {
+      "ffprobe": "mp3 mono 44100 Hz duration .416 sec",
+      "ffmpeg": "-xerror decode PASS; 36864 PCM bytes, all zero",
+      "musicMetadata": "12.6.0 exact deployed parseBuffer: MPEG / MPEG 1 Layer 3 / hasAudio true / hasVideo false / sampleRate44100 / one channel / duration0.417959... / bitrate32000",
+      "actual": true
+    }
+  },
+  "deployedEdgeUnchanged": {
+    "slug": "stage-room-mp3-upload",
+    "version": 4,
+    "sha256": "fb7019a59dedb4ff0a5c2ddd976a587669768d107af4bd921838aec2697efad6",
+    "parser": "npm:music-metadata@12.6.0"
+  },
+  "files": {
+    "module": "f9c72b3eaf0b491d0bad84d2d7d58b02e10bbd47",
+    "generator": "04465dce19f558dfbe82cd33034cdd3dd2e776e0",
+    "test": "de72a349f0ba0122f784eaf779af6dde845074fb",
+    "oldModuleUnchanged": "07197aacded001eca96858a5b705843aa57960fc",
+    "oldHelperUnchanged": "801b53a295510b0395dfd34b6598c464e61a2eda",
+    "historicalInverse": "c81ad9fb1531ff057b5eb8745daf8eef4ccd1b77",
+    "historicalFixture": "0781da06d684bcbbecc7758510c4a5a4a41f98dd"
+  },
+  "runtimeInverse": [
+    {
+      "path": "app.js",
+      "before_sha": "d7f7ef45d37bf65ca60fa88e9b3a0692cbf5e5af",
+      "after_sha": "d1a462e4e5a5e95b3a62a05f135e2699edc4afd2",
+      "before": "./owner-stage163-private-proof.mjs?v=20261226-stage163-07197aacded0",
+      "after": "./owner-stage163-generated-proof.mjs?v=20261226-stage163-silence-f9c72b3eaf0b"
+    },
+    {
+      "path": "index.html",
+      "before_sha": "30ac1c470516fe5f45efc0e4a50cc4ef8443410f",
+      "after_sha": "d598b9a9d6c010beb3f6daba7a8976e651348e27",
+      "before": "app.js?v=20261225-production-invite-recharge-held-d7f7ef45d37b",
+      "after": "app.js?v=20261225-production-invite-recharge-held-d1a462e4e5a5"
+    }
+  ],
+  "heldSql": {
+    "open": "3594690b4af27ae4897d04e484f0daf4909be042",
+    "close": "13ec98e03b67ba3390a6ccfc403917bad948d81d",
+    "proof": "39cd1dfc421db7573b20e2fa8b1f529de678cdfa",
+    "approvalPlaceholder": "EXACT_NEW_SYNTHETIC_QA_APPROVAL_REFERENCE",
+    "newExplicitApprovalRequiredBeforeOpening": true,
+    "epochHashPlaceholder": "EXACT_OPEN_EPOCH_SHA256",
+    "noExecution": true
+  },
+  "tests": {
+    "newExpected": 12,
+    "oldProofExpected": 9,
+    "oldClockExpected": 8,
+    "historical": "same exact old plus one new inverse",
+    "actualNode": "not executed by donor; root independently runs",
+    "actualDecoder": "verified by root as above"
+  },
+  "release": "Requalify existing Stage163 finalizer only with new exact fixtureContract, byte count and SHA; never use old file proof. Same candidate source/version/inner signer, actor binding, current private Stage window and independent full-range server/closure proof required; no actual sign/admission on source review.",
+  "scope": "No reproduction/cache/read of denied local file, no file input injected, no alternate transfer of previous private bytes. App generates entirely new, silent diagnostic bytes in memory after verified current actor and explicit button. Existing private restricted transport/ACL and window remain. No Production route, global MP3 or voice, external media, user data, new grants, hosted action, build, CI/ref or deployment."
+}
