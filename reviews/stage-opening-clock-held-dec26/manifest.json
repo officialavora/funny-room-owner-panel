@@ -6,22 +6,22 @@
     {
       "path": "app.js",
       "before_sha": "17c53bd081eaf44d614a2fc9aa45107057746635",
-      "after_sha": "9cf61e12ebcd2d6b3d4f4520d324120c4a7df877",
+      "after_sha": "df8632b2d75c42a5fcf3cf9d6340353821349236",
       "before": "  mountPrivateMp3Test({root:$('#content'),client:supabase,publicKey:panelTarget.key,isCurrent:current,validateSession:validateStagePanelSession});",
-      "after": "  mountPrivateMp3Test({root:$('#content'),client:supabase,publicKey:panelTarget.key,isCurrent:current,validateSession:validateStagePanelSession});\n  const clockRoot=$('#content'),clockActor=activeSessionUser,clockCurrent=()=>clockRoot.isConnected&&current()&&panelTarget.stage===true&&panelTarget.url==='https://supaxsiylqysvzutwjrw.supabase.co'&&activeSessionUser===clockActor&&!!clockActor;\n  if(clockCurrent())try{const {mountStageOpeningClock}=await import('./owner-stage-opening-clock-held.mjs?v=20261226-stage-clock-5e617acf85e7');if(clockCurrent())mountStageOpeningClock({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession});}catch{/* Existing Stage MP3 remains usable. */}"
+      "after": "  mountPrivateMp3Test({root:$('#content'),client:supabase,publicKey:panelTarget.key,isCurrent:current,validateSession:validateStagePanelSession});\n  const clockRoot=$('#content'),clockActor=activeSessionUser,clockCurrent=()=>clockRoot.isConnected&&current()&&panelTarget.stage===true&&panelTarget.url==='https://supaxsiylqysvzutwjrw.supabase.co'&&activeSessionUser===clockActor&&!!clockActor;\n  if(clockCurrent())try{const {mountStageOpeningClock}=await import('./owner-stage-opening-clock-held.mjs?v=20261226-stage-clock-02f76dcf634c');if(clockCurrent())mountStageOpeningClock({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession});}catch{/* Existing Stage MP3 remains usable. */}"
     },
     {
       "path": "index.html",
       "before_sha": "f0fe9ab9b781f8b2ed23a15640b71320ffba132e",
-      "after_sha": "2d5866aa3238aec5dcca1c813d29acb30ecd503c",
+      "after_sha": "99fa5d0f7df0ccfb60b201ac1bd39a3c5d72fd5c",
       "before": "app.js?v=20261225-production-invite-recharge-held-17c53bd081ea",
-      "after": "app.js?v=20261225-production-invite-recharge-held-9cf61e12ebcd"
+      "after": "app.js?v=20261225-production-invite-recharge-held-df8632b2d75c"
     }
   ],
   "module": "owner-stage-opening-clock-held.mjs",
-  "module_sha": "5e617acf85e7c20f7e083f21af67bb7bca4bae70",
+  "module_sha": "02f76dcf634c3621bc677b49ea437c842da1fd8e",
   "fixture": "owner-stage-opening-clock-held.test.mjs",
-  "fixture_sha": "5fc829d451725ac4afe576e5e9650dcbc5e8730c",
+  "fixture_sha": "0fe84374be17dcfdaf48e08f47afa4e2fdaff94b",
   "source": "4c0ce5ee05157f4abd65bcb60a67e28bd28c2039",
   "tree": "a15163933af45397bb75bf48c62cb5e499123d62",
   "versionCode": 162,
@@ -30,5 +30,16 @@
   "stageFunctionBodyMd5": "166ffbc11734348b4cf03b32025f479d",
   "existingMp3ModuleUnchanged": "801b53a295510b0395dfd34b6598c464e61a2eda",
   "scope": "Only exact Stage Founder current authenticated view, explicit single read-only clock button, no automatic call, no personal payload or credentials in displayed proof. Production no mount. Proof expires and does not admit signing or release. No hosted change.",
-  "tests": "Fixture prepared; independent execution pending."
+  "tests": "Prior donor Node6/6 root actual PASS; revised v2 fixture pending independent execution.",
+  "supersedesHeldReview": "40e5ab311122048c0fa524dec0118df9693b5be0",
+  "actorBinding": {
+    "contract": "stage-private-mp3-clock-actor-binding-v1",
+    "hash": "SHA-256 UTF-8",
+    "exactInput": "funnyroom/stage-private-mp3-clock-actor-binding-v1\\n<canonical authenticated actor UUID>\\n<exact lowercase inner seal SHA256>",
+    "independentServerComparisonRequired": true,
+    "containsActorId": false,
+    "containsSessionId": false,
+    "containsToken": false
+  },
+  "authenticatedRoleAndTokenExpiryValidatedBeforeAndAfter": true
 }

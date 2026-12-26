@@ -5,8 +5,8 @@ const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').updat
 // Exact private Seller control successor; only app/index are inverted for historical tests.
 export function beforeStageOpeningClockOverlay(raw,p){
  if(!['app.js','index.html'].includes(p))return raw(p);
- const m=JSON.parse(raw('reviews/stage-opening-clock-held-dec26/manifest.json'));assert.equal(m.parent,'5a4bb602df9865b60ad672ae783f7c9ac5262947');assert.equal(hash(raw('owner-stage-opening-clock-held.mjs')),'5e617acf85e7c20f7e083f21af67bb7bca4bae70');
- const x=m.runtimeInverse.find(v=>v.path===p),pins=p==='app.js'?['9cf61e12ebcd2d6b3d4f4520d324120c4a7df877','17c53bd081eaf44d614a2fc9aa45107057746635']:['2d5866aa3238aec5dcca1c813d29acb30ecd503c','f0fe9ab9b781f8b2ed23a15640b71320ffba132e'],current=raw(p);
+ const m=JSON.parse(raw('reviews/stage-opening-clock-held-dec26/manifest.json'));assert.equal(m.parent,'5a4bb602df9865b60ad672ae783f7c9ac5262947');assert.equal(hash(raw('owner-stage-opening-clock-held.mjs')),'02f76dcf634c3621bc677b49ea437c842da1fd8e');
+ const x=m.runtimeInverse.find(v=>v.path===p),pins=p==='app.js'?['df8632b2d75c42a5fcf3cf9d6340353821349236','17c53bd081eaf44d614a2fc9aa45107057746635']:['99fa5d0f7df0ccfb60b201ac1bd39a3c5d72fd5c','f0fe9ab9b781f8b2ed23a15640b71320ffba132e'],current=raw(p);
  assert.deepEqual([x.after_sha,x.before_sha],pins);assert.equal(hash(current),pins[0]);assert.equal(current.split(x.after).length,2);
  const prior=current.replace(x.after,()=>x.before);assert.equal(hash(prior),pins[1]);return prior;
 }

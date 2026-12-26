@@ -6,27 +6,30 @@ const INNER='96c8d713c27f9b0394ea15d46fa6fbc269815987b895c5f2b1438ee9f595ccea';
 const FUNCTION_MD5='9a16e6b08919b5761747f15d7b9dcc83';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 function check(ok){if(!ok)throw Error('Private Stage clock verification unavailable.');}
-function identity(session,validateSession){
+const ACTOR_BINDING_DOMAIN='funnyroom/stage-private-mp3-clock-actor-binding-v1';
+export async function stageClockActorBinding(actor){check(UUID.test(actor));const bytes=new TextEncoder().encode(ACTOR_BINDING_DOMAIN+'\n'+actor+'\n'+INNER);return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');}
+function identity(session,validateSession,now){
  validateSession(session);
  const payload=session?.access_token?.split('.')[1];check(typeof payload==='string');
  const claims=JSON.parse(atob(payload.replace(/-/g,'+').replace(/_/g,'/')));
- check(claims.iss===STAGE+'/auth/v1'&&claims.sub===session?.user?.id&&UUID.test(claims.sub)&&UUID.test(claims.session_id)&&claims.is_anonymous===false);
- return {actor:claims.sub,session:claims.session_id};
+ check(claims.iss===STAGE+'/auth/v1'&&claims.sub===session?.user?.id&&UUID.test(claims.sub)&&UUID.test(claims.session_id)&&claims.is_anonymous===false&&claims.role==='authenticated'&&Number.isSafeInteger(claims.exp)&&Number.isFinite(now)&&claims.exp>Math.floor(now/1000));
+ return {actor:claims.sub,session:claims.session_id,accessToken:session.access_token};
 }
-export function verifyClock({payload,actor,elapsedMs,observedMs}){
+export async function verifyClock({payload,actor,elapsedMs,observedMs}){
  check(payload&&payload.clock_contract==='weekly-opening-clock-v1'&&payload.clock_actor===actor&&UUID.test(actor));
  const start=Date.parse(payload.server_now),end=Date.parse(payload.server_valid_until);
  check(Number.isFinite(start)&&Number.isFinite(end)&&end-start===30000&&Number.isFinite(elapsedMs)&&elapsedMs>=0&&elapsedMs<=10000&&Number.isFinite(observedMs)&&start<=observedMs&&observedMs<end);
- return {schema:'stage-opening-clock-observation-held-v1',source:SOURCE,tree:TREE,versionCode:162,innerSealSha256:INNER,environment:'staging',projectRef:'supaxsiylqysvzutwjrw',clockContract:'weekly-opening-clock-v1',functionMd5Expected:FUNCTION_MD5,actorEchoVerified:true,actualStageClockReadbackVerified:true,readOnly:true,providerMutation:false,serverNow:new Date(start).toISOString(),serverValidUntil:new Date(end).toISOString(),verifiedAt:new Date(observedMs).toISOString(),roundTripMs:Math.ceil(elapsedMs),releaseAdmitted:false};
+ const actorBindingSha256=await stageClockActorBinding(actor);
+ return {schema:'stage-opening-clock-observation-held-v2',actorBindingContract:'stage-private-mp3-clock-actor-binding-v1',actorBindingSha256,source:SOURCE,tree:TREE,versionCode:162,innerSealSha256:INNER,environment:'staging',projectRef:'supaxsiylqysvzutwjrw',clockContract:'weekly-opening-clock-v1',functionMd5Expected:FUNCTION_MD5,actorEchoVerified:true,actualStageClockReadbackVerified:true,readOnly:true,providerMutation:false,serverNow:new Date(start).toISOString(),serverValidUntil:new Date(end).toISOString(),verifiedAt:new Date(observedMs).toISOString(),roundTripMs:Math.ceil(elapsedMs),releaseAdmitted:false};
 }
 export async function readStageOpeningClock({client,origin,actor,isCurrent,validateSession,monotonic=()=>performance.now(),wall=()=>Date.now()}){
  check(origin===STAGE&&client?.supabaseUrl?.replace(/\/$/,'')===STAGE&&UUID.test(actor)&&isCurrent()===true);
- const readSession=async()=>{check(isCurrent()===true);const r=await client.auth.getSession();check(!r.error);return identity(r.data?.session,validateSession);};
+ const readSession=async()=>{check(isCurrent()===true);const r=await client.auth.getSession();check(!r.error);return identity(r.data?.session,validateSession,wall());};
  const before=await readSession();check(before.actor===actor);const tick=monotonic();
- const r=await client.rpc('load_weekly_opening_payload_v1');
+ const r=await client.rpc('load_weekly_opening_payload_v1').setHeader('Authorization','Bearer '+before.accessToken);
  const elapsed=monotonic()-tick,after=await readSession(),observedMs=wall();
  check(isCurrent()===true&&!r.error&&before.actor===after.actor&&before.session===after.session);
- return verifyClock({payload:r.data,actor:before.actor,elapsedMs:elapsed,observedMs});
+ const result=await verifyClock({payload:r.data,actor:before.actor,elapsedMs:elapsed,observedMs});check(isCurrent()===true&&wall()<Date.parse(result.serverValidUntil));return result;
 }
 export function mountStageOpeningClock({root,...options}){
  if(options.origin!==STAGE||!root?.isConnected||options.isCurrent()!==true||root.querySelector('[data-stage-opening-clock-held]'))return;
