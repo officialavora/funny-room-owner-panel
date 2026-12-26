@@ -2,7 +2,19 @@
 import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
 // Exact recruitment and banner draft successor, historical test-only projection.
-export function beforeRecruitmentBannerOverlay(raw,p){
+// Exact private Seller control successor; only app/index are inverted for historical tests.
+export function beforePrivateSellerOverlay(raw,p){
+ if(!['app.js','index.html'].includes(p))return raw(p);
+ const m=JSON.parse(raw('reviews/private-seller-panel-qualified-dec26/manifest.json'));
+ assert.equal(m.parent,'d54f6bb5c8b54857fe4478f784e55d4e7877f877');assert.equal(m.previousRuntime,'7defcc270e6a9e6ba043d9d1800672f9cdf9a2df');
+ assert.equal(hash(raw('owner-coin-seller-setup-proposal.mjs')),'5a6acd6e4473cc3f59a9bc673fdade94ef54f525');
+ assert.equal(hash(raw('owner-coin-seller-channel-registry-held.mjs')),'0a196d2d0b04dde0db2c881457949430dba122dd');
+ const x=m.runtimeInverse.find(v=>v.path===p),pins=p==='app.js'?['fa8ce9e7ece62aa74d85bd7ee5380a9bb36dce54','29243416085528949babe25765258c47dd43161e']:['3c15ca794f7052f89f22bf0422ac4dadd6849997','6ae43d5e514c016002a64b5c56a381e2b9fb9f36'],current=raw(p);
+ assert.deepEqual([x.after_sha,x.before_sha],pins);assert.equal(hash(current),pins[0]);assert.equal(current.split(x.after).length,2);
+ const prior=current.replace(x.after,()=>x.before);assert.equal(hash(prior),pins[1]);return prior;
+}
+export function beforeRecruitmentBannerOverlay(input,p){
+ const raw=f=>beforePrivateSellerOverlay(input,f);
  if(!['app.js','index.html','banner-workspace.js'].includes(p))return raw(p);
  const m=JSON.parse(raw('reviews/recruitment-banner-draft-dec25/panel-manifest.json'));assert.equal(m.parent,'8fe98fd211eedbb037c603120ede3c1d27e54e2d');const current=raw(p);
  if(p==='banner-workspace.js'){const x=m.banner,pins=['cc8f9dcb23d0a9aeb9773c8047bcbd6580667a3a','ad25c16cc1eb5d2029b43dad90ce33c32662ff40'];assert.deepEqual([x.after_sha,x.before_sha],pins);assert.equal(hash(current),pins[0]);assert.equal(current.slice(x.offset,x.offset+x.after.length),x.after);const prior=current.slice(0,x.offset)+x.before+current.slice(x.offset+x.after.length);assert.equal(hash(prior),pins[1]);return prior;}

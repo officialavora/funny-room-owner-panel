@@ -1,0 +1,91 @@
+{
+  "schema": "funnyroom.owner-private-seller-panel.qualified-review.v1",
+  "parent": "d54f6bb5c8b54857fe4478f784e55d4e7877f877",
+  "parentTree": "92491164418ea42ce7f958c924ceab7dbd2f755a",
+  "previousRuntime": "7defcc270e6a9e6ba043d9d1800672f9cdf9a2df",
+  "scope": "Private Founder-only Commerce Seller method editor and 24–48h draft review controls; no public recharge link, payment, destination configuration, automatic release, notifications, app/Play or public policy change.",
+  "runtimeInverse": [
+    {
+      "path": "app.js",
+      "before_sha": "29243416085528949babe25765258c47dd43161e",
+      "after_sha": "fa8ce9e7ece62aa74d85bd7ee5380a9bb36dce54",
+      "before": " commerce:async(token)=>{let[d,s,w]=await Promise.all([pageRead('owner_load_payment_controls'),pageRead('owner_settlement_queue',{p_status:'pending',p_limit:100}),pageRead('owner_withdrawal_history',{p_status:'all',p_limit:100})]);if(!renderPage(token,hero('COMMERCE CONTROL','Recharge, payments & settlements','Google Play packages, recharge rails and payouts remain backend-authoritative.')+`<div class=\"grid\">${card('Online purchase',d?.online_purchase_enabled?'ON':'OFF')}${card('Packages',d?.packages?.length||0)}${card('Pending settlements',s?.length||0)}${card('Withdrawals',w?.length||0)}</div><div class=\"module-grid section\">${module('◆','Payment master switch','Enable or pause new online coin purchases.','paymentToggle')}${module('⇄','Recharge limits','Seller and merchant recharge ceilings.','rechargeLimits')}${authority.is_founder?'':module('✓','Settlement review','Approve, reject and record external reference.','settlement')}</div>`))return;wire();if(authority.is_founder!==true)return;const root=$('#content'),actor=activeSessionUser,session=bootRevision,origin=panelTarget.url,current=()=>root.isConnected&&token===navigationRevision&&session===bootRevision&&actor===activeSessionUser&&authority.is_founder===true&&page==='commerce'&&panelTarget.url===origin;const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Google Play · activate clean coin tiers';b.onclick=async()=>{if(!current())return;b.disabled=true;try{const {showCleanGooglePlayTiersHeld}=await import('./google-play-clean-tiers-held.mjs?v=20261224-active-f93790b750fb');if(current())await showCleanGooglePlayTiersHeld({client:supabase,document,origin,actor,isCurrent:current});}catch{if(current())toast('Verified clean package activation unavailable.',true);}finally{if(current())b.disabled=false;}};root.append(b)},",
+      "after": " commerce:async(token)=>{let[d,s,w]=await Promise.all([pageRead('owner_load_payment_controls'),pageRead('owner_settlement_queue',{p_status:'pending',p_limit:100}),pageRead('owner_withdrawal_history',{p_status:'all',p_limit:100})]);if(!renderPage(token,hero('COMMERCE CONTROL','Recharge, payments & settlements','Google Play packages, recharge rails and payouts remain backend-authoritative.')+`<div class=\"grid\">${card('Online purchase',d?.online_purchase_enabled?'ON':'OFF')}${card('Packages',d?.packages?.length||0)}${card('Pending settlements',s?.length||0)}${card('Withdrawals',w?.length||0)}</div><div class=\"module-grid section\">${module('◆','Payment master switch','Enable or pause new online coin purchases.','paymentToggle')}${module('⇄','Recharge limits','Seller and merchant recharge ceilings.','rechargeLimits')}${authority.is_founder?'':module('✓','Settlement review','Approve, reject and record external reference.','settlement')}</div>`))return;wire();if(authority.is_founder!==true)return;const root=$('#content'),actor=activeSessionUser,session=bootRevision,origin=panelTarget.url,current=()=>root.isConnected&&token===navigationRevision&&session===bootRevision&&actor===activeSessionUser&&authority.is_founder===true&&page==='commerce'&&panelTarget.url===origin;const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Google Play · activate clean coin tiers';b.onclick=async()=>{if(!current())return;b.disabled=true;try{const {showCleanGooglePlayTiersHeld}=await import('./google-play-clean-tiers-held.mjs?v=20261224-active-f93790b750fb');if(current())await showCleanGooglePlayTiersHeld({client:supabase,document,origin,actor,isCurrent:current});}catch{if(current())toast('Verified clean package activation unavailable.',true);}finally{if(current())b.disabled=false;}};root.append(b);const sellerSetup=document.createElement('section');sellerSetup.className='section card';root.append(sellerSetup);try{const {mountCoinSellerSetupProposal}=await import('./owner-coin-seller-setup-proposal.mjs?v=20261225-held-5a6acd6e4473');if(current())await mountCoinSellerSetupProposal({root:sellerSetup,client:supabase,actor,origin,environment:panelTarget.stage?'staging':'production',isCurrent:current});}catch{if(current())sellerSetup.textContent='Seller setup proposal unavailable. Existing application and checkout settings are unchanged.';}const sellerChannels=document.createElement('section');sellerChannels.className='section card';root.append(sellerChannels);try{const {mountCoinSellerChannelsHeld}=await import('./owner-coin-seller-channel-registry-held.mjs?v=20261226-held-0a196d2d0b04');if(current())await mountCoinSellerChannelsHeld({root:sellerChannels,client:supabase,actor,origin,environment:panelTarget.stage?'staging':'production',isCurrent:current});}catch{if(current())sellerChannels.textContent='Private seller channel proposal unavailable. All payment and release gates remain unchanged.';}},"
+    },
+    {
+      "path": "index.html",
+      "before_sha": "6ae43d5e514c016002a64b5c56a381e2b9fb9f36",
+      "after_sha": "3c15ca794f7052f89f22bf0422ac4dadd6849997",
+      "before": "app.js?v=20261225-production-invite-recharge-held-292434160855",
+      "after": "app.js?v=20261225-production-invite-recharge-held-fa8ce9e7ece6"
+    }
+  ],
+  "modules": [
+    {
+      "path": "owner-coin-seller-setup-proposal.mjs",
+      "sha": "5a6acd6e4473cc3f59a9bc673fdade94ef54f525"
+    },
+    {
+      "path": "owner-coin-seller-channel-registry-held.mjs",
+      "sha": "0a196d2d0b04dde0db2c881457949430dba122dd"
+    }
+  ],
+  "sourceDonors": {
+    "approvedSetupAndChannel": "9bfc2a992cfa012e7f5733cf998f86692569efd3",
+    "privacyLifecycle": "adc0e7d7038ab3cb0636e4672406be4fb2cafe39"
+  },
+  "privacyGuard": {
+    "config": "7304945050434a9ad97e23531734a67a58a735eb",
+    "requiredFiles": 480,
+    "reviewSourceExcluded": true,
+    "actualPagesPreflight": "main/root Jekyll, run51844847788; real generated output not yet verified",
+    "noNewReviewSqlCopied": true
+  },
+  "cache": {
+    "app": "fa8ce9e7ece62aa74d85bd7ee5380a9bb36dce54",
+    "index": "3c15ca794f7052f89f22bf0422ac4dadd6849997",
+    "channel": "20261226-held-0a196d2d0b04",
+    "setup": "20261225-held-5a6acd6e4473"
+  },
+  "priorTests": {
+    "held9bfc": "70/70 prior independent Node",
+    "privacyLifecycle": "15/15 actual Node",
+    "appSyntax": "actual Node --input-type=module --check PASS",
+    "historicalInverse": "exact 2 runtime inverse to7defcc; preserve every prior historical path and test assertion"
+  },
+  "backend": {
+    "stage": "verified private held controls, registry2 disabled, destinations0, review24h, no checkout/application, auto/notice/release false",
+    "production": "root independently applied private held SQL per current task; final exact independent readback is root responsibility",
+    "payment": false
+  },
+  "reviewOnly": true,
+  "noLive": true,
+  "noRef": true,
+  "noCI": true,
+  "testSuccessors": [
+    {
+      "path": "tests/production-birthday-event-overlay-inverse-dec25.mjs",
+      "sha": "0d675b60b37b3bd586f783fa9f7642c8f09344f5",
+      "before": "82f5317bcb09b42d3b75da91b6162fafde462d21"
+    },
+    {
+      "path": "tests/stage-family-current-score-dec25.test.mjs",
+      "sha": "0b59ed25f02302bcbd1e986b4b58d3349655ba1f",
+      "before": "6e00a5d91493f10ef0ffc2c166f22fda41b94c98"
+    }
+  ],
+  "actualCurrentTests": {
+    "stageFamilyCurrentScore": "10/10 actual Node24 executed exact provider bytes via in-memory raw-path adapter; includes actual Stage module contract/current checks and all prior inverse assertions, new exact Seller inverse",
+    "appSyntax": "PASS",
+    "inverse": "Both complete exact predecessor byte comparisons PASS, app only line214 changed; index only one cache token",
+    "rootPreviouslyIndependent": "Seller setup/channel held70/70; lifecycle privacy15/15. No redundant hosted CI."
+  },
+  "reproduce": [
+    "node --test tests/stage-family-current-score-dec25.test.mjs",
+    "node --input-type=module --check < app.js",
+    "python3 reviews/pages-privacy-guard-dec25/packaging.test.py"
+  ],
+  "noNewOtherWork": true,
+  "publicRouteUnchanged": true,
+  "existingPrivateDraftOnly": true
+}
