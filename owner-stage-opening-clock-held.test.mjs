@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {verifyClock,readStageOpeningClock} from './owner-stage-opening-clock-held.mjs';
+const actor='12345678-1234-1234-1234-123456789abc',other='22345678-1234-1234-1234-123456789abc',session='32345678-1234-1234-1234-123456789abc';
+const start=Date.parse('2026-12-26T09:50:00Z'),payload={clock_contract:'weekly-opening-clock-v1',clock_actor:actor,server_now:new Date(start).toISOString(),server_valid_until:new Date(start+30000).toISOString(),winners:[{secret:'not retained'}]};
+const base={payload,actor,elapsedMs:100,observedMs:start+100};
+test('fresh actor proof emits no identity, winners, credential or release claim',()=>{let r=verifyClock(base);assert.equal(r.actorEchoVerified,true);assert.equal(r.releaseAdmitted,false);assert.equal(r.functionMd5Expected,'9a16e6b08919b5761747f15d7b9dcc83');assert.equal(JSON.stringify(r).includes(actor),false);assert.equal(JSON.stringify(r).includes('winners'),false);});
+test('clock failures fail closed',()=>{for(const patch of [{actor:other},{elapsedMs:10001},{elapsedMs:-1},{observedMs:start-1},{observedMs:start+30000},{payload:{...payload,clock_contract:'wrong'}},{payload:{...payload,server_valid_until:new Date(start+31000).toISOString()}},{payload:{...payload,clock_actor:null}}])assert.throws(()=>verifyClock({...base,...patch}));});
+function s(id=actor,sid=session,iss='https://supaxsiylqysvzutwjrw.supabase.co/auth/v1'){return {user:{id},access_token:'a.'+Buffer.from(JSON.stringify({iss,sub:id,session_id:sid,is_anonymous:false})).toString('base64url')+'.b'};}
+function options(sessions=[s(),s()]){let calls=0,t=0;return {get calls(){return calls},origin:'https://supaxsiylqysvzutwjrw.supabase.co',actor,isCurrent:()=>true,validateSession:()=>{},monotonic:()=>{t+=100;return t},wall:()=>start+100,client:{supabaseUrl:'https://supaxsiylqysvzutwjrw.supabase.co',auth:{getSession:async()=>({data:{session:sessions.shift()}})},rpc:async(name,...args)=>{calls++;assert.equal(name,'load_weekly_opening_payload_v1');assert.deepEqual(args,[]);return {data:payload}}}}}
+test('uses one exact existing authenticated RPC, no args',async()=>{let o=options();assert.equal((await readStageOpeningClock(o)).actorEchoVerified,true);assert.equal(o.calls,1)});
+test('wrong lane or inactive context does not call RPC',async()=>{for(const patch of [{origin:'https://wrong.invalid'},{isCurrent:()=>false}]){let o=options();await assert.rejects(readStageOpeningClock({...o,...patch}));assert.equal(o.calls,0)}});
+test('session replacement, actor change and wrong issuer denied',async()=>{for(const sessions of [[s(),s(other)],[s(),s(actor,other)],[s(actor,session,'https://wrong.invalid/auth/v1'),s()]])await assert.rejects(readStageOpeningClock(options(sessions)));});
+
+test('mismatched authenticated actor or client origin never sends RPC',async()=>{let o=options([s(other),s(other)]);await assert.rejects(readStageOpeningClock(o));assert.equal(o.calls,0);o=options();o.client.supabaseUrl='https://wrong.invalid';await assert.rejects(readStageOpeningClock(o));assert.equal(o.calls,0)});

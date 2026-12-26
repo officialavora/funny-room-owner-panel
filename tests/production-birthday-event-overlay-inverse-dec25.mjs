@@ -3,7 +3,15 @@ import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
 // Exact recruitment and banner draft successor, historical test-only projection.
 // Exact private Seller control successor; only app/index are inverted for historical tests.
-export function beforeProductionWeeklyOverlay(raw,p){
+export function beforeStageOpeningClockOverlay(raw,p){
+ if(!['app.js','index.html'].includes(p))return raw(p);
+ const m=JSON.parse(raw('reviews/stage-opening-clock-held-dec26/manifest.json'));assert.equal(m.parent,'5a4bb602df9865b60ad672ae783f7c9ac5262947');assert.equal(hash(raw('owner-stage-opening-clock-held.mjs')),'5e617acf85e7c20f7e083f21af67bb7bca4bae70');
+ const x=m.runtimeInverse.find(v=>v.path===p),pins=p==='app.js'?['9cf61e12ebcd2d6b3d4f4520d324120c4a7df877','17c53bd081eaf44d614a2fc9aa45107057746635']:['2d5866aa3238aec5dcca1c813d29acb30ecd503c','f0fe9ab9b781f8b2ed23a15640b71320ffba132e'],current=raw(p);
+ assert.deepEqual([x.after_sha,x.before_sha],pins);assert.equal(hash(current),pins[0]);assert.equal(current.split(x.after).length,2);
+ const prior=current.replace(x.after,()=>x.before);assert.equal(hash(prior),pins[1]);return prior;
+}
+export function beforeProductionWeeklyOverlay(input,p){
+ const raw=f=>beforeStageOpeningClockOverlay(input,f);
  if(!['app.js','index.html'].includes(p))return raw(p);
  const m=JSON.parse(raw('reviews/private-seller-weekly-combined-dec26/manifest.json'));assert.equal(m.parent,'89ea3b202023516de0099b2a55b71e06e68a4680');assert.equal(hash(raw('owner-weekly-star-production-held.mjs')),'37b20c59777251da98251219bb906cee8ebae677');
  const x=m.runtimeInverse.find(v=>v.path===p),pins=p==='app.js'?['17c53bd081eaf44d614a2fc9aa45107057746635','fa8ce9e7ece62aa74d85bd7ee5380a9bb36dce54']:['f0fe9ab9b781f8b2ed23a15640b71320ffba132e','3c15ca794f7052f89f22bf0422ac4dadd6849997'],current=raw(p);

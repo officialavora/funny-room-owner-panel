@@ -1,0 +1,34 @@
+{
+  "status": "HELD_REVIEW_ONLY",
+  "parent": "5a4bb602df9865b60ad672ae783f7c9ac5262947",
+  "parentTree": "9d9d88e7618bfe9723e1dc2f24814d7d47b1dc0f",
+  "runtimeInverse": [
+    {
+      "path": "app.js",
+      "before_sha": "17c53bd081eaf44d614a2fc9aa45107057746635",
+      "after_sha": "9cf61e12ebcd2d6b3d4f4520d324120c4a7df877",
+      "before": "  mountPrivateMp3Test({root:$('#content'),client:supabase,publicKey:panelTarget.key,isCurrent:current,validateSession:validateStagePanelSession});",
+      "after": "  mountPrivateMp3Test({root:$('#content'),client:supabase,publicKey:panelTarget.key,isCurrent:current,validateSession:validateStagePanelSession});\n  const clockRoot=$('#content'),clockActor=activeSessionUser,clockCurrent=()=>clockRoot.isConnected&&current()&&panelTarget.stage===true&&panelTarget.url==='https://supaxsiylqysvzutwjrw.supabase.co'&&activeSessionUser===clockActor&&!!clockActor;\n  if(clockCurrent())try{const {mountStageOpeningClock}=await import('./owner-stage-opening-clock-held.mjs?v=20261226-stage-clock-5e617acf85e7');if(clockCurrent())mountStageOpeningClock({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession});}catch{/* Existing Stage MP3 remains usable. */}"
+    },
+    {
+      "path": "index.html",
+      "before_sha": "f0fe9ab9b781f8b2ed23a15640b71320ffba132e",
+      "after_sha": "2d5866aa3238aec5dcca1c813d29acb30ecd503c",
+      "before": "app.js?v=20261225-production-invite-recharge-held-17c53bd081ea",
+      "after": "app.js?v=20261225-production-invite-recharge-held-9cf61e12ebcd"
+    }
+  ],
+  "module": "owner-stage-opening-clock-held.mjs",
+  "module_sha": "5e617acf85e7c20f7e083f21af67bb7bca4bae70",
+  "fixture": "owner-stage-opening-clock-held.test.mjs",
+  "fixture_sha": "5fc829d451725ac4afe576e5e9650dcbc5e8730c",
+  "source": "4c0ce5ee05157f4abd65bcb60a67e28bd28c2039",
+  "tree": "a15163933af45397bb75bf48c62cb5e499123d62",
+  "versionCode": 162,
+  "innerSealSha256": "96c8d713c27f9b0394ea15d46fa6fbc269815987b895c5f2b1438ee9f595ccea",
+  "stageFunctionDdlMd5": "9a16e6b08919b5761747f15d7b9dcc83",
+  "stageFunctionBodyMd5": "166ffbc11734348b4cf03b32025f479d",
+  "existingMp3ModuleUnchanged": "801b53a295510b0395dfd34b6598c464e61a2eda",
+  "scope": "Only exact Stage Founder current authenticated view, explicit single read-only clock button, no automatic call, no personal payload or credentials in displayed proof. Production no mount. Proof expires and does not admit signing or release. No hosted change.",
+  "tests": "Fixture prepared; independent execution pending."
+}
