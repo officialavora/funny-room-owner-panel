@@ -488,7 +488,7 @@ async function openAdvancedWorkspace(kind){
  if(page!==expected||kind!=='settlement'&&!authority.is_founder)return;
  const navigation=navigationRevision,session=bootRevision;
  const current=()=>navigation===navigationRevision&&session===bootRevision&&page===expected&&(kind==='settlement'||authority.is_founder===true);
- const modules={settlement:['./settlement-review-controls.mjs?v=20261213','showSettlementReviewControls'],gamePolicy:['./game-policy-controls.js?v=20261224-stage-placement-d5c9c8c3ba42','showGamePolicyControls']};
+ const modules={settlement:['./settlement-review-controls.mjs?v=20261213','showSettlementReviewControls'],gamePolicy:['./game-policy-controls.js?v=20261227-game-route-visibility-held-66500c00606c','showGamePolicyControls']};
  try{const [path,name]=modules[kind],loaded=await import(path);if(current())await loaded[name]({client:supabase,document,isCurrent:current});}
  catch{if(current())toast('Protected workspace unavailable.',true);}
 }
