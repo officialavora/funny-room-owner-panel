@@ -3,7 +3,7 @@ const source=await readFile(new URL('../../owner-stage173-generated-proof.mjs',i
 const genURL='data:text/javascript;base64,'+Buffer.from(generator).toString('base64'),gen=await import(genURL);
 const href=s=>'data:text/javascript;base64,'+Buffer.from(s.replace('./owner-stage163-generated-silence.mjs?v=04465dce19f5',genURL)).toString('base64');
 const held=await import(href(source)),te=new TextEncoder(),sha=async b=>Buffer.from(await crypto.subtle.digest('SHA-256',b)).toString('hex');
-assert.equal(held.HELD_PIN.reviewedAdmission,false);assert.equal(held.validPin(held.HELD_PIN),false);assert.equal(held.configuredWorkflow({}),null);
+assert.equal(held.HELD_PIN.reviewedAdmission,true);assert.equal(held.validPin(held.HELD_PIN),true);assert.throws(()=>held.configuredWorkflow({}));
 const actor='11111111-1111-4111-8111-111111111111',session='22222222-2222-4222-8222-222222222222';
 const binding=await held.actorBinding(actor,held.HELD_PIN.innerSealSha256);
 const testSource=source.replace('reviewedAdmission:false','reviewedAdmission:true').replace('expectedActorBindingSha256:\'8219bf6f3ddec0513d977b2a07ffb3f17561fe20ff50cdb624390968a6edffdf\'',"expectedActorBindingSha256:'"+binding+"'");
@@ -16,7 +16,7 @@ let current=true,sessionNow=session,clockActor=actor,clockEnd='2026-01-01T00:00:
 const sessionValue=()=>({access_token:['test',Buffer.from(JSON.stringify({iss:m.STAGE+'/auth/v1',sub:actor,session_id:sessionNow,role:'authenticated',is_anonymous:false,exp:Math.floor(now/1000)+1000})).toString('base64url'),'test'].join('.'),user:{id:actor}});
 const client={supabaseUrl:m.STAGE,auth:{getSession:async()=>({data:{session:sessionValue()}})},rpc(name){assert.equal(name,'load_weekly_opening_payload_v1');rpc++;return {setHeader:async()=>({data:{clock_contract:'weekly-opening-clock-v1',clock_actor:clockActor,server_now:clockStart,server_valid_until:clockEnd}})}}};
 const opts={client,origin:m.STAGE,actor,isCurrent:()=>current,validateSession:()=>{},wall:()=>now,monotonic:()=>0,verifyMp3:async ({file,validateSession})=>{uploads++;validateSession(sessionValue());assert.equal(file.size,1664);assert.equal(await sha(await file.arrayBuffer()),m.FIXTURE_SHA);return {kind:'authenticated-stage-server-observation',assetSha256:m.FIXTURE_SHA,verifiedRangeSha256:m.FIXTURE_SHA,bytes:1664,rangeBytes:1664,phoneTested:false,revision:1,verifiedAt:'2026-01-01T00:00:01Z'}}};
-const actualPinnedFlow=held.configuredWorkflow(opts);assert.equal(actualPinnedFlow,null);await assert.rejects(()=>held.readCandidateActorEcho(opts));assert.equal(rpc+uploads,0);n++;
+const actualPinnedFlow=held.configuredWorkflow(opts);assert(actualPinnedFlow);await assert.rejects(()=>actualPinnedFlow.readClock());await assert.rejects(()=>held.readCandidateActorEcho(opts));assert.equal(rpc+uploads,0);n++;
 assert.throws(()=>m.createCandidateWorkflow({...opts,origin:'https://production.invalid'}));n++;
 assert.throws(()=>m.createCandidateWorkflow({...opts,pin:{...m.HELD_PIN,versionCode:172}}));n++;
 const flow=m.createCandidateWorkflow(opts);const echo=await m.readCandidateActorEcho(opts);assert.equal(echo.schema,'stage173-private-source-actor-clock-echo.v1');assert.equal(echo.actorBindingSha256,binding);assert.equal(echo.providerMutation,false);n++;

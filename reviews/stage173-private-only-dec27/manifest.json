@@ -1,6 +1,6 @@
 {
-  "schema": "funnyroom.stage173-current0d-private-panel-preactivation-held.v1",
-  "parent": "b603d6c04dfd387d854f60cfdfb71540f86ad38a",
+  "schema": "funnyroom.stage173-current0d-private-panel-activation-held.v1",
+  "parent": "b7659d2b93a682c338355d03cc3074c8a161a7f5",
   "priorHeldNotPublished": "19efe0bd5ef882a40c196e6847f55e90012c0794",
   "source": "0d07842a9f34f4770089680b54dd6554655065f0",
   "tree": "a0758f451ea3e832ed684279033f477286677a01",
@@ -16,12 +16,12 @@
   "nonce": "5cf365cef93501e844be46c7d2cfbe51f57a9e4b016e5fff0da5c0e8f9294011",
   "receiptKeyAndNonceUnconsumedRootVerified": true,
   "priorSourceSealDenied": "969b59feb396922764938bd96f121d94b2148bf71e70b57c842fbb070c28669c",
-  "backendDeploymentSha256": null,
-  "backendKit": null,
-  "backendSql": null,
-  "backendVerifier": null,
-  "generatedProofReviewedAdmission": false,
-  "clockMountApproved": false,
+  "backendDeploymentSha256": "e47d03ba738ee38c9fd17519e2ef835d2bad4b5babb9817f2bb7c8b6a376fbe5",
+  "backendKit": "e8f770a8839541e8f374c2bacd95e1a28f17c994",
+  "backendSql": "1833e397ec0ef2fb2bb1f22a9c0f63af1f6c2f40",
+  "backendVerifier": "4fd884c8953db483322e9aa566a25bc12eef10cb",
+  "generatedProofReviewedAdmission": true,
+  "clockMountApproved": true,
   "privateWindowOpened": false,
   "privateTestRun": false,
   "globalMp3Mutated": false,
@@ -29,14 +29,45 @@
   "sourceOnly": true,
   "actualFixture": {
     "generated": 16,
-    "mounted": 19,
-    "run": "physical Node synthetic exact source; no network"
+    "mounted": 20,
+    "run": "physical Node exact source with synthetic signed Ed25519 data, no network; actual pins empty mount no RPC"
   },
   "baseAppChangedLines": [
     149,
     150
   ],
-  "appCacheSHA": "137f8c6abc460e0131958fb77ebb1f998f04ba46",
+  "appCacheSHA": "26bd0ccea0141939b16c14b48e62ca7c41237967",
   "fixtureSha256": "bee60910abe1838f680955df461ef8343165c8613ecb8683be9f491d3b9d6a67",
-  "fixtureBytes": 1664
+  "fixtureBytes": 1664,
+  "liveAncestor": "b603d6c04dfd387d854f60cfdfb71540f86ad38a",
+  "backendCompositeGit": "c72cae86f47dae9f832c95c639f05985060a03ac",
+  "backendCompositeBytes": 10263,
+  "backendEdge": {
+    "bundle": "89e53643f5a04ce4e4c73afa896ef371cce7cf9d3d15f92ec6bd66e76d8ac94c",
+    "observedAt": "2026-12-27T20:39:54.027Z",
+    "rows": [
+      {
+        "git": "07c73b9e054251bbc8373ac094519be639f84ac8",
+        "name": "clock-broker-entry.HELD.ts"
+      },
+      {
+        "git": "4fd884c8953db483322e9aa566a25bc12eef10cb",
+        "name": "clock-broker-verifier.HELD.mjs"
+      }
+    ],
+    "verify_jwt": false,
+    "version": 10
+  },
+  "actualBackendQualification": {
+    "job": "ee563e07-2d3c-46fd-ae90-d04960f070bb",
+    "nodePass": 35,
+    "pipeline": 2891,
+    "postgresAssertions": 638,
+    "workflow": "455719c8-7df9-4d7f-bfab-352769846b60"
+  },
+  "actualPositivePermit": false,
+  "actualRegistration": false,
+  "initialCompactInputDisabled": true,
+  "initialRegisterDisabled": true,
+  "liveDeployment": false
 }
