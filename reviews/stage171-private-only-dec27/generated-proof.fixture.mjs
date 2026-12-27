@@ -3,10 +3,10 @@ const source=await readFile(new URL('../../owner-stage171-generated-proof.mjs',i
 const genURL='data:text/javascript;base64,'+Buffer.from(generator).toString('base64'),gen=await import(genURL);
 const href=s=>'data:text/javascript;base64,'+Buffer.from(s.replace('./owner-stage163-generated-silence.mjs?v=04465dce19f5',genURL)).toString('base64');
 const held=await import(href(source)),te=new TextEncoder(),sha=async b=>Buffer.from(await crypto.subtle.digest('SHA-256',b)).toString('hex');
-assert.equal(held.HELD_PIN.reviewedAdmission,false);assert.equal(held.validPin(held.HELD_PIN),false);assert.equal(held.configuredWorkflow({}),null);
+assert.equal(held.HELD_PIN.reviewedAdmission,true);assert.equal(held.validPin(held.HELD_PIN),true);assert.throws(()=>held.configuredWorkflow({}));
 const actor='11111111-1111-4111-8111-111111111111',session='22222222-2222-4222-8222-222222222222';
 const binding=await held.actorBinding(actor,held.HELD_PIN.innerSealSha256);
-const testSource=source.replace('expectedActorBindingSha256:\'c6e46afd89d12312acb181470d6b9b0e1c57580983a2d9c23276a713d2f85466\'',"expectedActorBindingSha256:'"+binding+"'").replace('reviewedAdmission:false','reviewedAdmission:true');
+const testSource=source.replace('expectedActorBindingSha256:\'c6e46afd89d12312acb181470d6b9b0e1c57580983a2d9c23276a713d2f85466\'',"expectedActorBindingSha256:'"+binding+"'");
 assert.notEqual(testSource,source);const m=await import(href(testSource));assert(m.validPin(m.HELD_PIN));let n=0;
 const bytes=gen.generateSilenceBytes();assert.equal(bytes.length,1664);assert.equal(await sha(bytes),'bee60910abe1838f680955df461ef8343165c8613ecb8683be9f491d3b9d6a67');assert.equal((await gen.makeVerifiedGeneratedSilence()).size,1664);n++;
 assert.equal(m.SOURCE,'4f74d67afcfb022cd5499a245707dcdfff208d17');assert.equal(m.HELD_PIN.versionCode,171);assert.equal(m.HELD_PIN.innerSealSha256,'6daf88359d5775c5666c6f20fdaf1e9063175e15200a1885fa9541d257c49a2d');n++;
@@ -15,7 +15,7 @@ let current=true,sessionNow=session,clockActor=actor,clockEnd='2026-01-01T00:00:
 const sessionValue=()=>({access_token:['test',Buffer.from(JSON.stringify({iss:m.STAGE+'/auth/v1',sub:actor,session_id:sessionNow,role:'authenticated',is_anonymous:false,exp:Math.floor(now/1000)+1000})).toString('base64url'),'test'].join('.'),user:{id:actor}});
 const client={supabaseUrl:m.STAGE,auth:{getSession:async()=>({data:{session:sessionValue()}})},rpc(name){assert.equal(name,'load_weekly_opening_payload_v1');rpc++;return {setHeader:async()=>({data:{clock_contract:'weekly-opening-clock-v1',clock_actor:clockActor,server_now:clockStart,server_valid_until:clockEnd}})}}};
 const opts={client,origin:m.STAGE,actor,isCurrent:()=>current,validateSession:()=>{},wall:()=>now,monotonic:()=>0,verifyMp3:async ({file,validateSession})=>{uploads++;validateSession(sessionValue());assert.equal(file.size,1664);assert.equal(await sha(await file.arrayBuffer()),m.FIXTURE_SHA);return {kind:'authenticated-stage-server-observation',assetSha256:m.FIXTURE_SHA,verifiedRangeSha256:m.FIXTURE_SHA,bytes:1664,rangeBytes:1664,phoneTested:false,revision:1,verifiedAt:'2026-01-01T00:00:01Z'}}};
-assert.equal(held.configuredWorkflow(opts),null);assert.equal(rpc+uploads,0);n++;
+const actualPinnedFlow=held.configuredWorkflow(opts);assert(actualPinnedFlow);await assert.rejects(()=>actualPinnedFlow.readClock());assert.equal(rpc+uploads,0);n++;
 assert.throws(()=>m.createCandidateWorkflow({...opts,origin:'https://production.invalid'}));n++;
 assert.throws(()=>m.createCandidateWorkflow({...opts,pin:{...m.HELD_PIN,versionCode:170}}));n++;
 const flow=m.createCandidateWorkflow(opts);const echo=await m.readCandidateActorEcho(opts);assert.equal(echo.schema,'stage171-private-source-actor-clock-echo.v1');assert.equal(echo.actorBindingSha256,binding);assert.equal(echo.providerMutation,false);n++;

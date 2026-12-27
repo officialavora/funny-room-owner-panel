@@ -1,4 +1,4 @@
-// HELD Stage171 actual source and opaque actor pins. reviewAdmission=false until independently verified new backend/closed scope; no hosted action.
+// Exact Stage171 private diagnostic source and opaque actor pins. Current backend closed readback verified; no actual private window or release admission.
 // Existing MP3 helper is injected from the exact verified Owner source; no alternative transport.
 import {GENERATED_SILENCE_CONTRACT,GENERATED_SILENCE_BYTES,GENERATED_SILENCE_SHA256,makeVerifiedGeneratedSilence} from './owner-stage163-generated-silence.mjs?v=04465dce19f5';
 export const STAGE='https://supaxsiylqysvzutwjrw.supabase.co';
@@ -13,7 +13,7 @@ export const ACTOR_DOMAIN='funnyroom/stage-private-mp3-clock-actor-binding-v1';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const HASH=/^(?!0{64}$)[a-f0-9]{64}$/;
 const OLD_SEALS=Object.freeze(['96c8d713c27f9b0394ea15d46fa6fbc269815987b895c5f2b1438ee9f595ccea','9977d225fa735e2563d8b4079beef69e9d9f2773be5576a2d48414ec376b0b43','b977d1ec2d58bacdfb1929e45e4a2b02a68132ad8bbcd122ab11fd9d731dc38b','cbb606d3661fa90ab702c8e26618016b35f4ef6e51b66bb48b8a2f4d09ba27af','7146b36e70828ecabd30a6b81c9e4d1713051f0405cb4d038254969013d68bd9','100a23a31c1e1a4baa0ee33ce9b403bb4e015276f01c6bd312f0e8f543718557','911caeb7e3b7f447b3032d6902878b58da4506a23f795f701793bc209914f351','e5b3fc59080e4441f4f5b9fae3607482c475c562fbbd46ff1419fe3681083ab3','97fabdecc9fb65e5a4f85b051934c33399260f8412165565cc65ba19df2745c3','343457c3d07726c19c04c48a64b72fb32b8ce74f2e01dd197c0e39f427d8af8d','122895190a0a73eecf36763e9a27c0b78d8f8b5c11520e263b559a77f40c2aed']);
-export const HELD_PIN=Object.freeze({source:SOURCE,tree:TREE,rawProjectionSha256:RAW,versionCode:171,innerSealSha256:'6daf88359d5775c5666c6f20fdaf1e9063175e15200a1885fa9541d257c49a2d',expectedActorBindingSha256:'c6e46afd89d12312acb181470d6b9b0e1c57580983a2d9c23276a713d2f85466',fixtureSha256:FIXTURE_SHA,fixtureBytes:FIXTURE_BYTES,reviewedAdmission:false});
+export const HELD_PIN=Object.freeze({source:SOURCE,tree:TREE,rawProjectionSha256:RAW,versionCode:171,innerSealSha256:'6daf88359d5775c5666c6f20fdaf1e9063175e15200a1885fa9541d257c49a2d',expectedActorBindingSha256:'c6e46afd89d12312acb181470d6b9b0e1c57580983a2d9c23276a713d2f85466',fixtureSha256:FIXTURE_SHA,fixtureBytes:FIXTURE_BYTES,reviewedAdmission:true});
 function check(ok){if(!ok)throw Error('Current private Stage candidate proof unavailable.');}
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const digest=async b=>hex(await crypto.subtle.digest('SHA-256',b));
