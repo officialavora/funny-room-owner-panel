@@ -2,7 +2,7 @@
 // Integration must supply a separately reviewed pinned future source module and its unchanged
 // runVerifiedRootPermitOnce. Never use the consumed Stage170 module or keys for a real attempt.
 import {canonical,expandCompactObservation} from './owner-stage173-compact-observation.mjs?v=384e20c8952a';
-import {resolveRootSignedTrusted,staticPinsReady} from './owner-stage173-static-authorization.mjs?v=0abcd2db5fb0';
+import {resolveRootSignedTrusted,staticPinsReady} from './owner-stage173-static-authorization.mjs?v=853500e71009';
 const STAGE='https://supaxsiylqysvzutwjrw.supabase.co';
 const uuid=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(s);
 export function mountFutureFounderCompactClockInput({root,client,origin,actor,isCurrent,validateSession,activePinnedContract,wall=Date.now}){
