@@ -1,4 +1,4 @@
-// HELD prospective Stage172 source-only exact pins. HELD prospective Stage172 actual source/actor/public key/nonce only; backend unset, no mount.
+// HELD prospective Stage172 source-only exact pins. Exact authorized private Stage172 source/actor/public key/nonce/backend; no actual permit or release.
 // A future trusted, independently verified permit projection must supply all fields below.
 // Never infer or synthesize a permit from the pasted/signed authorization itself.
 export const STAGE='https://supaxsiylqysvzutwjrw.supabase.co';
@@ -46,10 +46,10 @@ export const ROOT_RECEIPT_KEY_SHA256='aa5f6347caa07aff17b7df9676d5b47f765cb3d303
 export const INNER_SEAL_SHA256='f27a7890e418d9c3c8921d5bb06e4a10f10130f543a47abc94d790742ab7fd24'; // Actual #2847 source-only preflight, not release admission.
 export const SOURCE_PROJECTION_SHA256='dea228c470edb4db37ffae5883c5c93bce3f7e1ac21449b6e316f8d6a20fb7d0'; // Actual #2847 projection, not candidate admission.
 export const RAW_PROJECTION_SHA256='dea228c470edb4db37ffae5883c5c93bce3f7e1ac21449b6e316f8d6a20fb7d0',MEMBER_MANIFEST_SHA256='2f8fb7e391db36250f3eb771a1f388a33d7466e2aa08550294c4b711384e486b',EXPECTED_ACTOR_BINDING_SHA256='12c8317b2827fde50a350fe2948ddbfbab06418cefa671e139e88d56bf4ebd92',EXPECTED_NONCE='b4b943aef4994d6ef1cf9e495914f097b74d7faf7c78c16b48143b336d817abc';
-export const VERIFIED_BACKEND_DEPLOYMENT_SHA256=null; // Unset: independent current Stage172 backend verification required.
-export const BACKEND_KIT=null; // Unset: actual Stage172 closed-state deployment not yet verified.
-export const BACKEND_SQL=null;
-export const BACKEND_VERIFIER=null;
+export const VERIFIED_BACKEND_DEPLOYMENT_SHA256='0a1e4b0eb58567f021d75250f2fb960ea1425dcd6ab2e7268cab7964861cc9ec'; // Actual independently verified Stage172 backend composite; closed prior171, no current permit.
+export const BACKEND_KIT='4ff42a0c741467cd5fae4d5950605a961ce395c2'; // Exact deployed private Stage172 backend kit, no current permit.
+export const BACKEND_SQL='dc265eef0bdda0bca60c9f1f7e4b3c107683e307';
+export const BACKEND_VERIFIER='56bbcf73c0939819b4cafab0fe1cc773c56ade17';
 export const PERMIT_OBSERVATION_DOMAIN='FunnyRoom.StageNativeClock.RootPermitObservation.v1\0';
 const OBS='funnyroom.stage-native-clock-root-permit-observation.held-v1',OBS_ENV='funnyroom.stage-native-clock-root-permit-envelope.held-v1';
 const PROJECT='supaxsiylqysvzutwjrw';
@@ -142,6 +142,6 @@ export async function runVerifiedRootPermitOnce({pastedJson,client,origin,actor,
   emitSafe(onStage,'RECEIPT_CONFIRMED');return {ok:true,phase:'CONFIRMED',diagnostic:'RECEIPT_CONFIRMED',registration:clone(r)};
  }catch(e){const code=CODES.has(e?.fixedClockCode)?e.fixedClockCode:(rpcAttempted?'RPC_OUTCOME_UNCERTAIN':'PROOF_DENIED');emitSafe(onStage,code);return {ok:false,phase:rpcAttempted?'RPC_ATTEMPTED_UNCERTAIN':'PRE_RPC_STOPPED',diagnostic:code};}
 }
-// Prospective Stage172 source only. Activate after independently verified new backend, current owner and exact pins.
-export const MOUNT_APPROVED=false;
+// Exact authorized private Stage172 mount. Actual registration still requires valid signed root auth, current permit and one-use backend.
+export const MOUNT_APPROVED=true;
 export function stage172StaticPins(){return Object.freeze({expectedStaticScope:Object.freeze({source:SOURCE,tree:TREE,lane:'staging',versionCode:172,runtime:'private-stage-android-native-v24-combined-dec27-172-4f74d67a',innerSealSha256:INNER_SEAL_SHA256,memberManifestSha256:MEMBER_MANIFEST_SHA256,rawProjectionSha256:RAW_PROJECTION_SHA256,actorBindingSha256:EXPECTED_ACTOR_BINDING_SHA256,nonce:EXPECTED_NONCE}),receiptKeySpkiSha256:ROOT_RECEIPT_KEY_SHA256,stageProject:PROJECT,backendKit:BACKEND_KIT,backendSqlBlob:BACKEND_SQL,backendVerifierBlob:BACKEND_VERIFIER,backendDeploymentReadbackSha256:VERIFIED_BACKEND_DEPLOYMENT_SHA256});}
