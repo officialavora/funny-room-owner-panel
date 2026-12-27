@@ -1,19 +1,19 @@
-// Exact Stage173 private diagnostic source and opaque actor pins. Current Stage173 backend independently verified. Private test requires separate closed-scope proof; no release admission.
+// Exact Stage173 private diagnostic source and opaque actor pins. No current backend or actor is independently verified. Private test requires separate closed-scope proof; no release admission.
 // Existing MP3 helper is injected from the exact verified Owner source; no alternative transport.
 import {GENERATED_SILENCE_CONTRACT,GENERATED_SILENCE_BYTES,GENERATED_SILENCE_SHA256,makeVerifiedGeneratedSilence} from './owner-stage163-generated-silence.mjs?v=04465dce19f5';
 export const STAGE='https://supaxsiylqysvzutwjrw.supabase.co';
-export const SOURCE='0d07842a9f34f4770089680b54dd6554655065f0';
-export const TREE='a0758f451ea3e832ed684279033f477286677a01';
-export const SOURCE_PROJECTION_SHA256='89d09d1ef991db8a39d3991e7290661583c9f427958463b64a765773df17ab11'; // Actual #2889 projection, not candidate admission.
-export const RAW='89d09d1ef991db8a39d3991e7290661583c9f427958463b64a765773df17ab11';
+export const SOURCE='b24025370a0561b74e53a3bd1d651ffc20629586';
+export const TREE='e7e32d54bcbaf86544aec4a4195df353ae532a13';
+export const SOURCE_PROJECTION_SHA256='e89c9ab5151eba96bc2767874fbf7f29a31988dffcba6f45637affc9cd086df2'; // Actual #2902 source-only projection, not candidate admission.
+export const RAW='e89c9ab5151eba96bc2767874fbf7f29a31988dffcba6f45637affc9cd086df2';
 export const CLOCK_DDL_MD5='9a16e6b08919b5761747f15d7b9dcc83';
 export const FIXTURE_SHA=GENERATED_SILENCE_SHA256;
 export const FIXTURE_BYTES=GENERATED_SILENCE_BYTES;
 export const ACTOR_DOMAIN='funnyroom/stage-private-mp3-clock-actor-binding-v1';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const HASH=/^(?!0{64}$)[a-f0-9]{64}$/;
-const OLD_SEALS=Object.freeze(['969b59feb396922764938bd96f121d94b2148bf71e70b57c842fbb070c28669c','96c8d713c27f9b0394ea15d46fa6fbc269815987b895c5f2b1438ee9f595ccea','9977d225fa735e2563d8b4079beef69e9d9f2773be5576a2d48414ec376b0b43','b977d1ec2d58bacdfb1929e45e4a2b02a68132ad8bbcd122ab11fd9d731dc38b','cbb606d3661fa90ab702c8e26618016b35f4ef6e51b66bb48b8a2f4d09ba27af','7146b36e70828ecabd30a6b81c9e4d1713051f0405cb4d038254969013d68bd9','100a23a31c1e1a4baa0ee33ce9b403bb4e015276f01c6bd312f0e8f543718557','911caeb7e3b7f447b3032d6902878b58da4506a23f795f701793bc209914f351','e5b3fc59080e4441f4f5b9fae3607482c475c562fbbd46ff1419fe3681083ab3','97fabdecc9fb65e5a4f85b051934c33399260f8412165565cc65ba19df2745c3','343457c3d07726c19c04c48a64b72fb32b8ce74f2e01dd197c0e39f427d8af8d','122895190a0a73eecf36763e9a27c0b78d8f8b5c11520e263b559a77f40c2aed','6daf88359d5775c5666c6f20fdaf1e9063175e15200a1885fa9541d257c49a2d','f27a7890e418d9c3c8921d5bb06e4a10f10130f543a47abc94d790742ab7fd24']);
-export const HELD_PIN=Object.freeze({source:SOURCE,tree:TREE,rawProjectionSha256:RAW,versionCode:173,innerSealSha256:'db45b0d8471cb9d42002806ada2ff4781069ac30db2534054738ddb8eac8ce45',expectedActorBindingSha256:'8219bf6f3ddec0513d977b2a07ffb3f17561fe20ff50cdb624390968a6edffdf',fixtureSha256:FIXTURE_SHA,fixtureBytes:FIXTURE_BYTES,reviewedAdmission:true});
+const OLD_SEALS=Object.freeze(['db45b0d8471cb9d42002806ada2ff4781069ac30db2534054738ddb8eac8ce45','969b59feb396922764938bd96f121d94b2148bf71e70b57c842fbb070c28669c','96c8d713c27f9b0394ea15d46fa6fbc269815987b895c5f2b1438ee9f595ccea','9977d225fa735e2563d8b4079beef69e9d9f2773be5576a2d48414ec376b0b43','b977d1ec2d58bacdfb1929e45e4a2b02a68132ad8bbcd122ab11fd9d731dc38b','cbb606d3661fa90ab702c8e26618016b35f4ef6e51b66bb48b8a2f4d09ba27af','7146b36e70828ecabd30a6b81c9e4d1713051f0405cb4d038254969013d68bd9','100a23a31c1e1a4baa0ee33ce9b403bb4e015276f01c6bd312f0e8f543718557','911caeb7e3b7f447b3032d6902878b58da4506a23f795f701793bc209914f351','e5b3fc59080e4441f4f5b9fae3607482c475c562fbbd46ff1419fe3681083ab3','97fabdecc9fb65e5a4f85b051934c33399260f8412165565cc65ba19df2745c3','343457c3d07726c19c04c48a64b72fb32b8ce74f2e01dd197c0e39f427d8af8d','122895190a0a73eecf36763e9a27c0b78d8f8b5c11520e263b559a77f40c2aed','6daf88359d5775c5666c6f20fdaf1e9063175e15200a1885fa9541d257c49a2d','f27a7890e418d9c3c8921d5bb06e4a10f10130f543a47abc94d790742ab7fd24']);
+export const HELD_PIN=Object.freeze({source:SOURCE,tree:TREE,rawProjectionSha256:RAW,versionCode:173,innerSealSha256:'3736b80b4032f59b168272c1f4f0c1b5adb85e9a14279c664bb12c5a4cee24f3',expectedActorBindingSha256:'5fb7f2f89b85af17936fb24541405f5f443564b634076c7be05af33c488bd056',fixtureSha256:FIXTURE_SHA,fixtureBytes:FIXTURE_BYTES,reviewedAdmission:false});
 function check(ok){if(!ok)throw Error('Current private Stage candidate proof unavailable.');}
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const digest=async b=>hex(await crypto.subtle.digest('SHA-256',b));
