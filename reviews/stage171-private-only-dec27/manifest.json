@@ -1,0 +1,77 @@
+{
+  "schema": "funnyroom.stage171-private-only-panel-HELD.v1",
+  "base": "b81147cedd3e21560bfd43e914b9ef8954858e50",
+  "actualSource": "4f74d67afcfb022cd5499a245707dcdfff208d17",
+  "tree": "a49375cd3c3a8cbc907b1b4d15274162cc125226",
+  "prospectiveVersion": 171,
+  "runtime": "private-stage-android-native-v24-combined-dec27-171-4f74d67a",
+  "sourceOnlyActualPipeline": 2838,
+  "sourceOnlyFinalGit": "cc56be4066c9f4f9ccf0a27b9dd24b852721aa4d",
+  "sourceEvidenceCustody": "ce18a8a3c1685f73f07ef4807436a71c5fb7161a",
+  "innerSealSha256": "6daf88359d5775c5666c6f20fdaf1e9063175e15200a1885fa9541d257c49a2d",
+  "memberManifestSha256": "fef6f5fc846482ff1e87129aded6bb01a7e76b6f37dc1e3779b8759ebca2c400",
+  "memberCount": 2338,
+  "pathModeSha256": "0440d8a56e74d81a1b4925c87490ecd4b832e2d8ab1211f9338f131fe77327ec",
+  "rawProjectionSha256": "dea228c470edb4db37ffae5883c5c93bce3f7e1ac21449b6e316f8d6a20fb7d0",
+  "rawHbcSha256": "e18d42380f9cd817106ce9b97ce1486070d2d1a47f4243b892eada600b38f6a0",
+  "ownerApprovalReply": "Sentinel_d3190bd28b8c8191ac3480202ae6e6f0",
+  "approvalScope": "one private Stage test, one free same-key signed APK only",
+  "actorBindingSha256": "c6e46afd89d12312acb181470d6b9b0e1c57580983a2d9c23276a713d2f85466",
+  "actorBindingDbObservedAt": "2026-12-27T15:11:19.047910Z",
+  "livePanelActorSessionEchoVerified": false,
+  "receiptPublicKeySha256": "6cab8d166c46cbe318f5070d017fa5e9629d6c816c1b06454fc9a974f84390b5",
+  "nonce": "c83dda2610191989aa0124bc9666a8cbb2f17ea4a45a05433c46e07258f623a8",
+  "backendDeployment": null,
+  "clockMountApproved": false,
+  "privateMp3ReviewedAdmission": false,
+  "privateMp3Run": false,
+  "versionAllocated": false,
+  "permitOpened": false,
+  "nativeBuilt": false,
+  "signed": false,
+  "published": false,
+  "providerMutation": false,
+  "oldStage170Consumed": true,
+  "oldStage170ModulesPreserved": true,
+  "combinedCeremonyGameNotMerged": true,
+  "productionBehaviorUnchangedByExactInverse": true,
+  "appPreimage": "fb501e1cbcc0dcbb8898968f9313764aa01707a7",
+  "appPostimage": "3b59f278615ffee82d1cc44e06417bc054b44cb7",
+  "indexPreimage": "595f148fabc6afd5bf6fd4d3d53b2b0cf9a18d18",
+  "indexPostimage": "91e35129ced182c38a081142fbd430959569bb64",
+  "reviewFixtures": {
+    "clockMounted": 16,
+    "privateMp3Synthetic": 15,
+    "appSyntax": 1
+  },
+  "generatedSilence": {
+    "git": "04465dce19f558dfbe82cd33034cdd3dd2e776e0",
+    "bytes": 1664,
+    "sha256": "bee60910abe1838f680955df461ef8343165c8613ecb8683be9f491d3b9d6a67"
+  },
+  "modules": {
+    "owner-stage171-compact-observation.mjs": "bc7df48dea1b148418b0493496f0b16c0d6dd4f8",
+    "owner-stage171-static-authorization.mjs": "2d6936db61041cc53e74c0ce563e3aa186507b39",
+    "owner-stage171-compact-mount.mjs": "fac4c89d3c657e31df8928b6b39d37acf1b7691d",
+    "owner-stage171-native-clock-registration.mjs": "2759c44c7c5eb70ce53ed6ada53aea2a2c058b52",
+    "owner-stage171-native-clock-mount.mjs": "02d352ee574b2188a29a048b1cb0d2a3c8e2d6b1",
+    "owner-stage171-generated-proof.mjs": "f3d637604fdde1c5d6b7ad25464616283cdb5a76"
+  },
+  "inverse": {
+    "app": [
+      {
+        "old": "  if(clockCurrent())try{const [{verifyOwnStageMp3},{mountStage170PrivateProof}]=await Promise.all([import('./owner-private-mp3-test.mjs?v=20261218-stage150'),import('./owner-stage170-generated-proof.mjs?v=20261227-stage170-silence-6bf87ba3e040')]);if(clockCurrent())mountStage170PrivateProof({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession,publicKey:panelTarget.key,verifyMp3:verifyOwnStageMp3});}catch{/* Existing private MP3 controls remain unchanged. */}",
+        "new": "  if(clockCurrent())try{const [{verifyOwnStageMp3},{mountStage171PrivateProof}]=await Promise.all([import('./owner-private-mp3-test.mjs?v=20261218-stage150'),import('./owner-stage171-generated-proof.mjs?v=20261227-stage171-f3d637604fdd')]);if(clockCurrent())mountStage171PrivateProof({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession,publicKey:panelTarget.key,verifyMp3:verifyOwnStageMp3});}catch{/* Existing private MP3 controls remain unchanged. */}"
+      },
+      {
+        "old": "  if(clockCurrent())try{const {trustAnchorsReady,mountFounderClockPasteInput}=await import('./owner-stage170-native-clock-registration.mjs?v=20261227-stage170-clock-432839987da1');if(clockCurrent()&&trustAnchorsReady())await mountFounderClockPasteInput({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession});}catch{/* No effect on the existing private MP3/diagnostic controls. */}",
+        "new": "  if(clockCurrent())try{const {mountStage171CompactRegistration}=await import('./owner-stage171-native-clock-mount.mjs?v=20261227-stage171-02d352ee574b');if(clockCurrent())mountStage171CompactRegistration({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession});}catch{/* Existing private MP3 controls remain unchanged. */}"
+      }
+    ],
+    "index": {
+      "old": "app.js?v=20261225-production-invite-recharge-held-fb501e1cbcc0",
+      "new": "app.js?v=20261227-stage171-private-only-3b59f278615f"
+    }
+  },
+  "futureActualActivationRequires": "independent current Stage backend deployment/closed state proof, actor/session echo, current exact root re-review; no actual activation in this commit"
+}
