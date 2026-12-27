@@ -1,0 +1,184 @@
+{
+  "schema": "funnyroom.stage173-b240-closed-mp3-registration-only-transition-held.v1",
+  "source": "b24025370a0561b74e53a3bd1d651ffc20629586",
+  "tree": "e7e32d54bcbaf86544aec4a4195df353ae532a13",
+  "innerSealSha256": "3736b80b4032f59b168272c1f4f0c1b5adb85e9a14279c664bb12c5a4cee24f3",
+  "memberManifestSha256": "95eed4205f7f20200fb628833f5e426bf213990eb9720dd3423dacf8a06231da",
+  "rawProjectionSha256": "e89c9ab5151eba96bc2767874fbf7f29a31988dffcba6f45637affc9cd086df2",
+  "actorBindingSha256": "5fb7f2f89b85af17936fb24541405f5f443564b634076c7be05af33c488bd056",
+  "receiptPublicKeySpkiSha256": "ae46301ad8d9175fa3b42e16b6d8a8b1edd2991b7a01fc6e5793cf8f76aa38c4",
+  "nonce": "d17065ff11c552d9a8d1fdaa46ecd6f23c38ae57259c931debc72207059791c5",
+  "runtime": "private-stage-android-native-v24-combined-dec27-173-b2402537",
+  "ownerPanelHistoricalMp3Source": "21df5b7d7922fa01a131f252b48399a9bf53fde5",
+  "ownerPanelHistoricalMp3Tree": "de037c68b916b88cfb14dd989d9623deba329584",
+  "historicalPages": {
+    "runId": 52182659236,
+    "artifactId": 18004369950,
+    "artifactName": "github-pages",
+    "artifactBytes": 39252545,
+    "artifactProviderSha256": "430c8e2a994914cb650a6c38685f168382dd837562f572aa8d703873829807ad",
+    "artifactCreatedAt": "2026-12-27T22:41:08Z",
+    "buildJobId": 161363557440,
+    "deployJobId": 161363788562,
+    "reportJobId": 161363788584,
+    "allSuccessful": true,
+    "digestIsProviderMetadataNotLocalArchiveRehash": true
+  },
+  "historicalOperational": {
+    "runId": 52182660977,
+    "jobId": 161363557533,
+    "conclusion": "success"
+  },
+  "historicalSalary": {
+    "runId": 52182661033,
+    "jobId": 161363557483,
+    "conclusion": "success"
+  },
+  "historicalPublicStaticBytes": [
+    {
+      "path": "app.js",
+      "git": "a332feaf71f4cd3742d4a93800e5196d24396b7e",
+      "actualGit": "a332feaf71f4cd3742d4a93800e5196d24396b7e",
+      "match": true,
+      "sha256": "8c80229646bf4732b1396b13cd8a019cb9654b083f935bc223728d174db7f24b",
+      "bytes": 99620
+    },
+    {
+      "path": "index.html",
+      "git": "ca07efcb8c7b0043752a030e3994c71aeafc2f1b",
+      "actualGit": "ca07efcb8c7b0043752a030e3994c71aeafc2f1b",
+      "match": true,
+      "sha256": "c3eeb600f1596a49077c556be7174984fed0f5817cc2257a77416df80afba045",
+      "bytes": 3481
+    },
+    {
+      "path": "owner-stage173-generated-proof.mjs",
+      "git": "a9b7ad1bd0a157f8f8b5224c1aca55fdc08cf763",
+      "actualGit": "a9b7ad1bd0a157f8f8b5224c1aca55fdc08cf763",
+      "match": true,
+      "sha256": "5754c89b057c668c8a937d983408bb373a170a6ada516f8766c94426e55c4991",
+      "bytes": 15654
+    },
+    {
+      "path": "owner-stage173-native-clock-registration.mjs",
+      "git": "ca5681f1368ee537072b28fd0e547c4ba3074f8e",
+      "actualGit": "ca5681f1368ee537072b28fd0e547c4ba3074f8e",
+      "match": true,
+      "sha256": "653472b0a40e451bbf2dcd2ba361d15905eea11df4cf0fa054d7e5a4b3af741c",
+      "bytes": 19533
+    },
+    {
+      "path": "owner-stage173-native-clock-mount.mjs",
+      "git": "39fab9bad7d5fbfd10e868ad17a884d1fcebf77e",
+      "actualGit": "39fab9bad7d5fbfd10e868ad17a884d1fcebf77e",
+      "match": true,
+      "sha256": "594cc58acd918c5db18cbc7fe54e073d7ae81d97e6287458fe34d9af6c8f3094",
+      "bytes": 782
+    },
+    {
+      "path": "owner-stage173-compact-observation.mjs",
+      "git": "384e20c8952a79544fbfa430c801cc718d92656f",
+      "actualGit": "384e20c8952a79544fbfa430c801cc718d92656f",
+      "match": true,
+      "sha256": "d3f3be1699dc7ca166aac9d9dc26d23852840c042c29aa458dc6aad43d03df27",
+      "bytes": 5403
+    },
+    {
+      "path": "owner-stage173-static-authorization.mjs",
+      "git": "0abcd2db5fb03c063a0d61af47e1ee44c6c76437",
+      "actualGit": "0abcd2db5fb03c063a0d61af47e1ee44c6c76437",
+      "match": true,
+      "sha256": "30600d6413cc1421d1bd84af3bc566c9b3bf7519637442ed1a3340895f9e3cef",
+      "bytes": 5630
+    },
+    {
+      "path": "owner-stage173-compact-mount.mjs",
+      "git": "2171523f31dfe9fce16855a52b63a3cf140e1d22",
+      "actualGit": "2171523f31dfe9fce16855a52b63a3cf140e1d22",
+      "match": true,
+      "sha256": "4e107a3cdb8fcbd65c995898ce46127f8a94384103313946da9b1426d799f11e",
+      "bytes": 5160
+    },
+    {
+      "path": "owner-stage163-generated-silence.mjs",
+      "git": "04465dce19f558dfbe82cd33034cdd3dd2e776e0",
+      "actualGit": "04465dce19f558dfbe82cd33034cdd3dd2e776e0",
+      "match": true,
+      "sha256": "a6f53da4f870651cab41e406dfb2a0c02904c275f08886e473757f10eedf995d",
+      "bytes": 1238
+    },
+    {
+      "path": "owner-private-mp3-test.mjs",
+      "git": "801b53a295510b0395dfd34b6598c464e61a2eda",
+      "actualGit": "801b53a295510b0395dfd34b6598c464e61a2eda",
+      "match": true,
+      "sha256": "050115a56479b2044e9e167c7a0b2f9727cf09bbcdfbb60c09d3cadfb111ecb7",
+      "bytes": 8583
+    }
+  ],
+  "mp3ClosedCustodyCommit": "c0a1cb5f2b6d4606d9f109fecfb31c1a8aa18c50",
+  "mp3ClockAt": "2026-12-27T22:44:48.845Z",
+  "mp3PanelVerifiedAt": "2026-12-27T22:45:49.680Z",
+  "mp3TestRevision": 77,
+  "mp3ClosedAt": "2026-12-27T22:46:05.438655Z",
+  "mp3ClosedIndependentPostReadAt": "2026-12-27T22:46:09.507372Z",
+  "proofSource": "actual root authenticated Stage Founder observation and independent Stage same-scope closure; no repeated test",
+  "mp3FixtureSha256": "bee60910abe1838f680955df461ef8343165c8613ecb8683be9f491d3b9d6a67",
+  "mp3FixtureBytes": 1664,
+  "actualBackendCompositeGit": "c2a9e03f8a9e6f89db3a97d5aae2d71d39f76060",
+  "actualBackendCompositeSha256": "0f5131cb2f5ac851dcd5ac5cba6f2e7a8a0740f36df68f0bfa0c9ebca65049ec",
+  "backendKit": "d6d2a882424fa44a927f864a6ffc87d3797599a7",
+  "backendSql": "81bd93466d071fb15941384e18f09e821930fa37",
+  "backendVerifier": "6041145da63530cf4add6998a6a7354241b4e9e6",
+  "actualBackendEdge": {
+    "bundle": "815a5fc9d12d4d7e424faee2d7fdafa3c8fa91af30ce8275e4ab750bcfcd1229",
+    "observedAt": "2026-12-27T22:34:07Z",
+    "rows": [
+      {
+        "git": "07c73b9e054251bbc8373ac094519be639f84ac8",
+        "name": "clock-broker-entry.HELD.ts"
+      },
+      {
+        "git": "6041145da63530cf4add6998a6a7354241b4e9e6",
+        "name": "clock-broker-verifier.HELD.mjs"
+      }
+    ],
+    "verify_jwt": false,
+    "version": 11
+  },
+  "exactInverseVerified": {
+    "generated": true,
+    "registration": true,
+    "mount": true,
+    "app": true,
+    "index": true
+  },
+  "appChangedPrivateLines": [
+    149,
+    150
+  ],
+  "generatedAdmissionTransition": {
+    "from": true,
+    "to": false
+  },
+  "registrationMountTransition": {
+    "from": false,
+    "to": true
+  },
+  "registrationBackendPinsFromNullToActual": true,
+  "allOtherRuntimeFilesUnchanged": true,
+  "sourceOnly": true,
+  "physicalGeneratedSyntheticPass": 17,
+  "physicalRegistrationMountedSyntheticPass": 20,
+  "actualCurrentPermit": false,
+  "actualRegistration": false,
+  "actualNativeJob": false,
+  "globalMp3Mutated": false,
+  "productionMutated": false,
+  "releaseAdmitted": false,
+  "currentPanelDeployed": false,
+  "generatedModuleAndGeneratorByteIdenticalBetweenTestAndCurrent": false,
+  "generatedModuleAdmissionClosedOnlyInverseVerified": true,
+  "generatorAndPrivateHelperByteIdenticalBetweenTestAndCurrent": true,
+  "registrationOnlyAppHunkVerified": true
+}

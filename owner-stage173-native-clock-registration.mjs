@@ -46,10 +46,10 @@ export const ROOT_RECEIPT_KEY_SHA256='ae46301ad8d9175fa3b42e16b6d8a8b1edd2991b7a
 export const INNER_SEAL_SHA256='3736b80b4032f59b168272c1f4f0c1b5adb85e9a14279c664bb12c5a4cee24f3'; // Actual #2909 prospective inner/member not yet bound.
 export const SOURCE_PROJECTION_SHA256='e89c9ab5151eba96bc2767874fbf7f29a31988dffcba6f45637affc9cd086df2'; // Actual #2902 source-only projection, not candidate admission.
 export const RAW_PROJECTION_SHA256='e89c9ab5151eba96bc2767874fbf7f29a31988dffcba6f45637affc9cd086df2',MEMBER_MANIFEST_SHA256='95eed4205f7f20200fb628833f5e426bf213990eb9720dd3423dacf8a06231da',EXPECTED_ACTOR_BINDING_SHA256='5fb7f2f89b85af17936fb24541405f5f443564b634076c7be05af33c488bd056',EXPECTED_NONCE='d17065ff11c552d9a8d1fdaa46ecd6f23c38ae57259c931debc72207059791c5';
-export const VERIFIED_BACKEND_DEPLOYMENT_SHA256=null; // Exact actual independent backend composite; no candidate permit.
-export const BACKEND_KIT=null; // Exact independently qualified Stage-only backend kit.
-export const BACKEND_SQL=null;
-export const BACKEND_VERIFIER=null;
+export const VERIFIED_BACKEND_DEPLOYMENT_SHA256='0f5131cb2f5ac851dcd5ac5cba6f2e7a8a0740f36df68f0bfa0c9ebca65049ec'; // Exact actual independent backend composite; no candidate permit.
+export const BACKEND_KIT='d6d2a882424fa44a927f864a6ffc87d3797599a7'; // Exact independently qualified Stage-only backend kit.
+export const BACKEND_SQL='81bd93466d071fb15941384e18f09e821930fa37';
+export const BACKEND_VERIFIER='6041145da63530cf4add6998a6a7354241b4e9e6';
 export const PERMIT_OBSERVATION_DOMAIN='FunnyRoom.StageNativeClock.RootPermitObservation.v1\0';
 const OBS='funnyroom.stage-native-clock-root-permit-observation.held-v1',OBS_ENV='funnyroom.stage-native-clock-root-permit-envelope.held-v1';
 const PROJECT='supaxsiylqysvzutwjrw';
@@ -143,5 +143,5 @@ export async function runVerifiedRootPermitOnce({pastedJson,client,origin,actor,
  }catch(e){const code=CODES.has(e?.fixedClockCode)?e.fixedClockCode:(rpcAttempted?'RPC_OUTCOME_UNCERTAIN':'PROOF_DENIED');emitSafe(onStage,code);return {ok:false,phase:rpcAttempted?'RPC_ATTEMPTED_UNCERTAIN':'PRE_RPC_STOPPED',diagnostic:code};}
 }
 // Exact authorized private Stage173 mount. Actual registration still requires valid signed root auth, current permit and one-use backend.
-export const MOUNT_APPROVED=false;
+export const MOUNT_APPROVED=true;
 export function stage173StaticPins(){return Object.freeze({expectedStaticScope:Object.freeze({source:SOURCE,tree:TREE,lane:'staging',versionCode:173,runtime:'private-stage-android-native-v24-combined-dec27-173-b2402537',innerSealSha256:INNER_SEAL_SHA256,memberManifestSha256:MEMBER_MANIFEST_SHA256,rawProjectionSha256:RAW_PROJECTION_SHA256,actorBindingSha256:EXPECTED_ACTOR_BINDING_SHA256,nonce:EXPECTED_NONCE}),receiptKeySpkiSha256:ROOT_RECEIPT_KEY_SHA256,stageProject:PROJECT,backendKit:BACKEND_KIT,backendSqlBlob:BACKEND_SQL,backendVerifierBlob:BACKEND_VERIFIER,backendDeploymentReadbackSha256:VERIFIED_BACKEND_DEPLOYMENT_SHA256});}
