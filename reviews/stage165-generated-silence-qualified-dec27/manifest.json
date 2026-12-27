@@ -1,0 +1,88 @@
+{
+  "status": "HELD_STAGE165_EXACT_SOURCE_NOT_DEPLOYED_NEW_APPROVAL_REQUIRED",
+  "parent": "a773a243b4eb574b9f2792545d751dc02d15fe4c",
+  "source": "3743c184abff4c1714de58fa2b7783d1e240c719",
+  "tree": "d3e1114a882462c2de4656a1bef73cffd616e359",
+  "version": 165,
+  "actualSourceOnly": {
+    "pipeline": 2744,
+    "job": 1413,
+    "workflow": "48b853f5-b52f-4dac-bba6-a484a3c07053"
+  },
+  "rawProjectionSha256": "bf5f8d35da463a82ebe236f54dd5c300e5b447ba7473f402e73c8366c52a8638",
+  "innerSealSha256": "cbb606d3661fa90ab702c8e26618016b35f4ef6e51b66bb48b8a2f4d09ba27af",
+  "actorBindingSha256": "193c597b7ffba075a38b92ff64e3ce4181c784fcd947cb016f60f402bb508e80",
+  "actualActorDerivation": {
+    "checkedAt": "2026-12-27T00:40:35.474989Z",
+    "priorCount": 1,
+    "priorFounderBindingMatch": 1,
+    "noActiveEpoch": true
+  },
+  "actualPreflight": {
+    "checkedAt": "2026-12-27T00:41:37.453662Z",
+    "priorScopeFounderSession": 1,
+    "ownedPrivateRooms": 1,
+    "exactClosedRoom": 1,
+    "rawLiveIntents": 0,
+    "rawLiveTickets": 0,
+    "priorLiveOrNewProof": 0,
+    "exactTrigger": 1,
+    "noExternalDml": true,
+    "bodyHashesMatchAt": "2026-12-27T00:41:22.974408Z"
+  },
+  "prior164": {
+    "inner": "b977d1ec2d58bacdfb1929e45e4a2b02a68132ad8bbcd122ab11fd9d731dc38b",
+    "epochOpaqueSha256": "d4fc1a45489ad1612efab5952ed0f6e39d45c091363f87bfcd2d229bd66a21e4",
+    "revoked": true,
+    "expired": true
+  },
+  "fixture": {
+    "contract": "funnyroom-generated-silence-mpeg1-l3-v1",
+    "bytes": 1664,
+    "sha256": "bee60910abe1838f680955df461ef8343165c8613ecb8683be9f491d3b9d6a67",
+    "generator": "04465dce19f558dfbe82cd33034cdd3dd2e776e0"
+  },
+  "approvalReference": null,
+  "epochHash": null,
+  "heldSql": {
+    "approvalPlaceholder": "EXACT_NEW_SYNTHETIC_QA_APPROVAL_REFERENCE",
+    "epochPlaceholder": "EXACT_OPEN_EPOCH_SHA256",
+    "noExecution": true
+  },
+  "runtimeInverse": [
+    {
+      "path": "app.js",
+      "before_sha": "68ff288c62d7f65d5ea6f397d2dbbca036620833",
+      "after_sha": "fbbcf1c30da0d18bf497f8763e9ce3eae37eb284",
+      "before": "  if(clockCurrent())try{const [{verifyOwnStageMp3},{mountStage164PrivateProof}]=await Promise.all([import('./owner-private-mp3-test.mjs?v=20261218-stage150'),import('./owner-stage164-generated-proof.mjs?v=20261226-stage164-silence-2e6cf534e99c')]);if(clockCurrent())mountStage164PrivateProof({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession,publicKey:panelTarget.key,verifyMp3:verifyOwnStageMp3});}catch{/* Existing private MP3 controls remain unchanged. */}",
+      "after": "  if(clockCurrent())try{const [{verifyOwnStageMp3},{mountStage165PrivateProof}]=await Promise.all([import('./owner-private-mp3-test.mjs?v=20261218-stage150'),import('./owner-stage165-generated-proof.mjs?v=20261227-stage165-silence-dd3325be04ba')]);if(clockCurrent())mountStage165PrivateProof({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession,publicKey:panelTarget.key,verifyMp3:verifyOwnStageMp3});}catch{/* Existing private MP3 controls remain unchanged. */}"
+    },
+    {
+      "path": "index.html",
+      "before_sha": "9bd929d949f1f5cbde4bb51d2b8b37249b560128",
+      "after_sha": "1f45c36eeb2297bfd7f8067a6c9ed4bd9886c97e",
+      "before": "app.js?v=20261225-production-invite-recharge-held-68ff288c62d7",
+      "after": "app.js?v=20261225-production-invite-recharge-held-fbbcf1c30da0"
+    }
+  ],
+  "tests": {
+    "actualNode8": 8,
+    "historicalExactSourceReplay16": 16,
+    "syntheticOnly": true,
+    "hostedMutation": false
+  },
+  "releaseAdmitted": false,
+  "signed": false,
+  "phoneTested": false,
+  "files": {
+    "app.js": "fbbcf1c30da0d18bf497f8763e9ce3eae37eb284",
+    "index.html": "1f45c36eeb2297bfd7f8067a6c9ed4bd9886c97e",
+    "owner-stage165-generated-proof.mjs": "dd3325be04ba93f99bc9adfa5b503b488340815c",
+    "owner-stage165-generated-proof.test.mjs": "c9168f170b33387105430abf5aaa378b75383ce5",
+    "tests/production-birthday-event-overlay-inverse-dec25.mjs": "74c853793d286f1382ee6fd389146981a3c46337",
+    "tests/stage-family-current-score-dec25.test.mjs": "f1e642d941040ae67e825a7fbe82de4ad8884df0",
+    "reviews/stage165-generated-silence-qualified-dec27/open-HELD.sql": "b40586066417cdbd4b3bf64d4654c57807ee20e4",
+    "reviews/stage165-generated-silence-qualified-dec27/close-HELD.sql": "8fd8d8a6a062d777926281e931704fdecf7f169e",
+    "reviews/stage165-generated-silence-qualified-dec27/proof-read-only.sql": "7887e14c9bd4976f6491346ac210d138cb47016b"
+  }
+}

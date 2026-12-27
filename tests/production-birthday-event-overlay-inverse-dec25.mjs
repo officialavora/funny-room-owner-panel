@@ -6,7 +6,17 @@ const hash=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').updat
 // Exact Stage163 private proof successor; historical source-only inverse, never runtime code.
 // Exact app-owned silence diagnostic successor; inverse only inside historical source tests.
 // Exact Stage164 successor, history only. Reject any app/index drift before inverse.
-export function beforeStage164GeneratedSilenceOverlay(raw,p){
+// Exact Stage165 successor, history only. Reject drift before replaying the prior Stage164 source.
+export function beforeStage165GeneratedSilenceOverlay(raw,p){
+ if(!['app.js','index.html'].includes(p))return raw(p);
+ const m=JSON.parse(raw('reviews/stage165-generated-silence-qualified-dec27/manifest.json'));assert.equal(m.parent,'a773a243b4eb574b9f2792545d751dc02d15fe4c');
+ assert.equal(hash(raw('owner-stage165-generated-proof.mjs')),'dd3325be04ba93f99bc9adfa5b503b488340815c');assert.equal(hash(raw('owner-stage164-generated-proof.mjs')),'2e6cf534e99ce2ad8d79012e3bc08f3f8a44c67c');assert.equal(hash(raw('owner-stage163-generated-silence.mjs')),'04465dce19f558dfbe82cd33034cdd3dd2e776e0');assert.equal(hash(raw('owner-private-mp3-test.mjs')),'801b53a295510b0395dfd34b6598c464e61a2eda');
+ const x=m.runtimeInverse.find(v=>v.path===p),pins=p==='app.js'?['fbbcf1c30da0d18bf497f8763e9ce3eae37eb284','68ff288c62d7f65d5ea6f397d2dbbca036620833']:['1f45c36eeb2297bfd7f8067a6c9ed4bd9886c97e','9bd929d949f1f5cbde4bb51d2b8b37249b560128'],current=raw(p);
+ assert.deepEqual([x.after_sha,x.before_sha],pins);assert.equal(hash(current),pins[0]);assert.equal(current.split(x.after).length,2);
+ const prior=current.replace(x.after,()=>x.before);assert.equal(hash(prior),pins[1]);return prior;
+}
+export function beforeStage164GeneratedSilenceOverlay(input,p){
+ const raw=f=>beforeStage165GeneratedSilenceOverlay(input,f);
  if(!['app.js','index.html'].includes(p))return raw(p);
  const m=JSON.parse(raw('reviews/stage164-generated-silence-held-dec26/manifest.json'));assert.equal(m.parent,'354be9dba3ba41a75d8626aa4247e70481b8e4f4');
  assert.equal(hash(raw('owner-stage164-generated-proof.mjs')),'2e6cf534e99ce2ad8d79012e3bc08f3f8a44c67c');assert.equal(hash(raw('owner-stage163-generated-proof.mjs')),'f9c72b3eaf0b491d0bad84d2d7d58b02e10bbd47');assert.equal(hash(raw('owner-stage163-generated-silence.mjs')),'04465dce19f558dfbe82cd33034cdd3dd2e776e0');assert.equal(hash(raw('owner-private-mp3-test.mjs')),'801b53a295510b0395dfd34b6598c464e61a2eda');
