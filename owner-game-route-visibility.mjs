@@ -5,12 +5,14 @@ export function verifiedVisibilitySession(s,origin){
  try{const lane=LANES[origin],part=s?.access_token?.split('.')[1];if(!lane||!part||typeof s?.user?.id!=='string')return false;const jwt=JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/')));return jwt.iss===origin+'/auth/v1'&&jwt.sub===s.user.id&&jwt.is_anonymous!==true&&jwt.is_anonymous!=='true';}catch{return false;}
 }
 export function routeVisibilitySaveArgs(row,controls,reason){
- const why=String(reason??'').trim();if(!row||!Object.hasOwn(ROUTE_VISIBILITY_REGISTRY,row.route_id)||!Number.isSafeInteger(row.revision)||row.revision<0||row.revision>=999999999||!['enabled','android','ios'].every(k=>typeof row[k]==='boolean'&&typeof controls?.[k]==='boolean')||row.home!==ROUTE_VISIBILITY_REGISTRY[row.route_id].home||row.room!==ROUTE_VISIBILITY_REGISTRY[row.route_id].room||why.length<8||why.length>500)throw Error('Exact game, typed visibility and audit reason required.');
+ const why=String(reason??'').trim();if(!row||!Object.hasOwn(ROUTE_VISIBILITY_REGISTRY,row.route_id)||!Number.isSafeInteger(row.revision)||row.revision<1||row.revision>=999999999||!['enabled','android','ios'].every(k=>typeof row[k]==='boolean'&&typeof controls?.[k]==='boolean')||row.home!==ROUTE_VISIBILITY_REGISTRY[row.route_id].home||row.room!==ROUTE_VISIBILITY_REGISTRY[row.route_id].room||why.length<8||why.length>300)throw Error('Exact game, typed visibility, current revision (1–999999998) and audit reason (8–300 characters) required.');
  if(['enabled','android','ios'].every(k=>controls[k]===row[k]))throw Error('Visibility unchanged.');
  return {p_route_id:row.route_id,p_revision:row.revision,p_enabled:controls.enabled,p_android:controls.android,p_ios:controls.ios,p_reason:why};
 }
+export function decodeOwnerVisibility(snapshot,environment){const x=decodeRouteVisibility(snapshot,environment);return x&&Object.values(x.rows).every(row=>row.revision>=1)?x:null;}
 export function routeVisibilityReceipt(snapshot,args,environment){
- const verified=decodeRouteVisibility(snapshot,environment),row=verified?.rows[args.p_route_id];return row?.revision===args.p_revision+1&&row.enabled===args.p_enabled&&row.android===args.p_android&&row.ios===args.p_ios?verified:null;
+ if(!args||!Number.isSafeInteger(args.p_revision)||args.p_revision<1||args.p_revision>=999999999)return null;
+ const verified=decodeOwnerVisibility(snapshot,environment),row=verified?.rows[args.p_route_id];return row?.revision===args.p_revision+1&&row.enabled===args.p_enabled&&row.android===args.p_android&&row.ios===args.p_ios?verified:null;
 }
 export async function showGameRouteVisibility({client,document,isCurrent=()=>true,deadlineMs=15000}){
  const environment=LANES[client?.supabaseUrl];if(!environment||!Number.isInteger(deadlineMs)||deadlineMs<1||deadlineMs>15000)throw Error('Official scoped backend required');
@@ -42,7 +44,7 @@ export async function showGameRouteVisibility({client,document,isCurrent=()=>tru
   list.append(E('p',rows.length+' / '+(model?Object.keys(model.rows).length:0)+' exact game routes'));
   for(const row of rows){
    const form=E('form'),title=E('h4',TITLE[row.route_id]+' · '+row.route_id),scope=E('p',(row.home?'Home + Room':'Room only')+' · Display revision '+row.revision),enabled=E('input'),android=E('input'),ios=E('input'),reason=E('textarea'),save=E('button','Save display');
-   enabled.type=android.type=ios.type='checkbox';enabled.checked=row.enabled;android.checked=row.android;ios.checked=row.ios;reason.maxLength=500;reason.placeholder='Audit reason (8–500 characters)';save.type='submit';
+   enabled.type=android.type=ios.type='checkbox';enabled.checked=row.enabled;android.checked=row.android;ios.checked=row.ios;reason.maxLength=300;reason.placeholder='Audit reason (8–300 characters)';save.type='submit';
    const field=(text,node)=>{const label=E('label',text+' ');label.append(node);return label;},locked=busy||!model||!editing;
    for(const el of [enabled,android,ios,reason,save])el.disabled=locked;
    form.append(title,scope,field('Environment enabled',enabled),field('Android: Play + direct APK',android),field('iPhone native display policy',ios),reason,save);
@@ -54,6 +56,6 @@ export async function showGameRouteVisibility({client,document,isCurrent=()=>tru
    };list.append(form);
   }
  }
- const load=()=>{model=null;editing=false;status.textContent='Loading display visibility…';void task(async(rpc,check)=>{model=decodeRouteVisibility(await rpc('owner_game_route_visibility_load_v1'),environment);check();if(!model)throw Error('Unverified visibility');status.textContent='Visibility readback verified. No changes made.';});};
+ const load=()=>{model=null;editing=false;status.textContent='Loading display visibility…';void task(async(rpc,check)=>{model=decodeOwnerVisibility(await rpc('owner_game_route_visibility_load_v1'),environment);check();if(!model)throw Error('Unverified visibility');status.textContent='Visibility readback verified. No changes made.';});};
  search.oninput=render;reload.onclick=load;edit.onclick=()=>{if(!current()||busy||!model)return;if(!editing&&globalThis.confirm?.('Enable '+environment+' display policy editing only? No game admission or wallet changes.')!==true)return;editing=!editing;render();};dialog.showModal();load();
 }

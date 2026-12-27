@@ -1,20 +1,20 @@
 {
-  "schema": "funnyroom.owner-panel-game-route-visibility-held.v1",
-  "parent": "bba61a03e25cd7db72cf4b6c7f8b1cf5ca269156",
+  "schema": "funnyroom.owner-panel-game-route-visibility-held.v2",
+  "parent": "95e0f49a2654aea93cad83964afbb592a349538e",
   "old": {
     "app": "fc42058b25f48f93ec90bc15f9811b6ede499ea5",
     "index": "b1f95bcd6786a1a022c4b464230bad8f50eec8b7",
     "gamePolicy": "d5c9c8c3ba4282c78b8f3b93370dbee8ffc82916"
   },
   "new": {
-    "app": "671435a8ded9c9a235f76e389481c6a1fafdcadd",
-    "index": "370709b1bff6f95ccb8169f69e032070417aa430",
-    "gamePolicy": "66500c00606cd6126822c7cbaa75a30a90f4b492",
-    "ownerVisibility": "9d4aa0b70f064abde21825cb6d8747be70c061d6",
+    "app": "315568f1400230431d1c7cc58d6b25e27a439d48",
+    "index": "c417567d7bfadf2ce6f16eb399f9e8f9a642a851",
+    "gamePolicy": "1ce238615209446fff2cf3db534574ace9437b63",
+    "ownerVisibility": "b3befbc6776a125a3bf186d3838165e3b47c1992",
     "sharedPure": "e069167b3f00cd8b09db322110de325650c8b29b"
   },
-  "fixture": "6c622ced6cdf8546fb010ab72068f96187773cac",
-  "localMountedAssertions": 35,
+  "fixture": "73fa1ef309b78075cf85a54a5ae410ee5fc3ed24",
+  "localMountedAssertions": 55,
   "clientHeld": "f5c8b03b78815b1f9d45498d68dcc767529ec357",
   "backendStageSql": "556ec7cd6c1ffb386c8743099993accd25f75cfa",
   "backendProdSql": "009005f2f7f87d55946632e0f8825b6fe60fa1fc",
@@ -23,5 +23,28 @@
   "rootMustMergeOnlyAfterExactParentTreeReadback": true,
   "existingGameControlsExactInverse": true,
   "androidPlayAndDirectApkShared": true,
-  "noUntrustedInstallerFlag": true
+  "noUntrustedInstallerFlag": true,
+  "serverReason": {
+    "min": 8,
+    "max": 300
+  },
+  "serverRevision": {
+    "min": 1,
+    "maxForSave": 999999998
+  },
+  "actualBothLaneReadback": {
+    "staging": {
+      "at": "2026-12-27T19:04:30.738011Z",
+      "assertions": 17,
+      "git": "dac71fea44363791acdf70fad252256c8a706dbe",
+      "sha256": "ec81a63988c544451bc0a9ff77c8a037d832c48dd2ae434eacd39153e5804115"
+    },
+    "production": {
+      "at": "2026-12-27T19:13:25.197650Z",
+      "assertions": 18,
+      "git": "6aa1d33ae3070006f70bc28b8c00c8fc76f20900",
+      "sha256": "fba4a728b2e233d99e02fa0c0f0f6e2432dfaa8bfdcc82da1904f4136b4b7657"
+    }
+  },
+  "actualPanelDeployment": false
 }

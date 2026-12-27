@@ -22,7 +22,7 @@ export async function showGamePolicyControls({client,document,isCurrent=()=>true
   shell.append(catalogue);
  }
  const visibility=E('button','All game cards · environment and platform visibility');visibility.type='button';
- visibility.onclick=async()=>{if(!current())return;try{const {showGameRouteVisibility}=await import('./owner-game-route-visibility.mjs?v=20261227-game-route-visibility-held-9d4aa0b70f06');if(current())await showGameRouteVisibility({client,document,isCurrent,deadlineMs});}catch{if(current())status.textContent='Game card visibility unavailable. Existing settings unchanged.';}};
+ visibility.onclick=async()=>{if(!current())return;try{const {showGameRouteVisibility}=await import('./owner-game-route-visibility.mjs?v=20261227-game-route-visibility-held-b3befbc6776a');if(current())await showGameRouteVisibility({client,document,isCurrent,deadlineMs});}catch{if(current())status.textContent='Game card visibility unavailable. Existing settings unchanged.';}};
  shell.append(visibility);
  shell.append(E('h3','Game runtime policy'),E('p','Control the existing Test Coin runtime policy. The current return range is 70–75 percent. Reading changes no switch; payment availability and individual game funding controls remain separate. Real-money mode remains false.'),form,reload,status,close);dialog.append(shell);document.body.append(dialog);
  let live=true,busy=false,actor=null,subscription,snapshot=null,expired=false;
