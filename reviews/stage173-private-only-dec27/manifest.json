@@ -1,0 +1,42 @@
+{
+  "schema": "funnyroom.stage173-current0d-private-panel-preactivation-held.v1",
+  "parent": "b603d6c04dfd387d854f60cfdfb71540f86ad38a",
+  "priorHeldNotPublished": "19efe0bd5ef882a40c196e6847f55e90012c0794",
+  "source": "0d07842a9f34f4770089680b54dd6554655065f0",
+  "tree": "a0758f451ea3e832ed684279033f477286677a01",
+  "sourceOnlyPipeline": 2889,
+  "innerSealSha256": "db45b0d8471cb9d42002806ada2ff4781069ac30db2534054738ddb8eac8ce45",
+  "memberManifestSha256": "5f36bb40694259508aa5eef61d78333d3f6d8becbbd99f310cc595b7eed7a8ac",
+  "rawProjectionSha256": "89d09d1ef991db8a39d3991e7290661583c9f427958463b64a765773df17ab11",
+  "pathModeSha256": "888c1e95f99bad893e2b264c494a4f7f220b4a49c540573b7ed2e53fae393e85",
+  "runtime": "private-stage-android-native-v24-combined-dec27-173-0d07842a",
+  "actorBindingSha256": "8219bf6f3ddec0513d977b2a07ffb3f17561fe20ff50cdb624390968a6edffdf",
+  "actorObservedAt": "2026-12-27T20:34:34.502558Z",
+  "receiptPublicSpkiSha256": "8eea3558d94b83afb00105f25eb9240d2e4a80f8a2c831599c0693ac778186a8",
+  "nonce": "5cf365cef93501e844be46c7d2cfbe51f57a9e4b016e5fff0da5c0e8f9294011",
+  "receiptKeyAndNonceUnconsumedRootVerified": true,
+  "priorSourceSealDenied": "969b59feb396922764938bd96f121d94b2148bf71e70b57c842fbb070c28669c",
+  "backendDeploymentSha256": null,
+  "backendKit": null,
+  "backendSql": null,
+  "backendVerifier": null,
+  "generatedProofReviewedAdmission": false,
+  "clockMountApproved": false,
+  "privateWindowOpened": false,
+  "privateTestRun": false,
+  "globalMp3Mutated": false,
+  "productionMutated": false,
+  "sourceOnly": true,
+  "actualFixture": {
+    "generated": 16,
+    "mounted": 19,
+    "run": "physical Node synthetic exact source; no network"
+  },
+  "baseAppChangedLines": [
+    149,
+    150
+  ],
+  "appCacheSHA": "137f8c6abc460e0131958fb77ebb1f998f04ba46",
+  "fixtureSha256": "bee60910abe1838f680955df461ef8343165c8613ecb8683be9f491d3b9d6a67",
+  "fixtureBytes": 1664
+}
