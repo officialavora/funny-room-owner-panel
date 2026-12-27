@@ -1,0 +1,73 @@
+{
+  "schema": "funnyroom.stage172-private-only-panel-HELD.v1",
+  "base": "57777d6a9643e942831f396deda8c1e6808fa5c5",
+  "actualSource": "4f74d67afcfb022cd5499a245707dcdfff208d17",
+  "tree": "a49375cd3c3a8cbc907b1b4d15274162cc125226",
+  "prospectiveVersion": 172,
+  "runtime": "private-stage-android-native-v24-combined-dec27-172-4f74d67a",
+  "sourceOnlyActualPipeline": 2847,
+  "innerSealSha256": "f27a7890e418d9c3c8921d5bb06e4a10f10130f543a47abc94d790742ab7fd24",
+  "memberManifestSha256": "2f8fb7e391db36250f3eb771a1f388a33d7466e2aa08550294c4b711384e486b",
+  "rawProjectionSha256": "dea228c470edb4db37ffae5883c5c93bce3f7e1ac21449b6e316f8d6a20fb7d0",
+  "ownerApprovalReply": "Sentinel_1e93205132848191b9efa21d2a035f0e",
+  "ownerApprovalQuestion": "Sentinel_fa165a27f000819191d8a49efe8512d0",
+  "ownerApprovalAt": "2026-12-27T16:31:54Z",
+  "approvalScope": "one private generated silence mechanical test, one free same-key signed APK only; no Live",
+  "actorBindingSha256": "12c8317b2827fde50a350fe2948ddbfbab06418cefa671e139e88d56bf4ebd92",
+  "livePanelActorSessionEchoVerified": false,
+  "receiptPublicKeySha256": "aa5f6347caa07aff17b7df9676d5b47f765cb3d303e9406dbbcc9e86edb77bf8",
+  "nonce": "b4b943aef4994d6ef1cf9e495914f097b74d7faf7c78c16b48143b336d817abc",
+  "backendDeployment": null,
+  "clockMountApproved": false,
+  "privateMp3ReviewedAdmission": false,
+  "privateMp3Run": false,
+  "versionAllocated": false,
+  "permitOpened": false,
+  "nativeBuilt": false,
+  "signed": false,
+  "published": false,
+  "providerMutation": false,
+  "oldStage171Consumed": true,
+  "oldStage171ModulesPreserved": true,
+  "combinedCeremonyGameNotMerged": true,
+  "productionBehaviorUnchangedByExactInverse": true,
+  "appPreimage": "90d5b3695144630e32162d2bace337d52003c151",
+  "appPostimage": "ebefc39c6ccb873db832c454cf524551bc2ffe3a",
+  "indexPreimage": "829194255b18ed3452c80c7b39b530bacca2b4c6",
+  "indexPostimage": "e553bbc73d6ff52012c4c286331267bdd94b7e39",
+  "reviewFixtures": {
+    "clockMounted": 19,
+    "privateMp3Synthetic": 15,
+    "actualSalarySuite": 30
+  },
+  "generatedSilence": {
+    "git": "04465dce19f558dfbe82cd33034cdd3dd2e776e0",
+    "bytes": 1664,
+    "sha256": "bee60910abe1838f680955df461ef8343165c8613ecb8683be9f491d3b9d6a67"
+  },
+  "modules": {
+    "owner-stage172-compact-observation.mjs": "384e20c8952a79544fbfa430c801cc718d92656f",
+    "owner-stage172-static-authorization.mjs": "d685c440c846b05b11a10a0e0bd1100a9f5cdfee",
+    "owner-stage172-compact-mount.mjs": "16433b5c67f561d646a6142d675eef87dce1c282",
+    "owner-stage172-native-clock-registration.mjs": "bf2e8507f5243ff234a694283530acac0e3b2e55",
+    "owner-stage172-native-clock-mount.mjs": "11629774c1d4303f7294dc1ce1d962b76034a1cc",
+    "owner-stage172-generated-proof.mjs": "868f3d351adc4f689411944db1ca6d6b4ac96a42"
+  },
+  "inverse": {
+    "app": [
+      {
+        "old": "  if(clockCurrent())try{const [{verifyOwnStageMp3},{mountStage171PrivateProof}]=await Promise.all([import('./owner-private-mp3-test.mjs?v=20261218-stage150'),import('./owner-stage171-generated-proof.mjs?v=20261227-stage171-4fd56ceba645')]);if(clockCurrent())mountStage171PrivateProof({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession,publicKey:panelTarget.key,verifyMp3:verifyOwnStageMp3});}catch{/* Existing private MP3 controls remain unchanged. */}",
+        "new": "  if(clockCurrent())try{const [{verifyOwnStageMp3},{mountStage172PrivateProof}]=await Promise.all([import('./owner-private-mp3-test.mjs?v=20261218-stage150'),import('./owner-stage172-generated-proof.mjs?v=20261227-stage172-868f3d351adc')]);if(clockCurrent())mountStage172PrivateProof({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession,publicKey:panelTarget.key,verifyMp3:verifyOwnStageMp3});}catch{/* Existing private MP3 controls remain unchanged. */}"
+      },
+      {
+        "old": "  if(clockCurrent())try{const {mountStage171CompactRegistration}=await import('./owner-stage171-native-clock-mount.mjs?v=20261227-stage171-7ec09bfc73f5');if(clockCurrent())mountStage171CompactRegistration({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession});}catch{/* Existing private MP3 controls remain unchanged. */}",
+        "new": "  if(clockCurrent())try{const {mountStage172CompactRegistration}=await import('./owner-stage172-native-clock-mount.mjs?v=20261227-stage172-11629774c1d4');if(clockCurrent())mountStage172CompactRegistration({root:clockRoot,client:supabase,origin:panelTarget.url,actor:clockActor,isCurrent:clockCurrent,validateSession:validateStagePanelSession});}catch{/* Existing private MP3 controls remain unchanged. */}"
+      }
+    ],
+    "index": {
+      "old": "app.js?v=20261225-production-invite-recharge-held-90d5b3695144",
+      "new": "app.js?v=20261225-production-invite-recharge-held-ebefc39c6ccb"
+    }
+  },
+  "futureActualActivationRequires": "independent current Stage172 backend deployment and prior closed171 evidence, actor/session echo, current exact root re-review; no actual activation in this commit"
+}
