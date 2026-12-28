@@ -1,11 +1,19 @@
-// Held Stage-only Founder review surface. No public pending artwork URL or charge from browser.
-const STAGE='https://supaxsiylqysvzutwjrw.supabase.co',uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+// Held paired Founder review surface. No public pending artwork URL or charge from browser.
+const STAGE='https://supaxsiylqysvzutwjrw.supabase.co',PRODUCTION='https://zspcgyhchaqpiyujyxqp.supabase.co';
+export const PRODUCTION_BACKGROUND_REVIEW_ADMITTED=true; // staged UI routing only; protected DB gate remains false
+export function backgroundReviewRoute(origin,productionAdmitted=PRODUCTION_BACKGROUND_REVIEW_ADMITTED){
+ if(origin===STAGE)return 'stage-room-background-review';
+ if(origin===PRODUCTION&&productionAdmitted===true)return 'room-background-review';
+ return null;
+}
+const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const validRow=r=>r&&uuid.test(r.request_id||'')&&uuid.test(r.room_id||'')&&uuid.test(r.private_object_id||'')&&['pending','approving'].includes(r.state)&&Number.isSafeInteger(Number(r.revision))&&Number(r.revision)>0&&Number.isSafeInteger(Number(r.fee_coins))&&Number(r.fee_coins)>=0&&typeof r.private_path==='string'&&r.private_path.startsWith(r.room_id+'/')&&/^review-background-[0-9]+-[0-9]+\.(jpg|png|webp|gif)$/.test(r.private_path.slice(r.room_id.length+1))&&Number.isFinite(Date.parse(r.review_due_at||''));
 export async function showRoomBackgroundReview({root,client,actor,isCurrent,toast=()=>{}}){
  const doc=root.ownerDocument,current=()=>root.isConnected&&isCurrent()===true;
  const make=(tag,text)=>{const e=doc.createElement(tag);if(text!=null)e.textContent=text;return e;};
  const button=(text,run)=>{const b=make('button',text);b.type='button';b.className='mini';b.onclick=run;return b;};
- if(String(client?.supabaseUrl||'').replace(/\/$/,'')!==STAGE||!uuid.test(actor||'')){root.textContent='Background review is held until this environment is verified.';return;}
+ const route=backgroundReviewRoute(String(client?.supabaseUrl||'').replace(/\/$/,''));
+ if(!route||!uuid.test(actor||'')){root.textContent='Background review is held until this environment is verified.';return;}
  const heading=make('h3','Room background picture review'),notice=make('p','Private pending images. Current background and Coins remain unchanged until approval. Review due within 24 hours.'),list=make('div');root.replaceChildren(heading,notice,list);
  let serial=0,activeURL=null,activePreview=null,watcher=null;
  const cleanup=()=>{activePreview=null;if(activeURL){URL.revokeObjectURL(activeURL);activeURL=null;}watcher?.disconnect();watcher=null;};
@@ -16,10 +24,10 @@ export async function showRoomBackgroundReview({root,client,actor,isCurrent,toas
    if(r.error||r.data?.contract!=='room-background-owner-review-v1'||!Array.isArray(r.data.items)||r.data.items.some(x=>!validRow(x)))throw Error('Review queue unavailable');
    list.replaceChildren();if(!r.data.items.length){list.append(make('p','No pending background reviews.'));return;}
    for(const row of r.data.items)render(row);
-  }catch(e){if(current()&&request===serial)list.textContent=e.message||'Review queue unavailable';}
+  }catch(e){if(current()&&request===serial)list.textContent=String(e.message||'').includes('PRODUCTION_ROOM_BACKGROUND_REVIEW_NOT_ADMITTED')?'Production review activation is held. Existing background and Coins unchanged.':(e.message||'Review queue unavailable');}
  }
  async function promote(row,revision){
-  await own();const result=await client.functions.invoke('stage-room-background-review',{body:{request_id:row.request_id,expected_revision:revision}});await own();
+  await own();const result=await client.functions.invoke(route,{body:{request_id:row.request_id,expected_revision:revision}});await own();
   if(result.error||result.data?.contract!=='room-background-promotion-v1'||result.data.request_id!==row.request_id||result.data.state!=='approved')throw Error('Approval recorded, image promotion or payment not confirmed. Refresh to retry; do not assume charged.');
   toast('Background approved and applied exactly once.');
  }
