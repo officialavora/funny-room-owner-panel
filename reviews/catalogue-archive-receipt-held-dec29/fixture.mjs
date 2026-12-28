@@ -31,5 +31,17 @@ a=actor;live=false;await assert.rejects(open(),/unavailable/);tests++;live=true;
 await assert.rejects(open({...client,supabaseUrl:'https://unknown.invalid'}),/unavailable/);tests++;
 const blockedStorage={...storage,setItem:()=>{throw Error('storage full')}};const badJournal=await h.catalogueWriteJournal({client,isCurrent:()=>true,storage:blockedStorage});const before=writes;await assert.rejects(badJournal.run('gift','fresh',async()=>{writes++;return receipt},()=>true),/storage full/);tests++;eq(writes,before);
 for(const f of ['gift-control.js','props-control.js','emoji-control.js']){const s=read(f);assert.match(s,/activeEditLabel\(r.active/);tests++;assert(!/\.delete\(|\.remove\(\s*\[.*asset/i.test(s.replace(/uncertain\.delete\(/g,'')));tests++;}
+// Real RPC SQL uses PostgreSQL left(text,n), not JS UTF-16 slices.
+const unicode='😀'.repeat(80)+'tail',category='🧪'.repeat(30)+'more';
+const unicodeGift={...gift,name:unicode,category};
+eq(h.giftReceiptMatches({...receipt,name:'😀'.repeat(80),category:'🧪'.repeat(30)},unicodeGift,old),true);
+eq(h.giftReceiptMatches({...receipt,name:'😀'.repeat(40),category:'🧪'.repeat(30)},unicodeGift,old),false);
+const unicodeProp={...prop,name:unicode,tier:category};
+eq(h.propReceiptMatches({...unicodeProp,name:'😀'.repeat(80),tier:'🧪'.repeat(30)},unicodeProp),true);
+eq(h.propReceiptMatches({...unicodeProp,name:'😀'.repeat(40),tier:'🧪'.repeat(30)},unicodeProp),false);
+// PostgreSQL btrim removes literal ASCII spaces, not NBSP/other whitespace.
+const whitespace={...prop,name:' \u00a0Frame\u00a0 '};
+eq(h.propReceiptMatches({...whitespace,name:'\u00a0Frame\u00a0'},whitespace),true);
+eq(h.propReceiptMatches({...whitespace,name:'Frame'},whitespace),false);
 // No actual storage upload, write or external request: all fakes above.
 console.log('Catalogue recovery and visibility fixtures PASS',tests);

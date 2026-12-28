@@ -5,7 +5,8 @@ const lanes=new Set(['https://supaxsiylqysvzutwjrw.supabase.co','https://zspcgyh
 const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v);
 const canonical=v=>v&&typeof v==='object'?Array.isArray(v)?v.map(canonical):Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
 const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
-const trim=(v,fallback=null,max=Infinity)=>String(v??'').trim().slice(0,max)||fallback;
+// Match PostgreSQL btrim(text) and left(text,n): ASCII space and Unicode code points.
+const trim=(v,fallback=null,max=Infinity)=>[...String(v??'').replace(/^ +| +$/g,'')].slice(0,max).join('')||fallback;
 const integer=(a,b)=>typeof a==='number'&&Number.isSafeInteger(a)||typeof a==='string'&&/^\d+$/.test(a)?String(a)===String(b):false;
 export function activeEditLabel(active,kind=''){return 'Edit'+(kind?' '+kind:'')+' / '+(active?'archive':'restore');}
 export function giftReceiptMatches(r,p,old){
