@@ -1,0 +1,82 @@
+{
+  "schema": "funnyroom.stage173-b240-new-support-seal-generated-only-held.v1",
+  "parent": "7e5a38cb4cb783b7d5e766105aeba72964ca3755",
+  "priorActualPrivateProofSource": "21df5b7d7922fa01a131f252b48399a9bf53fde5",
+  "source": "b24025370a0561b74e53a3bd1d651ffc20629586",
+  "tree": "e7e32d54bcbaf86544aec4a4195df353ae532a13",
+  "rawProjectionSha256": "e89c9ab5151eba96bc2767874fbf7f29a31988dffcba6f45637affc9cd086df2",
+  "innerSealSha256": "e196eb780d1a16f7a6d14f426c373abdf2dc4330315809040b0cd74d3330538a",
+  "memberManifestSha256": "cccd0bf4aaff14ed2570c4f4d7b55ef2fdc1e3bf53a5f04cd1aef784e035766c",
+  "pathModeSha256": "284d429ce5de5dd4dd6419d2290ab29625fb083eb265a201bfe4bbd0c5d59fdd",
+  "runtime": "private-stage-android-native-v24-combined-dec27-173-b2402537",
+  "actorBindingSha256": "e7c2c7fa0cb5c1433168fba882596418eeb0bd38770fcc438aa9ba8e9e3c1647",
+  "actualIndependentActorReadAt": "2026-12-27T23:34:34.290682Z",
+  "actualBrowserActorEcho": false,
+  "receiptOnlyPublicKeySpkiSha256": "5443a1fff2df51515272a855339edf4077568ef2bf422fa928e5f63fc45edb51",
+  "receiptNonce": "5f0eff9c02cbee142d03ca049daff8aaf899d8220e598610b6ba71564c1597ac",
+  "sourcePreflightPipeline": 2924,
+  "sourcePreflightJob": 1528,
+  "sourceCustody": "c8a0bd85808fd50245113a24f404c75a2caef6e6",
+  "sourceStaticReview": "df21e7831192d9da162d6d5c5b2a926e70346bf3",
+  "superseded": {
+    "inner": "3736b80b4032f59b168272c1f4f0c1b5adb85e9a14279c664bb12c5a4cee24f3",
+    "receiptKey": "ae46301ad8d9175fa3b42e16b6d8a8b1edd2991b7a01fc6e5793cf8f76aa38c4",
+    "nonce": "d17065ff11c552d9a8d1fdaa46ecd6f23c38ae57259c931debc72207059791c5",
+    "backendComposite": "0f5131cb2f5ac851dcd5ac5cba6f2e7a8a0740f36df68f0bfa0c9ebca65049ec",
+    "oldProofNotReusable": true
+  },
+  "actualNewBackendComposite": null,
+  "actualNewBackendKit": null,
+  "actualNewBackendSql": null,
+  "actualNewBackendVerifier": null,
+  "generatedAdmission": true,
+  "registrationMountApproved": false,
+  "newPrivateWindowOpened": false,
+  "newPrivateTestPerformed": false,
+  "actualNewOwnerAuthorization": false,
+  "globalMP3Mutated": false,
+  "voiceMutated": false,
+  "productionMutated": false,
+  "nativeBuilt": false,
+  "releaseAdmitted": false,
+  "actualPhysicalTests": {
+    "generated": 17,
+    "registrationDefaultClosed": 6,
+    "appJsSyntaxPass": true,
+    "exactGeneratedAdmissionOneLiteralInverse": true
+  },
+  "appChangedPrivateLines": [
+    149
+  ],
+  "priorHistoricalProofUntouched": true,
+  "generatedSilenceFixtureSha256": "bee60910abe1838f680955df461ef8343165c8613ecb8683be9f491d3b9d6a67",
+  "generatedSilenceFixtureBytes": 1664,
+  "privateMp3WindowMaxSeconds": 120,
+  "actualNewWindowVerified": false,
+  "sourceCandidatePreactivation": "7e5a38cb4cb783b7d5e766105aeba72964ca3755",
+  "generatedAdmissionHeldCandidate": true,
+  "actualGeneratedAdmissionDeployed": false,
+  "rootReportedStageBackendQualification": {
+    "postgres17_11Assertions": 700,
+    "nodeAssertions": 40,
+    "postReadFunctions": 17,
+    "postReadRelations": 3,
+    "currentPermits": 0,
+    "currentEdgeVersion": 12,
+    "currentEdgeBundleSha256": "95701c2a076b0bbd52421c586714564989fe8e447a560b4c2f1353de0277f2f5",
+    "strictNegativeProofPending": true,
+    "rootIndependentReadbackReported": true
+  },
+  "privateScopeServerEnforced": true,
+  "requiredBeforeDeploy": [
+    "actual independently verified current Stage backend composite and negative-only gateway proof",
+    "fresh explicit owner one private generated test authorization"
+  ],
+  "requiredBeforeOneTest": [
+    "same current authenticated Stage Founder opaque actor/clock echo",
+    "independent actual separately verified new 120s private window",
+    "one generated-only silence test then immediate independently verified close"
+  ],
+  "registrationModuleUnchanged": "b8bc20987ebd84b61c8fc221faaedb6359ad0612",
+  "registrationMountUnchanged": "97d27579145f105e8867e292719476dca554deea"
+}
