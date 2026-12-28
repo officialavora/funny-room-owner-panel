@@ -33,6 +33,20 @@ async function routes(context,{legacyNativeBase=true,brandAllowed=false,festival
  await context.route('**/*',async route=>{
   const u=new URL(route.request().url());
   const cors=brandAllowed&&route.request().headers()['origin']===BRAND?BRAND:ORIGIN;
+  // Branded V22f uses a nonce challenge; GitHub candidate uses V1. Keep transports separate.
+  if(u.origin==='https://zspcgyhchaqpiyujyxqp.supabase.co'&&u.pathname==='/rest/v1/rpc/read_public_site_visibility_v2'){
+   assert.ok(live&&brandAllowed&&route.request().headers()['origin']===BRAND,'Unexpected visibility V2 origin');
+   const headers={'access-control-allow-origin':BRAND,'access-control-allow-methods':'POST, GET, OPTIONS','access-control-allow-headers':'apikey,content-type,accept'};
+   const method=route.request().method();if(method==='OPTIONS'){await route.fulfill({status:204,headers});return;}
+   assert.equal(route.request().headers()['authorization'],undefined);
+   assert.ok(method==='POST'||method==='GET');
+   const args=method==='POST'?route.request().postDataJSON():Object.fromEntries(u.searchParams);
+   assert.deepEqual(Object.keys(args),['p_nonce']);assert.match(args.p_nonce,/^[0-9a-f]{64}$/);
+   if(method==='POST')assert.equal(u.search,'');else assert.equal(u.searchParams.getAll('p_nonce').length,1);
+   const {keys}=await import('../download/public-site-visibility.mjs');
+   const manifest={schema:'funnyroom.public-site.visibility.v1',environment:'production',checked_at:new Date().toISOString(),revision:'1',site_enabled:siteVisible,sections:Object.fromEntries(keys.map(k=>[k,k==='policy-room-rewards'?roomVisible:true]))};
+   await route.fulfill({status:200,headers:{...headers,'content-type':'application/json'},body:JSON.stringify({schema:'funnyroom.public-site.visibility.challenge.v2',nonce:args.p_nonce,manifest})});return;
+  }
   if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_site_visibility_v1'){
    const headers={'access-control-allow-origin':cors,'access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'apikey,content-type'};
    if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers});return;}
@@ -63,7 +77,10 @@ async function routes(context,{legacyNativeBase=true,brandAllowed=false,festival
   if(u.href==='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_lucky_policy_v1'){if(route.request().method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':cors,'access-control-allow-methods':'GET, OPTIONS','access-control-allow-headers':'apikey,accept'}});return;}await route.fulfill({status:200,headers:{'access-control-allow-origin':cors,'content-type':'application/json'},body:JSON.stringify({schema:1,environment:'production',observed_at:new Date().toISOString(),revision:'cbd6d6978cb513cd9672581149815db3',enabled:true,win_bps:1000,loss_bps:9000,salary_lucky_percent:10,salary_normal_percent:100,diamond_exchange_bps:1000})});return;}
   // Live mode permits only the public Funny Room download path. Everything else,
   // including the optional external reward RPC, remains fail-closed/offline.
-  if(!(u.origin===ORIGIN||(brandAllowed&&u.origin===BRAND))||!u.pathname.startsWith(PREFIX)){await route.abort();return;}
+  // Actual branded V22f canonical / has absolute download-prefix assets and three exact icon paths.
+  // No broader root paths, external origin, arbitrary document, or request write is admitted.
+  const brandedRoot=live&&brandAllowed&&u.origin===BRAND&&route.request().method()==='GET'&&((u.pathname==='/'&&u.search==='?lang=hi')||(['/funny-room-owner-panel/favicon-32.png','/funny-room-owner-panel/favicon-192.png','/funny-room-owner-panel/apple-touch-icon.png'].includes(u.pathname)&&u.search===''));
+  if(!brandedRoot&&(!(u.origin===ORIGIN||(brandAllowed&&u.origin===BRAND))||!u.pathname.startsWith(PREFIX))){await route.abort();return;}
   const landing=legacyNativeBase&&u.origin===ORIGIN&&[PREFIX,PREFIX+'index.html'].includes(u.pathname);
   // The historical layout suite verifies the exact legacy/native transport. The native reader
   // inserts a base before any script; only that marker is reproduced by the test response.
@@ -302,16 +319,16 @@ async function testLegacyBrowserRedirect(browser){
  try{
   await routes(ctx,{legacyNativeBase:false,brandAllowed:true});
   const page=await ctx.newPage();page.setDefaultTimeout(18000);
-  const old=BASE+'?lang=hi#policy-agency',target=BRAND+PREFIX+'?lang=hi#policy-agency';
+  const brandLanding=BRAND+(live?'/':PREFIX),old=BASE+'?lang=hi#policy-agency',target=brandLanding+'?lang=hi#policy-agency';
   await page.goto(old,{waitUntil:'load'});
   await page.waitForURL(target,{timeout:18000});
   await page.waitForFunction(()=>document.documentElement.lang==='hi'&&document.querySelector('#policy-language')?.value==='hi',null,{timeout:18000});
   assert.equal(await page.locator('#policy-agency h3').textContent(),'एजेंसी नीति');
   assert.equal(await page.locator('base').count(),0);
   if(live)await page.locator('#policy-agency').waitFor({state:'visible'});
-  await page.goto(BASE+'?lang=hi',{waitUntil:'load'});await page.waitForURL(BRAND+PREFIX+'?lang=hi#policy-room-rewards');await page.locator('#policy-room-rewards').waitFor({state:'visible'});
+  await page.goto(BASE+'?lang=hi',{waitUntil:'load'});await page.waitForURL(brandLanding+'?lang=hi#policy-room-rewards');await page.locator('#policy-room-rewards').waitFor({state:'visible'});
   assert.ok(await page.locator('#policy-rewards').isVisible());
-  await page.goto(BASE+'?lang=hi#download',{waitUntil:'load'});await page.waitForURL(BRAND+PREFIX+'?lang=hi#download');assert.equal(await page.locator('#policies').isVisible(),false);
+  await page.goto(BASE+'?lang=hi#download',{waitUntil:'load'});await page.waitForURL(brandLanding+'?lang=hi#download');assert.equal(await page.locator('#policies').isVisible(),false);
   results.push({route:'legacy-browser-brand',language:'hi',anchor:'#policy-agency',defaultRewards:true,explicitDownload:true,status:'PASS'});
   console.log('PASS exact legacy browser redirect, Hindi actual text, no native base');
  }finally{await ctx.close();}
