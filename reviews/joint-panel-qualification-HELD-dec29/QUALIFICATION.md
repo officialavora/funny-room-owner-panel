@@ -1,0 +1,28 @@
+# Joint Owner Panel union qualification (held)
+Exact union 1fa572b68c47882747eb7f2c2b58da4e695dec2b, tree c5dcb7c0cfbf498a5d4c7dab576510ad3321406f, sole parent deployed 0ad75c909adcd017ef87bdb2c2e0c9d40b06c69a. Actual connector compare ahead1 behind0 20 paths, all 20 blob contents fetched. No runtime writes/ref/CI or deploy. Current package.json absent at repo root (404); existing static panel plus pinned workflow-specific Node/tests. Current candidate HTML app.js cache exact faa6442a5a79; new contact module 862d4e2429b4 exact suffix. Existing salary module unchanged 1d26271909554436e9d6d48b0b61920cd3cb3889; updated common release-prefix string, exact cached suffix. Role public script cache tags same 20261228-global-role-pay-v2-automation across host/role/combined. No root vendor/package/lockfile/workflow changes. 
+Changed paths:
+- app.js faa6442a5a79755a26055e07fb58ae5e5262c31f
+- download/combined-role-policy.mjs 5c41fbddce1c95ec72edf3fd123400e5531c13e1
+- download/global-role-pay-live-v2.mjs 37e87a352ae1909a5f271f93ab869d9696ba33cd
+- download/host-instant-public.mjs f7bb6589e0f693fb34eca3a03dd6c9adcca42196
+- download/index.html f3fa412b4254697a4d1e28a5dbcee87e5fb85e9c
+- download/role-pay-public.mjs e87d31d713172289c805e1eb615f5235bd67502a
+- index.html 1a43d379cddb83888888598ef6b4d0c7830ebe3e
+- official-inbox-targets.mjs 862d4e2429b48c1968c085066c23e132809bf901
+- reviews/role-policy-v2-public-held-dec29/README.md df9ba85fe21c45f56b0b1baca6c728c1d9950fc0
+- reviews/role-policy-v2-public-held-dec29/fixture.mjs 4e38dc33e0dba992fc829819b3cea55b18e447df
+- reviews/seller-approved-public-dynamic-HELD-dec29/CAS-MODEL-REVIEW.md d6c1c68b710c9916b19dd20790d7d4f34466cc99
+- reviews/seller-approved-public-dynamic-HELD-dec29/approval-publication-DESIGN.md 7c440ab30999ae1da5b4098dda9ba1bc476717c3
+- reviews/seller-approved-public-dynamic-HELD-dec29/coin-seller-canonical-public.HELD.mjs f2f63606b59bc655410b5a50d9ce0df78c63eadc
+- reviews/seller-approved-public-dynamic-HELD-dec29/existing-public-dynamic-inventory.md 476d056914034580ebbf4b67bd19db93ea29ae0e
+- reviews/seller-approved-public-dynamic-HELD-dec29/local-cas-model-fixture.cjs 9b090c82ba6f8153225bc78683f2589b7134347a
+- reviews/seller-approved-public-dynamic-HELD-dec29/local-public-render-fixture.cjs 08a8afa565d42aed4fd43fd3495f7bb4bbd52fb5
+- reviews/seller-approved-public-dynamic-HELD-dec29/local-rpc-fixture.cjs 1c61378972dcbd70625160fa2f7a0a44a40c5b49
+- reviews/seller-approved-public-dynamic-HELD-dec29/patch-v22f-dynamic.HELD.py cb35acebe48c78d4521f557a9841f8c3d9b9b0e2
+- reviews/seller-approved-public-dynamic-HELD-dec29/read-public-seller-preview.HELD.sql 04dfc8247eec426c5b518676b3029d26b11da054
+- reviews/seller-approved-public-dynamic-HELD-dec29/seller-cas-model.HELD.cjs 7de589903386f4c9bc15ef25cf7e35dab761dcb4
+
+Physical local Node tests on exact union blobs: role fixture 70/70, injected fs read only to avoid checkout writing; Contact plural API fixture 53/53 two lanes, exact module imported, fake RPC, actor/origin/nav/uncertain/strict CAS and zero-contact readback. Existing Seller local model 87 previously and exact browser/RPC fixtures 64/48 previously; new wire bridge 27/27 tests exact v2 MD5 and browser validator, strict deny malformed/hidden/wrong nonce/lane/time/extra fields/rows/totals. The browser origin import was replaced by inert denied stub for isolated validator; no fetch. No actual saved contact, no permission proof from fake.
+Actual read-only both project catalog showed owner_load_official_inbox_targets_v1 / owner_save_official_inbox_targets_v1 / read_public_coin_seller_preview_v1 all absent both. Contact view therefore fails closed unavailable, not ready until qualified exact auth-only RPC/actor and backend readback. No hosted seed. Role v2 both present: Stage current MD5 649f28a0008a9c0a5692f3c2574d3e02 anon=false/authenticated=true, Prod current MD5 83c8c3ec0ed1c010fac48cf19860494a anon=true/authenticated=true. Actual Prod public_snapshot 2026-12-28T22:39:26.775251Z passed exact current role reader validator 20 rows and agency_owner/BD scheduled, revision69790865f07468fc45fc5e1bd08bc7de. No old hash reuse or new payroll terms. 
+Seller model review is not mounted; prior browser contract expects 64 hex nonce,string revisions,rows,string totalCoins. New bridge maps internal verified 32 hex nonce via domain-separated SHA256, exact internal shape, current trusted visibility/pointer only, numeric to decimal with safe arithmetic, source origin Prod only, strict null for any mismatch, default deny. Does not accept browser receipts or fake cross-lane trust. Actual SQL pointer, verified server receipt, public read and original Cloudflare access all still absent/blocked. Never relabel union or GitHub page as branded live.
+Recommended cohesive activation order after root approval: 1) exact Contact RPC/source local both-lane ACL+RLS/CAS qualification, independent Stage then Prod read-only pre/post, no seed; 2) qualify complete Seller trusted receipt + pointer architecture in genuine local database, separate authorized Stage then verified Prod, no financial gates; 3) verify production role anonymous endpoint current typed payload, roles without published terms stay unavailable; 4) only one approved Panel fast-forward + existing Pages/operational/salary/public-policy mobile CI, no separate app build/OTA; 5) live actual Pages artifact/cache and session read-only verification, same exact routes, no actual save absent explicit owner approval. Original branded Cloudflare V22f separate 403 cannot deploy; no bypass. Existing public policy static and dynamic surfaces distinguish on checkpoint. Root currently owns release and no dispatch from this donor.
