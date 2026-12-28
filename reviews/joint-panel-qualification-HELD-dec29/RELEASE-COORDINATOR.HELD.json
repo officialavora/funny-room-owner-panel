@@ -1,0 +1,213 @@
+{
+  "schema": "funnyroom.owner-panel-joint-release-review.held.v1",
+  "baseMain": "0ad75c909adcd017ef87bdb2c2e0c9d40b06c69a",
+  "candidate": "bb4d90883a111bce241bf962f0662038e8f5770d",
+  "candidateTree": "da55fe716782da342c5d1590c7a17a331f9142d3",
+  "baseMainActualReadback": true,
+  "compare": {
+    "ahead": 2,
+    "behind": 0,
+    "paths": [
+      {
+        "path": "app.js",
+        "git": "faa6442a5a79755a26055e07fb58ae5e5262c31f"
+      },
+      {
+        "path": "download/combined-role-policy.mjs",
+        "git": "5c41fbddce1c95ec72edf3fd123400e5531c13e1"
+      },
+      {
+        "path": "download/global-role-pay-live-v2.mjs",
+        "git": "37e87a352ae1909a5f271f93ab869d9696ba33cd"
+      },
+      {
+        "path": "download/host-instant-public.mjs",
+        "git": "f7bb6589e0f693fb34eca3a03dd6c9adcca42196"
+      },
+      {
+        "path": "download/index.html",
+        "git": "f3fa412b4254697a4d1e28a5dbcee87e5fb85e9c"
+      },
+      {
+        "path": "download/role-pay-public.mjs",
+        "git": "e87d31d713172289c805e1eb615f5235bd67502a"
+      },
+      {
+        "path": "index.html",
+        "git": "1a43d379cddb83888888598ef6b4d0c7830ebe3e"
+      },
+      {
+        "path": "official-inbox-targets.mjs",
+        "git": "862d4e2429b48c1968c085066c23e132809bf901"
+      },
+      {
+        "path": "reviews/joint-panel-qualification-HELD-dec29/QUALIFICATION.md",
+        "git": "c21cd13a43e79704df882d6e04c5d25557579ec8"
+      },
+      {
+        "path": "reviews/joint-panel-qualification-HELD-dec29/contact-api-fixture.mjs",
+        "git": "f0debbc6fdb508f041a3db713f7a85ea9b74147b"
+      },
+      {
+        "path": "reviews/role-policy-v2-public-held-dec29/README.md",
+        "git": "df9ba85fe21c45f56b0b1baca6c728c1d9950fc0"
+      },
+      {
+        "path": "reviews/role-policy-v2-public-held-dec29/fixture.mjs",
+        "git": "4e38dc33e0dba992fc829819b3cea55b18e447df"
+      },
+      {
+        "path": "reviews/seller-approved-public-dynamic-HELD-dec29/CAS-MODEL-REVIEW.md",
+        "git": "d6c1c68b710c9916b19dd20790d7d4f34466cc99"
+      },
+      {
+        "path": "reviews/seller-approved-public-dynamic-HELD-dec29/approval-publication-DESIGN.md",
+        "git": "7c440ab30999ae1da5b4098dda9ba1bc476717c3"
+      },
+      {
+        "path": "reviews/seller-approved-public-dynamic-HELD-dec29/coin-seller-canonical-public.HELD.mjs",
+        "git": "f2f63606b59bc655410b5a50d9ce0df78c63eadc"
+      },
+      {
+        "path": "reviews/seller-approved-public-dynamic-HELD-dec29/existing-public-dynamic-inventory.md",
+        "git": "476d056914034580ebbf4b67bd19db93ea29ae0e"
+      },
+      {
+        "path": "reviews/seller-approved-public-dynamic-HELD-dec29/local-cas-model-fixture.cjs",
+        "git": "9b090c82ba6f8153225bc78683f2589b7134347a"
+      },
+      {
+        "path": "reviews/seller-approved-public-dynamic-HELD-dec29/local-public-render-fixture.cjs",
+        "git": "08a8afa565d42aed4fd43fd3495f7bb4bbd52fb5"
+      },
+      {
+        "path": "reviews/seller-approved-public-dynamic-HELD-dec29/local-rpc-fixture.cjs",
+        "git": "1c61378972dcbd70625160fa2f7a0a44a40c5b49"
+      },
+      {
+        "path": "reviews/seller-approved-public-dynamic-HELD-dec29/local-wire-adapter-fixture.cjs",
+        "git": "fcbcaa6553206c926fabdd1cd54df437dcdedabd"
+      },
+      {
+        "path": "reviews/seller-approved-public-dynamic-HELD-dec29/patch-v22f-dynamic.HELD.py",
+        "git": "cb35acebe48c78d4521f557a9841f8c3d9b9b0e2"
+      },
+      {
+        "path": "reviews/seller-approved-public-dynamic-HELD-dec29/read-public-seller-preview.HELD.sql",
+        "git": "04dfc8247eec426c5b518676b3029d26b11da054"
+      },
+      {
+        "path": "reviews/seller-approved-public-dynamic-HELD-dec29/seller-cas-model.HELD.cjs",
+        "git": "7de589903386f4c9bc15ef25cf7e35dab761dcb4"
+      },
+      {
+        "path": "reviews/seller-approved-public-dynamic-HELD-dec29/seller-public-wire-adapter.HELD.cjs",
+        "git": "7c4856c937844b6deff49a871f3e3429a1b9177f"
+      }
+    ]
+  },
+  "pages": {
+    "actualPriorRun": 52388772431,
+    "actualPriorArtifact": 18088658339,
+    "bytes": 39253701,
+    "sha256": "1312601fcbd34b826805fbd58b722b44ee469752461baf71799bda45a06e699f",
+    "head": "0ad75c909adcd017ef87bdb2c2e0c9d40b06c69a",
+    "configGit": "7304945050434a9ad97e23531734a67a58a735eb",
+    "source": "main/root Jekyll existing workflow",
+    "excludeReviewsTestsBackend": true,
+    "noNewWorkflow": true
+  },
+  "cache": {
+    "app": "20261229-production-official-inbox-targets-faa6442a5a79",
+    "contact": "20261229-production-official-inbox-targets-862d4e2429b4",
+    "salary": "20261229-production-official-inbox-targets-1d2627190955",
+    "role": "20261228-global-role-pay-v2-automation"
+  },
+  "qualification": {
+    "actualLocalRoleTests": 70,
+    "actualLocalContactTests": 53,
+    "actualLocalSellerWireTests": 27,
+    "actualLocalSalaryIntegration": 10,
+    "actualLocalSalaryChecks": 30,
+    "actualAppModuleSyntax": true,
+    "actualRoleProductionTypedRead": true,
+    "actualAuthenticatedStageUi": false,
+    "actualSeed": false,
+    "actualProductionContactSupport": false
+  },
+  "stage": {
+    "routes": [
+      {
+        "nspname": "public",
+        "proname": "owner_load_official_inbox_targets_v1",
+        "args": "",
+        "md5": "1e1533ced88d695f747e50aed1949ca7",
+        "anon": false,
+        "authenticated": true
+      },
+      {
+        "nspname": "public",
+        "proname": "owner_save_official_inbox_targets_v1",
+        "args": "p_expected_revision bigint, p_entries jsonb, p_reason text",
+        "md5": "9022e258bcb7755c427f29ad8e0bba37",
+        "anon": false,
+        "authenticated": true
+      },
+      {
+        "nspname": "public",
+        "proname": "read_public_global_role_pay_v2",
+        "args": "",
+        "md5": "649f28a0008a9c0a5692f3c2574d3e02",
+        "anon": false,
+        "authenticated": true
+      }
+    ],
+    "tableRows": 0,
+    "revision": 0,
+    "rls": true,
+    "forceRls": true,
+    "anonTableRead": false,
+    "authenticatedTableRead": false,
+    "authenticatedTableInsert": false,
+    "founderAssertionMd5": "6791f89b424804577b264982767aacb4",
+    "assertionDirectAnon": false,
+    "assertionDirectAuth": false
+  },
+  "production": {
+    "routes": [
+      {
+        "nspname": "public",
+        "proname": "read_public_global_role_pay_v2",
+        "args": "",
+        "md5": "83c8c3ec0ed1c010fac48cf19860494a",
+        "anon": true,
+        "authenticated": true
+      }
+    ],
+    "contactUnavailableFailClosed": true,
+    "existingContactModuleUnchanged": true,
+    "existingCountryContactControlUnchanged": true
+  },
+  "admission": {
+    "ownerAuthorizedStageUiReadbackRequired": true,
+    "productionExactBackendQualificationRequired": true,
+    "currentMainAndComparisonRecheckRequired": true,
+    "livePagesArtifactReadbackRequired": true,
+    "authenticatedBothLaneUiReadbackRequired": true,
+    "sellerDynamicNotActivated": true,
+    "cloudflare403NotBypassed": true,
+    "financialWrites": false,
+    "payoutActivation": false,
+    "permissionMutation": false,
+    "realContactSeed": false,
+    "ciDispatch": false,
+    "publication": false
+  },
+  "sequence": [
+    "Keep existing main unchanged until primary root approves exact contact backend after Stage authenticated read-only test; if Stage not accessible, do not assert UI.",
+    "Stage Founder Login → Contact Official → Contact Official · Inbox: old external directory remains, legacy fallback when revision0, real UI load only; test separate disposable/synthetic fixture or explicitly owner-approved own Stage target, never save real list merely to test or seed; actual readback and idempotency/uncertain lock required before Prod promotion.",
+    "Verify Production exact preimage/ACL migration local proof and root authorized scoped deploy; no initial seed, no changes to external contacts, public directory, financial or roles.",
+    "One expected-SHA no-force fast-forward main from actual prior to exact coordinator after all admission; existing Pages generated workflow plus salary/operational/public-policy-mobile checks only. Watch exact head/job/artifact, no unrelated CI/app OTA.",
+    "Actual authenticated both lanes read-only verify Contact controls, role scheduled labels, Seller existing canonical total unchanged; no Seller dynamic/public branded activation; verified cache exact, review paths excluded. On fail preserve old working version using reviewed forward correction, no force."
+  ]
+}
