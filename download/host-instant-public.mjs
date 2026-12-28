@@ -1,4 +1,4 @@
-import {readGlobalRolePay,hostSnapshotFromGlobal} from './global-role-pay-live.mjs?v=20261224-global-role-pay-v2';
+import {readGlobalRolePay,hostSnapshotFromGlobal} from './global-role-pay-live-v2.mjs?v=20261228-global-role-pay-v2-automation';
 // Public Host policy only. Do not wire this to an Owner/Founder endpoint.
 export const HOST_INSTANT_PUBLIC_PATH='./data/host-instant-public.json';
 export const HOST_INSTANT_SCHEMA='funnyroom.host-instant.public.v1';

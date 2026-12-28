@@ -1,4 +1,4 @@
-import {readGlobalRolePay,agencySnapshotFromGlobal,bdSnapshotFromGlobal} from './global-role-pay-live.mjs?v=20261224-global-role-pay-v2';
+import {readGlobalRolePay,agencySnapshotFromGlobal,bdSnapshotFromGlobal,automationStatusCopy} from './global-role-pay-live-v2.mjs?v=20261228-global-role-pay-v2-automation';
 // Role-specific public policy previews. Rates describe configuration, never account earnings.
 export const ROLE_PAY_PATHS=Object.freeze({agency:'./data/agency-commission-public.json',bd:'./data/bd-commission-public-examples.json'});
 const program=Object.freeze({agency:'agency_commission',bd:'bd_commission'});
@@ -62,6 +62,7 @@ export function renderRolePay(root,role,snapshot,{status='settled',lang='en',now
  const heading=el('h4',tx[role]);heading.id='public-pay-'+role+'-title';region.setAttribute('aria-labelledby',heading.id);region.appendChild(heading);
  const notice=el('p',status==='loading'?tx.loading:!safe?tx.missing:role==='bd'?'':tx.notice);notice.id='public-pay-'+role+'-notice';notice.setAttribute('role','status');notice.hidden=!notice.textContent;region.appendChild(notice);
  if(!safe||status!=='settled'){root.replaceChildren(region);return;}
+ const automation=automationStatusCopy(safe.automation,l);notice.textContent=automation.text;notice.lang=automation.lang;notice.hidden=false;
  const fmtInt=new Intl.NumberFormat(l,{maximumFractionDigits:0}),fmtMoney=new Intl.NumberFormat(l,{minimumFractionDigits:2,maximumFractionDigits:2});
  const money=v=>fmtMoney.format(v/100);
  let labels,rows;
