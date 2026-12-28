@@ -46,7 +46,7 @@ export async function mountCoinSellerSetupProposal({root,client,actor,origin,env
  function field(parent,label,value,type='text'){const l=el('label',label),i=el('input');i.type=type;if(type==='checkbox')i.checked=value===true;else i.value=value==null?'':String(value);l.append(i);parent.append(l);return i;}
  function render(r){if(!safe())return;current=r;body.replaceChildren();body.append(el('p','Verified proposal revision '+r.revision+' · Actual applications OFF / checkout OFF · no quote or payment.'));
   const c=r.canonicalPreview,d=r.proposal,packageFields=[];
-  for(const x of d.packages){const live=c.packages.find(y=>y.id===x.id),box=el('fieldset');box.append(el('legend',x.kind+' · current $'+(live.usdCents/100)+' / '+(live.bonusBps/100)+'%'));
+  for(const x of d.packages){const live=c.packages.find(y=>y.id===x.id),box=el('fieldset');box.append(el('legend',x.kind+' · current $'+(live.usdCents/100)+' / '+(live.bonusBps/100)+'% · '+(live.usdCents*(c.coinsPerUsd/100)*(10000+live.bonusBps)/10000).toLocaleString('en-US')+' Coins total'));
    const price=field(box,'Future package USD',x.usdCents/100,'number'),bonus=field(box,'Future package bonus %',x.bonusBps/100,'number');price.step='0.01';bonus.step='0.01';packageFields.push({x,price,bonus});body.append(box);}
   const normal=field(body,'Future Normal Seller application intent (draft only)',d.normalApplicationIntent,'checkbox'),merchant=field(body,'Future Merchant application intent (draft only)',d.merchantApplicationIntent,'checkbox');
   const dep=field(body,'Proposed Merchant deposit USD (blank = undecided)',d.merchantDepositUsdCents===null?null:d.merchantDepositUsdCents/100,'number');dep.step='0.01';const review=field(body,'Proposed review hours (blank = undecided)',d.reviewHours,'number');
