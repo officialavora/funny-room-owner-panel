@@ -1,0 +1,2387 @@
+{
+  "schema": "funnyroom.owner-panel-static-route-audit.held.v1",
+  "auditedSource": "2e5ebd951685d20fc10c60d1d2807a15c34437ca",
+  "currentPreimage": "9bc0638bba4fc1e684587d30dde2db723e436c7f",
+  "appBlob": "faa6442a5a79755a26055e07fb58ae5e5262c31f",
+  "modules": {
+    "owner-company-window-preview.mjs": {
+      "sha": "7aea6a0257d6eebe90f4c4f402e08e7f630504b8",
+      "count": 1,
+      "rpcs": [
+        "owner_load_usd_request_window_v1"
+      ],
+      "held": false,
+      "len": 8359
+    },
+    "owner-company-recurring-window-draft.mjs": {
+      "sha": "cf35c5bd91ef7d0a210d5cc4b29199b3ace5d920",
+      "count": 3,
+      "rpcs": [
+        "owner_load_company_two_windows_draft_v1",
+        "owner_save_company_two_windows_draft_v1",
+        "owner_preview_company_two_windows_draft_v1"
+      ],
+      "held": true,
+      "len": 15625
+    },
+    "owner-agency-transfer-policy.mjs": {
+      "sha": "ee7df95c1af155771c8886ba85e818e3d66e59a0",
+      "count": 2,
+      "rpcs": [
+        "owner_load_usd_withdrawal_review_v1",
+        "owner_save_usd_withdrawal_review_v1"
+      ],
+      "held": true,
+      "len": 5853
+    },
+    "withdrawal-pin-reset.mjs": {
+      "sha": "557c6e43bd21db1a5c219063e2eadfcfdb157c02",
+      "count": 1,
+      "rpcs": [
+        "owner_withdrawal_pin_reset_v1"
+      ],
+      "held": false,
+      "len": 6748
+    },
+    "owner-withdrawal-route-readiness.mjs": {
+      "sha": "96789d63e3807bc49f71e1ff58852bce1631a0e4",
+      "count": 3,
+      "rpcs": [
+        "owner_withdrawal_route_readiness_v1",
+        "owner_read_merchant_usd_internal_stage_v1",
+        "owner_read_merchant_usd_internal_prod_v1"
+      ],
+      "held": true,
+      "len": 11236
+    },
+    "usd-finance.js": {
+      "sha": "a44d46f286de43fb91e1694eec2016d176026fc6",
+      "count": 5,
+      "rpcs": [
+        "owner_host_advance_coexist_v1",
+        "owner_read_host_advance_stage_target_v1",
+        "owner_read_host_advance_production_target_v1",
+        "owner_load_company_usd_queue_v1",
+        "owner_load_company_usd_request_v1"
+      ],
+      "held": true,
+      "len": 21998
+    },
+    "merchant-resolution.mjs": {
+      "sha": "47d2c9d3882070738e49d686a73ff48c14b4579d",
+      "count": 7,
+      "rpcs": [
+        "owner_load_pending_merchant_resolution_v1",
+        "owner_resolve_pending_merchant_v1",
+        "owner_load_merchant_expiry_policy_v1",
+        "owner_withdrawal_history",
+        "owner_update_withdrawal_policy_v2",
+        "owner_update_merchant_expiry_policy_v2",
+        "owner_update_merchant_expiry_policy_v1"
+      ],
+      "held": false,
+      "len": 13186
+    },
+    "shared-room-music.mjs": {
+      "sha": "17bcb0470d0130a752b582726bccee7744547ce0",
+      "count": 3,
+      "rpcs": [
+        "owner_archive_room_shared_music_v1",
+        "owner_room_shared_music_v1",
+        "owner_room_shared_music_assets_v1"
+      ],
+      "held": false,
+      "len": 7123
+    },
+    "shared-room-music-test.mjs": {
+      "sha": "13e856ce3bd3743ec1f72d2d948041f417a90a1a",
+      "count": 3,
+      "rpcs": [
+        "owner_id",
+        "owner_room_shared_music_v1",
+        "owner_archive_room_shared_music_v1"
+      ],
+      "held": false,
+      "len": 7770
+    },
+    "owner-private-mp3.mjs": {
+      "sha": "c3d4c352013ee75411102c9663baa3666f950fb4",
+      "count": 2,
+      "rpcs": [
+        "owner_stage_mp3_status_v1",
+        "owner_set_stage_mp3_mode_v1"
+      ],
+      "held": false,
+      "len": 4479
+    },
+    "owner-private-mp3-test.mjs": {
+      "sha": "801b53a295510b0395dfd34b6598c464e61a2eda",
+      "count": 2,
+      "rpcs": [
+        "owner_id",
+        "owner_set_stage_mp3_test_scope_v1"
+      ],
+      "held": false,
+      "len": 8577
+    },
+    "owner-stage173-generated-proof.mjs": {
+      "sha": "a613ffff80296064be4f61b207a716a142054b5b",
+      "count": 0,
+      "rpcs": [],
+      "held": true,
+      "len": 15735
+    },
+    "owner-stage173-native-clock-mount.mjs": {
+      "sha": "f6a078564826099659b3aa88c446bff946a1fdc4",
+      "count": 0,
+      "rpcs": [],
+      "held": false,
+      "len": 782
+    },
+    "backend-inventory.mjs": {
+      "sha": "1fb0a4570d1cabd8719a2e19cebac2c90d40ae45",
+      "count": 1,
+      "rpcs": [
+        "owner_read_backend_inventory_v1"
+      ],
+      "held": false,
+      "len": 4712
+    },
+    "operational-readiness.mjs": {
+      "sha": "e5b43a9ec4e3145423195218a431a6fb05f16097",
+      "count": 1,
+      "rpcs": [
+        "owner_read_operational_readiness_v1"
+      ],
+      "held": true,
+      "len": 4955
+    },
+    "owner-production-voice-capability.mjs": {
+      "sha": "5b6f00002fa04bc7982c0aaa27c2bd6ae0333333",
+      "count": 6,
+      "rpcs": [
+        "owner_read_production_agora_issuance_control_v1",
+        "owner_request_production_agora_issuance_stop_v1",
+        "owner_resume_production_agora_issuance_v1",
+        "owner_read_production_zego_mapping_v1",
+        "owner_list_production_zego_mapping_proofs_v1",
+        "owner_write_production_zego_mapping_v1"
+      ],
+      "held": true,
+      "len": 10605
+    },
+    "owner-voice-provider-page.mjs": {
+      "sha": "5cc4914fb9682119d0a9745b67face0eef089f3e",
+      "count": 4,
+      "rpcs": [
+        "owner_load_voice_provider_prepare_v1",
+        "owner_save_voice_provider_prepare_v1",
+        "owner_load_voice_activation_v1",
+        "owner_set_voice_activation_v1"
+      ],
+      "held": false,
+      "len": 6874
+    },
+    "game-funding.js": {
+      "sha": "e6edf5699e71b527ed88abdf873d8927784fcaea",
+      "count": 0,
+      "rpcs": [],
+      "held": false,
+      "len": 9197
+    },
+    "task-gift-control.mjs": {
+      "sha": "d7f9ebf1d36278ff9f2ce19ca9b2ce366ebc33b6",
+      "count": 0,
+      "rpcs": [],
+      "held": true,
+      "len": 12833
+    },
+    "tasks-control.mjs": {
+      "sha": "02e06bb889cec8c72acb036bebe3fad605212a05",
+      "count": 8,
+      "rpcs": [
+        "owner_sending_cashback_policy_v1",
+        "owner_task_access_policy_v1",
+        "owner_task_spin_policy_v1",
+        "owner_tasks_list_v1",
+        "owner_task_submissions_v1",
+        "owner_task_review_v1",
+        "owner_task_save_v1",
+        "owner_save_gift_economy_policy_v1"
+      ],
+      "held": false,
+      "len": 26965
+    },
+    "greedy-lion-one.js": {
+      "sha": "31a235c7e3540c95ffddad0691a80fa9c9422c06",
+      "count": 4,
+      "rpcs": [
+        "owner_gl1_save",
+        "owner_gl1_cancel",
+        "owner_gl1_wallet_cancel",
+        "owner_gl1_get"
+      ],
+      "held": false,
+      "len": 12516
+    },
+    "greedy-lion-wallet.js": {
+      "sha": "0839260eab1d00dcfa2042f81564782d68298085",
+      "count": 2,
+      "rpcs": [
+        "owner_get_greedy_lion_wallet_mode_v1",
+        "owner_set_greedy_lion_wallet_mode_v1"
+      ],
+      "held": false,
+      "len": 2671
+    },
+    "owner-relationships.mjs": {
+      "sha": "8822ac1abb9e6ef839c464287e9b6b2dedec4af1",
+      "count": 2,
+      "rpcs": [
+        "owner_relationship_lookup_v1",
+        "owner_relationship_"
+      ],
+      "held": false,
+      "len": 15322
+    },
+    "owner-device-controls.mjs": {
+      "sha": "b959787216de44a5f6e8928a538d309079e1c0f7",
+      "count": 1,
+      "rpcs": [
+        "owner_lookup_official_device_ids_v1"
+      ],
+      "held": true,
+      "len": 11369
+    },
+    "role-applications.js": {
+      "sha": "bcae6b8878b5140b23c6bb24691a14eaba362a72",
+      "count": 0,
+      "rpcs": [],
+      "held": true,
+      "len": 2769
+    },
+    "owner-host-agency-consent-preview.mjs": {
+      "sha": "054e84fd18a25552156184767daaffd88005c637",
+      "count": 0,
+      "rpcs": [],
+      "held": false,
+      "len": 12208
+    },
+    "owner-team-consent-preview.mjs": {
+      "sha": "97c82912d20c43528807f27a6f40d0ea3266d678",
+      "count": 4,
+      "rpcs": [
+        "owner_team_relationship_consent_list_v1",
+        "owner_team_relationship_consent_preview_v1",
+        "owner_confirm_initial_agency_bd_consent_v1",
+        "owner_bdm_scope_consent_v3"
+      ],
+      "held": true,
+      "len": 18756
+    },
+    "owner-region-recruitment-review.mjs": {
+      "sha": "02610b3cc764c7550484998179bd3321745a9ee9",
+      "count": 2,
+      "rpcs": [
+        "owner_list_region_recruitment_v1",
+        "owner_review_region_recruitment_v1"
+      ],
+      "held": false,
+      "len": 7528
+    },
+    "gift-rank-events.js": {
+      "sha": "942bbe181afc2127227b50eb0ba16889e6355a7b",
+      "count": 2,
+      "rpcs": [
+        "owner_gift_rank_events_v1",
+        "owner_save_gift_rank_event_v1"
+      ],
+      "held": false,
+      "len": 10713
+    },
+    "agency-top10-admission-control.mjs": {
+      "sha": "6920e67a76d1e376c6d61f1794ee79a084ab0686",
+      "count": 4,
+      "rpcs": [
+        "current_minimum",
+        "current_rewards",
+        "owner_load_agency_weekly_top10_admission_v1",
+        "owner_admit_agency_weekly_top10_v1"
+      ],
+      "held": false,
+      "len": 7445
+    },
+    "weekly-star-threshold-draft.mjs": {
+      "sha": "730191e8f1d1fe58a6a900517fe5a2e94472b7ab",
+      "count": 6,
+      "rpcs": [
+        "owner_load_weekly_star_rank_threshold_draft_v2",
+        "owner_list_weekly_star_rank_threshold_gifts_v2",
+        "owner_save_weekly_star_rank_threshold_draft_v2",
+        "owner_load_weekly_star_prize_proposal_v1",
+        "owner_save_weekly_star_prize_proposal_v1",
+        "current_gifts"
+      ],
+      "held": true,
+      "len": 8496
+    },
+    "owner-weekly-star-reservation-held.mjs": {
+      "sha": "53e79802731c05def52e0bd6ac30ead823bc1336",
+      "count": 2,
+      "rpcs": [
+        "owner_read_weekly_star_future_reservation_v1",
+        "owner_reserve_weekly_star_future_held_v1"
+      ],
+      "held": false,
+      "len": 8222
+    },
+    "owner-weekly-star-production-held.mjs": {
+      "sha": "37b20c59777251da98251219bb906cee8ebae677",
+      "count": 2,
+      "rpcs": [
+        "owner_read_production_weekly_star_tracking_v1",
+        "owner_reserve_production_weekly_star_tracking_held_v1"
+      ],
+      "held": true,
+      "len": 9574
+    },
+    "owner-weekly-event-reward-preview.mjs": {
+      "sha": "8d3ccbc2243a30e9837076ee439153d73d146ca8",
+      "count": 2,
+      "rpcs": [
+        "owner_load_weekly_event_reward_preview_v1",
+        "owner_save_weekly_event_reward_preview_v1"
+      ],
+      "held": true,
+      "len": 9915
+    },
+    "banner-workspace.js": {
+      "sha": "cc8f9dcb23d0a9aeb9773c8047bcbd6580667a3a",
+      "count": 3,
+      "rpcs": [
+        "owner_banner_workspace_list_v1",
+        "owner_load_props_v169",
+        "owner_banner_workspace_save_v1"
+      ],
+      "held": false,
+      "len": 22446
+    },
+    "monthly-recharge-fixed-draft.mjs": {
+      "sha": "192fc11c50440eda4cd1627e9b3959b1a299c6b3",
+      "count": 4,
+      "rpcs": [
+        "owner_monthly_recharge_fixed_draft_v1",
+        "owner_save_monthly_recharge_fixed_draft_v1",
+        "owner_monthly_recharge_fixed_state_v1",
+        "owner_schedule_monthly_recharge_fixed_v1"
+      ],
+      "held": true,
+      "len": 14128
+    },
+    "rewardPresentationOwnerV2.mjs": {
+      "sha": "4396054e777fb1ce83be5d9bf07839facc2ae85c",
+      "count": 9,
+      "rpcs": [
+        "owner_load_reward_presentation_fields_v1",
+        "owner_list_reward_presentation_categories_v2",
+        "owner_load_props_v169",
+        "owner_banner_workspace_list_v1",
+        "owner_publish_reward_presentation_field_v2",
+        "owner_save_reward_presentation_field_v1",
+        "owner_publish_reward_presentation_slot_v2",
+        "owner_save_reward_presentation_slot_v2",
+        "owner_publish_reward_presentation_order_v2"
+      ],
+      "held": true,
+      "len": 14921
+    },
+    "emoji-control.js": {
+      "sha": "85981dc40ab07d64e3f72260d8ee06442e0b8d80",
+      "count": 2,
+      "rpcs": [
+        "owner_list_room_emoji_catalog_v3",
+        "owner_upsert_room_emoji_catalog_v3"
+      ],
+      "held": false,
+      "len": 11147
+    },
+    "salary-policy.js": {
+      "sha": "1d26271909554436e9d6d48b0b61920cd3cb3889",
+      "count": 51,
+      "rpcs": [
+        "owner_get_first_month_commission_policy_v1",
+        "owner_set_first_month_commission_policy_v1",
+        "owner_prepare_standard_commission_from_next_month_v1",
+        "owner_read_salary_lucky_rate_v1",
+        "owner_set_salary_lucky_rate_v1",
+        "owner_agency_commission_release_rule_v2",
+        "owner_salary_programs_v1",
+        "owner_salary_auto_release_v1",
+        "owner_host_agency_salary_policy_v1",
+        "owner_bd_commission_policy_v1",
+        "owner_load_salary_catalogue_draft_v1",
+        "owner_read_usd_salary_schedule_drafts_v2",
+        "owner_load_usd_merchant_withdrawal_policy_v1",
+        "owner_usd_instant_salary_gate_v1",
+        "owner_usd_period_release_gate_v1",
+        "owner_save_usd_salary_schedule_draft_v2",
+        "owner_update_usd_merchant_withdrawal_policy_v1",
+        "owner_preview_usd_salary_schedule_v2",
+        "owner_read_role_country_cadence_purposes_v6",
+        "owner_save_role_country_cadence_purpose_v6",
+        "owner_write_role_country_cadence_purpose_v6",
+        "owner_save_salary_catalogue_draft_v1",
+        "owner_set_usd_instant_salary_gate_v1",
+        "owner_set_usd_period_release_gate_v1",
+        "owner_remove_future_salary_program_v1",
+        "owner_bd_salary_release_v1",
+        "owner_cutover_global_instant_host_prod_v1",
+        "owner_admit_staff_payroll_production_v1",
+        "owner_set_staff_payroll_enabled_v1",
+        "owner_read_staff_payroll_terms_v1",
+        "owner_publish_staff_payroll_terms_v1",
+        "owner_publish_staff_typed_terms_v2",
+        "owner_preview_staff_payroll_admission_v1",
+        "owner_prepare_staff_payroll_terms_v1",
+        "owner_read_staff_payroll_appointment_v1",
+        "owner_confirm_staff_payroll_appointment_designation_v1",
+        "owner_read_staff_payroll_capabilities_v2",
+        "owner_preview_staff_payroll_public_id_v1",
+        "owner_preview_staff_typed_public_id_v2",
+        "owner_confirm_staff_payroll_month_v1",
+        "owner_confirm_staff_typed_month_v2",
+        "owner_read_commission_mode_draft_v1",
+        "owner_save_commission_mode_draft_v1",
+        "owner_get_commission_mode_authority_v1",
+        "owner_review_commission_mode_change_v1",
+        "owner_confirm_commission_mode_change_v1",
+        "owner_cancel_future_commission_mode_v1",
+        "owner_get_commission_scheduler_v1",
+        "owner_set_commission_scheduler_v1",
+        "owner_get_commission_scheduler_admission_v2",
+        "owner_admit_and_arm_commission_epoch_v2"
+      ],
+      "held": true,
+      "len": 127693
+    },
+    "owner-bdm-commission-draft.mjs": {
+      "sha": "a1e5ed836d4cbc20820d233ee267a3b4ee53ff6c",
+      "count": 4,
+      "rpcs": [
+        "owner_load_bdm_commission_authority_draft_v1",
+        "owner_save_bdm_commission_authority_draft_v1",
+        "owner_read_bdm_review_readiness_v1",
+        "owner_prepare_bdm_review_epoch_v1"
+      ],
+      "held": true,
+      "len": 14941
+    },
+    "room-recommendations.js": {
+      "sha": "dbb190f06add1af32ed5c29cc96d3553ef928b5e",
+      "count": 2,
+      "rpcs": [
+        "owner_load_room_recommendations_v1",
+        "owner_save_room_recommendations_v1"
+      ],
+      "held": false,
+      "len": 4717
+    },
+    "room-reward-appearance.js": {
+      "sha": "b852d0249aa5ec431fd3bd4c397347b3c4c023c6",
+      "count": 1,
+      "rpcs": [
+        "owner_set_runtime_flag"
+      ],
+      "held": false,
+      "len": 5298
+    },
+    "official-contact.js": {
+      "sha": "c59d9104b492e8ac4e02cb8c0ba98148cea1eff1",
+      "count": 2,
+      "rpcs": [
+        "owner_load_optional_contact_directory_v1",
+        "owner_save_optional_contact_directory_v1"
+      ],
+      "held": false,
+      "len": 4661
+    },
+    "official-inbox-targets.mjs": {
+      "sha": "862d4e2429b48c1968c085066c23e132809bf901",
+      "count": 2,
+      "rpcs": [
+        "owner_load_official_inbox_targets_v1",
+        "owner_save_official_inbox_targets_v1"
+      ],
+      "held": false,
+      "len": 9082
+    },
+    "country-contact-controls.mjs": {
+      "sha": "dfd3cb484f6d86a4fa921bdc81215a23c05fa9ca",
+      "count": 2,
+      "rpcs": [
+        "owner_load_country_contact_workspace_v2",
+        "owner_save_country_contact_v2"
+      ],
+      "held": false,
+      "len": 10126
+    },
+    "gift-control.js": {
+      "sha": "40c68f06f77d7b3011af55183a16f67a576ac40e",
+      "count": 1,
+      "rpcs": [
+        "owner_save_gift_v3"
+      ],
+      "held": false,
+      "len": 14478
+    },
+    "props-control.js": {
+      "sha": "83e0f5b666d80b74858279d86e225784bf7cdb4d",
+      "count": 3,
+      "rpcs": [
+        "owner_load_props_v169",
+        "owner_save_prop_v169",
+        "owner_save_prop_set_v169"
+      ],
+      "held": true,
+      "len": 22118
+    },
+    "store-owner-toggle.js": {
+      "sha": "c809931f3ac99533c71baa1a947b906120976901",
+      "count": 1,
+      "rpcs": [
+        "owner_set_store_purchase_policy_v1"
+      ],
+      "held": false,
+      "len": 2637
+    },
+    "cp-missing-private-media-recovery.mjs": {
+      "sha": "6e57fcfd43a84e260e36375eff27a400c36a7305",
+      "count": 1,
+      "rpcs": [
+        "owner_cp_media_recovery_scope_v1"
+      ],
+      "held": false,
+      "len": 15874
+    },
+    "owner-scoped-role-control.mjs": {
+      "sha": "a573c1cec44c030f9d4d38068ed18758d24075ad",
+      "count": 3,
+      "rpcs": [
+        "owner_authority_dashboard",
+        "owner_set_role_state",
+        "owner_assign_multi_role"
+      ],
+      "held": true,
+      "len": 10105
+    },
+    "owner-bdm-assigned-team.mjs": {
+      "sha": "43541ecbe983a7ccf02379470ab544040a3cf5c5",
+      "count": 3,
+      "rpcs": [
+        "owner_bdm_public_team_status_v1",
+        "owner_bdm_public_team_preview_v1",
+        "owner_bdm_public_team_confirm_v1"
+      ],
+      "held": false,
+      "len": 7905
+    },
+    "owner-bdm-salary-held-preview.mjs": {
+      "sha": "ab3998e0b7885a85df1023044a2c5eb99db28241",
+      "count": 1,
+      "rpcs": [
+        "owner_bdm_salary_review_status_v1"
+      ],
+      "held": true,
+      "len": 5369
+    },
+    "owner-baby-room-guide.mjs": {
+      "sha": "34b403a95a0da2f1fb4872425ddacefda38b731a",
+      "count": 3,
+      "rpcs": [
+        "owner_load_baby_guide_v1",
+        "owner_save_baby_guide_v1",
+        "owner_publish_baby_guide_v1"
+      ],
+      "held": false,
+      "len": 5211
+    },
+    "organization-application-review.mjs": {
+      "sha": "2bb26cd8da0f12fa796beb655d9d5d618ff9217d",
+      "count": 2,
+      "rpcs": [
+        "load_my_agency",
+        "load_my_family"
+      ],
+      "held": true,
+      "len": 10887
+    },
+    "founder-self-host-independent.mjs": {
+      "sha": "beafbe38fc1c0517e739da5a6810b574ed82c514",
+      "count": 2,
+      "rpcs": [
+        "owner_load_my_founder_host_state_v1",
+        "owner_set_my_founder_host_state_v1"
+      ],
+      "held": false,
+      "len": 5589
+    },
+    "owner-wallet-preview.mjs": {
+      "sha": "93e1e99d526fb590004ed52e220c4d295bc25c8a",
+      "count": 10,
+      "rpcs": [
+        "owner_confirm_wallet_adjustment_command_v1",
+        "owner_wallet_adjustment_command_status_v1",
+        "owner_read_wallet_adjustment_gate_v1",
+        "owner_preview_scoped_wallet_adjustment_v1",
+        "owner_prepare_wallet_adjustment_command_v1",
+        "owner_set_wallet_adjustment_gate_v1",
+        "owner_create_wallet_batch_manifest_v1",
+        "owner_read_wallet_batch_manifest_v1",
+        "owner_wallet_batch_authorization_status_v1",
+        "owner_preview_wallet_bd_roster_v1"
+      ],
+      "held": true,
+      "len": 37083
+    },
+    "google-play-clean-tiers-held.mjs": {
+      "sha": "f93790b750fb07d1ca9ccd4c0a740d9b799ef761",
+      "count": 3,
+      "rpcs": [
+        "owner_load_payment_controls",
+        "owner_load_clean_google_play_cutover_v3",
+        "owner_activate_clean_google_play_tiers_v3"
+      ],
+      "held": false,
+      "len": 9487
+    },
+    "owner-coin-seller-setup-proposal.mjs": {
+      "sha": "9e97848191db48580c7e4831c8d163bdaa639560",
+      "count": 2,
+      "rpcs": [
+        "owner_load_coin_seller_setup_proposal_held_v1",
+        "owner_save_coin_seller_setup_proposal_held_v1"
+      ],
+      "held": true,
+      "len": 11099
+    },
+    "owner-coin-seller-channel-registry-held.mjs": {
+      "sha": "0a196d2d0b04dde0db2c881457949430dba122dd",
+      "count": 3,
+      "rpcs": [
+        "owner_load_coin_seller_channels_held_v1",
+        "owner_save_coin_seller_channel_held_v1",
+        "owner_save_coin_seller_manual_review_held_v1"
+      ],
+      "held": true,
+      "len": 16157
+    },
+    "owner-genuine-business-preview.mjs": {
+      "sha": "baabbeec66615e883675f91e0cbe42ae4039c917",
+      "count": 1,
+      "rpcs": [
+        "owner_genuine_business_preflight_v1"
+      ],
+      "held": false,
+      "len": 8153
+    },
+    "owner-rewards-index.mjs": {
+      "sha": "015cc0ef6f374330a171745af734abcee882fb10",
+      "count": 0,
+      "rpcs": [],
+      "held": false,
+      "len": 619
+    },
+    "owner-monthly-recharge-january-schedule.mjs": {
+      "sha": "b1ad701aff434dcce470fdf4fefa4887d4bb4e58",
+      "count": 3,
+      "rpcs": [
+        "owner_monthly_recharge_fixed_state_v1",
+        "owner_monthly_recharge_fixed_draft_v1",
+        "owner_schedule_monthly_recharge_fixed_v1"
+      ],
+      "held": false,
+      "len": 7674
+    },
+    "owner-birthday-reward-preview.mjs": {
+      "sha": "0e6624b1a18a7217e9aedc1617cfbba6002d1034",
+      "count": 2,
+      "rpcs": [
+        "owner_load_birthday_reward_preview_v1",
+        "owner_save_birthday_reward_preview_v1"
+      ],
+      "held": true,
+      "len": 9862
+    },
+    "owner-stage-web-readiness.mjs": {
+      "sha": "c3135d7856fe994803d3568e7c4b1555905dbdf8",
+      "count": 1,
+      "rpcs": [
+        "owner_stage_web_status_v1"
+      ],
+      "held": true,
+      "len": 5837
+    },
+    "owner-public-site-visibility.mjs": {
+      "sha": "d70435b97df3035bcc14df95cbaf848a9b19462c",
+      "count": 2,
+      "rpcs": [
+        "owner_load_public_site_visibility_v1",
+        "owner_save_public_site_visibility_v1"
+      ],
+      "held": true,
+      "len": 6628
+    },
+    "owner-reward-policy-editor.mjs": {
+      "sha": "e92c695f440040eb58e1599b61ffaee054dbccc6",
+      "count": 0,
+      "rpcs": [],
+      "held": false,
+      "len": 4801
+    },
+    "reward-policy-parity.mjs": {
+      "sha": "11167a7b89cb540b2cd4b7ca8e192e1100754148",
+      "count": 5,
+      "rpcs": [
+        "owner_list_policy_directory_v2",
+        "owner_save_policy_directory_draft_v2",
+        "owner_preview_policy_directory_v2",
+        "owner_publish_policy_directory_v2",
+        "owner_hide_policy_directory_v2"
+      ],
+      "held": false,
+      "len": 4774
+    },
+    "owner-baby-room-duration.mjs": {
+      "sha": "c4ca73031e5aef57582e1232d2d15e31634cbb68",
+      "count": 2,
+      "rpcs": [
+        "owner_read_baby_room_window_v1",
+        "owner_set_baby_room_window_v1"
+      ],
+      "held": false,
+      "len": 6921
+    },
+    "owner-referral-alias-policy.mjs": {
+      "sha": "6b3fd39ba28d7f5f0369ebe25ef492371df4bca0",
+      "count": 3,
+      "rpcs": [
+        "owner_read_referral_alias_by_public_id_v1",
+        "owner_save_referral_alias_by_public_id_v1",
+        "owner_disable_referral_alias_by_public_id_v1"
+      ],
+      "held": false,
+      "len": 9786
+    },
+    "room-background-fee.js": {
+      "sha": "046ada64476f6b43ef5e808fb592b640fa2ed17c",
+      "count": 1,
+      "rpcs": [
+        "owner_save_room_background_fee_v1"
+      ],
+      "held": false,
+      "len": 1704
+    },
+    "room-background-review.mjs": {
+      "sha": "034ac9bbae818e398f2180b52e0134bf778790d0",
+      "count": 2,
+      "rpcs": [
+        "owner_load_room_background_reviews_v1",
+        "owner_decide_room_background_review_v1"
+      ],
+      "held": false,
+      "len": 7535
+    },
+    "catalogue-owner-controls.mjs": {
+      "sha": "5557405ad7a0f829940a54f521255b1605a79272",
+      "count": 5,
+      "rpcs": [
+        "owner_prepare_catalogue_action_v1",
+        "owner_execute_catalogue_action_v1",
+        "owner_load_catalogue_operation_v1",
+        "owner_load_vanity_inventory",
+        "owner_reward_operation_history"
+      ],
+      "held": false,
+      "len": 9658
+    },
+    "staff-creation-controls.mjs": {
+      "sha": "07836276ea8282751e8c703b6786edc772ca60bc",
+      "count": 0,
+      "rpcs": [],
+      "held": false,
+      "len": 5100
+    },
+    "scoped-inspection.js": {
+      "sha": "fd4011922cdab60b06a0b819b84b1ac14ab06001",
+      "count": 2,
+      "rpcs": [
+        "owner_public_id",
+        "owner_name"
+      ],
+      "held": true,
+      "len": 3775
+    },
+    "finance-inspection.js": {
+      "sha": "915760d4e1b4169c514bc4773de44126dbb7fed1",
+      "count": 2,
+      "rpcs": [
+        "owner_finance_dashboard_exact_v1",
+        "owner_finance_report_exact_v1"
+      ],
+      "held": false,
+      "len": 6279
+    },
+    "profile-edit.js": {
+      "sha": "75725b0342fc9d3ae984f946f85931d915499932",
+      "count": 2,
+      "rpcs": [
+        "owner_load_profile_edit_v1",
+        "owner_patch_user_profile_v1"
+      ],
+      "held": false,
+      "len": 5663
+    },
+    "top-gift-controls.mjs": {
+      "sha": "12e42c1761f0ac629f363849f4fb73eb2707b46e",
+      "count": 1,
+      "rpcs": [
+        "owner_set_top_gift_tiers_v1"
+      ],
+      "held": false,
+      "len": 4515
+    },
+    "vip-operation-controls.mjs": {
+      "sha": "c830c9ce78c2a06bdde5bac370de1143dd5d8736",
+      "count": 1,
+      "rpcs": [
+        "owner_mutate_"
+      ],
+      "held": false,
+      "len": 6640
+    },
+    "runtime-controls.js": {
+      "sha": "8685b96ca7988e418aae84f51079ca3740735bca",
+      "count": 3,
+      "rpcs": [
+        "owner_center_entry",
+        "owner_load_web_runtime_controls_v3",
+        "owner_save_web_runtime_control_v3"
+      ],
+      "held": false,
+      "len": 6655
+    },
+    "entity-lifecycle.js": {
+      "sha": "80ababd9252e41429517754dc84dd4d06592a64e",
+      "count": 3,
+      "rpcs": [
+        "owner_prepare_entity_lifecycle",
+        "owner_entity_lifecycle_history",
+        "owner_execute_entity_lifecycle"
+      ],
+      "held": false,
+      "len": 9950
+    },
+    "signup-room-controls.js": {
+      "sha": "b568af76e9a01d4e4398be2ed729948c6184e444",
+      "count": 2,
+      "rpcs": [
+        "owner_read_signup_room_suggestion_v1",
+        "owner_save_signup_room_policy_v2"
+      ],
+      "held": false,
+      "len": 5983
+    },
+    "mic-seat-controls.js": {
+      "sha": "63ed9d8c1ad3d1abf07297612df9cbc11b812595",
+      "count": 2,
+      "rpcs": [
+        "owner_load_mic_seat_design_v1",
+        "owner_save_mic_seat_design_v1"
+      ],
+      "held": false,
+      "len": 6744
+    },
+    "signup-coin-controls.js": {
+      "sha": "68ada17f156d0033566ab595756cf9242d4b19b9",
+      "count": 2,
+      "rpcs": [
+        "owner_load_signup_coin_policy_v1",
+        "owner_save_signup_coin_policy_v1"
+      ],
+      "held": false,
+      "len": 5638
+    },
+    "room-event-controls.mjs": {
+      "sha": "83712374e4f688eb026f3ebbb33535f938ba64a8",
+      "count": 2,
+      "rpcs": [
+        "owner_load_room_events_v2",
+        "owner_save_room_event_v2"
+      ],
+      "held": false,
+      "len": 9444
+    },
+    "normal-ribbon-controls.js": {
+      "sha": "59f97293250adf5b52361ca03d7e3087880a8c57",
+      "count": 2,
+      "rpcs": [
+        "owner_load_normal_gift_ribbon_policy_v1",
+        "owner_save_normal_gift_ribbon_policy_v1"
+      ],
+      "held": false,
+      "len": 6029
+    },
+    "room-discovery-controls.js": {
+      "sha": "5a4ca9e20f48a5d17f7885b2047f09b9836c5bc5",
+      "count": 2,
+      "rpcs": [
+        "owner_load_room_discovery_policy_v2",
+        "owner_save_room_discovery_policy_v2"
+      ],
+      "held": false,
+      "len": 5592
+    },
+    "svip-privacy-controls.js": {
+      "sha": "7962a602667729c424067f2bce92948d8c202dc8",
+      "count": 2,
+      "rpcs": [
+        "owner_load_svip_privacy_policies_v4",
+        "owner_save_svip_privacy_policy_v4"
+      ],
+      "held": false,
+      "len": 6174
+    },
+    "svip-daily-controls.js": {
+      "sha": "627c98fbb70836a38a352a8187ab9ec91e887137",
+      "count": 2,
+      "rpcs": [
+        "owner_load_svip_daily_policies_v1",
+        "owner_save_svip_daily_policy_v1"
+      ],
+      "held": false,
+      "len": 6598
+    },
+    "weekly-checkin-controls.js": {
+      "sha": "4f2892c45dd20c61cf9d617a517e1f40fa986643",
+      "count": 2,
+      "rpcs": [
+        "owner_load_weekly_checkin_policy_v1",
+        "owner_save_weekly_checkin_policy_v1"
+      ],
+      "held": false,
+      "len": 5954
+    },
+    "first-recharge-controls.js": {
+      "sha": "0107d3a40ecd7d8db5e765ae48654d420eba8c17",
+      "count": 3,
+      "rpcs": [
+        "owner_load_first_recharge_workspace_v2",
+        "owner_save_first_recharge_policy_v2",
+        "owner_approve_first_recharge_history_v2"
+      ],
+      "held": false,
+      "len": 10330
+    },
+    "staging-recovery-route.mjs": {
+      "sha": "c4fc7c7211d04ea86173090e82668d05f3dbd921",
+      "len": 1258,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "login-preferences.js": {
+      "sha": "8eb48b13eba891aeade47409eb6d245e9a67dad6",
+      "len": 2070,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "panel-read.js": {
+      "sha": "ad47ed65084ccc5d6806174a1dc53cd7ac55ae78",
+      "len": 1750,
+      "rpcs": [
+        "current_staff_access",
+        "current_authority_contexts",
+        "owner_active_bans",
+        "owner_ban_history_v1",
+        "owner_evidence_vault",
+        "owner_finance_activity_report",
+        "owner_load_payment_controls",
+        "owner_moderation_queue",
+        "owner_operation_history",
+        "owner_ops_dashboard",
+        "owner_role_summary",
+        "owner_settlement_queue",
+        "owner_withdrawal_history",
+        "owner_read_backend_inventory_v1",
+        "owner_read_operational_readiness_v1"
+      ],
+      "count": 15,
+      "held": false
+    },
+    "campaign-timing-controls.mjs": {
+      "sha": "e81aee8ae6850b75cba0b4c32ebbca34671b6b41",
+      "len": 19763,
+      "rpcs": [
+        "owner_load_family_weekly_chain_held_v1",
+        "owner_reserve_family_weekly_chain_v1",
+        "owner_cancel_family_weekly_chain_held_v1",
+        "owner_load_user_event_review_v1",
+        "owner_save_user_festival_timing_v1",
+        "owner_load_reward_campaigns",
+        "owner_load_campaign_detail",
+        "owner_save_reward_campaign_timing_v1"
+      ],
+      "count": 8,
+      "held": true
+    },
+    "production-existing-campaign-timing-controls.mjs": {
+      "sha": "b48a3c8290c7d770ead2a37f63a7cfdc68076f8b",
+      "len": 19123,
+      "rpcs": [
+        "owner_load_agency_flat_reward_plan_held_v1",
+        "owner_save_agency_flat_reward_plan_held_v1",
+        "owner_load_family_weekly_chain_held_v1",
+        "owner_reserve_family_weekly_chain_v1",
+        "owner_cancel_family_weekly_chain_held_v1",
+        "owner_load_user_event_review_v1",
+        "owner_save_user_festival_timing_v1",
+        "owner_load_reward_campaigns",
+        "owner_load_campaign_detail",
+        "owner_save_reward_campaign_timing_v1"
+      ],
+      "count": 10,
+      "held": true
+    },
+    "invite-qualification-draft.mjs": {
+      "sha": "2475d65a5b681c4ae05ed45976f15a835f609ca3",
+      "len": 12777,
+      "rpcs": [
+        "owner_defined",
+        "owner_read_invite_qualification_draft_v1",
+        "owner_create_invite_qualification_draft_v1",
+        "owner_save_invite_qualification_draft_v1"
+      ],
+      "count": 4,
+      "held": true
+    },
+    "production-existing-invite-qualification-draft.mjs": {
+      "sha": "e63d142d3c72900974fe967cef7db7ea3418a660",
+      "len": 12851,
+      "rpcs": [
+        "owner_defined",
+        "owner_read_invite_qualification_draft_v1",
+        "owner_create_invite_qualification_draft_v1",
+        "owner_save_invite_qualification_draft_v1"
+      ],
+      "count": 4,
+      "held": true
+    },
+    "settlement-review-controls.mjs": {
+      "sha": "7a0eb58312e76b80a35fe8150b2ca121380cf3fe",
+      "len": 7938,
+      "rpcs": [
+        "owner_load_settlement_workspace_v2",
+        "owner_load_settlement_review_v2",
+        "owner_prepare_settlement_review_v2",
+        "owner_execute_settlement_review_v2",
+        "owner_cancel_settlement_review_v2"
+      ],
+      "count": 5,
+      "held": true
+    },
+    "game-policy-controls.js": {
+      "sha": "1ce238615209446fff2cf3db534574ace9437b63",
+      "len": 10082,
+      "rpcs": [
+        "owner_load_game_policy_workspace_v2",
+        "owner_save_game_policy_workspace_v2"
+      ],
+      "count": 2,
+      "held": true
+    },
+    "owner-merchant-internal.mjs": {
+      "sha": "f75bce4dcfc24034262a4ebbfdbaa635602aa3ef",
+      "len": 7047,
+      "rpcs": [
+        "owner_read_merchant_usd_internal_stage_v1",
+        "owner_read_merchant_usd_internal_prod_v1",
+        "owner_set_merchant_usd_internal_stage_v1"
+      ],
+      "count": 3,
+      "held": true
+    },
+    "usd-finance-owner.mjs": {
+      "sha": "265826fa9639639f233815707219a04ad0994a30",
+      "len": 13203,
+      "rpcs": [
+        "owner_prepare_usd_advance_terms_v1",
+        "owner_load_usd_merchant_withdrawal_policy_v1",
+        "owner_load_company_usd_policy_v1",
+        "owner_configure_usd_salary_advance_v2",
+        "owner_configure_usd_salary_recharge_v2",
+        "owner_review_company_usd_withdrawal_v1",
+        "owner_update_company_usd_policy_v1",
+        "owner_update_usd_merchant_withdrawal_policy_v2",
+        "owner_load_company_usd_request_v1"
+      ],
+      "count": 9,
+      "held": false
+    },
+    "usd-finance-company.mjs": {
+      "sha": "634a633aec511fb7e67837485fb380891cabaeb5",
+      "len": 9198,
+      "rpcs": [
+        "load_my_company_usd_request_status_v1",
+        "load_my_company_usd_requests_v1",
+        "load_my_company_usd_quote_v1"
+      ],
+      "count": 3,
+      "held": false
+    },
+    "usd-finance-math.mjs": {
+      "sha": "39409122bd840a4c493d18925a02af14516e7457",
+      "len": 1230,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "owner-company-runtime-control.mjs": {
+      "sha": "26f23a80626a94439212f9985ee340fcd834e9fe",
+      "len": 6106,
+      "rpcs": [
+        "owner_load_company_runtime_schedule_v1",
+        "owner_load_company_two_windows_draft_v1",
+        "owner_save_company_runtime_schedule_v1"
+      ],
+      "count": 3,
+      "held": true
+    },
+    "owner-stage163-generated-silence.mjs": {
+      "sha": "04465dce19f558dfbe82cd33034cdd3dd2e776e0",
+      "len": 1238,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "owner-stage173-native-clock-registration.mjs": {
+      "sha": "224cc17e5671a65e60ba3123b5edbcb4583fd447",
+      "len": 20137,
+      "rpcs": [
+        "owner_register_stage_native_clock_lease_v1"
+      ],
+      "count": 1,
+      "held": true
+    },
+    "owner-stage173-compact-mount.mjs": {
+      "sha": "ed9a6288b3d24f3c753872a9efa27952c21f3f9b",
+      "len": 5160,
+      "rpcs": [],
+      "count": 0,
+      "held": true
+    },
+    "production-zego-room-draft.mjs": {
+      "sha": "edc32def0c54464506ffed822686658db3a5dbc4",
+      "len": 5488,
+      "rpcs": [
+        "owner_read_production_zego_mapping_v1",
+        "owner_list_production_zego_mapping_proofs_v1",
+        "owner_write_production_zego_mapping_v1"
+      ],
+      "count": 3,
+      "held": true
+    },
+    "stage-guest-mic-readiness-panel.mjs": {
+      "sha": "4486702d9128c090d32c0479088e1b204f2d66f1",
+      "len": 1971,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "owner-voice-panel.mjs": {
+      "sha": "4075adb7600c38a656744ede3fece18576f438df",
+      "len": 2721,
+      "rpcs": [],
+      "count": 0,
+      "held": true
+    },
+    "game-funding-owner.mjs": {
+      "sha": "2f23e7611f80b9c719ecd5fb4fd1660599a0ed36",
+      "len": 6281,
+      "rpcs": [
+        "owner_game_funding_policy_v1",
+        "owner_game_fish_settings_v1",
+        "owner_game_canonical_settings_v1",
+        "owner_game_skill_settings_v1"
+      ],
+      "count": 4,
+      "held": false
+    },
+    "task-image-upload.mjs": {
+      "sha": "e40b5995c16d5972d8d9a225d65684a7c1d24552",
+      "len": 5655,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "taskGiftModel.mjs": {
+      "sha": "a87c62f06ce984bf99cb468ff4e5f91205656ab7",
+      "len": 5986,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "taskGiftCommands.mjs": {
+      "sha": "c1aae5790e1bac9a52be5d572c5bc1609db50e88",
+      "len": 3300,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "task-social-channels.mjs": {
+      "sha": "0c0947959b76f4c882a70ad013c491ec786308a8",
+      "len": 6987,
+      "rpcs": [
+        "owner_load_task_social_channels_v1",
+        "owner_save_task_social_channel_draft_v1"
+      ],
+      "count": 2,
+      "held": false
+    },
+    "sender-cashback-draft.mjs": {
+      "sha": "c108e61118f979ab6610e39a7d986922968a738f",
+      "len": 10973,
+      "rpcs": [
+        "owner_load_sender_cashback_runtime_v2",
+        "owner_load_sender_cashback_schedule_draft_v1",
+        "owner_save_sender_cashback_schedule_draft_v1",
+        "owner_apply_sender_cashback_runtime_v1"
+      ],
+      "count": 4,
+      "held": true
+    },
+    "props-media-upload.js": {
+      "sha": "cdc4467685e11ff1ea1a6af5db67ea19bf5d8c26",
+      "len": 3789,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "greedy-lion-one-transport.js": {
+      "sha": "ab9a6640c5dc2f771e9dd70d0fd21cf3ca88ea1f",
+      "len": 6529,
+      "rpcs": [],
+      "count": 0,
+      "held": true
+    },
+    "greedy-lion-one-html.js": {
+      "sha": "dd4c256bc7543e08e3f15cd8efe7420ec6c36f2e",
+      "len": 245171,
+      "rpcs": [],
+      "count": 0,
+      "held": true
+    },
+    "application-cancel-controller.mjs": {
+      "sha": "80ff3a0474f7e7a69158c512eae5850e75196360",
+      "len": 2839,
+      "rpcs": [
+        "owner_role_applications",
+        "owner_review_role_application"
+      ],
+      "count": 2,
+      "held": false
+    },
+    "campaign-timing-contract.mjs": {
+      "sha": "b9170eab32e1a2e35d13e6d4c6430bbbad9c116a",
+      "len": 6294,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "scoped-owner-dialog.mjs": {
+      "sha": "0b622aadfa97e49574795026d9505e57575cf650",
+      "len": 3762,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "weekly-star-prize-proposal-control.mjs": {
+      "sha": "4520909bf3e2048c44d8722ff42dd90c98367f04",
+      "len": 8748,
+      "rpcs": [
+        "current_draft_gift_count",
+        "owner_load_weekly_star_prize_proposal_v1",
+        "owner_save_weekly_star_prize_proposal_v1"
+      ],
+      "count": 3,
+      "held": true
+    },
+    "weekly-star-threshold-contract.mjs": {
+      "sha": "a54c578266bb0832c074a44a9e2963347628c24b",
+      "len": 4272,
+      "rpcs": [],
+      "count": 0,
+      "held": true
+    },
+    "owner-weekly-star-tracking-read.mjs": {
+      "sha": "8f506706fd2e373c29a9517f9948e9fcb94b541c",
+      "len": 7766,
+      "rpcs": [
+        "owner_read_stage_weekly_star_tracking_v1"
+      ],
+      "count": 1,
+      "held": true
+    },
+    "rewardPresentationContract.mjs": {
+      "sha": "34f73da71c7826b9b686478da24e8057bbf6004a",
+      "len": 5407,
+      "rpcs": [],
+      "count": 0,
+      "held": true
+    },
+    "rewardPresentationCurrent.mjs": {
+      "sha": "399ae31132c2281d6e69bb60f2f6348cba25579d",
+      "len": 3493,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "catalogue-media-history.js": {
+      "sha": "758eb67fc16f97f4dea0a6d65fdaa04041a41e66",
+      "len": 3125,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "catalogue-media-download.js": {
+      "sha": "ba83debd29a8ceb54ab84958a97a2683da9cc5dc",
+      "len": 2629,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "room-reward-appearance-contract.js": {
+      "sha": "63eca60768b91138f0d027c625b7b2ec997aa90d",
+      "len": 1355,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "download/optional-contact-contract.mjs": {
+      "sha": "caa9c8ed76a82fde0f4661244061dfdd7394d1f7",
+      "len": 4191,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "owner-request-journal.mjs": {
+      "sha": "d5704266f013242086dcf83951760680cae01b57",
+      "len": 1213,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "catalogue-video-reuse.mjs": {
+      "sha": "ad5cf8e705ce65758741e346789cd6d60abb968b",
+      "len": 3270,
+      "rpcs": [
+        "owner_load_props_v169"
+      ],
+      "count": 1,
+      "held": false
+    },
+    "gift-thumbnail.js": {
+      "sha": "de597db008a1b631cca7ea1886545942ba088cef",
+      "len": 2179,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "catalogue-private-media.mjs": {
+      "sha": "98867f0957cf10b13e73b408d777044b2df94de0",
+      "len": 4436,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "lucky25-import.mjs": {
+      "sha": "dada420ad129de6446e1dfa27a46c05ab5f8cd3b",
+      "len": 1607,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "lucky-gift-batch.js": {
+      "sha": "c81be3b05f729ea504a2f954abd4e5b0fcb77a78",
+      "len": 5503,
+      "rpcs": [
+        "owner_save_gift_v3"
+      ],
+      "count": 1,
+      "held": false
+    },
+    "manual-set-grant.js": {
+      "sha": "1559dc323e99f913c5e47be989d9a0cb7995d7c5",
+      "len": 6384,
+      "rpcs": [
+        "owner_grant_store_set_v1"
+      ],
+      "count": 1,
+      "held": false
+    },
+    "prop-visibility.js": {
+      "sha": "028d9d8b18b9b4f3f0588ef6a13a5fa7b35c19af",
+      "len": 3852,
+      "rpcs": [
+        "load_my_cosmetic_controls_v1",
+        "owner_grant_cosmetic",
+        "owner_set_cosmetic_grant_operator_v1",
+        "owner_set_cosmetic_visibility_v1"
+      ],
+      "count": 4,
+      "held": false
+    },
+    "owner-svip-mic-wave.mjs": {
+      "sha": "ed29f4eac86ee479538fc184a6aebdcbfddf229f",
+      "len": 5528,
+      "rpcs": [
+        "owner_load_svip_mic_wave_policies_v1",
+        "owner_save_svip_mic_wave_policy_v1"
+      ],
+      "count": 2,
+      "held": false
+    },
+    "download/public-site-visibility.mjs": {
+      "sha": "5b6568c6ef19cae6b308f6e348e9b5eb9f18801f",
+      "len": 6295,
+      "rpcs": [],
+      "count": 0,
+      "held": true
+    },
+    "owner-country-currency.mjs": {
+      "sha": "55df30190170d4aa73c7e9baee242fb571ef7c85",
+      "len": 4019,
+      "rpcs": [
+        "owner_load_country_currency_display_v1",
+        "owner_save_country_currency_display_v1"
+      ],
+      "count": 2,
+      "held": false
+    },
+    "owner-festival-public-visibility.mjs": {
+      "sha": "11c5cd456c2b1861d13e74acab74ae634806d381",
+      "len": 3667,
+      "rpcs": [
+        "owner_load_festival_public_visibility_v1",
+        "owner_save_festival_public_visibility_v1"
+      ],
+      "count": 2,
+      "held": false
+    },
+    "owner-policy-change-notice-control.mjs": {
+      "sha": "d144ecee4afb64e538b27846e8d60c24a5216ac3",
+      "len": 5386,
+      "rpcs": [
+        "owner_load_policy_change_notice_control_v1",
+        "owner_save_policy_change_notice_control_v1"
+      ],
+      "count": 2,
+      "held": false
+    },
+    "owner-dynamic-policy-publication.mjs": {
+      "sha": "45174d60702ed8a48a1024f442576cf151d03f09",
+      "len": 11006,
+      "rpcs": [
+        "owner_load_policy_change_notice_control_v1",
+        "owner_preview_dynamic_policy_publication_v1",
+        "owner_publish_dynamic_policy_projection_v1"
+      ],
+      "count": 3,
+      "held": false
+    },
+    "owner-baby-provider-routing.mjs": {
+      "sha": "90d383416663baea6291e051f0f7fe60d6b334f5",
+      "len": 9923,
+      "rpcs": [
+        "owner_read_baby_ai_providers_v1",
+        "owner_set_baby_ai_provider_v1"
+      ],
+      "count": 2,
+      "held": true
+    },
+    "owner-rocket-lp.mjs": {
+      "sha": "94dcf363e7df1cdfe9f247dc72f2ffd8c105eb9f",
+      "len": 9746,
+      "rpcs": [
+        "owner_rocket_lp_claims_v1",
+        "owner_rocket_lp_close_v1",
+        "owner_rocket_lp_load_v1",
+        "owner_rocket_lp_history_v1",
+        "owner_rocket_audit_v1",
+        "owner_rocket_lp_save_v1"
+      ],
+      "count": 6,
+      "held": false
+    },
+    "mic-seat-media.js": {
+      "sha": "d85bdc36478c83ec8494feeba496a7523e458bbc",
+      "len": 1500,
+      "rpcs": [],
+      "count": 0,
+      "held": false
+    },
+    "recurring-reward-controls.mjs": {
+      "sha": "30f6a9db60f6b95e565292f0f95c2177bc843c0a",
+      "len": 14640,
+      "rpcs": [
+        "owner_load_rank_reward_period_v1",
+        "owner_schedule_rank_reward_period_v1",
+        "owner_admit_rank_reward_period_v1",
+        "owner_cancel_rank_reward_period_v1"
+      ],
+      "count": 4,
+      "held": true
+    },
+    "family-joint-chain-controls.mjs": {
+      "sha": "7fd858dd392d2e6148771bd29eb59e2714341b99",
+      "len": 19668,
+      "rpcs": [
+        "current_window",
+        "owner_load_family_weekly_chain_held_v1",
+        "owner_load_family_reward_weekly_terms_held_v1",
+        "read_public_room_family_rewards_v1",
+        "owner_preview_family_weekly_chain_v1",
+        "owner_preview_family_weekly_preserve_feb_v2",
+        "owner_reserve_family_weekly_chain_preserve_feb_v2",
+        "owner_reserve_family_weekly_chain_v1",
+        "owner_cancel_family_weekly_chain_held_v1"
+      ],
+      "count": 9,
+      "held": true
+    },
+    "owner-stage-family-current-score.mjs": {
+      "sha": "e5facb0c82f3b524202cc72a7118fec952da4bf8",
+      "len": 6405,
+      "rpcs": [
+        "owner_preview_family_weekly_score_current_v1"
+      ],
+      "count": 1,
+      "held": true
+    },
+    "cp-threshold-draft-controls.mjs": {
+      "sha": "e930374c03e3209bd89a1d1b9e5aae9219b79427",
+      "len": 6625,
+      "rpcs": [
+        "owner_load_cp_reward_threshold_draft_v1",
+        "owner_save_cp_reward_threshold_draft_v1"
+      ],
+      "count": 2,
+      "held": true
+    },
+    "cp-current-reward-controls.mjs": {
+      "sha": "0cc78beb7afef4ccca04db6739c38b4180382907",
+      "len": 4486,
+      "rpcs": [
+        "load_public_cp_coin_policy_v2"
+      ],
+      "count": 1,
+      "held": false
+    },
+    "cp-split-owner-progress.mjs": {
+      "sha": "ef17278e8533e641847abf9f2269dd518cbfa08d",
+      "len": 2391,
+      "rpcs": [
+        "owner_load_cp_split_progress_v1"
+      ],
+      "count": 1,
+      "held": false
+    },
+    "rank-reward-assets.mjs": {
+      "sha": "7309369949aae7c4ae6c4e74712352f26ac86488",
+      "len": 14172,
+      "rpcs": [
+        "owner_load_props_v169",
+        "owner_save_prop_v169",
+        "owner_load_ranking_reward_asset_draft_v1",
+        "owner_save_ranking_reward_asset_draft_v1"
+      ],
+      "count": 4,
+      "held": true
+    },
+    "cp-fixed-plan-controls.mjs": {
+      "sha": "948cf15b56b02b7252f349bfd944077d1c350eb4",
+      "len": 7207,
+      "rpcs": [
+        "owner_load_cp_fixed_plan_draft_v1",
+        "owner_load_ranking_reward_asset_draft_v1",
+        "owner_save_cp_fixed_plan_draft_v1"
+      ],
+      "count": 3,
+      "held": true
+    },
+    "rank-threshold-draft-controls.mjs": {
+      "sha": "d0ac573d4de14a089facfc8772655d9c0fd17056",
+      "len": 16729,
+      "rpcs": [
+        "current_display_utc",
+        "owner_preview_rank_gift_score_held_v1",
+        "owner_load_rank_reward_threshold_draft_v1",
+        "owner_save_rank_reward_threshold_draft_v1"
+      ],
+      "count": 4,
+      "held": true
+    },
+    "agency-stage-tracking.mjs": {
+      "sha": "cfb1b759c8366f4ee04f69b349985f597106d3ac",
+      "len": 5317,
+      "rpcs": [
+        "owner_load_agency_weekly_top10_admission_v1",
+        "owner_agency_ranking_activation_v2",
+        "owner_plan_stage_agency_weekly_start_v1"
+      ],
+      "count": 3,
+      "held": false
+    },
+    "owner-bd-pk-held-plan.mjs": {
+      "sha": "5edfcf733c771cb171ea88e4dba1600290577e4f",
+      "len": 27222,
+      "rpcs": [
+        "owner_load_bd_pk_held_reward_plan_v1",
+        "owner_save_bd_pk_held_reward_plan_v1",
+        "owner_load_rank_reward_threshold_draft_v1",
+        "owner_load_pk_global_random_gate_v1",
+        "owner_hold_pk_global_random_gate_v1",
+        "owner_load_pk_winning_coin_plan_held_v1",
+        "owner_save_pk_winning_coin_plan_held_v1"
+      ],
+      "count": 7,
+      "held": true
+    },
+    "owner-user-event-reward-draft.mjs": {
+      "sha": "015ceb2cc47213bfa1f4cf861719fe48690b1cb7",
+      "len": 11358,
+      "rpcs": [
+        "owner_load_user_event_reward_draft_v1",
+        "owner_save_user_event_reward_draft_v1"
+      ],
+      "count": 2,
+      "held": true
+    },
+    "owner-production-family-held-score.mjs": {
+      "sha": "6de98b5882a2b220885f0e47fcd9ac645b13efdf",
+      "len": 8294,
+      "rpcs": [
+        "owner_load_family_weekly_chain_held_v1",
+        "owner_read_production_family_held_tracking_v1"
+      ],
+      "count": 2,
+      "held": true
+    },
+    "production-existing-rank-threshold-draft-controls.mjs": {
+      "sha": "e5c8a98d3eab4bfdad5f064f78c7760bc224393b",
+      "len": 16761,
+      "rpcs": [
+        "current_display_utc",
+        "owner_preview_rank_gift_score_held_v1",
+        "owner_load_rank_reward_threshold_draft_v1",
+        "owner_save_rank_reward_threshold_draft_v1"
+      ],
+      "count": 4,
+      "held": true
+    },
+    "production-existing-bd-pk-held-plan.mjs": {
+      "sha": "882e1e6442a31886849aa5e59c1a20a7b10d6480",
+      "len": 18585,
+      "rpcs": [
+        "owner_load_bd_pk_held_reward_plan_v1",
+        "owner_save_bd_pk_held_reward_plan_v1",
+        "owner_load_rank_reward_threshold_draft_v1",
+        "owner_load_pk_global_random_gate_v1",
+        "owner_hold_pk_global_random_gate_v1"
+      ],
+      "count": 5,
+      "held": true
+    },
+    "owner-invite-recharge-terms.mjs": {
+      "sha": "ca7c21c7fbc7b26c691f662fa115ea408fa11dd8",
+      "len": 8344,
+      "rpcs": [
+        "owner_selected_pending_qualification",
+        "owner_confirmed_proposal_20261225",
+        "owner_save_invite_recharge_reward_terms_v3",
+        "owner_read_invite_recharge_reward_terms_v3"
+      ],
+      "count": 4,
+      "held": true
+    },
+    "owner-skill-games.mjs": {
+      "sha": "691c58891666648b05d4b072d8161e3fb92c5ab6",
+      "len": 6938,
+      "rpcs": [
+        "owner_skill_game_policy_v1"
+      ],
+      "count": 1,
+      "held": false
+    },
+    "owner-remaining-practice.mjs": {
+      "sha": "7bdd80324cee239c09faf2cc8c4f814829278685",
+      "len": 6360,
+      "rpcs": [
+        "owner_remaining_practice_save_v1",
+        "owner_remaining_practice_load_v1"
+      ],
+      "count": 2,
+      "held": false
+    },
+    "owner-room-social.mjs": {
+      "sha": "8b6b9bb952fb6bdcb5f9397ee83a4dd9e089ff01",
+      "len": 7129,
+      "rpcs": [
+        "owner_room_social_save_v1",
+        "owner_room_social_load_v1",
+        "owner_room_social_history_v1"
+      ],
+      "count": 3,
+      "held": false
+    },
+    "owner-remaining-online.mjs": {
+      "sha": "1222ad27745c8766b2152acf0c6b30ee5d9b8f16",
+      "len": 17433,
+      "rpcs": [
+        "owner_remaining_online_history_v1",
+        "owner_remaining_online_mode_audit_v1",
+        "owner_remaining_online_save_v1",
+        "owner_remaining_online_load_v1",
+        "owner_remaining_online_mode_save_v1",
+        "owner_remaining_online_odds_save_v1"
+      ],
+      "count": 6,
+      "held": false
+    },
+    "owner-wheel-odds-review.mjs": {
+      "sha": "9c1990420928aa46d19a03bcb4141edcbd5e56df",
+      "len": 12444,
+      "rpcs": [
+        "owner_wheel_denominations_v2",
+        "owner_wheel_odds_review_v1",
+        "owner_wheel_odds_history_v1",
+        "owner_wheel_odds_propose_v1"
+      ],
+      "count": 4,
+      "held": false
+    },
+    "owner-funding-readiness.mjs": {
+      "sha": "19270e09700a7b0de12fec8c61cc79cb0ca47539",
+      "len": 5678,
+      "rpcs": [
+        "owner_game_funding_readiness_v2"
+      ],
+      "count": 1,
+      "held": true
+    },
+    "owner-game-catalogue-display.mjs": {
+      "sha": "b15f2de95d97332be1f167838a28c2b3b969f09c",
+      "len": 10419,
+      "rpcs": [
+        "owner_game_catalogue_save_v1",
+        "owner_game_catalogue_load_v1"
+      ],
+      "count": 2,
+      "held": false
+    },
+    "owner-game-route-visibility.mjs": {
+      "sha": "b3befbc6776a125a3bf186d3838165e3b47c1992",
+      "len": 10412,
+      "rpcs": [
+        "owner_game_route_visibility_save_v1",
+        "owner_game_route_visibility_load_v1"
+      ],
+      "count": 2,
+      "held": true
+    },
+    "usd-finance-id.mjs": {
+      "sha": "04bec3d63a199ac85dc58125996a16aa67eea216",
+      "len": 776,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    },
+    "owner-stage173-compact-observation.mjs": {
+      "sha": "384e20c8952a79544fbfa430c801cc718d92656f",
+      "len": 5403,
+      "count": 0,
+      "rpcs": [],
+      "held": true
+    },
+    "owner-stage173-static-authorization.mjs": {
+      "sha": "853500e710090357a3fcbd70c5a1bfa2b277b895",
+      "len": 5993,
+      "count": 0,
+      "rpcs": [],
+      "held": true
+    },
+    "provider-registry.mjs": {
+      "sha": "f5ec22d760373adfc169e2f74a75db6c9a7f00e4",
+      "len": 2544,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    },
+    "task-image-core.mjs": {
+      "sha": "9d7a44caf9f987fdb23c052d69e2e00b3dadc0f0",
+      "len": 4832,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    },
+    "sender-cashback-live-runtime.mjs": {
+      "sha": "c7d7ce6bea320cc6d978dda6e9bb4f4d384d0ff6",
+      "len": 3446,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    },
+    "sender-cashback-tier-draft.mjs": {
+      "sha": "b37c2be6763e849f2ab6aa845bf83258d3f1601f",
+      "len": 9480,
+      "count": 2,
+      "rpcs": [
+        "owner_load_sender_cashback_tiers_draft_v1",
+        "owner_save_sender_cashback_tiers_draft_v1"
+      ],
+      "held": true
+    },
+    "sender-cashback-tier-controls.mjs": {
+      "sha": "7884dc1816b5a8d25abd512e23f62bd593746fff",
+      "len": 7060,
+      "count": 2,
+      "rpcs": [
+        "owner_load_sender_cashback_tier_controls_v1",
+        "owner_apply_sender_cashback_tier_controls_v1"
+      ],
+      "held": true
+    },
+    "lucky25-controller.mjs": {
+      "sha": "aafdae3deec517706b127599aee70029cee17033",
+      "len": 2820,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    },
+    "store-grant-journal.js": {
+      "sha": "a84710f6d0ace9f9d3f4c6a1dbdcbee7e562f2eb",
+      "len": 1383,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    },
+    "download/country-currency-model.mjs": {
+      "sha": "538363fc49fdf9738c51fe45dc26703ca0c5aa61",
+      "len": 2457,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    },
+    "cpEffectiveCoinMethodContract.mjs": {
+      "sha": "d083e4ec6a09a25d2f43a23387480817debc4c50",
+      "len": 2831,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    },
+    "cpSplitProgressContract.mjs": {
+      "sha": "8132ad05a406bfd3515f727e1a10c3891a843a7b",
+      "len": 2795,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    },
+    "agency-flat-reward-held.mjs": {
+      "sha": "0f37cb0382765234f2b8ce7d12d6ee5ba1b33cdd",
+      "len": 10469,
+      "count": 2,
+      "rpcs": [
+        "owner_load_agency_flat_reward_plan_held_v1",
+        "owner_save_agency_flat_reward_plan_held_v1"
+      ],
+      "held": true
+    },
+    "production-agency-flat-reward-held.mjs": {
+      "sha": "175451e893e27cafbec42236873666e56408e2cd",
+      "len": 10652,
+      "count": 2,
+      "rpcs": [
+        "owner_load_agency_flat_reward_plan_held_v1",
+        "owner_save_agency_flat_reward_plan_held_v1"
+      ],
+      "held": true
+    },
+    "owner-game-free-mode-copy.mjs": {
+      "sha": "775b359c04ce14416315c12b8c53b59502b393db",
+      "len": 4880,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    },
+    "free-mode-odds.mjs": {
+      "sha": "7f44a0bd72dcf4df1a47e6040c9d5efb106bf0bf",
+      "len": 2054,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    },
+    "game-catalogue-layout.mjs": {
+      "sha": "c933be4c55644a572736d2b6d288362da96f8a11",
+      "len": 3819,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    },
+    "game-route-visibility.mjs": {
+      "sha": "e069167b3f00cd8b09db322110de325650c8b29b",
+      "len": 4428,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    },
+    "lucky25-import-info.mjs": {
+      "sha": "4dd6525a73401715f2354ad6c16993ee995fb8ba",
+      "len": 180,
+      "count": 0,
+      "rpcs": [],
+      "held": false
+    }
+  },
+  "candidateLiteralNames": [
+    "current_authority_contexts",
+    "current_display_utc",
+    "current_draft_gift_count",
+    "current_gifts",
+    "current_minimum",
+    "current_rewards",
+    "current_staff_access",
+    "current_window",
+    "load_my_agency",
+    "load_my_company_usd_quote_v1",
+    "load_my_company_usd_request_status_v1",
+    "load_my_company_usd_requests_v1",
+    "load_my_cosmetic_controls_v1",
+    "load_my_family",
+    "load_public_cp_coin_policy_v2",
+    "owner_activate_clean_google_play_tiers_v3",
+    "owner_active_bans",
+    "owner_adjust_seller_balance",
+    "owner_adjust_wallet_asset",
+    "owner_admit_agency_weekly_top10_v1",
+    "owner_admit_and_arm_commission_epoch_v2",
+    "owner_admit_rank_reward_period_v1",
+    "owner_admit_staff_payroll_production_v1",
+    "owner_agency_commission_release_rule_v2",
+    "owner_agency_ranking_activation_v2",
+    "owner_apply_sender_cashback_runtime_v1",
+    "owner_apply_sender_cashback_tier_controls_v1",
+    "owner_approve_first_recharge_history_v2",
+    "owner_archive_room_shared_music_v1",
+    "owner_assign_multi_role",
+    "owner_authority_dashboard",
+    "owner_ban_history_v1",
+    "owner_banner_workspace_list_v1",
+    "owner_banner_workspace_save_v1",
+    "owner_bd_commission_policy_v1",
+    "owner_bd_salary_release_v1",
+    "owner_bdm_public_team_confirm_v1",
+    "owner_bdm_public_team_preview_v1",
+    "owner_bdm_public_team_status_v1",
+    "owner_bdm_salary_review_status_v1",
+    "owner_bdm_scope_consent_v3",
+    "owner_cancel_family_weekly_chain_held_v1",
+    "owner_cancel_future_commission_mode_v1",
+    "owner_cancel_rank_reward_period_v1",
+    "owner_cancel_settlement_review_v2",
+    "owner_center_entry",
+    "owner_configure_usd_salary_advance_v2",
+    "owner_configure_usd_salary_recharge_v2",
+    "owner_confirm_commission_mode_change_v1",
+    "owner_confirm_initial_agency_bd_consent_v1",
+    "owner_confirm_staff_payroll_appointment_designation_v1",
+    "owner_confirm_staff_payroll_month_v1",
+    "owner_confirm_staff_typed_month_v2",
+    "owner_confirm_wallet_adjustment_command_v1",
+    "owner_confirmed_proposal_20261225",
+    "owner_cp_media_recovery_scope_v1",
+    "owner_create_access_ban",
+    "owner_create_invite_qualification_draft_v1",
+    "owner_create_own_agency_as_host_v1",
+    "owner_create_wallet_batch_manifest_v1",
+    "owner_cutover_global_instant_host_prod_v1",
+    "owner_decide_room_background_review_v1",
+    "owner_defined",
+    "owner_disable_referral_alias_by_public_id_v1",
+    "owner_entity_lifecycle_history",
+    "owner_evidence_vault",
+    "owner_execute_catalogue_action_v1",
+    "owner_execute_entity_lifecycle",
+    "owner_execute_settlement_review_v2",
+    "owner_finance_activity_report",
+    "owner_finance_dashboard_exact_v1",
+    "owner_finance_report_exact_v1",
+    "owner_game_canonical_settings_v1",
+    "owner_game_catalogue_load_v1",
+    "owner_game_catalogue_save_v1",
+    "owner_game_fish_settings_v1",
+    "owner_game_funding_policy_v1",
+    "owner_game_funding_readiness_v2",
+    "owner_game_route_visibility_load_v1",
+    "owner_game_route_visibility_save_v1",
+    "owner_game_skill_settings_v1",
+    "owner_genuine_business_preflight_v1",
+    "owner_get_commission_mode_authority_v1",
+    "owner_get_commission_scheduler_admission_v2",
+    "owner_get_commission_scheduler_v1",
+    "owner_get_first_month_commission_policy_v1",
+    "owner_get_greedy_lion_wallet_mode_v1",
+    "owner_gift_rank_events_v1",
+    "owner_gl1_cancel",
+    "owner_gl1_get",
+    "owner_gl1_save",
+    "owner_gl1_wallet_cancel",
+    "owner_grant_cosmetic",
+    "owner_grant_store_set_v1",
+    "owner_hide_policy_directory_v2",
+    "owner_hold_pk_global_random_gate_v1",
+    "owner_host_advance_coexist_v1",
+    "owner_host_agency_salary_policy_v1",
+    "owner_id",
+    "owner_list_policy_directory_v2",
+    "owner_list_production_zego_mapping_proofs_v1",
+    "owner_list_region_recruitment_v1",
+    "owner_list_reward_presentation_categories_v2",
+    "owner_list_room_emoji_catalog_v3",
+    "owner_list_weekly_star_rank_threshold_gifts_v2",
+    "owner_load_agency_flat_reward_plan_held_v1",
+    "owner_load_agency_weekly_top10_admission_v1",
+    "owner_load_baby_guide_v1",
+    "owner_load_bd_pk_held_reward_plan_v1",
+    "owner_load_bdm_commission_authority_draft_v1",
+    "owner_load_birthday_reward_preview_v1",
+    "owner_load_campaign_detail",
+    "owner_load_catalogue_operation_v1",
+    "owner_load_clean_google_play_cutover_v3",
+    "owner_load_coin_seller_channels_held_v1",
+    "owner_load_coin_seller_setup_proposal_held_v1",
+    "owner_load_company_runtime_schedule_v1",
+    "owner_load_company_two_windows_draft_v1",
+    "owner_load_company_usd_policy_v1",
+    "owner_load_company_usd_queue_v1",
+    "owner_load_company_usd_request_v1",
+    "owner_load_country_contact_workspace_v2",
+    "owner_load_country_currency_display_v1",
+    "owner_load_cp_fixed_plan_draft_v1",
+    "owner_load_cp_reward_threshold_draft_v1",
+    "owner_load_cp_split_progress_v1",
+    "owner_load_family_reward_weekly_terms_held_v1",
+    "owner_load_family_weekly_chain_held_v1",
+    "owner_load_festival_public_visibility_v1",
+    "owner_load_first_recharge_workspace_v2",
+    "owner_load_game_policy_workspace_v2",
+    "owner_load_merchant_expiry_policy_v1",
+    "owner_load_mic_seat_design_v1",
+    "owner_load_my_founder_host_state_v1",
+    "owner_load_normal_gift_ribbon_policy_v1",
+    "owner_load_official_inbox_targets_v1",
+    "owner_load_optional_contact_directory_v1",
+    "owner_load_payment_controls",
+    "owner_load_pending_merchant_resolution_v1",
+    "owner_load_pk_global_random_gate_v1",
+    "owner_load_pk_winning_coin_plan_held_v1",
+    "owner_load_policy_change_notice_control_v1",
+    "owner_load_profile_edit_v1",
+    "owner_load_props_v169",
+    "owner_load_public_site_visibility_v1",
+    "owner_load_rank_reward_period_v1",
+    "owner_load_rank_reward_threshold_draft_v1",
+    "owner_load_ranking_reward_asset_draft_v1",
+    "owner_load_reward_campaigns",
+    "owner_load_reward_presentation_fields_v1",
+    "owner_load_room_background_reviews_v1",
+    "owner_load_room_discovery_policy_v2",
+    "owner_load_room_events_v2",
+    "owner_load_room_recommendations_v1",
+    "owner_load_salary_catalogue_draft_v1",
+    "owner_load_sender_cashback_runtime_v2",
+    "owner_load_sender_cashback_schedule_draft_v1",
+    "owner_load_sender_cashback_tier_controls_v1",
+    "owner_load_sender_cashback_tiers_draft_v1",
+    "owner_load_settlement_review_v2",
+    "owner_load_settlement_workspace_v2",
+    "owner_load_signup_coin_policy_v1",
+    "owner_load_svip_daily_policies_v1",
+    "owner_load_svip_mic_wave_policies_v1",
+    "owner_load_svip_privacy_policies_v4",
+    "owner_load_task_social_channels_v1",
+    "owner_load_usd_merchant_withdrawal_policy_v1",
+    "owner_load_usd_request_window_v1",
+    "owner_load_usd_withdrawal_review_v1",
+    "owner_load_user_event_review_v1",
+    "owner_load_user_event_reward_draft_v1",
+    "owner_load_vanity_inventory",
+    "owner_load_voice_activation_v1",
+    "owner_load_voice_provider_prepare_v1",
+    "owner_load_web_runtime_controls_v3",
+    "owner_load_weekly_checkin_policy_v1",
+    "owner_load_weekly_event_reward_preview_v1",
+    "owner_load_weekly_star_prize_proposal_v1",
+    "owner_load_weekly_star_rank_threshold_draft_v2",
+    "owner_lookup_official_device_ids_v1",
+    "owner_moderation_queue",
+    "owner_monthly_recharge_fixed_draft_v1",
+    "owner_monthly_recharge_fixed_state_v1",
+    "owner_mutate_",
+    "owner_mutate_svip",
+    "owner_mutate_vip",
+    "owner_name",
+    "owner_operation_history",
+    "owner_ops_dashboard",
+    "owner_patch_user_profile_v1",
+    "owner_plan_stage_agency_weekly_start_v1",
+    "owner_prepare_bdm_review_epoch_v1",
+    "owner_prepare_catalogue_action_v1",
+    "owner_prepare_entity_lifecycle",
+    "owner_prepare_settlement_review_v2",
+    "owner_prepare_staff_payroll_terms_v1",
+    "owner_prepare_standard_commission_from_next_month_v1",
+    "owner_prepare_usd_advance_terms_v1",
+    "owner_prepare_wallet_adjustment_command_v1",
+    "owner_preview_company_two_windows_draft_v1",
+    "owner_preview_dynamic_policy_publication_v1",
+    "owner_preview_family_weekly_chain_v1",
+    "owner_preview_family_weekly_preserve_feb_v2",
+    "owner_preview_family_weekly_score_current_v1",
+    "owner_preview_policy_directory_v2",
+    "owner_preview_rank_gift_score_held_v1",
+    "owner_preview_scoped_wallet_adjustment_v1",
+    "owner_preview_staff_payroll_admission_v1",
+    "owner_preview_staff_payroll_public_id_v1",
+    "owner_preview_staff_typed_public_id_v2",
+    "owner_preview_usd_salary_schedule_v2",
+    "owner_preview_wallet_bd_roster_v1",
+    "owner_public_id",
+    "owner_publish_baby_guide_v1",
+    "owner_publish_dynamic_policy_projection_v1",
+    "owner_publish_policy_directory_v2",
+    "owner_publish_reward_presentation_field_v2",
+    "owner_publish_reward_presentation_order_v2",
+    "owner_publish_reward_presentation_slot_v2",
+    "owner_publish_staff_payroll_terms_v1",
+    "owner_publish_staff_typed_terms_v2",
+    "owner_publish_system_notice",
+    "owner_read_baby_ai_providers_v1",
+    "owner_read_baby_room_window_v1",
+    "owner_read_backend_inventory_v1",
+    "owner_read_bdm_review_readiness_v1",
+    "owner_read_commission_mode_draft_v1",
+    "owner_read_host_advance_production_target_v1",
+    "owner_read_host_advance_stage_target_v1",
+    "owner_read_invite_qualification_draft_v1",
+    "owner_read_invite_recharge_reward_terms_v3",
+    "owner_read_merchant_usd_internal_prod_v1",
+    "owner_read_merchant_usd_internal_stage_v1",
+    "owner_read_operational_readiness_v1",
+    "owner_read_production_agora_issuance_control_v1",
+    "owner_read_production_family_held_tracking_v1",
+    "owner_read_production_weekly_star_tracking_v1",
+    "owner_read_production_zego_mapping_v1",
+    "owner_read_referral_alias_by_public_id_v1",
+    "owner_read_role_country_cadence_purposes_v6",
+    "owner_read_salary_lucky_rate_v1",
+    "owner_read_signup_room_suggestion_v1",
+    "owner_read_staff_payroll_appointment_v1",
+    "owner_read_staff_payroll_capabilities_v2",
+    "owner_read_staff_payroll_terms_v1",
+    "owner_read_stage_weekly_star_tracking_v1",
+    "owner_read_usd_salary_schedule_drafts_v2",
+    "owner_read_wallet_adjustment_gate_v1",
+    "owner_read_wallet_batch_manifest_v1",
+    "owner_read_weekly_star_future_reservation_v1",
+    "owner_register_stage_native_clock_lease_v1",
+    "owner_relationship_",
+    "owner_relationship_lookup_v1",
+    "owner_remaining_online_history_v1",
+    "owner_remaining_online_load_v1",
+    "owner_remaining_online_mode_audit_v1",
+    "owner_remaining_online_mode_save_v1",
+    "owner_remaining_online_odds_save_v1",
+    "owner_remaining_online_save_v1",
+    "owner_remaining_practice_load_v1",
+    "owner_remaining_practice_save_v1",
+    "owner_remove_future_salary_program_v1",
+    "owner_request_production_agora_issuance_stop_v1",
+    "owner_reserve_family_weekly_chain_preserve_feb_v2",
+    "owner_reserve_family_weekly_chain_v1",
+    "owner_reserve_production_weekly_star_tracking_held_v1",
+    "owner_reserve_weekly_star_future_held_v1",
+    "owner_resolve_pending_merchant_v1",
+    "owner_resume_production_agora_issuance_v1",
+    "owner_review_commission_mode_change_v1",
+    "owner_review_company_usd_withdrawal_v1",
+    "owner_review_region_recruitment_v1",
+    "owner_review_role_application",
+    "owner_revoke_access_ban",
+    "owner_reward_operation_history",
+    "owner_rocket_audit_v1",
+    "owner_rocket_lp_claims_v1",
+    "owner_rocket_lp_close_v1",
+    "owner_rocket_lp_history_v1",
+    "owner_rocket_lp_load_v1",
+    "owner_rocket_lp_save_v1",
+    "owner_role_applications",
+    "owner_role_summary",
+    "owner_room_action",
+    "owner_room_shared_music_assets_v1",
+    "owner_room_shared_music_v1",
+    "owner_room_social_history_v1",
+    "owner_room_social_load_v1",
+    "owner_room_social_save_v1",
+    "owner_salary_auto_release_v1",
+    "owner_salary_programs_v1",
+    "owner_save_agency_flat_reward_plan_held_v1",
+    "owner_save_baby_guide_v1",
+    "owner_save_bd_pk_held_reward_plan_v1",
+    "owner_save_bdm_commission_authority_draft_v1",
+    "owner_save_birthday_reward_preview_v1",
+    "owner_save_coin_seller_channel_held_v1",
+    "owner_save_coin_seller_manual_review_held_v1",
+    "owner_save_coin_seller_setup_proposal_held_v1",
+    "owner_save_commission_mode_draft_v1",
+    "owner_save_company_runtime_schedule_v1",
+    "owner_save_company_two_windows_draft_v1",
+    "owner_save_country_contact_v2",
+    "owner_save_country_currency_display_v1",
+    "owner_save_cp_fixed_plan_draft_v1",
+    "owner_save_cp_reward_threshold_draft_v1",
+    "owner_save_festival_public_visibility_v1",
+    "owner_save_first_recharge_policy_v2",
+    "owner_save_game_policy_workspace_v2",
+    "owner_save_gift_economy_policy_v1",
+    "owner_save_gift_rank_event_v1",
+    "owner_save_gift_v3",
+    "owner_save_invite_qualification_draft_v1",
+    "owner_save_invite_recharge_reward_terms_v3",
+    "owner_save_mic_seat_design_v1",
+    "owner_save_monthly_recharge_fixed_draft_v1",
+    "owner_save_normal_gift_ribbon_policy_v1",
+    "owner_save_official_inbox_targets_v1",
+    "owner_save_optional_contact_directory_v1",
+    "owner_save_pk_winning_coin_plan_held_v1",
+    "owner_save_policy_change_notice_control_v1",
+    "owner_save_policy_directory_draft_v2",
+    "owner_save_prop_set_v169",
+    "owner_save_prop_v169",
+    "owner_save_public_site_visibility_v1",
+    "owner_save_rank_reward_threshold_draft_v1",
+    "owner_save_ranking_reward_asset_draft_v1",
+    "owner_save_referral_alias_by_public_id_v1",
+    "owner_save_reward_campaign_timing_v1",
+    "owner_save_reward_presentation_field_v1",
+    "owner_save_reward_presentation_slot_v2",
+    "owner_save_role_country_cadence_purpose_v6",
+    "owner_save_room_background_fee_v1",
+    "owner_save_room_discovery_policy_v2",
+    "owner_save_room_event_v2",
+    "owner_save_room_recommendations_v1",
+    "owner_save_salary_catalogue_draft_v1",
+    "owner_save_sender_cashback_schedule_draft_v1",
+    "owner_save_sender_cashback_tiers_draft_v1",
+    "owner_save_signup_coin_policy_v1",
+    "owner_save_signup_room_policy_v2",
+    "owner_save_svip_daily_policy_v1",
+    "owner_save_svip_mic_wave_policy_v1",
+    "owner_save_svip_privacy_policy_v4",
+    "owner_save_task_social_channel_draft_v1",
+    "owner_save_usd_salary_schedule_draft_v2",
+    "owner_save_usd_withdrawal_review_v1",
+    "owner_save_user_event_reward_draft_v1",
+    "owner_save_user_festival_timing_v1",
+    "owner_save_voice_provider_prepare_v1",
+    "owner_save_web_runtime_control_v3",
+    "owner_save_weekly_checkin_policy_v1",
+    "owner_save_weekly_event_reward_preview_v1",
+    "owner_save_weekly_star_prize_proposal_v1",
+    "owner_save_weekly_star_rank_threshold_draft_v2",
+    "owner_schedule_monthly_recharge_fixed_v1",
+    "owner_schedule_rank_reward_period_v1",
+    "owner_selected_pending_qualification",
+    "owner_sending_cashback_policy_v1",
+    "owner_set_affinity_restore_cost",
+    "owner_set_baby_ai_provider_v1",
+    "owner_set_baby_room_window_v1",
+    "owner_set_commission_scheduler_v1",
+    "owner_set_cosmetic_grant_operator_v1",
+    "owner_set_cosmetic_visibility_v1",
+    "owner_set_first_month_commission_policy_v1",
+    "owner_set_greedy_lion_wallet_mode_v1",
+    "owner_set_merchant_usd_internal_stage_v1",
+    "owner_set_my_founder_host_state_v1",
+    "owner_set_online_coin_purchase",
+    "owner_set_role_state",
+    "owner_set_runtime_flag",
+    "owner_set_salary_lucky_rate_v1",
+    "owner_set_staff_payroll_enabled_v1",
+    "owner_set_stage_mp3_mode_v1",
+    "owner_set_stage_mp3_test_scope_v1",
+    "owner_set_store_purchase_policy_v1",
+    "owner_set_top_gift_tiers_v1",
+    "owner_set_usd_instant_salary_gate_v1",
+    "owner_set_usd_period_release_gate_v1",
+    "owner_set_voice_activation_v1",
+    "owner_set_wallet_adjustment_gate_v1",
+    "owner_set_wallet_freeze",
+    "owner_settlement_queue",
+    "owner_skill_game_policy_v1",
+    "owner_stage_mp3_status_v1",
+    "owner_stage_web_status_v1",
+    "owner_task_access_policy_v1",
+    "owner_task_review_v1",
+    "owner_task_save_v1",
+    "owner_task_spin_policy_v1",
+    "owner_task_submissions_v1",
+    "owner_tasks_list_v1",
+    "owner_team_relationship_consent_list_v1",
+    "owner_team_relationship_consent_preview_v1",
+    "owner_update_company_usd_policy_v1",
+    "owner_update_diamond_exchange_policy",
+    "owner_update_merchant_expiry_policy_v1",
+    "owner_update_merchant_expiry_policy_v2",
+    "owner_update_recharge_limits",
+    "owner_update_usd_merchant_withdrawal_policy_v1",
+    "owner_update_usd_merchant_withdrawal_policy_v2",
+    "owner_update_withdrawal_policy_v2",
+    "owner_upsert_room_emoji_catalog_v3",
+    "owner_usd_instant_salary_gate_v1",
+    "owner_usd_period_release_gate_v1",
+    "owner_wallet_adjustment_command_status_v1",
+    "owner_wallet_batch_authorization_status_v1",
+    "owner_wheel_denominations_v2",
+    "owner_wheel_odds_history_v1",
+    "owner_wheel_odds_propose_v1",
+    "owner_wheel_odds_review_v1",
+    "owner_withdrawal_history",
+    "owner_withdrawal_pin_reset_v1",
+    "owner_withdrawal_route_readiness_v1",
+    "owner_write_production_zego_mapping_v1",
+    "owner_write_role_country_cadence_purpose_v6",
+    "read_public_room_family_rewards_v1"
+  ],
+  "observedScope": {
+    "sourceOnly": true,
+    "realActions": false,
+    "financialMutation": false,
+    "hostedWrite": false,
+    "completeRuntimeAcceptance": false
+  },
+  "roleCounts": {
+    "staging": 386,
+    "production": 364
+  },
+  "note": "literal source graph, function presence/ACL only; no actor call, no deployment"
+}
