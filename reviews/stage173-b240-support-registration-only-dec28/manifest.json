@@ -1,0 +1,84 @@
+{
+  "schema": "funnyroom.stage173-b240-new-support-seal-generated-close-registration-only-held.v1",
+  "parent": "e2a8a8a9ab3b687694647cdffc6036c35143affb",
+  "priorInertPanel": "7e5a38cb4cb783b7d5e766105aeba72964ca3755",
+  "source": "b24025370a0561b74e53a3bd1d651ffc20629586",
+  "tree": "e7e32d54bcbaf86544aec4a4195df353ae532a13",
+  "innerSealSha256": "e196eb780d1a16f7a6d14f426c373abdf2dc4330315809040b0cd74d3330538a",
+  "memberManifestSha256": "cccd0bf4aaff14ed2570c4f4d7b55ef2fdc1e3bf53a5f04cd1aef784e035766c",
+  "rawProjectionSha256": "e89c9ab5151eba96bc2767874fbf7f29a31988dffcba6f45637affc9cd086df2",
+  "actorBindingSha256": "e7c2c7fa0cb5c1433168fba882596418eeb0bd38770fcc438aa9ba8e9e3c1647",
+  "receiptOnlyPublicKeySpkiSha256": "5443a1fff2df51515272a855339edf4077568ef2bf422fa928e5f63fc45edb51",
+  "receiptNonce": "5f0eff9c02cbee142d03ca049daff8aaf899d8220e598610b6ba71564c1597ac",
+  "actualBackendCompositeGit": "e4773189913a1931b4deab4888eede79287df1d5",
+  "actualBackendCompositeSha256": "9a25701241b5b1c92c715c7181cfda38cd9d0b9e8db6bcfdbda127fd887a5e45",
+  "actualBackendCompositeBytes": 10299,
+  "backendKit": "6a6302d6051dd765c12df88156896ab64e044a27",
+  "backendSql": "3330015c39dc1a5c047a1d24caea1373f6296bd3",
+  "backendVerifier": "ea5e48ef57a59ae8c18810faf27bd0d41cca4bc2",
+  "actualBackendEdge": {
+    "bundle": "95701c2a076b0bbd52421c586714564989fe8e447a560b4c2f1353de0277f2f5",
+    "observedAt": "2026-12-28T00:01:31.830Z",
+    "rows": [
+      {
+        "git": "07c73b9e054251bbc8373ac094519be639f84ac8",
+        "name": "clock-broker-entry.HELD.ts"
+      },
+      {
+        "git": "ea5e48ef57a59ae8c18810faf27bd0d41cca4bc2",
+        "name": "clock-broker-verifier.HELD.mjs"
+      }
+    ],
+    "verify_jwt": false,
+    "version": 12
+  },
+  "actualBackendQualification": {
+    "nodePass": 40,
+    "postgresAssertions": 700,
+    "localIndependentRealPostgres17": true,
+    "proofGit": "069e7bfdf3825068f56721e55be6eb4b78ce3c8c",
+    "pipeline": null,
+    "workflow": null,
+    "job": null
+  },
+  "backendNoCurrentPermit": true,
+  "generatedAdmissionTransition": {
+    "from": true,
+    "to": false
+  },
+  "registrationMountTransition": {
+    "from": false,
+    "to": true
+  },
+  "exactInverseVerified": {
+    "generated": true,
+    "registration": true,
+    "mount": true,
+    "app": true,
+    "index": true
+  },
+  "appChangedPrivateLines": [
+    149,
+    150
+  ],
+  "actualLocalSyntheticTests": {
+    "generated": 17,
+    "mountedRegistration": 24,
+    "initialBlankRegisterZeroNetwork": true,
+    "appJsSyntax": true
+  },
+  "priorOneTestOwnerApprovedRootReported": true,
+  "actualPrivateWindowOpenedByWorker": false,
+  "actualPrivateTestRunByWorker": false,
+  "actualCurrentPrivateTestClosurePendingRootProof": true,
+  "requiresVerifiedCurrentClosedPrivateTestBeforeDeployment": true,
+  "actualPanelDeployment": false,
+  "actualRegistration": false,
+  "actualPositivePermit": false,
+  "globalMp3Mutated": false,
+  "voiceMutated": false,
+  "productionMutated": false,
+  "nativeBuilt": false,
+  "releaseAdmitted": false,
+  "scopeMaxSeconds": 120
+}
