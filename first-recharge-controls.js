@@ -14,6 +14,8 @@ export async function showFirstRechargeControls({client,document,isCurrent=()=>t
  const save=E('button','Save reward policy'),reload=E('button','Reload saved policy'),close=E('button','Close'),add=E('button','Add reward tier'),approve=E('button','Approve verified history');save.type='submit';reload.type=close.type=add.type=approve.type='button';
  form.append(field('Show First Recharge in the app',visible),field('Allow eligible reward claims',enabled),field('Seller self-recharge policy',self),list,add,field('Audit reason · 5–500 characters',reason),save);
  shell.append(E('h3','First Recharge rewards'),E('p','Saved switches are preserved. Edit up to five increasing recharge thresholds and coin rewards. Edits create a new tier version and retain previous claims and history. History approval and claim availability are separate actions.'),form,history,field('Type APPROVE HISTORY to confirm a ready history review',confirm),approve,reload,status,close);dialog.append(shell);document.body.append(dialog);
+
+ const bundleEditor=E('button','Entry, Frame & Task Card setup');bundleEditor.type='button';bundleEditor.onclick=()=>{dialog.close();void showFirstRechargeBundleEditor({client,document,isCurrent,deadlineMs});};shell.insertBefore(bundleEditor,form);
  let live=true,busy=false,actor=null,subscription,snapshot=null,entries=[],expired=false;
  const pending=new Set(),current=()=>live&&isCurrent(),cancel=()=>{for(const stop of [...pending])stop()};
  const retire=()=>{if(!live)return;live=false;cancel();subscription?.unsubscribe?.();dialog.remove()};
@@ -67,4 +69,41 @@ export async function showFirstRechargeControls({client,document,isCurrent=()=>t
   status.textContent='History approval verified. Claim and app visibility switches were preserved. Reload before another change.';
  };
  reload.onclick=read;await read();
+}
+
+const CARD_KEYS=['chhipkali','bandar','rabbit','mendhak'];
+const CARD_NAMES=['Lizard','Monkey','Rabbit','Frog'];
+function validBundleDraft(row,actor){
+ return row?.schema_version===1&&row.actor_id===actor&&row.active===false&&row.draft_only===true&&uint(row.revision)&&uint(row.policy_version)&&uint(row.current_policy_version)&&Array.isArray(row.catalog)&&Array.isArray(row.tiers)&&row.tiers.length>=1&&row.tiers.length<=5&&new Set(row.tiers.map(t=>t.tier_key)).size===row.tiers.length&&row.tiers.every(t=>typeof t.tier_key==='string'&&uint(t.threshold_coins)&&Object.keys(t.cards||{}).sort().join()===CARD_KEYS.slice().sort().join());
+}
+export async function showFirstRechargeBundleEditor({client,document,isCurrent=()=>true,deadlineMs=15000}){
+ if(!['https://zspcgyhchaqpiyujyxqp.supabase.co','https://supaxsiylqysvzutwjrw.supabase.co'].includes(client?.supabaseUrl)||!Number.isInteger(deadlineMs)||deadlineMs<1||deadlineMs>15000)throw Error('Official backend and deadline required');
+ const E=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
+ const dialog=E('dialog'),shell=E('div'),form=E('form'),rows=E('div'),status=E('p'),save=E('button','Save bundle draft'),refresh=E('button','Reload saved bundle'),close=E('button','Close');
+ shell.className='dialog-card';dialog.setAttribute('data-scoped-inspection','');dialog.setAttribute('aria-label','First Recharge bundle setup');status.setAttribute('role','status');save.type='submit';refresh.type=close.type='button';
+ form.append(rows,save);shell.append(E('h3','First Recharge · bundle setup'),E('p','Choose one Store Entry, one Frame, durations and four Task Card quantities for each tier. Draft settings do not issue rewards or change existing claims.'),form,status,refresh,close);dialog.append(shell);document.body.append(dialog);
+ let active=true,busy=false,snapshot=null,actor=null,subscription=null,controller=null,fields=[];
+ const live=()=>active&&isCurrent()&&dialog.isConnected;
+ const lock=()=>{for(const x of form.querySelectorAll('input,select,button'))x.disabled=busy||!snapshot;refresh.disabled=busy;};
+ const retire=()=>{active=false;controller?.abort();subscription?.unsubscribe?.();dialog.remove();};
+ dialog.addEventListener('close',retire,{once:true});dialog.addEventListener('cancel',retire,{once:true});close.onclick=()=>dialog.close();dialog.showModal();
+ async function session(){const r=await client.auth.getSession();const s=r?.data?.session;if(r.error||!s?.user?.id||s.user.is_anonymous||!s.access_token||actor&&actor!==s.user.id||!live())throw Error('Owner account changed');actor=s.user.id;if(!subscription)subscription=client.auth.onAuthStateChange((_e,next)=>{if(next?.user?.id!==actor)dialog.close();})?.data?.subscription;return s;}
+ async function run(name,args={}){if(busy||!live())throw Error('Editor unavailable');busy=true;lock();controller=new AbortController();const requestController=controller;let timer;
+  try{return await Promise.race([(async()=>{const s=await session();if(requestController.signal.aborted||!live())throw Error('Request expired');let req=client.rpc(name,args).setHeader('Authorization','Bearer '+s.access_token);if(typeof req.abortSignal==='function')req=req.abortSignal(requestController.signal);const r=await req;await session();if(requestController.signal.aborted||!live())throw Error('Request expired');if(r.error)throw Error('Bundle backend unavailable or configuration changed.');return r.data;})(),new Promise((_,reject)=>{timer=setTimeout(()=>{requestController.abort();reject(Error('Result unconfirmed. Reload saved bundle.'));},deadlineMs);})]);}finally{clearTimeout(timer);requestController.abort();busy=false;if(live())lock();}}
+ const label=(text,input)=>{const l=E('label',text);l.append(input);return l;};
+ function select(kind,code){const s=E('select'),empty=E('option','Choose '+kind);empty.value='';s.append(empty);for(const c of snapshot.catalog.filter(x=>x.kind===kind&&typeof x.code==='string'&&typeof x.name==='string')){const o=E('option',c.name);o.value=c.code;s.append(o);}s.value=code||'';return s;}
+ function count(value,min,max){const n=E('input');n.type='number';n.min=String(min);n.max=String(max);n.step='1';n.required=true;n.value=value==null?'':String(value);return n;}
+ function render(){rows.replaceChildren();fields=[];for(const t of snapshot.tiers){const group=E('fieldset'),heading=E('legend',Number(t.threshold_coins).toLocaleString('en-US')+' recharge coins');group.append(heading);
+  const entry=select('entry',t.entry_code),frame=select('frame',t.frame_code),entryDays=count(t.entry_days,1,3650),frameDays=count(t.frame_days,1,3650),cards={};
+  group.append(label('Entry',entry),label('Entry days',entryDays),label('Frame',frame),label('Frame days',frameDays));
+  CARD_KEYS.forEach((k,i)=>{cards[k]=count(t.cards[k],0,9999);group.append(label(CARD_NAMES[i]+' cards',cards[k]));});
+  fields.push({t,entry,frame,entryDays,frameDays,cards});rows.append(group);
+ }}
+ const number=(x,min,max)=>{if(!/^(0|[1-9][0-9]*)$/.test(x.value)||!Number.isSafeInteger(Number(x.value))||Number(x.value)<min||Number(x.value)>max)throw Error('Enter valid whole-number durations and card quantities.');return Number(x.value);};
+ function payload(){return fields.map(f=>{if(!snapshot.catalog.some(c=>c.kind==='entry'&&c.code===f.entry.value)||!snapshot.catalog.some(c=>c.kind==='frame'&&c.code===f.frame.value))throw Error('Choose an available Entry and Frame.');return {tier_key:f.t.tier_key,threshold_coins:f.t.threshold_coins,entry_code:f.entry.value,entry_days:number(f.entryDays,1,3650),frame_code:f.frame.value,frame_days:number(f.frameDays,1,3650),cards:Object.fromEntries(CARD_KEYS.map(k=>[k,number(f.cards[k],0,9999)]))};});}
+ const sortValue=x=>Array.isArray(x)?x.map(sortValue):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,sortValue(x[k])])):x;
+ const equal=(a,b)=>JSON.stringify(sortValue(a))===JSON.stringify(sortValue(b));
+ async function read(){if(busy||!live())return;snapshot=null;lock();status.textContent='Loading saved bundle…';try{const row=await run('owner_load_first_recharge_bundle_draft_v1');if(!live())return;if(!validBundleDraft(row,actor)||row.policy_version!==row.current_policy_version)throw Error('Existing recharge policy changed. Bundle setup needs Owner review.');snapshot=row;render();status.textContent='Saved draft revision '+row.revision+' · No rewards issued.';}catch(e){if(live())status.textContent=e.message;}finally{if(live())lock();}}
+ form.onsubmit=async event=>{event.preventDefault();if(busy||!snapshot||!live())return;let tiers;try{tiers=payload();}catch(e){status.textContent=e.message;return;}const old=snapshot;snapshot=null;lock();status.textContent='Saving exact bundle draft…';try{const row=await run('owner_save_first_recharge_bundle_draft_v1',{p_expected_revision:old.revision,p_policy_version:old.policy_version,p_tiers:tiers});if(!live())return;if(!validBundleDraft(row,actor)||row.policy_version!==old.policy_version||BigInt(row.revision)!==BigInt(old.revision)+1n||!equal(row.tiers,tiers))throw Error('Save response not verified. Reload the saved bundle.');snapshot=row;render();status.textContent='Saved and verified · Draft only. No rewards issued.';}catch(e){if(live())status.textContent=e.message;}finally{if(live())lock();}};
+ refresh.onclick=read;await read();
 }
