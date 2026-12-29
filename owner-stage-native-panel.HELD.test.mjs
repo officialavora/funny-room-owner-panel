@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {createOwnerStageNativePermit,mountOwnerStageNativePermit} from './owner-stage-native-panel.HELD.mjs';
+let checks=0;const eq=(a,b)=>{assert.deepEqual(a,b);checks++};const rejects=async(fn)=>{await assert.rejects(fn);checks++};
+const now=()=>1700000000000,id='12345678-1234-4234-8234-123456789abc',origin='https://supaxsiylqysvzutwjrw.supabase.co',stamp=n=>new Date(now()+n).toISOString();
+const valid={schema:'funnyroom.baby.stage-native-diagnostic-owner-preview.v1',requestId:id,testPublicId:'103374',roomPublicId:'99999',consentVersion:'baby-stage-synthetic-native-v1',state:'awaiting_founder',syntheticOnly:true,maximumUnits:75,expiresAt:stamp(90000)};
+const approved={requestId:id,state:'approved',syntheticOnly:true,maximumUnits:75,expiresAt:stamp(90000)};
+function setup(p={},q={},cfg={}){let calls=[];const client={rpc:async(name,args)=>{calls.push([name,args]);return {data:name.includes('read_')?{...valid,...p}:{...approved,...q}}}};return {calls,api:createOwnerStageNativePermit({client,lane:'staging',origin,isFounder:()=>true,isCurrent:()=>true,now,...cfg})}}
+let {api,calls}=setup();await rejects(()=>api.approve(true));eq(calls.length,0);eq(await api.preview(),valid);eq(calls[0],['owner_read_baby_stage_native_diagnostic_v1',{p_request:null}]);await rejects(()=>api.approve(false));eq(calls.length,1);eq(await api.approve(true),approved);eq(calls[1],['owner_approve_baby_stage_native_diagnostic_v1',{p_request:id,p_confirm:true}]);await rejects(()=>api.approve(true));await rejects(()=>api.preview());eq(calls.length,2);
+for(const p of [{schema:'bad'},{requestId:'bad'},{testPublicId:'100000'},{roomPublicId:'123'},{consentVersion:'bad'},{state:'approved'},{syntheticOnly:false},{maximumUnits:76},{expiresAt:'bad'},{expiresAt:stamp(0)}]){const s=setup(p);await rejects(()=>s.api.preview());await rejects(()=>s.api.approve(true));eq(s.calls.length,1)}
+for(const q of [{requestId:'bad'},{state:'other'},{syntheticOnly:false},{maximumUnits:76},{expiresAt:'bad'},{expiresAt:stamp(0)},{expiresAt:stamp(120001)}]){const s=setup({},q);await s.api.preview();await rejects(()=>s.api.approve(true));await rejects(()=>s.api.approve(true));eq(s.calls.length,2)}
+for(const cfg of [{lane:'production'},{origin:'https://zspcgyhchaqpiyujyxqp.supabase.co'},{isFounder:()=>false},{isCurrent:()=>false}]){const s=setup({},{},cfg);await rejects(()=>s.api.preview());eq(s.calls.length,0)}
+let current=true;const s=setup({},{},{isCurrent:()=>current});await s.api.preview();current=false;await rejects(()=>s.api.approve(true));eq(s.calls.length,1);
+const doc={createElement:()=>({})};const root={isConnected:true,ownerDocument:doc,append(){}};let sessionId='founder',requestCalls=[],founder=true,explicit=false;const client={auth:{getSession:async()=>({data:{session:{user:{id:sessionId}}}})},rpc:async(n,a)=>{requestCalls.push([n,a]);return {data:n==='current_authority_contexts'?{is_founder:founder}:n.includes('read_')?valid:approved}}};
+const args={root,client,lane:'staging',origin,actor:'founder',isCurrent:()=>true,isFounder:()=>true,validateSession:()=>{},confirmApproval:()=>explicit,now};
+eq(mountOwnerStageNativePermit({...args,lane:'production'}),null);eq(requestCalls.length,0);
+let view=mountOwnerStageNativePermit(args);eq(requestCalls.length,0);eq(view.approve.disabled,true);await view.approve.onclick();eq(requestCalls.length,0);
+await view.preview.onclick();eq(requestCalls.length,2);eq(view.approve.disabled,false);await view.approve.onclick();eq(requestCalls.length,2);
+sessionId='other';explicit=true;await view.approve.onclick();eq(requestCalls.length,2);await view.approve.onclick();eq(requestCalls.length,2);
+sessionId='founder';founder=false;view=mountOwnerStageNativePermit(args);await view.preview.onclick();eq(requestCalls.length,3);eq(view.approve.disabled,true);
+founder=true;view=mountOwnerStageNativePermit(args);await view.preview.onclick();eq(requestCalls.length,5);await view.approve.onclick();eq(requestCalls.length,7);eq(requestCalls[6],['owner_approve_baby_stage_native_diagnostic_v1',{p_request:id,p_confirm:true}]);await view.approve.onclick();eq(requestCalls.length,7);
+console.log('Stage native Founder permit checks:',checks);
