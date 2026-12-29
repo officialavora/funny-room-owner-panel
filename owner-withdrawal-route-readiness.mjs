@@ -48,14 +48,28 @@ export function verifiedMerchantOpening(x,{environment,selected=false,now=Date.n
  if(!count(total)||(selected&&total>1)||x.wallet_status.total!==total)return null;
  return {enabled:x.enabled,revision:x.revision,eligible:p.reviewable_exact_opening,reasonLines:Object.entries(rs).map(([k,v])=>openingReasons[k]+': '+v),checkedAt:p.testedAt};
 }
+// The Owner selected a rail for future Company payouts, not an admitted country or account.
+// Current route-status v1 does not include authoritative country configuration. Never
+// interpret a client country selection, generic policy or another route as eligibility.
+export function companyCountryReadiness(c,country){
+ if(typeof country!=='string'||country!==''&&!/^[A-Z]{2}$/.test(country)||
+ !c||c.workflow!=='manual_proof_attestation_not_provider_connector'||
+ ![c.request_enabled,c.request_admitted,c.settlement_enabled,c.settlement_admitted].every(x=>typeof x==='boolean'))return null;
+ return Object.freeze({country:country||null,selectedRail:'Binance USDT (TRC20)',countryAuthorization:'not_verified',globalFallback:'not_verified_not_used',accountVerification:'not_connected',admitted:false,
+ lines:Object.freeze(['Company payout rail selected for verification: Binance USDT (TRC20).',
+   country?'Company country '+country+': no country-specific payout authorization verified.':'Company country: select a two-letter country code to inspect. No default country selected.',
+   'Global fallback: no explicitly configured fallback verified; none used.',
+   'Read-only outbound account verification not connected. Country configuration cannot be saved or activated on this server. No payout authorized.'])});
+}
 // Read-only companion inside existing Owner Withdrawal, not a new wallet or route.
 export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent}){
  if(!root||typeof rpc!=='function'||!['staging','production'].includes(environment)||typeof isCurrent!=='function')throw Error('Protected Panel context required');
  const d=root.ownerDocument;const el=(name,text='')=>{const n=d.createElement(name);n.textContent=text;return n;};
  const box=el('section');box.className='section card';const title=el('h3','Withdrawal route readiness'),lead=el('p','Read only. Internal USD-to-Coin conversion is not cash withdrawal.');
  const label=el('label','Optional Merchant public ID');const id=el('input');id.inputMode='numeric';id.maxLength=19;label.append(id);
+ const companyLabel=el('label','Company country (two-letter code; optional)');const companyCountry=el('input');companyCountry.maxLength=2;companyCountry.autocomplete='off';companyCountry.setAttribute('aria-label','Company country');companyLabel.append(companyCountry);
  const check=el('button','Check current withdrawal routes');check.type='button';const status=el('p');status.setAttribute('role','status');const lines=el('ul');
- box.append(title,lead,label,check,status,lines);root.replaceChildren(box);
+ box.append(title,lead,label,companyLabel,check,status,lines);root.replaceChildren(box);
  let serial=0,closed=false;const current=i=>!closed&&serial===i&&box.isConnected&&isCurrent();
  const n=x=>Number.isSafeInteger(x)&&x>=0;
  const num=x=>typeof x==='string'&&/^(0|[1-9][0-9]{0,18})$/.test(x);
@@ -67,12 +81,13 @@ export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent}){
   withdrawal_profile_missing_or_inactive:'Withdrawal profile missing or inactive',matching_wallet_not_certified:'Wallets match but certification is absent',
   certified_mirror_observed:'Certified mirror observed; exact current opening proof is shown separately. No request authorized by this check'
  };
- id.oninput=()=>{serial++;check.disabled=false;status.textContent='';lines.replaceChildren();};
+ const invalidate=()=>{serial++;check.disabled=false;status.textContent='';lines.replaceChildren();};id.oninput=invalidate;companyCountry.oninput=invalidate;
  check.onclick=async()=>{
-  if(!isCurrent()||closed||check.disabled)return;const value=id.value.trim(),i=++serial;
+  if(!isCurrent()||closed||check.disabled)return;const value=id.value.trim(),country=companyCountry.value.trim().toUpperCase(),i=++serial;
   if(value&&(!/^[1-9][0-9]{0,18}$/.test(value)||BigInt(value)>9223372036854775807n)){
    status.textContent='Enter the exact Merchant public ID.';return;
   }
+  if(country&&!/^[A-Z]{2}$/.test(country)){status.textContent='Enter a two-letter Company country code or leave it blank.';return;}
   check.disabled=true;status.textContent='Checking current server controls…';lines.replaceChildren();
   try{
    const [r,opening]=await Promise.all([rpc('owner_withdrawal_route_readiness_v1',{p_environment:environment,p_merchant_public_id:value||null}),rpc(environment==='staging'?'owner_read_merchant_usd_internal_stage_v1':'owner_read_merchant_usd_internal_prod_v1',{p_public_id:value||null})]);
@@ -88,6 +103,7 @@ export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent}){
     ||m.wallets_with_mirror_equality>m.actual_active_roles||m.certified_with_equal_wallets>m.wallets_with_mirror_equality
     ||!n(p?.legacy_nonpin_client_paths)||p?.legacy_nonpin_client_paths>4||p?.required_for_current_protected_wrappers!==true
     ||c?.workflow!=='manual_proof_attestation_not_provider_connector'||e?.status!=='provider_settlement_not_attested'||u?.status!=='no_verified_urgent_contract_or_policy')throw Error('Unexpected route state');
+   const company=companyCountryReadiness(c,country);if(!company)throw Error('Company country readiness unavailable');
    const verified=verifiedMerchantOpening(opening,{environment,selected:Boolean(value)});
    if(!verified)throw Error('Exact Merchant opening proof unavailable');
    if(!value&&verified.eligible>m.actual_active_roles)throw Error('Merchant readiness counts disagree');
@@ -102,6 +118,7 @@ export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent}){
     ...verified.reasonLines,
     'Certificate requires current matching wallet, independent canonical ledger witness and Founder-reviewed reference. No automatic certification or payout is performed.',
     'Company external USD: requests '+on(c.request_enabled&&c.request_admitted)+' • settlement '+on(c.settlement_enabled&&c.settlement_admitted)+' • min '+dollars(c.min_minor)+' • fee '+(c.fee_bps/100)+'%. Manual proof, not provider-connected.',
+    ...company.lines,
     'External Merchant cash: no verified provider settlement.',
     'Urgent cash withdrawal: no verified contract or policy delivered.',
     p.legacy_nonpin_client_paths?'Older PIN-less server routes still available: '+p.legacy_nonpin_client_paths+'. Current wrappers require PIN.':'PIN required for all current user withdrawal submission routes.'
