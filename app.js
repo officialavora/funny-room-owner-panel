@@ -490,7 +490,7 @@ async function openFirstRechargeControls(){
  if(actionInFlight||authority?.is_founder!==true||!['settings','ownerRewardsIndex'].includes(page))return;
  const navigation=navigationRevision,session=bootRevision,route=page,actor=activeSessionUser;
  const current=()=>navigation===navigationRevision&&session===bootRevision&&page===route&&actor===activeSessionUser&&authority.is_founder===true;
- try{const {showFirstRechargeControls}=await import('./first-recharge-controls.js?v=20261229-production-finance-support-cumulative-3e46468ed3e3');if(current())await showFirstRechargeControls({client:supabase,document,isCurrent:current});}
+ try{const {showFirstRechargeControls}=await import('./first-recharge-controls.js?v=20261229-production-finance-support-cumulative-1d777aaf1cfc');if(current())await showFirstRechargeControls({client:supabase,document,isCurrent:current});}
  catch{if(current())toast('First Recharge controls unavailable.',true);}
 }
 async function openAdvancedWorkspace(kind){
