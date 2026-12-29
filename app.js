@@ -372,10 +372,10 @@ async function openDirectoryInspection(kind,id){
 }
 async function openFinanceInspection(){
  if(actionInFlight)return toast('Wait for the current action to finish.',true);
- const navigation=navigationRevision,session=bootRevision;
+ const navigation=navigationRevision,session=bootRevision,viewer=activeSessionUser;
  const current=()=>navigation===navigationRevision&&session===bootRevision;
- try{const {showFinanceInspection}=await import('./finance-inspection.js?v=20261212');if(!current())return;
-  await showFinanceInspection({client:supabase,document,isCurrent:current});
+ try{const {showFinanceInspection}=await import('./finance-inspection.js?v=20261229-seller-original-review-c804632bbdbe');if(!current())return;
+  await showFinanceInspection({client:supabase,document,isCurrent:current,canReadSellerOriginals:()=>current()&&activeSessionUser===viewer&&authority.is_founder===true});
  }catch(_error){if(current())toast('Finance report could not be opened.',true);}
 }
 async function openProfileEdit(id){

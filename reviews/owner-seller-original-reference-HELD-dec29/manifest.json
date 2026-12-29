@@ -1,0 +1,92 @@
+{
+  "schema": "funnyroom.owner-seller-original-reference-lookup.held.v1",
+  "currentPanelParent": "1972c69928cfb22b42e8a83a1819ed9df199b8f2",
+  "currentPanelParentTree": "c31aad6597f0d2b70c09ea523925474fd218b122",
+  "rows": [
+    {
+      "path": "finance-inspection.js",
+      "beforeGit": "915760d4e1b4169c514bc4773de44126dbb7fed1",
+      "beforeSHA256": "fb3af36c50cef6443eb7671d8756fd4af01e6d4ba8c2ccf187e08d12a7f3bb27",
+      "afterGit": "c804632bbdbe289ea98fb66c71633cc79ba1a139",
+      "afterSHA256": "90e1bafd656638a88f61e88ce10820210318ca492928976fc6a0c1eb600e7d77"
+    },
+    {
+      "path": "app.js",
+      "beforeGit": "ea9ee2751e03e59310d6148a9a010c07a6ca647b",
+      "beforeSHA256": "352cf37e5d39f277e5011365bedfed12d118aee111fa5f1665d3f1b7246a1707",
+      "afterGit": "e65c6009852958a00d308e065449ab936bb5104f",
+      "afterSHA256": "7653a8091eea18d8ba13f53bce84fe66d764cf9db8696946063bccb7050fab7b"
+    },
+    {
+      "path": "index.html",
+      "beforeGit": "fdb40b062b0005acf412e5f5badee6aec8b689e1",
+      "beforeSHA256": "38256ca2ccc7a1226464834bf89d25ebeca55ad5055a92f3a7cccc5f4a2e86c2",
+      "afterGit": "c2471cded90ed40822ac5d48a8d83b67bba3d6fe",
+      "afterSHA256": "8ed4d9e501586f50bbde6eaef8deb4d01bc4475b10add407ccba18bf40c86a25"
+    }
+  ],
+  "actualBothTrustedReadRpc": {
+    "founderGate": "owner_read_wallet_adjustment_gate_v1",
+    "founderGateDefMd5": "8e861a2263992aa817fcea9abce39dda",
+    "financeView": "owner_user_economy_report",
+    "financeViewDefMd5": "64c421822db732ebabaabd0fd8f099c4",
+    "authOnly": true,
+    "anonDenied": true,
+    "scope": "verified Founder actor+lane gate, then existing finance.view target scope"
+  },
+  "actualSellerOriginalMatches": {
+    "production": 166,
+    "stage": 0,
+    "productionEconomyWitnessExact": 166,
+    "productionAmbiguous": 0,
+    "productionPositiveCoinOnly": 166
+  },
+  "notReversalAuthority": true,
+  "existingGateReversalSupported": false,
+  "priorOwnerReviewContract": "33a0095ed16252f8eaf5d89a45df84a4b1afb5f4",
+  "sourceProof": {
+    "tests": {
+      "panelReducerAndFakeDOM": 30,
+      "actualServerFixture": 6,
+      "salaryActualMock": 40,
+      "opsSqlFixture": 1,
+      "nodeSyntax": 2
+    },
+    "actualCurrentParentWorkflows": {
+      "salary": 52583904939,
+      "ops": 52583904526,
+      "pages": 52583901701,
+      "status": "success"
+    },
+    "cacheBinding": "same release prefix and exact Git blob suffix, salary source unchanged",
+    "publicPolicy": {
+      "cpPayoutPaused": true,
+      "cpFreshReadAt": "2026-12-29T18:22:46.201037Z",
+      "cpScoreActive": true,
+      "cpLegacyScheduleOnly": true,
+      "cashbackSelfExcluded": true,
+      "lifetimeSelfRuleNotExplicit": true,
+      "productionUnreversedPositiveSelfGifts": 16366,
+      "stageUnreversedPositiveSelfGifts": 1,
+      "productionLifetimeDefMd5": "eba3f1ef6960e366934e105b76985102",
+      "stagingLifetimeDefMd5": "c13854d1c10fdf140b6d68371eae569e"
+    }
+  },
+  "constraints": {
+    "readOnly": true,
+    "founderGateRequired": true,
+    "copyOriginalOnly": true,
+    "noPublicRouteOrGrant": true,
+    "actualReversalAuthorized": false,
+    "liveFinancialMutation": false,
+    "settingsChanged": false,
+    "payout": false,
+    "serverChanged": false,
+    "appChanged": false,
+    "ci": false,
+    "ota": false,
+    "refMoved": false,
+    "published": false
+  },
+  "note": "Existing scoped User Finance report unchanged. New Finder is opt-in, bounded, server-verified Founder+lane and existing finance.view scope. Only returns/copies perfect exact original Seller reference candidates, no notes, no reversal proof. Latest 200 economy records not complete historical search. Actual no lawful original-linked reciprocal reversal writer, all current Owner generic gates and certs OFF/zero, no fake approval."
+}
