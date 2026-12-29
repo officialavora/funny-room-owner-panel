@@ -214,7 +214,7 @@ async function testViewport(browser,w,h,mobile,full){
    if(id==='policy-coin-seller'){
     assert.equal(await page.locator('#policy-coin-seller tbody tr').count(),6);
     const totals=await page.locator('#policy-coin-seller tbody tr td:last-child').allTextContents();
-    assert.deepEqual(totals,['550,000,000','1,150,000,000','2,360,000,000','3,600,000,000','6,150,000,000','12,500,000,000']);
+    assert.deepEqual(totals,['575,000,000','1,180,000,000','2,420,000,000','3,720,000,000','6,350,000,000','13,000,000,000']);
     if(w<440){
      const moved=await page.locator('.policy-package-group').last().evaluate(e=>{const max=e.scrollWidth-e.clientWidth;e.scrollLeft=max;return {max,left:e.scrollLeft};});
      assert.ok(moved.max>0&&moved.left>0,'Merchant table must scroll locally to show totals');
@@ -402,7 +402,7 @@ async function testCountryCurrency(browser){
    await page.screenshot({path:path.join(shots,'currency-'+w+'.png')});
    await action(page,'#country-currency-toggle',mobile);
    await panel.waitFor({state:'hidden'});
-   const totals=await page.locator('#policy-coin-seller tbody tr td:last-child').allTextContents();assert.deepEqual(totals,['550,000,000','1,150,000,000','2,360,000,000','3,600,000,000','6,150,000,000','12,500,000,000']);
+   const totals=await page.locator('#policy-coin-seller tbody tr td:last-child').allTextContents();assert.deepEqual(totals,['575,000,000','1,180,000,000','2,420,000,000','3,720,000,000','6,350,000,000','13,000,000,000']);
    results.push({width:w,route:'country-currency-fixture',status:'PASS'});
   }finally{await ctx.close();}
  }
