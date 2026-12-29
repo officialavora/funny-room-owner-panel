@@ -27,7 +27,8 @@ export async function showStoreLock({root,rpc,isCurrent,toast}) {
       if (row?.scope!=='all_store_cosmetics'||typeof row.locked!=='boolean'||!Number.isSafeInteger(Number(row.revision))||Number(row.revision)<1) throw Error('Invalid Store policy response');
       if (!current()) return;
       policy=row;
-      status.textContent=row.locked?'Locked for all users. Existing Bag items still work.':'Open for all users. Only items marked for sale can be purchased.';
+      const chairs=Array.isArray(row.chair_mode_exceptions)&&row.chair_mode_exceptions.length===4&&['chair_mode_v2_bedroom','chair_mode_v2_couple','chair_mode_v2_dinner','chair_mode_v2_king_queen'].every(code=>row.chair_mode_exceptions.includes(code));
+      status.textContent=row.locked?(chairs?'General Store locked. Only the four Chair Modes may be purchased when their sale switch is on. Existing Bag items still work.':'Locked for all users. Existing Bag items still work.'):'Open for all users. Only items marked for sale can be purchased.';
       toggle.textContent=row.locked?'Unlock Store purchases':'Lock Store purchases';
       toggle.disabled=row.can_unlock!==true;
     } catch (error) {
@@ -54,3 +55,4 @@ export async function showStoreLock({root,rpc,isCurrent,toast}) {
   };
   await read();
 }
+

@@ -2,9 +2,17 @@
 // provider lookup, payment admission, account verification, storage or public projection.
 export const sellerDestinationChoices=Object.freeze({
  crypto:Object.freeze([['crypto-address','Wallet address'],['crypto-qr','QR image (plain wallet address)']]),
- manual:Object.freeze([['manual-id','Account / Binance Pay ID or number'],['manual-email','Recipient email'],['manual-phone','Recipient mobile / phone (+country code)'],['manual-qr','QR image (plain recipient ID / email / phone only)'],['manual-other','Other private recipient identifier']]),
+ manual:Object.freeze([['manual-id','Account / provider recipient ID or number'],['manual-email','Recipient email'],['manual-phone','Recipient mobile / phone (+country code)'],['manual-qr','QR image (plain recipient ID / email / phone only)'],['manual-other','Other private recipient identifier']]),
  redirect:Object.freeze([['redirect-link','HTTPS provider link']])
 });
+// Provider-specific field help only; identifiers and validation stay unchanged.
+const normalizedProvider=provider=>typeof provider==='string'?provider.trim().toLowerCase():'';
+export const sellerDestinationOptions=(kind,provider)=>sellerDestinationChoices[kind]?.map(([value,label])=>[value,value==='manual-id'&&normalizedProvider(provider)==='binance'?'Account / Binance Pay ID or number':label])||[];
+export const sellerDestinationHelp=provider=>{
+ const identity=normalizedProvider(provider);
+ const specific=identity==='binance'?'Binance Pay ID/email/mobile is a manual recipient, not a TRC20 wallet.':identity==='epay'?'Use only the recipient ID, email or phone for your own selected Epay account. Its provider identity and ownership are not verified.':'Use only a recipient identifier from the selected provider; a manual recipient is not a crypto wallet.';
+ return 'Choose one applicable destination. '+specific+' QR image decoding is local and never opens a link. Proprietary Pay QR and HTTPS host admission remain unverified.';
+};
 export const sellerDestinationChoice=(kind,input)=>Boolean(sellerDestinationChoices[kind]?.some(x=>x[0]===input));
 export const sellerDestinationIsQr=input=>input==='crypto-qr'||input==='manual-qr';
 const invalid=()=>{throw Error('Private destination does not match the selected method. No payment is enabled.');};
