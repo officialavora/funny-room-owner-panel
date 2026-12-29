@@ -29,6 +29,7 @@ jobs:
       - run: npm ci --prefix scripts/checkpoint166 --ignore-scripts --no-audit --no-fund
       - run: node scripts/checkpoint166/owner-web.cjs
       - run: node scripts/checkpoint169/props-control-test.cjs
+      - run: node --test chair-mode-catalogue.test.mjs
       - run: node --check salary-policy.js && node salary-policy.test.cjs
       - run: node prop-visibility.test.cjs
       - run: npm ci --prefix tests/media-upload --ignore-scripts --no-audit --no-fund

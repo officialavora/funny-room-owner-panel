@@ -1,3 +1,7 @@
+## 2026-12-29 Chair Mode price and duration controls — review candidate
+
+Adds a Founder catalogue shortcut for the four existing chair_mode_v2_ room_theme products and validates their positive coin price and duration through the existing Props Save/CAS/audit path. Existing ordinary props keep their previous rules. app.js cache query is advanced; the existing Owner Source CI runs the new boundary tests. Local Node tests pass (2 suites with valid and invalid catalogue cases). No live Panel save, Pages deployment, real purchase, or phone acceptance is claimed. Production chair backend configuration is installed (Bedroom 1M, Couple 2M, Dinner 3M, Royal 4M; 30 days); the pre-existing global Store lock remains enabled pending the owner's separate business choice. Existing grants retain purchased expiry. Source review must pass before deployment.
+
 ## 2026-12-20 finance/work combined review — source ready; LIVE acceptance HOLD
 
 Reviewed runtime commit dd03576e13dbf07afd00e48ac72330f5f7f974ba, draft PR112 stacked on PR111; common app runtime 08e76541d9b6d6085c88ef50da9b89c132698af4, PR257, final SQL and rollback evidence 8958b57979aa84fa5f655a2b836de46c3b870f26. Web source tests/CI 50672837896, 50672837865 PASS; app CircleCI 2238/job635 18 targeted checks PASS.
