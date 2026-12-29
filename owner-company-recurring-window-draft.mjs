@@ -7,6 +7,9 @@ const validLane=environment=>Object.hasOwn(laneOrigin,environment);
 const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x);
 const v4=x=>uuid(x)&&x[14]==='4';
 const rev=x=>typeof x==='string'&&/^[1-9][0-9]{0,18}$/.test(x)&&BigInt(x)<=9223372036854775807n;
+const validMinimumMinor=x=>typeof x==='string'&&/^[1-9][0-9]{0,14}$/.test(x)&&BigInt(x)<=900000000000000n;
+const validFeeBps=x=>Number.isInteger(x)&&x>=0&&x<=10000;
+export function currentCompanyTermsLabel(policy){if(!validMinimumMinor(policy?.minimumMinor)||!validFeeBps(policy?.feeBps))return null;const cents=BigInt(policy.minimumMinor),whole=cents/100n,fraction=String(cents%100n).padStart(2,'0'),fee=String(Math.floor(policy.feeBps/100))+(policy.feeBps%100?'.'+String(policy.feeBps%100).padStart(2,'0').replace(/0$/,''):'');return '$'+whole.toString()+(fraction==='00'?'':'.'+fraction)+' minimum/'+fee+'% fee';}
 const exact=(o,k)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).sort().join(',')===[...k].sort().join(',');
 const hm=x=>typeof x==='string'&&/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(x);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -27,7 +30,7 @@ export function normalizeRecurringConfig(c){
 export function normalizeRecurringReceipt(x,environment='staging'){
  if(!validLane(environment)||x?.schema!==1||x.environment!==environment||x.route!=='company_usd'||x.zone!=='Asia/Riyadh'||!rev(x.revision)||typeof x.configured!=='boolean'||NONE.some(k=>x[k]!==false))return null;
  const config=normalizeRecurringConfig(x.config);if(config===undefined||x.configured!==(config!==null))return null;
- const p=x.current_policy;if(!p||!rev(p.revision)||p.minimum_minor!=='10000'||p.fee_bps!==500||['request_enabled','request_admitted','settlement_enabled','settlement_admitted'].some(k=>p[k]!==false))return null;
+ const p=x.current_policy;if(!p||!rev(p.revision)||!validMinimumMinor(p.minimum_minor)||!validFeeBps(p.fee_bps)||['request_enabled','request_admitted','settlement_enabled','settlement_admitted'].some(k=>p[k]!==false))return null;
  const old=normalizeCompanyWindowRead({...x.existing_single_rule,route:'company_usd',zone:'Asia/Riyadh',changes_payout_gate:false});if(!old)return null;
  return {revision:x.revision,config,configured:x.configured,currentPolicy:{revision:p.revision,minimumMinor:p.minimum_minor,feeBps:p.fee_bps,requestEnabled:false,requestAdmitted:false,settlementEnabled:false,settlementAdmitted:false},oldRule:old};
 }
@@ -115,7 +118,7 @@ export function mountRecurringCompanyDraft(root,{api,isCurrent,environment}){
  }
  const reason=input(fields,'Reason for draft edit (8–250 chars)','text');reason.maxLength=250;const confirm=input(fields,'Confirm metadata draft only: no request or payout activation','checkbox');
  const at=input(box,'Preview saved draft at Riyadh date/time','datetime-local');
- const currentText=x=>x?'Draft rev '+x.revision+' · '+(x.configured?'Two recurring windows saved as metadata':'Unconfigured — no dates set')+' · Company USD request/settlement OFF · $100 minimum/5% fee. Existing rule rev '+x.oldRule.revision+'; monthly request cap '+(x.oldRule.monthlyMax===null?'not configured':x.oldRule.monthlyMax)+'.':'Draft unavailable or outcome unverified.';
+ const currentText=x=>x?'Draft rev '+x.revision+' · '+(x.configured?'Two recurring windows saved as metadata':'Unconfigured — no dates set')+' · Company USD request/settlement OFF · '+currentCompanyTermsLabel(x.currentPolicy)+'. Existing rule rev '+x.oldRule.revision+'; monthly request cap '+(x.oldRule.monthlyMax===null?'not configured':x.oldRule.monthlyMax)+'.':'Draft unavailable or outcome unverified.';
  function fill(x){mode.value=x?.config?.short_month_rule||'';rows.forEach((r,i)=>{const w=x?.config?.windows[i];r.from.value=w?String(w.day_from):'';r.through.value=w?String(w.day_through):'';r.allDay.checked=!!w&&w.opens_at===null;r.opens.disabled=r.closes.disabled=r.allDay.checked;r.opens.value=w?.opens_at||'';r.closes.value=w?.closes_at||'';});reason.value='';confirm.checked=false;result.textContent=''}
  function nextConfig(){return normalizeRecurringConfig({short_month_rule:mode.value,windows:rows.map(r=>({day_from:r.from.value===''?0:Number(r.from.value),day_through:r.through.value===''?0:Number(r.through.value),opens_at:r.allDay.checked?null:r.opens.value,closes_at:r.allDay.checked?null:r.closes.value}))})}
  let running=false;
