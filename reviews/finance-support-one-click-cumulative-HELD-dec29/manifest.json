@@ -1,0 +1,92 @@
+{
+  "schema": "funnyroom.owner-panel-finance-support-cumulative-candidate.held.v1",
+  "exactParent": "d5d2fcf36a3baef6d3d54bc824579b2722e87db5",
+  "exactParentTree": "d25aff99d60bafa7a17e812aee51c8579b13bab6",
+  "rows": [
+    {
+      "path": "country-contact-controls.mjs",
+      "beforeGit": "dfd3cb484f6d86a4fa921bdc81215a23c05fa9ca",
+      "beforeSHA256": "c1fc547b372359b408aecdf858224e3bfd11666e1c391c56804d1c4bf3549315",
+      "afterSHA256": "5edd6ac73f962fb544257c2503d2ac4db78a23f436d35863e8c357b84afdc02b",
+      "afterGit": "98c49f6fc8dfffed57febe2d9b133aa7e87db407"
+    },
+    {
+      "path": "usd-finance-owner.mjs",
+      "beforeGit": "265826fa9639639f233815707219a04ad0994a30",
+      "beforeSHA256": "a56a13e003f7155100e6cce30fbdfc17041b4a78f221abfae33231735f67f0b6",
+      "afterSHA256": "2ee29ad1fde957ad0718e7de3d554ae3f2b014e2048abebdbacf4a80e1bfd278",
+      "afterGit": "ffbdc659afc0342aa39dc050e7aba29a97bab261"
+    },
+    {
+      "path": "usd-finance.js",
+      "beforeGit": "a44d46f286de43fb91e1694eec2016d176026fc6",
+      "beforeSHA256": "21819c235b419130fd065953a02bb7ca0ab678bd023c304704411b8b49e762f6",
+      "afterSHA256": "509635901030fd7512821a5ab8d13c095139c8d9e5863c1bb6599a4a7a77640b",
+      "afterGit": "f33386adbed1e3beabf70f94e34fcf57a61d7098"
+    },
+    {
+      "path": "app.js",
+      "beforeGit": "d44be880a136bd89a2a48c4fd3840634eea214a7",
+      "beforeSHA256": "97e8602f8d72d92d00da1bce5a165fb6db53e79e150f1f5ccc654d40b649aad5",
+      "afterSHA256": "3c568d5ef654ccf3e8367284d98826e02cc45ced6c53c85d54c6debe667b821e",
+      "afterGit": "dd4c8494fd1e4371f1be0254a339afc6e482cc15"
+    },
+    {
+      "path": "index.html",
+      "beforeGit": "b716ae9a796a341aa872e1619dd0411c3d29c25f",
+      "beforeSHA256": "6ab4c9d2baf2bc5444f14ece4ac5e32c5258766527d583e7032d1057e50fbe09",
+      "afterSHA256": "be57062ce918ff3e9bb711f08ba94e5de6173e9f9b184a545f1727902a04af7c",
+      "afterGit": "3001225254a497fd830fbfc82441ad4e7987197c"
+    }
+  ],
+  "cachePins": {
+    "countryOldPin": "country-contact-controls.mjs?v=20261213",
+    "countryNewPin": "country-contact-controls.mjs?v=20261229-official-support-98c49f6fc8df",
+    "usdOldPin": "usd-finance-owner.mjs?v=20261225-company-acceptance-guard-265826fa9639",
+    "usdNewPin": "usd-finance-owner.mjs?v=20261229-company-outbound-fence-ffbdc659afc0",
+    "appUsdOldPin": "usd-finance.js?v=20261225-company-acceptance-guard-a44d46f286de",
+    "appUsdNewPin": "usd-finance.js?v=20261229-company-outbound-fence-509635901030",
+    "idxOldPin": "app.js?v=20261229-production-official-inbox-targets-d44be880a136",
+    "idxNewPin": "app.js?v=20261229-finance-support-cumulative-3c568d5ef654"
+  },
+  "donors": {
+    "diamondPanel": "50309a2d43ef7bc1f22ebbbfd6af5829df0dc68b",
+    "supportAppReview": "22203e1ac9481a799a779dd36f314710460bc64e",
+    "companyFenceAppReview": "386cc413c9e92b39745d1ecf00f946e8ffd3db1f"
+  },
+  "dependencyProof": {
+    "supportJournalCurrentGit": "d5704266f013242086dcf83951760680cae01b57",
+    "companyIdCurrentGit": "04bec3d63a199ac85dc58125996a16aa67eea216",
+    "companyReceiptCurrentGit": "634a633aec511fb7e67837485fb380891cabaeb5",
+    "companyMathCurrentGit": "39409122bd840a4c493d18925a02af14516e7457",
+    "allExact": true
+  },
+  "tests": {
+    "diamondPanel27": 27,
+    "diamondExistingRpc6": 6,
+    "officialSupportPanel14": 14,
+    "companyPanel31": 31,
+    "fullBabelParses": 4,
+    "cachePinChain": true,
+    "exactInverse": true,
+    "fullOwnerPipelineNotRun": true
+  },
+  "constraints": {
+    "published": false,
+    "refMoved": false,
+    "ciDispatched": false,
+    "liveSettingsChanged": false,
+    "appSourceChanged": false,
+    "serverSourceChanged": false,
+    "paid": false,
+    "providerAdmitted": false,
+    "publicCloudflareChanged": false
+  },
+  "notes": [
+    "One cumulative detached candidate, not live or CI. Only five root paths changed plus this review manifest. Verify latest main still exact d5d2 before any one-time authorized publication and run existing strict Owner Panel pipeline.",
+    "Diamond existing auth-only rate/minimum setter reused; 10% / 10 unchanged until Owner edits. Existing caller freshness/readback fence preserved, no stronger atomic CAS claim.",
+    "Official Support order appears only if server reports support_order_supported, GLOBAL requires explicit selection and support/no phone; no automatic grants, publication, account or user listing. Existing country contact workflow retained; held server/app route prerequisites still separate. No global listing created.",
+    "Company outbound approval/mark-paid blocked in helper pending independent verified authority. Refund/reject/cancel retained. No actual funds. Existing server fence review separate, not applied.",
+    "CP/public Invite not merged into this Panel candidate. Branded original Cloudflare account still 403 in exact prior receipt. CP public truthful held donor26bc8b… separate. Public Invite API old v2 20bps separate non-wagering invited score; actual v3 50bps/30days held. Current renderer calls separate inviteRechargeProposal label helper; exact helper not in current captured files so no claim displayed 0.2 or dynamic correction. Both current Owner v3 modules mounted via Banner/Rewards and existing server CAS v3 save; no duplicate editor."
+  ]
+}
