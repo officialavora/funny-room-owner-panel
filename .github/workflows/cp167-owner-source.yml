@@ -26,38 +26,72 @@ jobs:
         with:
           node-version: '22'
       - run: node --check app.js && node --check props-control.js && node --check gift-control.js && node --check prop-visibility.js
+        if: ${{ !cancelled() }}
       - run: npm ci --prefix scripts/checkpoint166 --ignore-scripts --no-audit --no-fund
+        if: ${{ !cancelled() }}
       - run: node scripts/checkpoint166/owner-web.cjs
+        if: ${{ !cancelled() }}
       - run: node scripts/checkpoint169/props-control-test.cjs
+        if: ${{ !cancelled() }}
       - run: node --test chair-mode-catalogue.test.mjs
+        if: ${{ !cancelled() }}
       - run: node --check salary-policy.js && node salary-policy.test.cjs
+        if: ${{ !cancelled() }}
       - run: node prop-visibility.test.cjs
+        if: ${{ !cancelled() }}
       - run: npm ci --prefix tests/media-upload --ignore-scripts --no-audit --no-fund
+        if: ${{ !cancelled() }}
+      - run: node --test chair-mode-browser.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check owner-private-mp3.mjs && node --check owner-private-mp3-test.mjs && node --test owner-private-mp3.test.mjs owner-private-mp3-test.test.mjs
+        if: ${{ !cancelled() }}
       - run: node --check backend-inventory.mjs && node --check owner-voice-provider-page.mjs && node --test tests/backend-inventory.test.mjs voice-company-state.test.mjs
+        if: ${{ !cancelled() }}
       - run: node --check greedy-lion-one.js && node --test tests/greedy-lion-one.test.cjs tests/greedy-lion-one-transport.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check game-funding.js && node --check game-funding-owner.mjs && node --test reviews/dual-wallet-dec12/funding-owner.test.mjs reviews/dual-wallet-dec12/funding-page.test.mjs reviews/dual-wallet-dec12/funding-settings.test.mjs reviews/dual-wallet-dec12/gl1-visual.test.cjs
+        if: ${{ !cancelled() }}
       - run: node gift-control.test.cjs && node gift-browser.test.cjs && node --test catalogue-video-reuse.test.mjs
+        if: ${{ !cancelled() }}
       - run: node --check props-media-upload.js && node tests/media-upload.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check emoji-control.js && node tests/emoji-upload.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check banner-workspace.js && node tests/banner-workspace.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check room-reward-appearance.js && node tests/room-banner-upload.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check login-preferences.js && node tests/login-preferences.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check country-contact-controls.mjs && node --check room-event-controls.mjs && node --check owner-request-journal.mjs && node --test tests/country-contact-controls.test.cjs tests/room-event-controls.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check room-discovery-controls.js && node --test tests/room-discovery-controls.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check first-recharge-controls.js && node --test tests/first-recharge-controls.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check weekly-checkin-controls.js && node --test tests/weekly-checkin-controls.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check svip-daily-controls.js && node --test tests/svip-daily-controls.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check svip-privacy-controls.js && node --test tests/svip-privacy-controls.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check normal-ribbon-controls.js && node --test tests/normal-ribbon-controls.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check tasks-control.mjs && node --test tests/tasks-control.test.cjs tests/task-stage-panel.test.cjs
+        if: ${{ !cancelled() }}
       - run: node tests/dialog-lifecycle.test.cjs app.js && node tests/dialog-lifecycle-independent.test.cjs app.js
+        if: ${{ !cancelled() }}
       - run: node tests/action-context.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check finance-inspection.js && node --test tests/finance-inspection.test.cjs
+        if: ${{ !cancelled() }}
       - run: node scripts/check-owner-finance-endpoints.cjs
+        if: ${{ !cancelled() }}
 
       - run: node --check role-applications.js && node --check application-cancel-controller.mjs && node application-cancel.test.mjs
+        if: ${{ !cancelled() }}
       - run: node --check profile-edit.js && node --test tests/profile-edit.test.cjs
+        if: ${{ !cancelled() }}
       - name: Verify partial profile contract in disposable PostgreSQL only
         env:
           PGHOST: localhost
@@ -68,10 +102,15 @@ jobs:
         run: psql -X --no-psqlrc --file tests/profile-edit-contract.sql
 
       - run: node --check mic-seat-controls.js && node --check mic-seat-media.js && node --test tests/mic-seat-controls.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check manual-set-grant.js && node --check store-grant-journal.js && node --test tests/manual-set-grant.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check signup-coin-controls.js && node --test tests/signup-coin-controls.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check signup-room-controls.js && node --test tests/signup-room-controls.test.cjs
+        if: ${{ !cancelled() }}
       - run: node --check runtime-controls.js && node --check panel-read.js && node --test tests/runtime-controls.test.cjs tests/panel-read.test.cjs
+        if: ${{ !cancelled() }}
       - name: Verify runtime controls and concurrent revisions in disposable PostgreSQL only
         env:
           PGHOST: localhost
