@@ -183,7 +183,7 @@ const PAGES={
  gifts:async(token,videoDraft)=>{if(!authority.is_founder)throw Error("Founder permission required");const session=bootRevision,actor=activeSessionUser,current=()=>token===navigationRevision&&session===bootRevision&&activeSessionUser===actor&&authority.is_founder===true;const {showGiftControl}=await import("./gift-control.js?v=20261229-archive-receipt");if(!current())return;await showGiftControl({root:$("#content"),rpc,client:supabase,isCurrent:current,isMediaCurrent:current,toast,videoDraft,reuseAsEntry:draft=>go('props',draft)})},
  props:async(token,videoDraft)=>{
  const session=bootRevision,actor=activeSessionUser,isCurrent=()=>token===navigationRevision&&session===bootRevision&&activeSessionUser===actor;
- const [{showPropsControl},{showStoreLock}]=await Promise.all([import('./props-control.js?v=20261229-archive-receipt'),import('./store-owner-toggle.js')]);
+ const [{showPropsControl},{showStoreLock}]=await Promise.all([import('./props-control.js?v=20261229-chair-mode'),import('./store-owner-toggle.js')]);
  if(!isCurrent())return;
  const root=$('#content'),lockRoot=document.createElement('div'),catalogRoot=document.createElement('div');
  root.replaceChildren(lockRoot,catalogRoot);
