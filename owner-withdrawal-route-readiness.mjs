@@ -59,7 +59,8 @@ export function companyCountryReadiness(c,country){
  lines:Object.freeze(['Company payout rail selected for verification: Binance USDT (TRC20).',
    country?'Company country '+country+': no country-specific payout authorization verified.':'Company country: select a two-letter country code to inspect. No default country selected.',
    'Global fallback: no explicitly configured fallback verified; none used.',
-   'Read-only outbound account verification not connected. Country configuration cannot be saved or activated on this server. No payout authorized.'])});
+   'Read-only outbound account verification not connected. Country terms may be drafted separately; no active Company payout or account authorization.',
+   'Requires an approved fixed-egress server with a dedicated IP-restricted read-only Binance key. Never enter API secrets in this Panel.'])});
 }
 // Read-only companion inside existing Owner Withdrawal, not a new wallet or route.
 export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent}){
