@@ -1,6 +1,6 @@
 // One-use Owner-only BABY synthetic diagnostic; no public route or automatic request.
 // Root must pin separately verified exact Worker origin(s) in this held source before enabling.
-export const DIAGNOSTIC_TARGETS=Object.freeze({staging:null,production:null});
+export const DIAGNOSTIC_TARGETS=Object.freeze({staging:'https://funny-room-baby-stage-v1.officialavora7.workers.dev',production:null});
 const SUPABASE=Object.freeze({staging:'https://supaxsiylqysvzutwjrw.supabase.co',production:'https://zspcgyhchaqpiyujyxqp.supabase.co'});
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const HEX=/^[a-f0-9]{64}$/;
