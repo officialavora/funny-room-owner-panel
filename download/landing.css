@@ -405,3 +405,39 @@ body { overflow-wrap: anywhere; }
 .current-family-compact,.current-cp-compact{display:none}
 #current-policy-family[data-compact-current="true"] #rank-detail-family_monthly > :not(.current-family-compact),#current-policy-cp[data-compact-current="true"] #cp-coin-bands,#current-policy-cp[data-compact-current="true"] #cp-rank-rewards{display:none!important}
 #current-policy-family[data-compact-current="true"] .current-family-compact,#current-policy-cp[data-compact-current="true"] .current-cp-compact:not(:empty){display:block}
+
+/* Original F/headset emblem as a transparent luminance mask; never show the dark icon square. One mark per policy card/document, no new artwork. */
+#policies > .policy-topic, .policy-document { position: relative; isolation: isolate; }
+#policies > .policy-topic::before, .policy-document::before { content: none; }
+@supports (mask-mode: luminance) and (mask-image: url("./funny-room-icon.png")) {
+  #policies > .policy-topic::before, .policy-document::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    inline-size: min(72%, 320px); max-block-size: calc(100% - 12px); aspect-ratio: 1;
+    inset-inline: 0; margin-inline: auto; inset-block-start: min(50%, 360px); transform: translateY(-50%);
+    background-color: #a478de; opacity: .34;
+    mask-image: url("./funny-room-icon.png"); mask-mode: luminance; mask-size: contain; mask-repeat: no-repeat; mask-position: center;
+  }
+  #policies > .policy-topic::before { opacity: .48; }
+  @supports (mask-composite: add) {
+    #policies > .policy-topic::before, .policy-document::before {
+      mask-image: url("./funny-room-icon.png"), url("./funny-room-icon.png"), url("./funny-room-icon.png");
+      mask-mode: luminance, luminance, luminance; mask-composite: add, add;
+    }
+  }
+  @supports (background: color-mix(in srgb, white 54%, transparent)) {
+    #policies > .policy-topic table tbody tr:nth-child(odd):not(.role-minimum-divider) > * { background: color-mix(in srgb, var(--surface) 54%, transparent); }
+    #policies > .policy-topic table tbody tr:nth-child(even):not(.role-minimum-divider) > * { background: color-mix(in srgb, var(--surface-soft) 54%, transparent); }
+  }
+}
+/* The held branded mirror also contains a legacy repeating overlay. Suppress that only on policy routes; landing navigation and QR remain untouched. */
+body:has(#policies:target, #policies.is-policy-route, #policies .policy-topic:target, #policy-rewards:target) .fr-public-watermark,
+body:has(.policy-document) .fr-public-watermark { display: none !important; }
+@media (prefers-contrast: more) {
+  #policies > .policy-topic::before, .policy-document::before { opacity: .19; }
+}
+@media (forced-colors: active) {
+  #policies > .policy-topic::before, .policy-document::before { content: none; }
+}
+@media print {
+  #policies > .policy-topic::before, .policy-document::before { opacity: .22; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
