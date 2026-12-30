@@ -1,0 +1,52 @@
+{
+  "schema": "funnyroom.owner-login-failclosed-source-review.v1",
+  "base": "91862a137ac466833abbbd3b5049b2e1c60cfbbb",
+  "baseTree": "ddf061c81906a54ced5735bdab3f70b12b4dfe1e",
+  "rows": [
+    {
+      "path": "index.html",
+      "beforeGit": "45a5b16f7d2f369b30a861753b7164fa40632490",
+      "before": "9c01a14fe2a577e7e9a146bc54db9434a2b5c42ff478aa56cb657cd933fc9e2f",
+      "afterGit": "625ea7f1d85a63e03f1b58f495a09660004993b4",
+      "after": "8c8d7743068c7d5f9cfd847dee73fea53485b7c3f2e1e4ee399dc22b7a951cd4"
+    },
+    {
+      "path": "app.js",
+      "beforeGit": "ec17097d9b0e84c6deec6746640f43adba89b559",
+      "before": "650471679e0304ea463cef753e6f37f68e66e40455beabc432908de19ff481fb",
+      "afterGit": "3d1e2f1792b7e93d844c9cc3a48fd71ba56e4ac7",
+      "after": "b309d2b789d39d6f0be6f3aa75fea7868faa2396d2af07f3713242e0136ef82f"
+    },
+    {
+      "path": "staging-recovery.html",
+      "beforeGit": "28fb61703466cc01e11db33406f69773d5b9ad54",
+      "before": "4c16ad4bafa7b4892b60d8058694970d8ecfb5a898ff78aeb410be6db734ebbd",
+      "afterGit": "489b82cb1d81fe21117b083d028ac9cd2be3c148",
+      "after": "c6a1db06d590f753614504e26f3bb3c59a7c47fa93a1fae955cd5d75bf68575a"
+    },
+    {
+      "path": "staging-account-recovery.mjs",
+      "beforeGit": "d9945610b59cdfab18fdb45ef40c53fead610a40",
+      "before": "1928b5064c61ee6d63cb05595c67a1b9458f90f2ace7f8ba01f3e10a06053799",
+      "afterGit": "f7b9977ad123daa33651538de0c1f831464aed46",
+      "after": "d05ad128f6d413110c6ce7f26e97b09fddfbdd39a073940ff616b3f75b05605a"
+    }
+  ],
+  "reversible": true,
+  "scope": "Owner login and exact Stage recovery credential forms only; fail-closed DOM controls until existing submit/identity guard, explicit POST fallback, private page crawler/referrer hints; no password manager names removed, no authentication/permissions/provider/financial change; no public policy files",
+  "proof": {
+    "actualPanelIndex": "9c01a14fe2a577e7e9a146bc54db9434a2b5c42ff478aa56cb657cd933fc9e2f",
+    "actualPanelApp": "650471679e0304ea463cef753e6f37f68e66e40455beabc432908de19ff481fb",
+    "staticMockAssertions": 74,
+    "fullExactJSBabel": 4,
+    "offlineBrowser": "blocked by EROFS temp profile; actual Browser acceptance pending"
+  },
+  "limitations": [
+    "GitHub Pages observed no HTTP CSP/frame ancestor header; private host isolation remains separate",
+    "no actual login/recovery or credentials entered",
+    "public branded canonical GET observed 403 by ordinary client: no bypass, public exact byte verification not claimed",
+    "robots actual search=yes,ai-train=no,use=reference; no WAF changes",
+    "no publish"
+  ],
+  "releaseAuthorized": false
+}

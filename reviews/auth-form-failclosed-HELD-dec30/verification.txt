@@ -1,0 +1,8 @@
+PASS 74 static/fake-wire login and recovery assertions; no browser/network/real credentials
+
+EXACT PARSE PASS app.before 650471679e0304ea463cef753e6f37f68e66e40455beabc432908de19ff481fb
+EXACT PARSE PASS app.after b309d2b789d39d6f0be6f3aa75fea7868faa2396d2af07f3713242e0136ef82f
+EXACT PARSE PASS recovery.before 1928b5064c61ee6d63cb05595c67a1b9458f90f2ace7f8ba01f3e10a06053799
+EXACT PARSE PASS recovery.after d05ad128f6d413110c6ce7f26e97b09fddfbdd39a073940ff616b3f75b05605a
+
+No actual browser, credentials, network or account mutation. Browser EROFS.
