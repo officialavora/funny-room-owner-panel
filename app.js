@@ -488,7 +488,7 @@ async function openWeeklyCheckinControls(){
  if(actionInFlight||authority?.is_founder!==true||!['settings','ownerRewardsIndex'].includes(page))return;
  const navigation=navigationRevision,session=bootRevision,route=page,actor=activeSessionUser;
  const current=()=>navigation===navigationRevision&&session===bootRevision&&page===route&&actor===activeSessionUser&&authority.is_founder===true;
- try{const {showWeeklyCheckinControls}=await import('./weekly-checkin-controls.js?v=20261213');if(current())await showWeeklyCheckinControls({client:supabase,document,isCurrent:current});}
+ try{const {showWeeklyCheckinControls}=await import('./weekly-checkin-controls.js?v=20261230-future-held-4f0f0cd9d519');if(current())await showWeeklyCheckinControls({client:supabase,document,isCurrent:current});}
  catch{if(current())toast('Weekly check-in policy unavailable.',true);}
 }
 async function openRewardCentreDrafts(){

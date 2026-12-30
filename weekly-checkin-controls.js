@@ -51,4 +51,5 @@ export async function showWeeklyCheckinControls({client,document,isCurrent=()=>t
   status.textContent='Policy saved and verified. Reload before another change.';
  };
  reload.onclick=read;await read();
+ if(current()&&actor){const future=E('div');shell.append(future);const fc=()=>current()&&future.isConnected&&dialog.isConnected;try{const {mountWeeklyCheckinFutureSchedule}=await import('./weekly-checkin-future-rate-held.mjs?v=20261230-future-held-115bd129f1b2');if(fc())await mountWeeklyCheckinFutureSchedule({root:future,client,actor,origin:client.supabaseUrl,isCurrent:fc});}catch{if(fc())future.textContent='Future rate proposal unavailable. Existing weekly policy unchanged.';}}
 }
