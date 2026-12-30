@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 const root=new URL('../../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root),'utf8');
 const index=read('index.html'),app=read('app.js'),recoveryHtml=read('staging-recovery.html'),recovery=read('staging-account-recovery.mjs');
 let checks=0;const ok=(v,m)=>{assert.ok(v,m);checks++};const eq=(a,b,m)=>{assert.equal(a,b,m);checks++};
+const gitBlob=s=>{const b=Buffer.from(s,'utf8');return createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');};
+ok(index.includes('app.js?v=20261230-production-opening-promo-'+gitBlob(app).slice(0,12)),'Owner cache token exact module Git blob');
+ok(recoveryHtml.includes('staging-account-recovery.mjs?v=20261230-auth-form-'+gitBlob(recovery).slice(0,12)),'Stage recovery cache token exact module Git blob');
 const tag=(source,id)=>source.match(new RegExp('<(?:form|input|button)\\b[^>]*\\bid="'+id+'"[^>]*>'))?.[0]||'';
 for(const [source,id,fields] of [[index,'loginForm',['email','password']],[recoveryHtml,'recovery',['newPassword','confirmPassword']]]){
  const f=tag(source,id);ok(/method="post"/.test(f),'native fallback may not be GET');ok(!/action=/.test(f),'no external fallback action');

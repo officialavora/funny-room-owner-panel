@@ -37,9 +37,15 @@
   "proof": {
     "actualPanelIndex": "9c01a14fe2a577e7e9a146bc54db9434a2b5c42ff478aa56cb657cd933fc9e2f",
     "actualPanelApp": "650471679e0304ea463cef753e6f37f68e66e40455beabc432908de19ff481fb",
-    "staticMockAssertions": 74,
+    "staticMockAssertions": 76,
     "fullExactJSBabel": 4,
-    "offlineBrowser": "blocked by EROFS temp profile; actual Browser acceptance pending"
+    "offlineBrowser": "blocked by EROFS temp profile; actual Browser acceptance pending",
+    "exactLiveCandidateVersionPins": {
+      "owner": "3d1e2f1792b7",
+      "recovery": "f7b9977ad123",
+      "providerReadback": true,
+      "count": 2
+    }
   },
   "limitations": [
     "GitHub Pages observed no HTTP CSP/frame ancestor header; private host isolation remains separate",
