@@ -1,4 +1,5 @@
 import {TIMING_CHOICES,riyadhLocalPresetEnd} from './campaign-timing-contract.mjs';
+import {mountOfficialGiftTop10Draft} from './owner-gift-rank-top10-draft.mjs?v=20261230-official-top10-draft-a8da712391cc';
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[ch]);
@@ -31,7 +32,7 @@ export async function showGiftRankEvents({ root, rpc, isCurrent, toast }) {
       button.onclick = () => renderEditor(event);
       list.append(button);
     }
-    if (!events.length) list.textContent = 'No gift ranking events yet.';
+    if (!events.length) list.textContent = 'No official gift ranking events yet. A separate future event must first be saved OFF using approved event terms; no Top10 proposal can be attached yet.';
     root.querySelector('[data-new]').onclick = () => renderEditor(null);
     root.querySelector('[data-test]').onclick = () => {
       const existing = events.find(event => event.title === 'New Year 2027 Gift Test');
@@ -154,6 +155,10 @@ export async function showGiftRankEvents({ root, rpc, isCurrent, toast }) {
     }
     form.onsubmit = event => { event.preventDefault(); void act('save'); };
     for (const button of form.querySelectorAll('[data-action]')) button.onclick = () => void act(button.dataset.action);
+    if(event){const host=root.ownerDocument.createElement('div');host.dataset.top10Draft='true';editor.append(host);
+      const here=()=>isCurrent()&&host.isConnected&&editor.querySelector('[data-top10-draft]')===host;
+      void mountOfficialGiftTop10Draft(host,{event,props,rpc,isCurrent:here}).catch(()=>{if(here())host.textContent='Future Top10 draft unavailable. Existing event untouched.';});
+    } else {const msg=root.ownerDocument.createElement('p');msg.textContent='Top10 draft is separate. Save a future event OFF with explicitly approved base terms before starting its Top10 proposal.';editor.append(msg);}
   }
   renderEvents();
 }
