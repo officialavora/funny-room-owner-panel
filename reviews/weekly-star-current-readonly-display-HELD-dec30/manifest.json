@@ -1,0 +1,61 @@
+{
+  "base": "737236adcebf4949d4ee88ba24d80191e6c848c9",
+  "rows": [
+    {
+      "path": "weekly-star-current-held-read.mjs",
+      "before": null,
+      "after": "a27b7340273bf7c9b1dfeb313b0e6b8e170554eb"
+    },
+    {
+      "path": "weekly-star-current-held-read.test.mjs",
+      "before": null,
+      "after": "bad0db234e9e5f32d176523600ba5cf145ad19a4"
+    },
+    {
+      "path": "weekly-star-threshold-draft.mjs",
+      "before": "730191e8f1d1fe58a6a900517fe5a2e94472b7ab",
+      "after": "0ae6c3fd3c2d90d87a140db17a0aca5fb352f641"
+    },
+    {
+      "path": "app.js",
+      "before": "7a88b0cb722459299d2ccc333a56e944e9a130eb",
+      "after": "bd216d57eb824f1c7ce2431bafb404269ff4530d"
+    },
+    {
+      "path": "index.html",
+      "before": "5a3909addebd7ab2c358f1c2f5408c7e1ec5f44b",
+      "after": "77b55860d9fe788961f5d5d773d0b002f6e1f2f7"
+    },
+    {
+      "path": "download/approved-reward-plans-public.mjs",
+      "before": "bda917b29b380a8bd726779746eaae2d487e70dc",
+      "after": "e88c6188e328182ff849f5a2f4751fcefcadc879"
+    },
+    {
+      "path": "download/index.html",
+      "before": "6322507f9289460dae408a30a29a7bbe406cbb19",
+      "after": "469efd8913ba877f80ee41662da13b6e501c31e3"
+    },
+    {
+      "path": "download/approved-reward-plans-public.test.mjs",
+      "before": "295855399a1044f897b211bca7c4b7c15851f6ca",
+      "after": "a23390e414200659b8dcb9a56a98d57d5ea5f542"
+    }
+  ],
+  "scope": "Current immutable authenticated held rule read only; public existing current explanation retained alongside existing anonymous proposed ladder; no public ACL, payout, catalogue, gift prices, reward state or APK changes.",
+  "fixture": "36 parser/mounted mock checks PASS; exact existing public approved plans tests 12/12 including new Weekly Star visibility test PASS.",
+  "actual": {
+    "stage": {
+      "revision": 2,
+      "ghostBoo": 99,
+      "laughBomb": 49
+    },
+    "production": {
+      "revision": 1,
+      "ghostBoo": 50000,
+      "laughBomb": 30000
+    },
+    "payout": false,
+    "ruleMd5": "c2f0770a85e1564f29c0363e2b11697b"
+  }
+}
