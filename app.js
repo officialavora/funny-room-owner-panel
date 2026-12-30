@@ -413,7 +413,7 @@ async function openRuntimeControls(){
  if(!authority?.is_founder||page!=='settings')return toast('Founder access is required for runtime controls.',true);
  const navigation=navigationRevision,session=bootRevision;
  const current=()=>navigation===navigationRevision&&session===bootRevision&&page==='settings'&&authority.is_founder;
- try{const {showRuntimeControls}=await import('./runtime-controls.js?v=20261230-opening-promo-d7659c32565d');if(!current())return;
+ try{const {showRuntimeControls}=await import('./runtime-controls.js?v=20261230-combined-a0b453f302e2');if(!current())return;
   await showRuntimeControls({client:supabase,document,isCurrent:current});
  }catch(_error){if(current())toast('Runtime controls could not be opened.',true);}
 }
