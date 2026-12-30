@@ -12,7 +12,8 @@ export function createWithdrawalReadinessPanelRpc({client,actorId,origin,environ
   const exactName=environment==='staging'?'owner_read_merchant_usd_internal_stage_v1':'owner_read_merchant_usd_internal_prod_v1';
   const exactId=args?.p_public_id;
   const exact=name===exactName&&args&&Object.keys(args).join(',')==='p_public_id'&&(exactId===null||typeof exactId==='string'&&/^[1-9][0-9]{0,18}$/.test(exactId)&&BigInt(exactId)<=9223372036854775807n);
-  if(!isCurrent()||(!general&&!exact))throw Error('Read outside current Founder Withdrawal page');
+  const options=name==='owner_country_fx_additional_options_v1'&&args&&Object.keys(args).length===0;
+  if(!isCurrent()||(!general&&!exact&&!options))throw Error('Read outside current Founder Withdrawal page');
   let timer,expired=false;const abort=new AbortController();
   try{return await Promise.race([(async()=>{
    const before=await client.auth.getSession(),s=before.data?.session;
@@ -21,7 +22,7 @@ export function createWithdrawalReadinessPanelRpc({client,actorId,origin,environ
    if(typeof q.abortSignal==='function')q=q.abortSignal(abort.signal);
    const result=await q,after=await client.auth.getSession();
    if(after.error||!valid(after.data?.session)||!isCurrent()||expired)throw Error('Account or panel changed');
-   if(result.error)throw result.error;return result.data;
+   if(result.error)throw result.error;if(options&&!verifiedCompanyCountryOptions(result.data,{environment,actorId}))throw Error('Country catalog scope not verified');return result.data;
   })(),new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;abort.abort();reject(Error('Withdrawal readiness timed out'));},15000);})]);}
   finally{clearTimeout(timer);}
  };
@@ -62,16 +63,22 @@ export function companyCountryReadiness(c,country){
    'Read-only outbound account verification not connected. Country terms may be drafted separately; no active Company payout or account authorization.',
    'Requires an approved fixed-egress server with a dedicated IP-restricted read-only Binance key. Never enter API secrets in this Panel.'])});
 }
+// Authoritative read-only country directory; a valid country is not payout authorization.
+export function verifiedCompanyCountryOptions(x,{environment,actorId}){
+ const project={staging:'supaxsiylqysvzutwjrw',production:'zspcgyhchaqpiyujyxqp'}[environment];
+ if(!project||typeof actorId!=='string'||!actorId||x?.schema!=='fr.country-fx-additional-options.v1'||x.actorId!==actorId||x.projectRef!==project||x.environment!==environment||x.countryCatalog!=='iso3166-1-alpha2-249'||x.manualDraftOnly!==true||x.providerOrPayoutAdmitted!==false||!Array.isArray(x.countryCodes)||x.countryCodes.length!==249||new Set(x.countryCodes).size!==249||!x.countryCodes.every(c=>typeof c==='string'&&/^[A-Z]{2}$/.test(c))||x.countryCodes.includes('ZZ'))return null;
+ return Object.freeze([...x.countryCodes]);
+}
 // Read-only companion inside existing Owner Withdrawal, not a new wallet or route.
-export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent}){
+export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent,actorId}){
  if(!root||typeof rpc!=='function'||!['staging','production'].includes(environment)||typeof isCurrent!=='function')throw Error('Protected Panel context required');
  const d=root.ownerDocument;const el=(name,text='')=>{const n=d.createElement(name);n.textContent=text;return n;};
  const box=el('section');box.className='section card';const title=el('h3','Withdrawal route readiness'),lead=el('p','Read only. Internal USD-to-Coin conversion is not cash withdrawal.');
  const label=el('label','Optional Merchant public ID');const id=el('input');id.inputMode='numeric';id.maxLength=19;label.append(id);
- const companyLabel=el('label','Company country (two-letter code; optional)');const companyCountry=el('input');companyCountry.maxLength=2;companyCountry.autocomplete='off';companyCountry.setAttribute('aria-label','Company country');companyLabel.append(companyCountry);
+ const companyLabel=el('label','Company country (optional)');const companyCountry=el('select');companyCountry.disabled=true;companyCountry.setAttribute('aria-label','Company country');const blank=el('option','Choose country (no default)');blank.value='';companyCountry.append(blank);companyLabel.append(companyCountry);const countryStatus=el('p','Loading verified country list…');countryStatus.setAttribute('role','status');const reloadCountries=el('button','Reload country list');reloadCountries.type='button';
  const check=el('button','Check current withdrawal routes');check.type='button';const status=el('p');status.setAttribute('role','status');const lines=el('ul');
- box.append(title,lead,label,companyLabel,check,status,lines);root.replaceChildren(box);
- let serial=0,closed=false;const current=i=>!closed&&serial===i&&box.isConnected&&isCurrent();
+ box.append(title,lead,label,companyLabel,countryStatus,reloadCountries,check,status,lines);root.replaceChildren(box);
+ let serial=0,closed=false,catalogSerial=0,countryCodes=null;const current=i=>!closed&&serial===i&&box.isConnected&&isCurrent();
  const n=x=>Number.isSafeInteger(x)&&x>=0;
  const num=x=>typeof x==='string'&&/^(0|[1-9][0-9]{0,18})$/.test(x);
  const dollars=x=>{const b=BigInt(x);return '$'+String(b/100n)+'.'+String(b%100n).padStart(2,'0');};
@@ -82,13 +89,15 @@ export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent}){
   withdrawal_profile_missing_or_inactive:'Withdrawal profile missing or inactive',matching_wallet_not_certified:'Wallets match but certification is absent',
   certified_mirror_observed:'Certified mirror observed; exact current opening proof is shown separately. No request authorized by this check'
  };
- const invalidate=()=>{serial++;check.disabled=false;status.textContent='';lines.replaceChildren();};id.oninput=invalidate;companyCountry.oninput=invalidate;
+ const invalidate=()=>{serial++;check.disabled=false;status.textContent='';lines.replaceChildren();};id.oninput=invalidate;companyCountry.onchange=invalidate;
+ async function loadCountryOptions(){if(closed||!box.isConnected||!isCurrent())return;const t=++catalogSerial;companyCountry.value='';companyCountry.disabled=true;countryCodes=null;reloadCountries.disabled=true;invalidate();countryStatus.textContent='Loading verified country list…';try{const raw=await rpc('owner_country_fx_additional_options_v1',{}),data=raw&&Object.hasOwn(raw,'data')?raw.data:raw;const codes=verifiedCompanyCountryOptions(data,{environment,actorId});if(closed||t!==catalogSerial||!box.isConnected||!isCurrent())return;if(!codes)throw Error('Country catalog unavailable');countryCodes=codes;let names;try{names=new Intl.DisplayNames(['en'],{type:'region'});}catch{}const rows=codes.map(c=>({c,name:names?.of(c)||c})).sort((a,b)=>a.name.localeCompare(b.name)||a.c.localeCompare(b.c));companyCountry.replaceChildren(blank,...rows.map(({c,name})=>{const o=el('option',name+' ('+c+')');o.value=c;return o;}));companyCountry.value='';companyCountry.disabled=false;countryStatus.textContent='249 verified country codes. Selection is for readiness review only, not payout admission.';}catch{if(!closed&&t===catalogSerial&&box.isConnected&&isCurrent()){companyCountry.replaceChildren(blank);companyCountry.value='';countryStatus.textContent='Country list unavailable. No country selected or payout authority assumed.';}}finally{if(!closed&&t===catalogSerial&&box.isConnected&&isCurrent())reloadCountries.disabled=false;}}
+ reloadCountries.onclick=()=>void loadCountryOptions();void loadCountryOptions();
  check.onclick=async()=>{
   if(!isCurrent()||closed||check.disabled)return;const value=id.value.trim(),country=companyCountry.value.trim().toUpperCase(),i=++serial;
   if(value&&(!/^[1-9][0-9]{0,18}$/.test(value)||BigInt(value)>9223372036854775807n)){
    status.textContent='Enter the exact Merchant public ID.';return;
   }
-  if(country&&!/^[A-Z]{2}$/.test(country)){status.textContent='Enter a two-letter Company country code or leave it blank.';return;}
+  if(country&&(!countryCodes||!countryCodes.includes(country))){status.textContent='Choose a verified Company country from the list or leave it blank.';return;}
   check.disabled=true;status.textContent='Checking current server controls…';lines.replaceChildren();
   try{
    const [r,opening]=await Promise.all([rpc('owner_withdrawal_route_readiness_v1',{p_environment:environment,p_merchant_public_id:value||null}),rpc(environment==='staging'?'owner_read_merchant_usd_internal_stage_v1':'owner_read_merchant_usd_internal_prod_v1',{p_public_id:value||null})]);
@@ -134,5 +143,5 @@ export function mountWithdrawalRouteReadiness(root,{rpc,environment,isCurrent}){
   }catch{if(current(i))status.textContent='Route readiness could not be verified. No changes sent.';}
   finally{if(current(i))check.disabled=false;}
  };
- return ()=>{closed=true;serial++;box.remove();};
+ return ()=>{closed=true;serial++;catalogSerial++;box.remove();};
 }
