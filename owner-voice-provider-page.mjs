@@ -1,7 +1,9 @@
 import {mountStageGuestReadiness} from './stage-guest-mic-readiness-panel.mjs';
 import {createVoiceProviderPanel} from './owner-voice-panel.mjs';
+import {mountStageVoiceV2,createStageVoiceV2Rpc} from './owner-voice-v2-control.mjs?v=20261230-voice-v2-ab7d42dbd02d';
+export {createStageVoiceV2Rpc};
 const providerLabels=Object.freeze({agora:'Agora',cloudflare:'Cloudflare RealtimeKit',tencent:'Tencent RTC',zegocloud:'ZEGOCLOUD'});
-export async function showOwnerVoiceProviderPage({root,rpc,client,isCurrent,environment,toast=()=>{},confirmChange=message=>globalThis.confirm?.(message)===true}){
+export async function showOwnerVoiceProviderPage({root,rpc,v2Rpc,client,isCurrent,environment,toast=()=>{},confirmChange=message=>globalThis.confirm?.(message)===true}){
  if(!isCurrent())return;
  const state=createVoiceProviderPanel({environment,
    readOwnerState:({environment})=>rpc('owner_load_voice_provider_prepare_v1',{p_environment:environment}),
@@ -107,7 +109,10 @@ export async function showOwnerVoiceProviderPage({root,rpc,client,isCurrent,envi
   const status=el('p','Checking release status…');status.setAttribute('role','status');
   const voice=el('button','Turn voice ON');voice.type='button';voice.setAttribute('role','switch');voice.setAttribute('aria-checked','false');voice.disabled=true;voice.className='btn';
   const backendEvidence=el('p','Backend and provider allowance: waiting for verified routing…');backendEvidence.setAttribute('role','status');
-  page.append(nextCompany,activeCompany,label,list,save,voice,status,backendEvidence);root.replaceChildren(page);
+  page.append(nextCompany,activeCompany,label,list,save,voice,status,backendEvidence);
+  const v2Root=v2Rpc&&environment==='staging'?el('div'):null;if(v2Root)page.append(v2Root);
+  root.replaceChildren(page);
+  if(v2Root)mountStageVoiceV2({root:v2Root,rpc:v2Rpc,isCurrent:()=>isCurrent()&&root.contains(v2Root),confirm:confirmChange});
   void renderReadiness(status,m.prepareRevision,m.desiredProvider,voice,activeCompany,backendEvidence);
  };
  render(await state.load());
