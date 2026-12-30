@@ -229,7 +229,7 @@ const PAGES={
  ownerRewardsIndex:async(token)=>{
   if(authority.is_founder!==true||!activeSessionUser)throw Error('Founder access required');
   const session=bootRevision,actor=activeSessionUser;
-  const {ownerRewardRoutes}=await import('./owner-rewards-index.mjs?v=20261224-015cc0ef6f37');
+  const {ownerRewardRoutes}=await import('./owner-rewards-index.mjs?v=20261230-c8dabd8eb360');
   if(token!==navigationRevision||session!==bootRevision||actor!==activeSessionUser||authority.is_founder!==true||page!=='ownerRewardsIndex')return;
   const cards=ownerRewardRoutes(true).map(([key,title,description])=>module('◇',esc(title),esc(description),'rewardIndex:'+key)).join('');
   if(!renderPage(token,hero('REWARD CONTROLS','Rewards controls','Open the existing protected controls. This index does not change, publish or grant any reward.')+'<div class="module-grid">'+cards+'</div><p class="muted">Gift ranking events and Room Reward appearance retain their existing separate navigation.</p><div id="monthly-recharge-january-schedule"></div><div id="private-lp-drafts-root"></div>'+(((panelTarget.stage===true&&panelTarget.url==='https://supaxsiylqysvzutwjrw.supabase.co')||(panelTarget.stage===false&&panelTarget.url==='https://zspcgyhchaqpiyujyxqp.supabase.co'))?'<div id="birthday-reward-held-preview"></div>':'')))return;
@@ -490,6 +490,13 @@ async function openWeeklyCheckinControls(){
  try{const {showWeeklyCheckinControls}=await import('./weekly-checkin-controls.js?v=20261213');if(current())await showWeeklyCheckinControls({client:supabase,document,isCurrent:current});}
  catch{if(current())toast('Weekly check-in policy unavailable.',true);}
 }
+async function openRewardCentreDrafts(){
+ if(actionInFlight||authority?.is_founder!==true||page!=='ownerRewardsIndex'||!activeSessionUser)return;
+ const navigation=navigationRevision,session=bootRevision,actor=activeSessionUser,origin=panelTarget.url;
+ const current=()=>navigation===navigationRevision&&session===bootRevision&&page==='ownerRewardsIndex'&&actor===activeSessionUser&&authority.is_founder===true&&origin===panelTarget.url;
+ try{const {showRewardCentreDrafts}=await import('./owner-reward-centre-drafts.mjs?v=20261230-draft-9545255d2fd4');if(current())await showRewardCentreDrafts({client:supabase,document,actor,origin,isCurrent:current});}
+ catch{if(current())toast('Reward Centre setup unavailable. No reward issued.',true);}
+}
 async function openFirstRechargeControls(){
  if(actionInFlight||authority?.is_founder!==true||!['settings','ownerRewardsIndex'].includes(page))return;
  const navigation=navigationRevision,session=bootRevision,route=page,actor=activeSessionUser;
@@ -504,7 +511,7 @@ async function openAdvancedWorkspace(kind){
  if(page!==expected||kind!=='settlement'&&!authority.is_founder)return;
  const navigation=navigationRevision,session=bootRevision;
  const current=()=>navigation===navigationRevision&&session===bootRevision&&page===expected&&(kind==='settlement'||authority.is_founder===true);
- const modules={settlement:['./settlement-review-controls.mjs?v=20261213','showSettlementReviewControls'],gamePolicy:['./game-policy-controls.js?v=20261227-game-route-visibility-held-1ce238615209','showGamePolicyControls']};
+ const modules={settlement:['./settlement-review-controls.mjs?v=20261213','showSettlementReviewControls'],gamePolicy:['./game-policy-controls.js?v=20261230-game-visibility-funding-readonly-e491c4439ef6','showGamePolicyControls']};
  try{const [path,name]=modules[kind],loaded=await import(path);if(current())await loaded[name]({client:supabase,document,isCurrent:current});}
  catch{if(current())toast('Protected workspace unavailable.',true);}
 }
@@ -512,7 +519,7 @@ function openAction(key,id){
  if(key==='countryCurrency'){if(authority?.is_founder===true&&['finance','commerce'].includes(page))return go('countryCurrency');return;}
  if(key==='ownerRewardsIndex'){if(authority?.is_founder===true&&page==='settings')return go('ownerRewardsIndex');return;}
  if(key==='ownerDeviceLookup'){if(authority?.is_founder===true&&page==='settings')return go('ownerRelationships').then(()=>{if(page==='ownerRelationships'&&authority?.is_founder===true)$('#owner-device-lookup')?.scrollIntoView({block:'start'});});return;}
- if(typeof key==='string'&&key.startsWith('rewardIndex:')){if(authority?.is_founder!==true||page!=='ownerRewardsIndex')return;const route=key.slice(12);if(route==='banners'||route==='tasks')return go(route);if(route==='firstRecharge')return openFirstRechargeControls();if(route==='weeklyCheckin')return openWeeklyCheckinControls();return;}
+ if(typeof key==='string'&&key.startsWith('rewardIndex:')){if(authority?.is_founder!==true||page!=='ownerRewardsIndex')return;const route=key.slice(12);if(route==='banners'||route==='tasks')return go(route);if(route==='firstRecharge')return openFirstRechargeControls();if(route==='weeklyCheckin')return openWeeklyCheckinControls();if(route==='rewardCentreDrafts')return openRewardCentreDrafts();return;}
  if(['settlement','batchReset','resetPreview','gamePolicy'].includes(key))return openAdvancedWorkspace(key);
  if(key==='firstRecharge')return openFirstRechargeControls();
  if(key==='weeklyCheckin')return openWeeklyCheckinControls();
