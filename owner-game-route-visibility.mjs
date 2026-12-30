@@ -11,6 +11,10 @@ export function routeVisibilitySaveArgs(row,controls,reason){
  if(['enabled','android','ios'].every(k=>controls[k]===row[k]))throw Error('Visibility unchanged.');
  return {p_route_id:row.route_id,p_revision:row.revision,p_enabled:controls.enabled,p_android:controls.android,p_ios:controls.ios,p_reason:why};
 }
+export function quickRouteVisibilitySaveArgs(row){
+ if(typeof row?.enabled!=='boolean')throw Error('Saved game visibility required.');
+ return routeVisibilitySaveArgs(row,{enabled:!row.enabled,android:row.android,ios:row.ios},'Owner quick '+(row.enabled?'hide':'show')+' game card');
+}
 export function decodeOwnerVisibility(snapshot,environment){const x=decodeRouteVisibility(snapshot,environment);return x&&Object.values(x.rows).every(row=>row.revision>=1)?x:null;}
 export function routeVisibilityReceipt(snapshot,args,environment){
  if(!args||!Number.isSafeInteger(args.p_revision)||args.p_revision<1||args.p_revision>=999999999)return null;
@@ -40,21 +44,28 @@ export async function showGameRouteVisibility({client,document,isCurrent=()=>tru
   catch{model=null;editing=false;if(current())status.textContent='Catalogue or save outcome not verified. Reload before changing anything.';}
   finally{clearTimeout(timer);if(controller===ctl)controller=null;busy=false;if(current()){reload.disabled=false;render();}else retire();}
  }
+ function saveDisplay(args,prompt){
+  if(!current()||busy||!model||!editing)return;
+  if(globalThis.confirm?.(prompt)!==true)return;
+  editing=false;status.textContent='Saving and verifying display policy…';void task(async(rpc,check)=>{const receipt=routeVisibilityReceipt(await rpc('owner_game_route_visibility_save_v1',args),args,environment);check();if(!receipt)throw Error('Visibility receipt mismatch');const next=routeVisibilityReceipt(await rpc('owner_game_route_visibility_load_v1'),args,environment);check();if(!next)throw Error('Visibility readback mismatch');model=next;status.textContent='Display setting saved and verified. Gameplay admission unchanged.';});
+ }
  function render(){
   list.replaceChildren();edit.disabled=busy||!model;edit.textContent=editing?'Disable display editing':'Enable display editing';
   const q=search.value.trim().toLowerCase(),rows=model?Object.values(model.rows).filter(r=>!q||[r.route_id,TITLE[r.route_id]].some(v=>v.toLowerCase().includes(q))):[];
   list.append(E('p',rows.length+' / '+(model?Object.keys(model.rows).length:0)+' exact game routes'),E('p','Wallet policy is a read-only server snapshot. Use Reload visibility to refresh it. Display editing never changes a wallet, admission or history.'));
   for(const row of rows){
-   const form=E('form'),title=E('h4',TITLE[row.route_id]+' · '+row.route_id),scope=E('p',(row.home?'Home + Room':'Room only')+' · Display revision '+row.revision),enabled=E('input'),android=E('input'),ios=E('input'),reason=E('textarea'),save=E('button','Save display');
-   enabled.type=android.type=ios.type='checkbox';enabled.checked=row.enabled;android.checked=row.android;ios.checked=row.ios;reason.maxLength=300;reason.placeholder='Audit reason (8–300 characters)';save.type='submit';
+   const form=E('form'),title=E('h4',TITLE[row.route_id]+' · '+row.route_id),scope=E('p',(row.home?'Home + Room':'Room only')+' · Display revision '+row.revision),enabled=E('input'),android=E('input'),ios=E('input'),reason=E('textarea'),save=E('button','Save display'),quick=E('button',row.enabled?'Hide card':'Show card');
+   enabled.type=android.type=ios.type='checkbox';enabled.checked=row.enabled;android.checked=row.android;ios.checked=row.ios;reason.maxLength=300;reason.placeholder='Audit reason (8–300 characters)';save.type='submit';quick.type='button';quick.setAttribute('aria-label',(row.enabled?'Hide ':'Show ')+TITLE[row.route_id]+' on saved platforms');
    const field=(text,node)=>{const label=E('label',text+' ');label.append(node);return label;},locked=busy||!model||!editing;
-   for(const el of [enabled,android,ios,reason,save])el.disabled=locked;
-   form.append(title,scope,E('p',exactFundingForRoute(funding,row.route_id,environment==='staging'?'Staging':'Production')),field('Environment enabled',enabled),field('Android: Play + direct APK',android),field('iPhone native display policy',ios),reason,save);
+   for(const el of [enabled,android,ios,reason,save,quick])el.disabled=locked;
+   form.append(title,scope,E('p',exactFundingForRoute(funding,row.route_id,environment==='staging'?'Staging':'Production')),quick,field('Environment enabled',enabled),field('Android: Play + direct APK',android),field('iPhone native display policy',ios),reason,save);
    form.setAttribute('data-game-visibility-route',row.route_id);
+   quick.onclick=()=>{if(locked||busy||!model||!editing||!current()||model.rows[row.route_id]!==row)return;let args;try{args=quickRouteVisibilitySaveArgs(row);}catch(error){status.textContent=error.message;return;}
+    saveDisplay(args,(row.enabled?'Hide ':'Show ')+TITLE[row.route_id]+' in '+environment+' on its saved Android/iPhone settings? Display only; no game admission, wagers, rewards, odds or wallet changes.');
+   };
    form.onsubmit=event=>{event.preventDefault();if(locked||busy||!model||!editing||!current())return;
     let args;try{args=routeVisibilitySaveArgs(row,{enabled:enabled.checked,android:android.checked,ios:ios.checked},reason.value);}catch(error){status.textContent=error.message;return;}
-    if(globalThis.confirm?.('Save '+environment+' display visibility only? No game admission, wagers, rewards, odds or wallet changes.')!==true)return;
-    editing=false;status.textContent='Saving and verifying display policy…';void task(async(rpc,check)=>{const receipt=routeVisibilityReceipt(await rpc('owner_game_route_visibility_save_v1',args),args,environment);check();if(!receipt)throw Error('Visibility receipt mismatch');const next=routeVisibilityReceipt(await rpc('owner_game_route_visibility_load_v1'),args,environment);check();if(!next)throw Error('Visibility readback mismatch');model=next;status.textContent='Display setting saved and verified. Gameplay admission unchanged.';});
+    saveDisplay(args,'Save '+environment+' display visibility only? No game admission, wagers, rewards, odds or wallet changes.');
    };list.append(form);
   }
  }
