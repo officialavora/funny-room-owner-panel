@@ -23,7 +23,28 @@ export async function showOwnerVoiceProviderPage({root,rpc,client,isCurrent,envi
   (r.enabled?Object.hasOwn(providerLabels,r.activeProvider):r.activeProvider===null)&&
   Object.hasOwn(messages,r.readiness)&&r.canActivate===(r.readiness==='ready_for_separate_approval');
  const checkVisible=(label,revision,desiredProvider)=>isCurrent()&&state.model().prepareRevision===revision&&state.model().desiredProvider===desiredProvider&&root.contains(label);
- async function renderReadiness(label,revision,desiredProvider,button,activeCompany){
+ let backendStamp=0;
+ async function renderBackendEvidence(label,revision,desiredProvider,routing){
+  const stamp=++backendStamp,current=()=>stamp===backendStamp&&checkVisible(label,revision,desiredProvider);
+  label.textContent='Backend and provider allowance: checking…';
+  try{
+   const b=await rpc('owner_load_stage_voice_backend_v1',{p_environment:environment});
+   if(!current())return;
+   const verified=b?.environment==='staging'&&b.prepareRevision===revision&&b.routingEnabled===routing.enabled&&b.databaseExecutorInstalled===true&&typeof b.runtimeRoleMembershipObserved==='boolean'&&typeof b.roomMappingPresent==='boolean'&&typeof b.hardwareProofStorageInstalled==='boolean'&&b.vendorConnection==='not_verified'&&b.remainingMinutes==='unknown';
+   if(!verified){label.textContent='Backend evidence could not be verified. Vendor connection and allowance remain unknown.';return;}
+   const details='Backend executor installed; scoped runtime roles '+(b.runtimeRoleMembershipObserved?'observed':'not observed')+'; room mapping '+(b.roomMappingPresent?'present':'not present')+'; hardware proof storage '+(b.hardwareProofStorageInstalled?'installed':'not verified')+'. Vendor connection and remaining provider minutes are unverified.';
+   label.textContent=details;
+   if(routing.enabled&&routing.activeProvider!==desiredProvider&&Object.hasOwn(providerLabels,desiredProvider)){
+    const args={p_environment:environment,p_provider:desiredProvider,p_prepared_revision:revision,p_runtime_revision:routing.runtimeRevision};
+    const pre=await rpc('owner_preflight_voice_switch_v1',args);
+    if(!current())return;
+    if(pre?.provider!==desiredProvider||pre.preparedRevision!==revision||pre.runtimeRevision!==routing.runtimeRevision||pre.routingChanged!==false||!['ready','blocked'].includes(pre.status)){label.textContent=details+' Provider handoff could not be verified.';return;}
+    label.textContent=details+(pre.status==='ready'?' Handoff preflight returned ready; no switch was requested.':' Provider handoff blocked. This preflight made no routing change; reopen to verify current routing.');
+   }
+  }catch{if(current())label.textContent='Backend or handoff evidence could not be verified. Vendor connection and allowance remain unknown.';}
+ }
+ async function renderReadiness(label,revision,desiredProvider,button,activeCompany,backendEvidence){
+  ++backendStamp;backendEvidence.textContent='Backend and provider allowance: waiting for verified routing…';
   button.disabled=true;button.onclick=null;
   activeCompany.textContent='Current voice company: checking…';
   try {
@@ -34,6 +55,7 @@ export async function showOwnerVoiceProviderPage({root,rpc,client,isCurrent,envi
     label.textContent='Release status could not be verified. Refresh before making changes.';return;
    }
    label.textContent=(r.enabled?'Voice routing enabled. ':'Voice routing off. ')+messages[r.readiness];
+   void renderBackendEvidence(backendEvidence,revision,desiredProvider,r);
    activeCompany.textContent='Current voice company: '+(r.enabled?providerLabels[r.activeProvider]:'OFF');
    button.textContent=r.enabled?'Turn voice OFF':'Turn voice ON';
    button.setAttribute('aria-checked',String(r.enabled));
@@ -53,7 +75,7 @@ export async function showOwnerVoiceProviderPage({root,rpc,client,isCurrent,envi
        label.textContent='Voice switch outcome unverified. Reopen before retrying.';return;
      }
      toast(enable?'Voice routing ON confirmed.':'Voice routing OFF confirmed.');
-     void renderReadiness(label,revision,desiredProvider,button,activeCompany);
+     void renderReadiness(label,revision,desiredProvider,button,activeCompany,backendEvidence);
     }catch{
      if(checkVisible(label,revision,desiredProvider))label.textContent='Voice switch outcome unverified. Reopen before retrying.';
     }
@@ -84,8 +106,9 @@ export async function showOwnerVoiceProviderPage({root,rpc,client,isCurrent,envi
   };
   const status=el('p','Checking release status…');status.setAttribute('role','status');
   const voice=el('button','Turn voice ON');voice.type='button';voice.setAttribute('role','switch');voice.setAttribute('aria-checked','false');voice.disabled=true;voice.className='btn';
-  page.append(nextCompany,activeCompany,label,list,save,voice,status);root.replaceChildren(page);
-  void renderReadiness(status,m.prepareRevision,m.desiredProvider,voice,activeCompany);
+  const backendEvidence=el('p','Backend and provider allowance: waiting for verified routing…');backendEvidence.setAttribute('role','status');
+  page.append(nextCompany,activeCompany,label,list,save,voice,status,backendEvidence);root.replaceChildren(page);
+  void renderReadiness(status,m.prepareRevision,m.desiredProvider,voice,activeCompany,backendEvidence);
  };
  render(await state.load());
 }
