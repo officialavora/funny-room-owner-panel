@@ -1,7 +1,7 @@
 {
   "app_source": "148b5abc96d44a6b9ffdec3100965143a53336e8",
   "panel_base": "508f29449e44570b3c4ea1adb54088573afd95fc",
-  "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review. Supplemental four combined screenshot contracts verified against app source 99a2f5da45972a6cef6db889fb61b670f6dfe320 on 2026-12-19; original inventory base remains unchanged. Staff exact-permission creation and server-bound reward/vanity controls added on 2026-12-19; other-worker four screenshot contracts preserved. Supplemental 12 operational-readiness, independent Shared MP3 and published event contracts audited against app747254771a213f35d476024d787fa5a78fa35de3 and panel75d22a483b1dbe2c9f63b419dd9acc2cc5c18efd on2026-12-20. This does not replace the old AST base or resolve137 dynamic call sites. Supplemental Inbox presence and withdrawal PIN/reset contracts: app4638d9673af4f5f1899c6cc95ae228fddb8b2cd0, Staging migration inbox_baby_and_withdrawal_pin_dec21 verified 2026-12-21. Production not deployed; source inventory is not live acceptance.",
+  "scope": "AST inventory of current combined app and panel source. Includes retained modules; source presence is not reachability or runtime acceptance. Dynamic RPC arguments need separate review. Supplemental four combined screenshot contracts verified against app source 99a2f5da45972a6cef6db889fb61b670f6dfe320 on 2026-12-19; original inventory base remains unchanged. Staff exact-permission creation and server-bound reward/vanity controls added on 2026-12-19; other-worker four screenshot contracts preserved. Supplemental 12 operational-readiness, independent Shared MP3 and published event contracts audited against app747254771a213f35d476024d787fa5a78fa35de3 and panel75d22a483b1dbe2c9f63b419dd9acc2cc5c18efd on2026-12-20. This does not replace the old AST base or resolve137 dynamic call sites. Supplemental Inbox presence and withdrawal PIN/reset contracts: app4638d9673af4f5f1899c6cc95ae228fddb8b2cd0, Staging migration inbox_baby_and_withdrawal_pin_dec21 verified 2026-12-21. Production not deployed; source inventory is not live acceptance. Supplemental 2027-01-01: exact current paired Work Center, Task/Reward and finance source review (49 selected Stage192 modules; common source maps and exact Production variants verified), adds 22 installed-both names and 12 retained, not-live-mounted merchant facade names. This is a scoped supplement, not a full AST rescan or runtime certification; held routes are not enabled.",
   "parsed_files": 920,
   "calls": [
     {
@@ -14,6 +14,12 @@
       "name": "accept_cp_break",
       "files": [
         "app/src/AffinityCenter.js"
+      ]
+    },
+    {
+      "name": "accept_task_gift_v2",
+      "files": [
+        "app/src/TaskFreeGifts.js"
       ]
     },
     {
@@ -104,6 +110,12 @@
       "name": "cancel_my_settlement_request",
       "files": [
         "app/src/SettlementCenter.js"
+      ]
+    },
+    {
+      "name": "cancel_my_usd_agency_transfer_request_v1",
+      "files": [
+        "app/src/agencyTransferFlow.mjs"
       ]
     },
     {
@@ -270,6 +282,13 @@
       ]
     },
     {
+      "name": "create_merchant_payout_request_v2",
+      "files": [
+        "app/src/merchantUsdClient.mjs"
+      ],
+      "source_scope": "held_unmounted_candidate"
+    },
+    {
       "name": "create_my_family",
       "files": [
         "app/src/social.js"
@@ -421,6 +440,13 @@
       ]
     },
     {
+      "name": "get_merchant_payout_terms_v2",
+      "files": [
+        "app/src/merchantUsdClient.mjs"
+      ],
+      "source_scope": "held_unmounted_candidate"
+    },
+    {
       "name": "get_merchant_transfer_policy",
       "files": [
         "app/src/OwnerFinanceCenter.js",
@@ -428,10 +454,45 @@
       ]
     },
     {
+      "name": "get_merchant_usd_command_status_v1",
+      "files": [
+        "app/src/merchantUsdClient.mjs"
+      ],
+      "source_scope": "held_unmounted_candidate"
+    },
+    {
+      "name": "get_merchant_usd_request_v1",
+      "files": [
+        "app/src/merchantUsdClient.mjs"
+      ],
+      "source_scope": "held_unmounted_candidate"
+    },
+    {
+      "name": "get_my_payout_offer_command_v2",
+      "files": [
+        "app/src/merchantUsdClient.mjs"
+      ],
+      "source_scope": "held_unmounted_candidate"
+    },
+    {
+      "name": "get_my_payout_offers_v2",
+      "files": [
+        "app/src/merchantUsdClient.mjs"
+      ],
+      "source_scope": "held_unmounted_candidate"
+    },
+    {
       "name": "get_my_presence_privacy",
       "files": [
         "app/src/social.js"
       ]
+    },
+    {
+      "name": "get_payout_capabilities_v2",
+      "files": [
+        "app/src/merchantUsdClient.mjs"
+      ],
+      "source_scope": "held_unmounted_candidate"
     },
     {
       "name": "get_profile_room_presence",
@@ -552,6 +613,20 @@
       ]
     },
     {
+      "name": "list_merchant_usd_entitlements_v1",
+      "files": [
+        "app/src/merchantUsdClient.mjs"
+      ],
+      "source_scope": "held_unmounted_candidate"
+    },
+    {
+      "name": "list_my_merchant_usd_requests_v1",
+      "files": [
+        "app/src/merchantUsdClient.mjs"
+      ],
+      "source_scope": "held_unmounted_candidate"
+    },
+    {
       "name": "load_active_campaigns",
       "files": [
         "app/src/ActivityTaskCenter.js",
@@ -588,6 +663,12 @@
       "name": "load_agency_sending_rank_v2",
       "files": [
         "app/src/PopularEventCenter.js"
+      ]
+    },
+    {
+      "name": "load_app_reward_policy_v1",
+      "files": [
+        "app/src/TaskRewardPolicyWording.js"
       ]
     },
     {
@@ -755,6 +836,13 @@
       "name": "load_my_affinity_break_requests",
       "files": [
         "app/src/AffinityCenter.js"
+      ]
+    },
+    {
+      "name": "load_my_agency",
+      "files": [
+        "app/src/OrganizationJoinPanel.js",
+        "app/src/WorkOrganizationMembershipCards.js"
       ]
     },
     {
@@ -956,6 +1044,12 @@
       ]
     },
     {
+      "name": "load_my_role_policy_table_v1",
+      "files": [
+        "app/src/OwnSalaryTargetCard.js"
+      ]
+    },
+    {
       "name": "load_my_room_event_history_v1",
       "files": [
         "app/src/RoomEventsTab.js"
@@ -977,6 +1071,12 @@
       "name": "load_my_room_official_events_v1",
       "files": [
         "app/src/RoomOfficialEventControls.js"
+      ]
+    },
+    {
+      "name": "load_my_room_reward_window_score_v1",
+      "files": [
+        "app/src/RoomRewardEvent.js"
       ]
     },
     {
@@ -1092,6 +1192,18 @@
       ]
     },
     {
+      "name": "load_my_task_gift_history_v1",
+      "files": [
+        "app/src/TaskFreeGifts.js"
+      ]
+    },
+    {
+      "name": "load_my_task_gifts_v1",
+      "files": [
+        "app/src/TaskFreeGifts.js"
+      ]
+    },
+    {
       "name": "load_my_task_history_v1",
       "files": [
         "app/src/ActivityTaskCenterStage.js"
@@ -1108,6 +1220,31 @@
       "files": [
         "app/src/ActivityTaskCenterStage.js",
         "app/src/TaskRewardAvailability.js"
+      ]
+    },
+    {
+      "name": "load_my_usd_agency_transfer_quote_v1",
+      "files": [
+        "app/src/agencyTransferFlow.mjs"
+      ]
+    },
+    {
+      "name": "load_my_usd_agency_transfer_request_v1",
+      "files": [
+        "app/src/agencyTransferFlow.mjs"
+      ]
+    },
+    {
+      "name": "load_my_usd_conversion_request_v1",
+      "files": [
+        "app/src/UsdWalletScreen.js"
+      ]
+    },
+    {
+      "name": "load_my_usd_income_statement_range_v1",
+      "files": [
+        "app/src/WorkOwnRoleProgressCard.js",
+        "app/src/WorkPrivateRoleScreen.js"
       ]
     },
     {
@@ -1474,6 +1611,12 @@
       ]
     },
     {
+      "name": "load_room_reward_settlement_history_v1",
+      "files": [
+        "app/src/RoomRewardEvent.js"
+      ]
+    },
+    {
       "name": "load_room_rocket",
       "files": [
         "app/src/RoomRocketPanel.js"
@@ -1608,11 +1751,25 @@
       ]
     },
     {
+      "name": "mark_merchant_usd_payment_sent_v1",
+      "files": [
+        "app/src/merchantUsdClient.mjs"
+      ],
+      "source_scope": "held_unmounted_candidate"
+    },
+    {
       "name": "merchant_review_withdrawal",
       "files": [
         "app/src/MerchantWithdrawalDesk.js",
         "app/src/ownerWithdrawalReview.js"
       ]
+    },
+    {
+      "name": "merchant_usd_action_v1",
+      "files": [
+        "app/src/merchantUsdClient.mjs"
+      ],
+      "source_scope": "held_unmounted_candidate"
     },
     {
       "name": "merchant_withdrawal_queue",
@@ -3494,6 +3651,14 @@
       ]
     },
     {
+      "name": "read_my_work_role_progress_v1",
+      "files": [
+        "app/src/OwnSalaryTargetCard.js",
+        "app/src/WorkOwnRoleProgressCard.js",
+        "app/src/WorkPrivateRoleScreen.js"
+      ]
+    },
+    {
       "name": "read_room_background_fee_v1",
       "files": [
         "app/src/RoomProfileEditor.js",
@@ -3529,6 +3694,12 @@
       "name": "record_room_visit",
       "files": [
         "app/src/social.js"
+      ]
+    },
+    {
+      "name": "redeem_task_gift_v1",
+      "files": [
+        "app/src/TaskFreeGifts.js"
       ]
     },
     {
@@ -3619,6 +3790,12 @@
       "name": "request_merchant_withdrawal",
       "files": [
         "app/src/SettlementCenter.js"
+      ]
+    },
+    {
+      "name": "request_my_usd_agency_transfer_v1",
+      "files": [
+        "app/src/agencyTransferFlow.mjs"
       ]
     },
     {
@@ -3814,6 +3991,12 @@
       ]
     },
     {
+      "name": "seller_recharge_user",
+      "files": [
+        "app/src/SellerDesk.js"
+      ]
+    },
+    {
       "name": "send_atomic_room_gift_v4",
       "files": [
         "app/src/ordinaryRoomGiftCombo.js"
@@ -3868,6 +4051,12 @@
       ]
     },
     {
+      "name": "send_task_gift_v1",
+      "files": [
+        "app/src/TaskFreeGifts.js"
+      ]
+    },
+    {
       "name": "set_affinity_profile_featured_v1",
       "files": [
         "app/src/PublicProfileRoomSheet.js"
@@ -3897,6 +4086,13 @@
       "files": [
         "app/src/useInboxActivity.js"
       ]
+    },
+    {
+      "name": "set_my_payout_offer_v2",
+      "files": [
+        "app/src/merchantUsdClient.mjs"
+      ],
+      "source_scope": "held_unmounted_candidate"
     },
     {
       "name": "set_my_presence_privacy",
@@ -3993,6 +4189,30 @@
       "name": "take_room_seat",
       "files": [
         "app/src/roomControls.js"
+      ]
+    },
+    {
+      "name": "team_bdm_scope_consent_inbox_v3",
+      "files": [
+        "app/src/WorkCenter.js"
+      ]
+    },
+    {
+      "name": "team_bdm_scope_consent_v3",
+      "files": [
+        "app/src/WorkCenter.js"
+      ]
+    },
+    {
+      "name": "team_relationship_consent_inbox_v1",
+      "files": [
+        "app/src/WorkCenter.js"
+      ]
+    },
+    {
+      "name": "team_relationship_consent_v1",
+      "files": [
+        "app/src/WorkCenter.js"
       ]
     },
     {
@@ -5085,6 +5305,14 @@
     "app": "747254771a213f35d476024d787fa5a78fa35de3",
     "panel_base": "75d22a483b1dbe2c9f63b419dd9acc2cc5c18efd",
     "added_contracts": 12,
+    "full_ast_rescan": false
+  },
+  "work_center_supplement": {
+    "stage_physical_source": "21843acc3f35b4bc8f30e0fbb957227045e3b4ba",
+    "paired_source_coordinator": "da62e3614909100bdae67efdd812aa2d39a4608e",
+    "source_files_verified": 49,
+    "identical_installed_both_names": 22,
+    "retained_unmounted_candidate_names": 12,
     "full_ast_rescan": false
   }
 }
