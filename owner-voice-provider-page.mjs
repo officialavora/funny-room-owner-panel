@@ -5,6 +5,7 @@ export {createStageVoiceV2Rpc};
 const providerLabels=Object.freeze({agora:'Agora',cloudflare:'Cloudflare RealtimeKit',tencent:'Tencent RTC',zegocloud:'ZEGOCLOUD'});
 export async function showOwnerVoiceProviderPage({root,rpc,v2Rpc,client,isCurrent,environment,toast=()=>{},confirmChange=message=>globalThis.confirm?.(message)===true}){
  if(!isCurrent())return;
+ const v2Control=!!v2Rpc&&environment==='staging';
  const state=createVoiceProviderPanel({environment,
    readOwnerState:({environment})=>rpc('owner_load_voice_provider_prepare_v1',{p_environment:environment}),
    saveDesiredProvider:({environment,provider,expectedRevision,mode})=>rpc('owner_save_voice_provider_prepare_v1',
@@ -59,12 +60,13 @@ export async function showOwnerVoiceProviderPage({root,rpc,v2Rpc,client,isCurren
    label.textContent=(r.enabled?'Voice routing enabled. ':'Voice routing off. ')+messages[r.readiness];
    void renderBackendEvidence(backendEvidence,revision,desiredProvider,r);
    activeCompany.textContent='Current voice company: '+(r.enabled?providerLabels[r.activeProvider]:'OFF');
-   button.textContent=r.enabled?'Turn voice OFF':'Turn voice ON';
+   button.textContent=r.enabled?'Turn voice OFF':v2Control?'Voice OFF — use verified switch below':'Turn voice ON';
    button.setAttribute('aria-checked',String(r.enabled));
-   button.disabled=!r.enabled&&!r.canActivate;
+   button.disabled=!r.enabled&&(v2Control||!r.canActivate);
    button.onclick=async()=>{
     if(button.disabled||!checkVisible(label,revision,desiredProvider))return;
     const enable=!r.enabled;
+    if(enable&&v2Control)return;
     if(confirmChange(enable?'Turn on the checked voice provider for this environment?':'Turn off voice for this environment?')!==true)return;
     if(!checkVisible(label,revision,desiredProvider))return;
     button.disabled=true;
@@ -110,7 +112,7 @@ export async function showOwnerVoiceProviderPage({root,rpc,v2Rpc,client,isCurren
   const voice=el('button','Turn voice ON');voice.type='button';voice.setAttribute('role','switch');voice.setAttribute('aria-checked','false');voice.disabled=true;voice.className='btn';
   const backendEvidence=el('p','Backend and provider allowance: waiting for verified routing…');backendEvidence.setAttribute('role','status');
   page.append(nextCompany,activeCompany,label,list,save,voice,status,backendEvidence);
-  const v2Root=v2Rpc&&environment==='staging'?el('div'):null;if(v2Root)page.append(v2Root);
+  const v2Root=v2Control?el('div'):null;if(v2Root)page.append(v2Root);
   root.replaceChildren(page);
   if(v2Root)mountStageVoiceV2({root:v2Root,rpc:v2Rpc,isCurrent:()=>isCurrent()&&root.contains(v2Root),confirm:confirmChange});
   void renderReadiness(status,m.prepareRevision,m.desiredProvider,voice,activeCompany,backendEvidence);
