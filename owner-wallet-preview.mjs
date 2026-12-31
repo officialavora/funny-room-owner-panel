@@ -385,6 +385,20 @@ export function mountFounderWalletGuarded({root,client,actor,origin,isCurrent}){
  const certify=createCoinMirrorCertifier({client,actor,origin,isCurrent:live});
  certBtn.onclick=async()=>{if(!live()||certBtn.disabled)return;certBtn.disabled=true;try{const v=await certify({publicId:certId.value.trim(),expectedBalance:certBalance.value.trim(),reference:certRef.value,reviewed:certReview.checked});if(live()){certStatus.textContent='Prospective mirror certificate recorded for '+v.publicId+'. No balance changed; independent admission remains separate.';certReview.checked=false;}}catch(e){if(live())certStatus.textContent=e.message;}finally{if(live())certBtn.disabled=false;}};
  for(const i of [certId,certBalance,certRef])i.oninput=()=>{certReview.checked=false;certStatus.textContent='';};
+ const oldReview=el('fieldset');oldReview.append(el('legend','Old Coin / Diamond availability review'),el('p','Read-only partial preview. Existing balances are preserved. Unclassified remainder is not verified genuine, and no hold can be activated here. Independent rights and recovery review is required.'));
+ const oldReviewBtn=el('button','Review old balance availability'),oldReviewStatus=el('p'),oldReviewRows=el('div');oldReviewBtn.type='button';oldReviewBtn.className='mini';oldReviewStatus.setAttribute('role','status');oldReview.append(oldReviewBtn,oldReviewStatus,oldReviewRows);section.append(oldReview);
+ const readOldReview=createOldAvailabilityReader({client,actor,origin,isCurrent:live});
+ oldReviewBtn.onclick=async()=>{if(!live()||oldReviewBtn.disabled)return;oldReviewBtn.disabled=true;oldReviewRows.replaceChildren();oldReviewStatus.textContent='Checking exact matched wallets on this server…';
+ try{const v=await readOldReview();if(!live())return;
+ oldReviewRows.append(el('p',v.lane==='production'?'Production · partial review only':'Staging · partial review only'),
+ el('p','Accounts in scope: '+v.walletCount+' · exact partial candidates: '+v.candidateCount),
+ el('p','Coin: '+v.coinCount+' IDs · proposed temporary unavailable only: '+formatOldBalanceUnits(v.coinHoldPreview)),
+ el('p','Diamond: '+v.diamondCount+' IDs · proposed temporary unavailable only: '+formatOldBalanceUnits(v.diamondHoldPreview)),
+ el('p','Coin remainder unclassified (not verified genuine): '+formatOldBalanceUnits(v.coinRemainderUnclassified)),
+ el('p','Diamond remainder unclassified (not verified genuine): '+formatOldBalanceUnits(v.diamondRemainderUnclassified)),
+ el('p','January cutoff: 1 Jan 2027, 00:00 Riyadh. Checked: '+v.asOf+'. Independent review required; no activation available.'));
+ oldReviewStatus.textContent='Verified read-only partial review. No balances changed.';
+ }catch(e){if(live()){oldReviewRows.replaceChildren();oldReviewStatus.textContent=e instanceof Error?e.message:'Review unavailable. No balance change was requested.';}}finally{if(live())oldReviewBtn.disabled=false;}};
  refreshFields();root.replaceChildren(section);updateFuture();void refreshGateState();
  form.onsubmit=async e=>{
   e.preventDefault();if(!live()||busy||run.disabled)return;const t=++generation;let p;
@@ -431,6 +445,36 @@ export function createCoinMirrorCertifier({client,actor,origin,isCurrent}){
  if(result?.publicId!==publicId||result.balance!==expectedBalance||result.prospectiveOnly!==true||result.posted!==false||!Number.isFinite(Date.parse(result.certifiedAt)))throw Error('Certificate outcome unverified; check audited history. No automatic retry.');
  const afterGate=await gate(token);if(['COIN','DIAMOND'].some(a=>beforeGate.assets[a].enabled!==afterGate.assets[a].enabled||beforeGate.assets[a].admitted!==afterGate.assets[a].admitted||beforeGate.assets[a].revision!==afterGate.assets[a].revision))throw Error('Gate readback changed concurrently; independently review. No automatic retry.');
  return result;
+ }finally{busy=false;}
+ };
+}
+
+// Read-only partial old-balance availability review; no hold, authorization, dispatch, or balance writes.
+export const formatOldBalanceUnits=value=>{
+ if(typeof value!=='string'||!/^(0|[1-9][0-9]{0,29})$/.test(value))throw Error('Invalid exact amount.');
+ return value.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+};
+export function createOldAvailabilityReader({client,actor,origin,isCurrent}){
+ const lane=LANES[origin];if(!lane||!uuid(actor)||typeof isCurrent!=='function'||!client?.auth?.getSession)throw Error('Verified Founder required.');
+ const session=async()=>{const r=await client.auth.getSession(),a=r.data?.session,t=a?.access_token;
+ if(r.error||!isCurrent()||a?.user?.id!==actor||typeof t!=='string'||String(client.supabaseUrl).replace(/\/$/,'')!==origin||t.split('.').length!==3)throw Error('Founder session changed.');
+ const jwt=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+ if(jwt.sub!==actor||jwt.iss!==origin+'/auth/v1'||jwt.is_anonymous===true||jwt.is_anonymous==='true')throw Error('Founder lane not verified.');return t;};
+ const integer=x=>Number.isSafeInteger(x)&&x>=0;
+ const amount=x=>typeof x==='string'&&/^(0|[1-9][0-9]{0,29})$/.test(x);
+ let busy=false;
+ return async()=>{if(busy)throw Error('Review already in progress.');busy=true;
+ try{
+ const token=await session();const r=await client.rpc('owner_read_old_wallet_hold_preview_v1',{}).setHeader('Authorization','Bearer '+token);
+ if(await session()!==token||r.error)throw Error('Old-balance review could not be verified. No balance change was requested.');
+ const v=r.data,projectRef=new URL(origin).hostname.split('.')[0], counts=[v?.walletCount,v?.candidateCount,v?.coinCount,v?.diamondCount], amounts=[v?.coinHoldPreview,v?.diamondHoldPreview,v?.coinRemainderUnclassified,v?.diamondRemainderUnclassified];
+ if(v?.schemaVersion!==1||v.actorId!==actor||v.lane!==lane||v.projectRef!==projectRef||v.cutoff!=='2026-12-31T21:00:00Z'||!Number.isFinite(Date.parse(v.asOf))||
+ v.readOnly!==true||v.posted!==false||v.canActivate!==false||v.balanceChanged!==false||v.independentReviewRequired!==true||!hex(v.materialDigest)||
+ !counts.every(integer)||!amounts.every(amount)||v.candidateCount>v.walletCount||v.coinCount>v.candidateCount||v.diamondCount>v.candidateCount||v.candidateCount>v.coinCount+v.diamondCount||
+ (v.coinCount===0)!==(v.coinHoldPreview==='0')||(v.diamondCount===0)!==(v.diamondHoldPreview==='0'))
+ throw Error('Exact partial review response could not be verified. No balance change was requested.');
+ return Object.freeze({lane:v.lane,asOf:v.asOf,cutoff:v.cutoff,walletCount:v.walletCount,candidateCount:v.candidateCount,coinCount:v.coinCount,diamondCount:v.diamondCount,
+ coinHoldPreview:v.coinHoldPreview,diamondHoldPreview:v.diamondHoldPreview,coinRemainderUnclassified:v.coinRemainderUnclassified,diamondRemainderUnclassified:v.diamondRemainderUnclassified,materialDigest:v.materialDigest});
  }finally{busy=false;}
  };
 }
