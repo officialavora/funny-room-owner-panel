@@ -376,6 +376,15 @@ export function mountFounderWalletGuarded({root,client,actor,origin,isCurrent}){
  for(const control of [scope,agencyOwner])control.addEventListener('input',navBatch);
  navBatch();
 
+ // Explicit prospective-only certificate action; no gate change, adjustment or dispatch.
+ const certSection=el('fieldset');certSection.append(el('legend','Prospective Coin mirror certification'),el('p','This records an audited current Coin mirror certificate only. It does not prove a grant is nonredeemable, change any balance, authorize a batch, or enable a gate.'));
+ const certField=(label,type='text')=>{const l=el('label',label),i=el('input');i.type=type;l.append(i);certSection.append(l);return i;};
+ const certId=certField('Reviewed Public ID'),certBalance=certField('Expected current Coin balance'),certRef=certField('Private reviewed recovery/evidence reference'),certReview=certField('I reviewed the exact ID, balance and private evidence; certificate only','checkbox');
+ certId.inputMode='numeric';certId.maxLength=19;certBalance.inputMode='numeric';certBalance.maxLength=19;certRef.maxLength=200;
+ const certBtn=el('button','Record prospective certificate only'),certStatus=el('p');certBtn.type='button';certBtn.className='mini';certStatus.setAttribute('role','status');certSection.append(certBtn,certStatus);section.append(certSection);
+ const certify=createCoinMirrorCertifier({client,actor,origin,isCurrent:live});
+ certBtn.onclick=async()=>{if(!live()||certBtn.disabled)return;certBtn.disabled=true;try{const v=await certify({publicId:certId.value.trim(),expectedBalance:certBalance.value.trim(),reference:certRef.value,reviewed:certReview.checked});if(live()){certStatus.textContent='Prospective mirror certificate recorded for '+v.publicId+'. No balance changed; independent admission remains separate.';certReview.checked=false;}}catch(e){if(live())certStatus.textContent=e.message;}finally{if(live())certBtn.disabled=false;}};
+ for(const i of [certId,certBalance,certRef])i.oninput=()=>{certReview.checked=false;certStatus.textContent='';};
  refreshFields();root.replaceChildren(section);updateFuture();void refreshGateState();
  form.onsubmit=async e=>{
   e.preventDefault();if(!live()||busy||run.disabled)return;const t=++generation;let p;
@@ -394,5 +403,34 @@ export function mountFounderWalletGuarded({root,client,actor,origin,isCurrent}){
    status.textContent=x.blockedCount?'Some rows are held. No balances changed.':'Preview verified. No balances changed.';
   }catch{if(live()&&t===generation)status.textContent='Preview could not be verified. No balances changed.';}
   finally{busy=false;if(live()){navBatch();updateFuture();}}
+ };
+}
+
+// Reviewed prospective Coin Mirror certificate. Separate from asset gates or balance commands.
+// Exactly ONE user at a time; never dispatch or retry, no local storage of private review details.
+export function createCoinMirrorCertifier({client,actor,origin,isCurrent}){
+ const lane=LANES[origin];if(!lane||!uuid(actor)||typeof isCurrent!=='function'||!client?.auth?.getSession)throw Error('Verified Founder required.');
+ const session=async()=>{const r=await client.auth.getSession(),a=r.data?.session,t=a?.access_token;
+ if(r.error||!isCurrent()||a?.user?.id!==actor||typeof t!=='string'||String(client.supabaseUrl).replace(/\/$/,'')!==origin)throw Error('Founder session changed.');
+ const jwt=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+ if(jwt.sub!==actor||jwt.iss!==origin+'/auth/v1'||jwt.is_anonymous===true||jwt.is_anonymous==='true')throw Error('Founder lane not verified.');return t};
+ const rpc=async(name,args,token)=>{if(await session()!==token)throw Error('Founder session changed before request.');
+ const r=await client.rpc(name,args).setHeader('Authorization','Bearer '+token);if(await session()!==token)throw Error('Session changed; verify outcome independently, never retry automatically.');
+ if(r.error)throw Error('Server refused or result unverified; check audited certification independently before trying again.');return r.data};
+ const gate=async token=>{const g=await rpc('owner_read_wallet_adjustment_gate_v1',{},token);if(g?.actor_id!==actor||g.lane!==lane||!['COIN','DIAMOND'].every(a=>typeof g.assets?.[a]?.enabled==='boolean'&&typeof g.assets[a].admitted==='boolean'&&typeof g.assets[a].revision==='string'))throw Error('Founder/lane gate readback failed.');return g};
+ let busy=false;
+ return async({publicId,expectedBalance,reference,reviewed})=>{
+ if(busy)throw Error('Certificate request already in flight.');busy=true;
+ try{
+ const ref=typeof reference==='string'?reference.trim():'';
+ if(reviewed!==true||!value(publicId,9223372036854775807n)||publicId==='100000'||(lane==='staging'&&publicId==='103374')||typeof expectedBalance!=='string'||!(/^(0|[1-9][0-9]{0,18})$/).test(expectedBalance)||BigInt(expectedBalance)>9223372036854775807n||ref.length<8||ref.length>200||/[\x00-\x1f\x7f]/.test(ref))throw Error('Review one exact non-Founder ID, current balance, and private evidence reference.');
+ const token=await session(),beforeGate=await gate(token),direction=expectedBalance==='0'?'add':'deduct';
+ const q=await rpc('owner_preview_scoped_wallet_adjustment_v1',{p_asset:'COIN',p_direction:direction,p_units:'1',p_scope:'selected',p_public_ids:[publicId],p_country:null,p_role:null,p_reason:'Prospective mirror certificate reviewed balance check only.'},token);
+ if(q?.actor_id!==actor||q.lane!==lane||q.readOnly!==true||q.posted!==false||q.confirmAvailable!==false||q.status!=='scope_verified_dry_run'||q.recipients?.length!==1||q.recipients[0]!==publicId||q.rows?.length!==1||q.rows[0]?.publicId!==publicId||q.rows[0]?.status!=='preview_only'||q.rows[0]?.before!==expectedBalance)throw Error('Reviewed current balance or eligibility changed. No certificate requested.');
+ const result=await rpc('owner_certify_coin_wallet_mirror_v1',{p_public_id:publicId,p_reference:ref},token);
+ if(result?.publicId!==publicId||result.balance!==expectedBalance||result.prospectiveOnly!==true||result.posted!==false||!Number.isFinite(Date.parse(result.certifiedAt)))throw Error('Certificate outcome unverified; check audited history. No automatic retry.');
+ const afterGate=await gate(token);if(['COIN','DIAMOND'].some(a=>beforeGate.assets[a].enabled!==afterGate.assets[a].enabled||beforeGate.assets[a].admitted!==afterGate.assets[a].admitted||beforeGate.assets[a].revision!==afterGate.assets[a].revision))throw Error('Gate readback changed concurrently; independently review. No automatic retry.');
+ return result;
+ }finally{busy=false;}
  };
 }
