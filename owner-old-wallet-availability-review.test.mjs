@@ -1,0 +1,16 @@
+import {createOldAvailabilityReader,formatOldBalanceUnits} from './owner-wallet-preview.mjs';
+import assert from 'node:assert/strict';
+let checks=0;const ok=v=>{assert.ok(v);checks++},deny=async f=>{await assert.rejects(f);checks++};
+const actor='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',origin='https://zspcgyhchaqpiyujyxqp.supabase.co',stage='https://supaxsiylqysvzutwjrw.supabase.co';
+const base={schemaVersion:1,actorId:actor,lane:'production',projectRef:'zspcgyhchaqpiyujyxqp',cutoff:'2026-12-31T21:00:00Z',asOf:'2026-12-31T22:33:20.293619+00:00',walletCount:337,candidateCount:151,coinCount:79,diamondCount:87,coinHoldPreview:'413745213438',diamondHoldPreview:'80267833416904',coinRemainderUnclassified:'2155451462689624',diamondRemainderUnclassified:'20299466526937',materialDigest:'a'.repeat(64),readOnly:true,posted:false,canActivate:false,balanceChanged:false,independentReviewRequired:true};
+const make=(opts={})=>{let calls=[],live=opts.live!==false;const o=opts.origin||origin;let token='x.'+Buffer.from(JSON.stringify({sub:actor,iss:o+'/auth/v1',is_anonymous:!!opts.anonymous})).toString('base64url')+'.x';
+const client={supabaseUrl:opts.clientOrigin||o,auth:{getSession:async()=>({data:{session:{user:{id:actor},access_token:token}}})},rpc:(name,args)=>({setHeader:async()=>{calls.push({name,args});if(opts.changeSession)token='changed';if(opts.detach)live=false;return{data:opts.response||base,error:opts.error?{message:'denied'}:null};}})};
+return {calls,run:createOldAvailabilityReader({client,actor,origin:o,isCurrent:()=>live})}};
+const a=make(),v=await a.run();ok(v.candidateCount===151&&v.coinCount===79&&v.diamondCount===87);ok(v.coinHoldPreview==='413745213438'&&v.diamondHoldPreview==='80267833416904');ok(a.calls.length===1&&a.calls[0].name==='owner_read_old_wallet_hold_preview_v1'&&Object.keys(a.calls[0].args).length===0);
+ok(formatOldBalanceUnits(v.coinRemainderUnclassified)==='2,155,451,462,689,624');ok(formatOldBalanceUnits('90071992547409931234567890')==='90,071,992,547,409,931,234,567,890');ok(formatOldBalanceUnits('0')==='0');
+assert.throws(()=>formatOldBalanceUnits(9007199254740992));checks++;assert.throws(()=>formatOldBalanceUnits('-1'));checks++;
+const z=make({origin:stage,response:{...base,lane:'staging',projectRef:'supaxsiylqysvzutwjrw',walletCount:0,candidateCount:0,coinCount:0,diamondCount:0,coinHoldPreview:'0',diamondHoldPreview:'0',coinRemainderUnclassified:'0',diamondRemainderUnclassified:'0'}});ok((await z.run()).candidateCount===0);
+for(const patch of [{schemaVersion:2},{actorId:'wrong'},{lane:'staging'},{projectRef:'wrong'},{cutoff:'2027-01-01'},{asOf:'bad'},{walletCount:10},{candidateCount:338},{coinCount:152},{diamondCount:0},{coinCount:0},{candidateCount:200},{coinHoldPreview:'0'},{diamondHoldPreview:80},{coinRemainderUnclassified:'-1'},{materialDigest:'x'},{readOnly:false},{posted:true},{canActivate:true},{balanceChanged:true},{independentReviewRequired:false}]){const b=make({response:{...base,...patch}});await deny(()=>b.run());ok(b.calls.length===1)}
+for(const opts of [{anonymous:true},{live:false},{clientOrigin:'https://invalid'}]){const b=make(opts);await deny(()=>b.run());ok(b.calls.length===0)}
+for(const opts of [{error:true},{changeSession:true},{detach:true}]){const b=make(opts);await deny(()=>b.run());ok(b.calls.length===1)}
+console.log(JSON.stringify({checks}));
