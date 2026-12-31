@@ -46,7 +46,7 @@ export function createStageVoiceV2Rpc({client,actor,origin,isCurrent,timeout=120
  };
 }
 const sameReady=(a,b,id)=>a&&b&&a.canRequest&&b.canRequest&&a.mode===b.mode&&a.prepareRevision===b.prepareRevision&&a.runtimeRevision===b.runtimeRevision&&a.desiredProvider===b.desiredProvider&&a.activeProvider===b.activeProvider&&a.enabled===b.enabled&&Date.parse(b.checkedAt)>=Date.parse(a.checkedAt)&&a.budgetOptions.some(x=>x.id===id&&b.budgetOptions.some(y=>y.id===id&&y.reserveSeconds===x.reserveSeconds&&y.expiresAt===x.expiresAt&&y.costMinor===0));
-export function mountStageVoiceV2({root,rpc,isCurrent,confirm=globalThis.confirm?.bind(globalThis),makeId=()=>globalThis.crypto.randomUUID()}={}){
+export function mountStageVoiceV2({root,rpc,isCurrent,confirm=globalThis.confirm?.bind(globalThis),makeId=()=>globalThis.crypto.randomUUID(),onRoutingInvalidated=()=>{},onRoutingRead=()=>true}={}){
  if(!root||!rpc||typeof isCurrent!=='function'||!isCurrent())return false;
  const doc=root.ownerDocument,el=(tag,text)=>{const n=doc.createElement(tag);if(text)n.textContent=text;return n;};
  const page=el('section');page.className='card';
@@ -80,9 +80,12 @@ export function mountStageVoiceV2({root,rpc,isCurrent,confirm=globalThis.confirm
   }catch{if(current())paint('Operation evidence unavailable. Refresh; no retry sent.');}
  }
  async function read(){
-  if(!current()||busy)return;busy=true;setState(null);paint('Checking verified v2 server control…');
-  try{const r=validateVoiceV2Read(await rpc.read());if(!current())return;if(!r){paint('Voice v2 readiness unverified. No activation or switch available.');return;}requestUnknown=false;setState(r);paint(reasonText[r.reason]);if(r.pendingOperationId)await statusOnce(r.pendingOperationId);}
-  catch{if(current())paint('Voice v2 server or private issuer is unavailable. Existing voice controls remain separate; no new activation or switch available.');}
+  if(!current()||busy)return;busy=true;setState(null);paint('Checking verified v2 server control…');onRoutingInvalidated();
+  let observed=null,readCompleted=false;
+  try{observed=validateVoiceV2Read(await rpc.read());if(!current())return;readCompleted=true;const synchronized=await onRoutingRead(observed);if(!current())return;
+   if(!observed||synchronized===false){paint('Voice v2 readiness or routing agreement unverified. No activation or switch available.');return;}
+   requestUnknown=false;setState(observed);paint(reasonText[observed.reason]);if(observed.pendingOperationId)await statusOnce(observed.pendingOperationId);}
+  catch{if(current()){if(!readCompleted)try{await onRoutingRead(null);}catch{}if(current())paint('Voice v2 server or private issuer is unavailable. Existing voice controls remain separate; no new activation or switch available.');}}
   finally{busy=false;if(current())paint();}
  }
  async function request(){
@@ -90,12 +93,12 @@ export function mountStageVoiceV2({root,rpc,isCurrent,confirm=globalThis.confirm
   const before=state,id=budget.value,chosen=before.budgetOptions.find(x=>x.id===id);if(!chosen)return;
   const message=(before.mode==='handoff'?'Request checked provider handoff to ':'Request checked provider activation for ')+labels[before.desiredProvider]+' with '+chosen.reserveSeconds+' reserved participant seconds and zero approved cost? This does not promise a live device call.';
   if(typeof confirm!=='function'||!confirm(message)||!current()||before!==state)return;
-  busy=true;paint('Rechecking current provider, proof and reservation…');
+  busy=true;let writeMayHaveOccurred=false;paint('Rechecking current provider, proof and reservation…');
   try{
    const fresh=validateVoiceV2Read(await rpc.read());if(!current())return;
-   if(!sameReady(before,fresh,id)){setState(fresh);paint('Provider or reservation changed. Review the refreshed state; no request sent.');return;}
+   if(!sameReady(before,fresh,id)){onRoutingInvalidated();const synchronized=await onRoutingRead(fresh);if(!current())return;setState(synchronized===false?null:fresh);paint('Provider or reservation changed. Review the refreshed state; no request sent.');return;}
    let requestId;try{requestId=makeId();if(!uuid(requestId))throw Error('bad');}catch{paint('Could not create a secure request ID; no request sent.');return;}
-   requestUnknown=true;setState(null);paint('Sending one confirmed request…');
+   requestUnknown=true;setState(null);paint('Sending one confirmed request…');onRoutingInvalidated();writeMayHaveOccurred=true;
    const r=await rpc.request(fresh.mode,{provider:fresh.desiredProvider,prepareRevision:fresh.prepareRevision,runtimeRevision:fresh.runtimeRevision,budgetId:id,requestId});
    if(!current())return;
    const phase=fresh.mode==='handoff'?'retiring_old':'awaiting_activation',offRev=fresh.enabled?fresh.runtimeRevision+1:fresh.runtimeRevision;
@@ -103,7 +106,7 @@ export function mountStageVoiceV2({root,rpc,isCurrent,confirm=globalThis.confirm
    paint('Request recorded. Waiting for independent provider proof; no device call verified.');
    await statusOnce(r.operationId);
   }catch{if(current())paint('Request outcome unverified. Refresh; no automatic retry.');}
-  finally{busy=false;if(current())paint();}
+  finally{if(current()&&writeMayHaveOccurred)try{await onRoutingRead(null);}catch{}busy=false;if(current())paint();}
  }
  budget.onchange=()=>paint();action.onclick=request;refresh.onclick=read;paint();void read();return true;
 }

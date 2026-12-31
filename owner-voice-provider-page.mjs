@@ -1,9 +1,9 @@
 import {mountStageGuestReadiness} from './stage-guest-mic-readiness-panel.mjs';
 import {createVoiceProviderPanel} from './owner-voice-panel.mjs';
-import {mountStageVoiceV2,createStageVoiceV2Rpc} from './owner-voice-v2-control.mjs?v=20261230-voice-v2-ab7d42dbd02d';
+import {mountStageVoiceV2,createStageVoiceV2Rpc} from './owner-voice-v2-control.mjs?v=20261231-voice-sync-8b920682b26f';
 export {createStageVoiceV2Rpc};
 const providerLabels=Object.freeze({agora:'Agora',cloudflare:'Cloudflare RealtimeKit',tencent:'Tencent RTC',zegocloud:'ZEGOCLOUD'});
-export async function showOwnerVoiceProviderPage({root,rpc,v2Rpc,client,isCurrent,environment,toast=()=>{},confirmChange=message=>globalThis.confirm?.(message)===true}){
+export async function showOwnerVoiceProviderPage({root,rpc,v2Rpc,client,isCurrent,environment,mountScopeReadiness=()=>{},toast=()=>{},confirmChange=message=>globalThis.confirm?.(message)===true}){
  if(!isCurrent())return;
  const v2Control=!!v2Rpc&&environment==='staging';
  const state=createVoiceProviderPanel({environment,
@@ -26,7 +26,7 @@ export async function showOwnerVoiceProviderPage({root,rpc,v2Rpc,client,isCurren
   (r.enabled?Object.hasOwn(providerLabels,r.activeProvider):r.activeProvider===null)&&
   Object.hasOwn(messages,r.readiness)&&r.canActivate===(r.readiness==='ready_for_separate_approval');
  const checkVisible=(label,revision,desiredProvider)=>isCurrent()&&state.model().prepareRevision===revision&&state.model().desiredProvider===desiredProvider&&root.contains(label);
- let backendStamp=0;
+ let backendStamp=0,readinessStamp=0;
  async function renderBackendEvidence(label,revision,desiredProvider,routing){
   const stamp=++backendStamp,current=()=>stamp===backendStamp&&checkVisible(label,revision,desiredProvider);
   label.textContent='Backend and provider allowance: checking…';
@@ -42,56 +42,63 @@ export async function showOwnerVoiceProviderPage({root,rpc,v2Rpc,client,isCurren
     const pre=await rpc('owner_preflight_voice_switch_v1',args);
     if(!current())return;
     if(pre?.provider!==desiredProvider||pre.preparedRevision!==revision||pre.runtimeRevision!==routing.runtimeRevision||pre.routingChanged!==false||!['ready','blocked'].includes(pre.status)){label.textContent=details+' Provider handoff could not be verified.';return;}
-    label.textContent=details+(pre.status==='ready'?' Handoff preflight returned ready; no switch was requested.':' Provider handoff blocked. This preflight made no routing change; reopen to verify current routing.');
+    label.textContent=details+(pre.status==='ready'?' Legacy handoff preflight returned ready; separate verified v2 admission is still required. No switch was requested.':' Provider handoff blocked. This preflight made no routing change; reopen to verify current routing.');
    }
   }catch{if(current())label.textContent='Backend or handoff evidence could not be verified. Vendor connection and allowance remain unknown.';}
  }
- async function renderReadiness(label,revision,desiredProvider,button,activeCompany,backendEvidence){
-  ++backendStamp;backendEvidence.textContent='Backend and provider allowance: waiting for verified routing…';
-  button.disabled=true;button.onclick=null;
-  activeCompany.textContent='Current voice company: checking…';
+ function invalidateRouting(label,button,activeCompany,backendEvidence){
+  ++readinessStamp;++backendStamp;backendEvidence.textContent='Backend and provider allowance: waiting for verified routing…';
+  button.disabled=true;button.onclick=null;activeCompany.textContent='Current voice company: checking…';
+  if(v2Control){button.textContent='Checking voice routing…';button.removeAttribute?.('role');button.removeAttribute?.('aria-checked');label.textContent='Routing state being rechecked; no new action available.';}
+ }
+ async function renderReadiness(label,revision,desiredProvider,button,activeCompany,backendEvidence,v2Snapshot=null,v2Root=null){
+  invalidateRouting(label,button,activeCompany,backendEvidence);
+  const stamp=readinessStamp,visible=()=>stamp===readinessStamp&&checkVisible(label,revision,desiredProvider);
   try {
    const r=await rpc('owner_load_voice_activation_v1',{p_environment:environment});
-   if(!checkVisible(label,revision,desiredProvider))return;
+   if(!visible())return false;
    if(!validReadiness(r,revision)){
     activeCompany.textContent='Current voice company: unverified';
-    label.textContent='Release status could not be verified. Refresh before making changes.';return;
+    label.textContent='Release status could not be verified. Refresh before making changes.';return false;
    }
-   label.textContent=(r.enabled?'Voice routing enabled. ':'Voice routing off. ')+messages[r.readiness];
+   const matches=!v2Snapshot||(v2Snapshot.prepareRevision===revision&&v2Snapshot.desiredProvider===desiredProvider&&v2Snapshot.runtimeRevision===r.runtimeRevision&&v2Snapshot.enabled===r.enabled&&v2Snapshot.activeProvider===r.activeProvider);
+   label.textContent=(r.enabled?'Voice routing enabled. ':'Voice routing off. ')+(v2Control?'Legacy release evidence: ':'')+messages[r.readiness]+(!matches?' Switch snapshot differs; refresh verified switch.':v2Control?' Verified switch below has separate activation checks.':'');
    void renderBackendEvidence(backendEvidence,revision,desiredProvider,r);
    activeCompany.textContent='Current voice company: '+(r.enabled?providerLabels[r.activeProvider]:'OFF');
    button.textContent=r.enabled?'Turn voice OFF':v2Control?'Voice OFF — use verified switch below':'Turn voice ON';
-   button.setAttribute('aria-checked',String(r.enabled));
+   button.setAttribute('role','switch');button.setAttribute('aria-checked',String(r.enabled));
    button.disabled=!r.enabled&&(v2Control||!r.canActivate);
    button.onclick=async()=>{
-    if(button.disabled||!checkVisible(label,revision,desiredProvider))return;
+    if(button.disabled||!visible())return;
     const enable=!r.enabled;
     if(enable&&v2Control)return;
     if(confirmChange(enable?'Turn on the checked voice provider for this environment?':'Turn off voice for this environment?')!==true)return;
-    if(!checkVisible(label,revision,desiredProvider))return;
+    if(!visible())return;
     button.disabled=true;
+    if(v2Control){v2Root?.replaceChildren();invalidateRouting(label,button,activeCompany,backendEvidence);}
     try{
      const changed=await rpc('owner_set_voice_activation_v1',{p_environment:environment,p_expected_prepare:revision,
         p_expected_runtime:r.runtimeRevision,p_enable:enable});
      if(!checkVisible(label,revision,desiredProvider))return;
      if(!validReadiness(changed,revision)||changed.enabled!==enable||changed.runtimeRevision!==r.runtimeRevision+1||
         (enable?!Object.hasOwn(providerLabels,desiredProvider)||changed.activeProvider!==desiredProvider:changed.activeProvider!==null)){
-       label.textContent='Voice switch outcome unverified. Reopen before retrying.';return;
+       label.textContent='Voice switch outcome unverified. Reopen before retrying.';if(v2Control){toast('Voice OFF outcome unverified. Rechecking routing.',true);render(state.model());}return;
      }
      toast(enable?'Voice routing ON confirmed.':'Voice routing OFF confirmed.');
-     void renderReadiness(label,revision,desiredProvider,button,activeCompany,backendEvidence);
+     if(v2Control)render(state.model());else void renderReadiness(label,revision,desiredProvider,button,activeCompany,backendEvidence);
     }catch{
-     if(checkVisible(label,revision,desiredProvider))label.textContent='Voice switch outcome unverified. Reopen before retrying.';
+     if(checkVisible(label,revision,desiredProvider)){label.textContent='Voice switch outcome unverified. Reopen before retrying.';if(v2Control){toast('Voice OFF outcome unverified. Rechecking routing.',true);render(state.model());}}
     }
    };
-  }catch{if(checkVisible(label,revision,desiredProvider)){activeCompany.textContent='Current voice company: unverified';label.textContent='Release status unavailable; the saved company does not activate voice.';}}
+   return matches;
+  }catch{if(visible()){activeCompany.textContent='Current voice company: unverified';label.textContent='Release status unavailable; the saved company does not activate voice.';}return false;}
  }
  const render=m=>{
   if(!isCurrent()){state.close();return;}
   const page=el('section');page.className='card';
   page.append(el('h3','Room voice provider'),el('p','Choose the next company. Saving does not activate or reconnect room voice.'));
   mountStageGuestReadiness({page,el,client,isCurrent,environment});
-  if(!m.available){page.append(el('p','Provider settings could not be verified. Nothing was activated.'));root.replaceChildren(page);return;}
+  if(!m.available){page.append(el('p','Provider settings could not be verified. Nothing was activated.'));root.replaceChildren(page);if(v2Control)try{mountScopeReadiness()}catch{}return;}
   const nextCompany=el('p','Next selected company: '+(providerLabels[m.desiredProvider]??'Not selected'));
   const activeCompany=el('p','Current voice company: checking…');activeCompany.setAttribute('role','status');
   const label=el('label','Next voice provider');label.htmlFor='owner-voice-provider';const list=el('select');list.id=label.htmlFor;
@@ -114,8 +121,9 @@ export async function showOwnerVoiceProviderPage({root,rpc,v2Rpc,client,isCurren
   page.append(nextCompany,activeCompany,label,list,save,voice,status,backendEvidence);
   const v2Root=v2Control?el('div'):null;if(v2Root)page.append(v2Root);
   root.replaceChildren(page);
-  if(v2Root)mountStageVoiceV2({root:v2Root,rpc:v2Rpc,isCurrent:()=>isCurrent()&&root.contains(v2Root),confirm:confirmChange});
-  void renderReadiness(status,m.prepareRevision,m.desiredProvider,voice,activeCompany,backendEvidence);
+  if(v2Control)try{mountScopeReadiness()}catch{}
+  if(v2Root)mountStageVoiceV2({root:v2Root,rpc:v2Rpc,isCurrent:()=>isCurrent()&&root.contains(v2Root),confirm:confirmChange,onRoutingInvalidated:()=>invalidateRouting(status,voice,activeCompany,backendEvidence),onRoutingRead:snapshot=>renderReadiness(status,m.prepareRevision,m.desiredProvider,voice,activeCompany,backendEvidence,snapshot,v2Root)});
+  else void renderReadiness(status,m.prepareRevision,m.desiredProvider,voice,activeCompany,backendEvidence);
  };
  render(await state.load());
 }
