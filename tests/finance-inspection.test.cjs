@@ -53,7 +53,7 @@ test('empty history is displayed only after both successful reads',async()=>{
  const h=await fixture({history:[]});await h.submit('100001');assert(h.dom.window.document.querySelector('dl'));assert.match(h.dom.window.document.body.textContent,/No recorded finance events/);h.close();
 });
 test('existing Finance card routes to the read-only module',()=>{
- const source=fs.readFileSync(path.resolve(__dirname,'../app.js'),'utf8');assert.match(source,/if\(key==='financeReport'\)return openFinanceInspection\(\)/);assert.match(source,/import\('\.\/finance-inspection\.js\?v=20261212'\)/);
+ const source=fs.readFileSync(path.resolve(__dirname,'../app.js'),'utf8');assert.match(source,/if\(key==='financeReport'\)return openFinanceInspection\(\)/);assert.match(source,/import\('\.\/finance-inspection\.js\?v=[\w.-]+'\)/);assert.match(source,/finance-inspection\.js\?v=[\w.-]+'\);if\(!current\(\)\)return/);assert.match(source,/await showFinanceInspection\(\{client:supabase,document,isCurrent:current,canReadSellerOriginals:/);
 });
 test('one total deadline covers auth and transport, never a renewed budget for each phase',async()=>{
  const h=await fixture({deadlineMs:50}),read=h.client.auth.getUser,rpc=h.client.rpc;

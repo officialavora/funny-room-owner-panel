@@ -64,7 +64,7 @@ test('two rapid submits cannot overlap',async()=>{
  const h=await fixture({holdSave:true});h.change();const pending=h.submit();await new Promise(r=>setImmediate(r));await h.submit();assert.equal(h.calls.length,2);h.release();await pending;h.close();
 });
 test('Settings runtime card routes to the dedicated control instead of generic placeholder',()=>{
- const s=fs.readFileSync(path.resolve(__dirname,'../app.js'),'utf8');assert(s.includes("if(key==='runtime')return openRuntimeControls()"));assert(s.includes("import('./runtime-controls.js?v=20261221-auto-lp1')"));
+ const s=fs.readFileSync(path.resolve(__dirname,'../app.js'),'utf8');assert(s.includes("if(key==='runtime')return openRuntimeControls()"));assert.match(s,/import\('\.\/runtime-controls\.js\?v=[\w.-]+'\);if\(!current\(\)\)return/);assert(s.includes("await showRuntimeControls({client:supabase,document,isCurrent:current})"));
 });
 
 test('country-count switch preserves OFF on load and changes only that selected boolean',async()=>{const h=await fixture();h.change('popular_country_room_counts');assert.equal(h.calls.length,1);h.query('[name=enabled]').checked=true;await h.submit();assert.equal(h.calls[1].args.p_key,'popular_country_room_counts');assert.equal(h.calls[1].args.p_enabled,true);assert.equal(h.calls[1].args.p_config,undefined);h.close();});
