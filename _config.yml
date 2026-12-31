@@ -1,6 +1,11 @@
 # GitHub Pages currently deploys main / root using Jekyll.
 # Owner runtime static files and download/legal pages remain unchanged.
 # Never publish source reviews, tests, backend SQL, handoffs, or held private checkout mock.
+# Jekyll exclusion "backend" also matches these two public runtime assets by prefix.
+# Allow exactly the browser inventory assets; never allow the private backend directory.
+include:
+  - "backend-inventory.mjs"
+  - "backend-contracts.json"
 exclude:
   - "Gemfile"
   - "Gemfile.lock"

@@ -25,6 +25,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Build the actual GitHub Pages candidate (no deployment)
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Verify published Owner runtime dependencies and privacy exclusions
+        run: node tests/pages-runtime-artifact.test.mjs ./_site .
       - run: node --check app.js && node --check props-control.js && node --check gift-control.js && node --check prop-visibility.js
         if: ${{ !cancelled() }}
       - run: npm ci --prefix scripts/checkpoint166 --ignore-scripts --no-audit --no-fund
