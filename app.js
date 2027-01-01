@@ -142,10 +142,10 @@ const PAGES={
  const [{showUsdFinance},{showMerchantResolution}]=await Promise.all([import('./usd-finance.js?v=20261230-country-company-draft-64f7b1e294a9'),import('./merchant-resolution.mjs?v=20261225-pending-attestation-47d2c9d38820')]);if(!current())return;const results=await Promise.allSettled([showMerchantResolution({root:$('#merchant-resolution-root'),rpc,client:supabase,actorId:actor,origin:panelTarget.url,environment,isCurrent:current}),showUsdFinance({root:$('#usd-withdrawal-root'),rpc,client:supabase,actorId:actor,origin:panelTarget.url,isCurrent:current,sections:'withdrawal'})]);if(current())results.forEach((r,i)=>{if(r.status==='rejected')$(i===0?'#merchant-resolution-root':'#usd-withdrawal-root').textContent='Withdrawal controls unavailable. Reload to verify.';});await Promise.allSettled(optionalWithdrawalViews);},
  sharedMusic:async(token)=>{
   if(!authority.is_founder)throw Error('Founder access required');
-  const boot=bootRevision,{showSharedRoomMusic}=await import('./shared-room-music.mjs?v=20261219');
-  const current=()=>token===navigationRevision&&boot===bootRevision&&authority.is_founder===true;
-  if(!current())return;
-  await showSharedRoomMusic({root:$('#content'),client:supabase,isCurrent:current,environment:panelTarget.stage?'Staging':'Production'});
+  const boot=bootRevision,actor=activeSessionUser,origin=panelTarget.url,{showSharedRoomMusic}=await import('./shared-room-music.mjs?v=20270101-exact-receipt-session');
+  const current=()=>token===navigationRevision&&boot===bootRevision&&activeSessionUser===actor&&panelTarget.url===origin&&authority.is_founder===true;
+  if(!current()||!actor)return;
+  await showSharedRoomMusic({root:$('#content'),client:supabase,isCurrent:current,environment:panelTarget.stage?'Staging':'Production',actorId:actor});
   if(panelTarget.stage&&current()){const {mountSharedMusicStageTest}=await import('./shared-room-music-test.mjs?v=20261219');if(current())mountSharedMusicStageTest({root:$('#content'),client:supabase,publicKey:panelTarget.key,isCurrent:current,validateSession:validateStagePanelSession});}
  },
  privateMp3:async(token)=>{
