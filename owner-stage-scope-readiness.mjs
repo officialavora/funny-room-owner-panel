@@ -34,21 +34,34 @@ export function mountStageScopeReadiness({root,client,actor,origin,isCurrent,val
  details.append(summary,diagButton,diagLabel);section.append(details);
  let diagConsumed=false;
  details.ontoggle=()=>{diagButton.disabled=!details.open||diagConsumed||!here();};
+ const unverifiedConnection=(error)=>{
+  // SDK HTTP response status is readable only when a genuine Response exists.
+  // Never read/print error messages, response body, URL, headers, or credentials.
+  try{
+   if(error?.name==='FunctionsHttpError'&&typeof Response==='function'&&error.context instanceof Response&&Number.isInteger(error.context.status)&&error.context.status>=400&&error.context.status<=599)return 'NOT VERIFIED. HTTP '+error.context.status+' returned; no device or provider was started.';
+   if(error?.name==='FunctionsFetchError')return 'NOT VERIFIED. Browser transport did not return a readable HTTP response (network or preflight may have failed). No device or provider was started.';
+   if(error?.name==='FunctionsRelayError')return 'NOT VERIFIED. Service relay did not confirm the request. No device or provider was started.';
+  }catch{}
+  return 'NOT VERIFIED. Response could not be validated. No device or provider was started.';
+ };
  const diagFields=['configurationReady','connectionReady','founderVerified','hardwareVerified','principalReady','providerAdmission','runtimeOff','signerVerified','status'];
  diagButton.onclick=async()=>{
   if(diagConsumed||!details.open||!here())return;
   diagConsumed=true;diagButton.disabled=true;diagLabel.textContent='Checking private Stage connection readiness…';
   try{
    if(!await actorCurrent())throw Error();
-   const {data,error}=await client.functions.invoke('stage-voice-hardware-diagnostic-v2',{body:{action:'readiness'}});
+   let result;try{result=await client.functions.invoke('stage-voice-hardware-diagnostic-v2',{body:{action:'readiness'}});}
+   catch(error){if(await actorCurrent())diagLabel.textContent=unverifiedConnection(error);return;}
    if(!await actorCurrent())return;
-   if(error||!data||Object.getPrototypeOf(data)!==Object.prototype||Object.keys(data).sort().join('|')!==diagFields.join('|')||
+   const {data,error}=result??{};
+   if(error){diagLabel.textContent=unverifiedConnection(error);return;}
+   if(!data||Object.getPrototypeOf(data)!==Object.prototype||Object.keys(data).sort().join('|')!==diagFields.join('|')||
     !['ready','not_ready'].includes(data.status)||diagFields.filter(k=>k!=='status').some(k=>typeof data[k]!=='boolean')||data.founderVerified!==true||data.hardwareVerified!==false||data.providerAdmission!==false)throw Error();
    const ready=data.runtimeOff&&data.configurationReady&&data.connectionReady&&data.principalReady&&data.signerVerified;
    if((data.status==='ready')!==ready||data.principalReady&&!data.connectionReady||data.connectionReady&&!data.configurationReady||!data.runtimeOff&&(data.configurationReady||data.connectionReady||data.principalReady||data.signerVerified))throw Error();
    const mark=(ok)=>ok?'PASS':'NOT VERIFIED';
    diagLabel.textContent=(ready?'PASS: private connection readiness. ':'NOT READY. ')+'Runtime OFF: '+mark(data.runtimeOff)+'; configuration: '+mark(data.configurationReady)+'; connection: '+mark(data.connectionReady)+'; principal: '+mark(data.principalReady)+'; pinned signer: '+mark(data.signerVerified)+'. No hardware or voice admitted.';
-  }catch{if(here())diagLabel.textContent='NOT VERIFIED. No device or provider was started.';}
+  }catch{if(here())diagLabel.textContent=unverifiedConnection(null);}
  };
  return true;
 }
