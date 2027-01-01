@@ -1,6 +1,6 @@
-import {readApprovedPlans,parseApprovedPlans,formatPlanMillions,approvedPlanStatus} from './approved-reward-plans-public.mjs?v=20261224-star-prize-v8';
+import {readApprovedPlans,parseApprovedPlans,formatPlanMillions,approvedPlanStatus} from './approved-reward-plans-public.mjs?v=20270101-reward-origin-fix';
 import {landingText} from './landing-locale.mjs?v=20261224-role-catalogue-languages-v6';
-const ORIGIN='https://officialavora.github.io',PATH='/funny-room-owner-panel/download/';
+const ORIGIN='https://officialavora.github.io',ORIGINS=['https://officialavora.github.io','https://funnyroom.aquazal.com','https://funnyroom-aquazal-public.pages.dev','https://funnyroom-public-preview.pages.dev'],PATH='/funny-room-owner-panel/download/';
 export const SVIP_CATALOG_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_svip_reward_catalog_public_v1';
 export const SVIP_WAVE_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/load_svip_mic_wave_public_catalog_v1';
 const KEY='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ';
@@ -35,7 +35,7 @@ export function validateSvipCatalog(v,now=Date.now()){
 }
 export async function readSvipCatalog(doc,win,fetcher=win.fetch?.bind(win),now=Date.now){
  if(typeof fetcher!=='function')return null;
- try{const current=new URL(win.location.href),page=current.protocol==='about:'?new URL(doc.baseURI):current;if(page.origin!==ORIGIN||![PATH,PATH+'index.html'].includes(page.pathname)||page.username||page.password)return null;
+ try{const current=new URL(win.location.href),page=current.protocol==='about:'?new URL(doc.baseURI):current;if(!ORIGINS.includes(page.origin)||![PATH,PATH+'index.html'].includes(page.pathname)||page.username||page.password)return null;
  const options={method:'GET',mode:'cors',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json',apikey:KEY}};if(typeof win.AbortSignal?.timeout==='function')options.signal=win.AbortSignal.timeout(8000);
  const r=await fetcher(SVIP_CATALOG_URL,options);if(!r?.ok||r.redirected||(r.url&&r.url!==SVIP_CATALOG_URL)||!/^application\/json(?:\s*;|$)/i.test(r.headers?.get('content-type')??''))return null;
  const body=await r.text();if(typeof body!=='string'||body.length>100000)return null;const catalog=validateSvipCatalog(JSON.parse(body),now());if(!catalog)return null;

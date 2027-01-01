@@ -1,8 +1,8 @@
 import {landingText} from './landing-locale.mjs?v=20261224-role-catalogue-languages-v6';
 import {rankingLabel,rankingPeriodLabel} from './ranking-labels.mjs?v=20261224-rank-publication-v2';
 import {planLabels,planCPHeaders,nextRewardPeriod,upcomingReward,familyPlanLabels,pkPlanLabels,proposedReward,targetCoinLabel} from './approved-reward-plan-labels.mjs?v=20261224-star-prize-v8';
-import {verifyAgencyPolicy,getCurrentAgencyPolicy,agencyCurrentCaption,agencyPolicyPresentation} from './agency-reward-current.mjs?v=20261224-agency-target-status-v1';
-const ORIGIN='https://officialavora.github.io',PATH='/funny-room-owner-panel/download/';
+import {verifyAgencyPolicy,getCurrentAgencyPolicy,agencyCurrentCaption,agencyPolicyPresentation} from './agency-reward-current.mjs?v=20270101-reward-origin-fix';
+const ORIGINS=['https://officialavora.github.io','https://funnyroom.aquazal.com','https://funnyroom-aquazal-public.pages.dev','https://funnyroom-public-preview.pages.dev'],PATH='/funny-room-owner-panel/download/';
 const RPC='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_approved_reward_plans_v1',KEY='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ';
 const ids={cp:'policy-reward-cp',family:'policy-reward-family',weekly_star:'policy-reward-weekly-star',invite:'policy-reward-invite',game:'policy-reward-game',svip:'policy-reward-svip',agency:'policy-reward-agency',bd:'policy-reward-bd',pk:'policy-reward-pk'};
 const categories=Object.keys(ids), exact=(x,k)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===k.length&&k.every(y=>Object.hasOwn(x,y));
@@ -29,7 +29,7 @@ export function parseApprovedPlans(v,now=Date.now()){
  return v;
 }
 export async function readApprovedPlans(doc,win,fetcher=win.fetch?.bind(win),now=Date.now){
- try{if(typeof fetcher!=='function')return null;const u=new URL(win.location.href);if(u.origin!==ORIGIN||![PATH,PATH+'index.html'].includes(u.pathname)||u.username||u.password)return null;
+ try{if(typeof fetcher!=='function')return null;const u=new URL(win.location.href);if(!ORIGINS.includes(u.origin)||![PATH,PATH+'index.html'].includes(u.pathname)||u.username||u.password)return null;
  const r=await fetcher(RPC,{method:'GET',mode:'cors',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json',apikey:KEY},signal:win.AbortSignal?.timeout?.(8000)});
  if(!r.ok||r.redirected||(r.url&&r.url!==RPC)||!/^application\/json(?:\s*;|$)/i.test(r.headers?.get('content-type')??''))return null;
  const body=await r.text();if(body.length>50000)return null;return parseApprovedPlans(JSON.parse(body),now());
