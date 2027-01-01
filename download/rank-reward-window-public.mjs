@@ -1,4 +1,4 @@
-const PUBLIC_ORIGIN='https://officialavora.github.io',PATH='/funny-room-owner-panel/download/';
+const PUBLIC_ORIGINS=['https://officialavora.github.io','https://funnyroom.aquazal.com','https://funnyroom-aquazal-public.pages.dev','https://funnyroom-public-preview.pages.dev'],PATH='/funny-room-owner-panel/download/';
 export const PUBLIC_WINDOWS_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/load_public_rank_reward_windows_v1';
 const PUBLIC_KEY='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ',MAX_AGE=60000;
 const programs=['room_weekly','cp_weekly','family_monthly'];
@@ -36,7 +36,7 @@ export function publicRankWindowText(snapshot,program,locale='en',now=Date.now()
 export async function readPublicRankWindows(doc,win,fetcher=win.fetch?.bind(win),now=Date.now){
  if(typeof fetcher!=='function')return null;
  try{
-  const here=new URL(win.location.href),page=here.protocol==='about:'?new URL(doc.baseURI):here;if(page.origin!==PUBLIC_ORIGIN||![PATH,PATH+'index.html'].includes(page.pathname)||page.username||page.password)return null;
+  const here=new URL(win.location.href),page=here.protocol==='about:'?new URL(doc.baseURI):here;if(!PUBLIC_ORIGINS.includes(page.origin)||![PATH,PATH+'index.html'].includes(page.pathname)||page.username||page.password)return null;
   const opts={method:'GET',mode:'cors',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',headers:{Accept:'application/json',apikey:PUBLIC_KEY}};if(typeof win.AbortSignal?.timeout==='function')opts.signal=win.AbortSignal.timeout(8000);
   const r=await fetcher(PUBLIC_WINDOWS_URL,opts);if(!r?.ok||r.redirected||(r.url&&r.url!==PUBLIC_WINDOWS_URL)||!/^application\/json(?:\s*;|$)/i.test(r.headers?.get('content-type')??''))return null;
   const raw=await r.text();return typeof raw==='string'&&raw.length<=8192?validatePublicRankWindows(JSON.parse(raw),now()):null;

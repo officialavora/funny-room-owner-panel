@@ -1,10 +1,10 @@
 import {parseRankPublication,currentRankPublication,publishedRankPeriods} from './rank-publication-contract.mjs?v=20261224-rank-publication-v2';
 import {rankingLabel,rankingPeriodLabel,rankingDetailSafetyCopy} from './ranking-labels.mjs?v=20261224-rank-publication-v2';
 import {landingText} from './landing-locale.mjs?v=20261224-role-catalogue-languages-v6';
-import {currentPolicyStatusCopy} from './core-reward-public.mjs?v=20261224-role-catalogue-languages-v6';
+import {currentPolicyStatusCopy} from './core-reward-public.mjs?v=20270101-reward-origin-fix';
 const RPC='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_public_rank_publication_v1',KEY='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ';
 const linked={wealth:'policy-reward-cashback',charm:'policy-reward-gifts',lucky:'policy-reward-lucky-gift',recharge:'policy-reward-ranking',games:'policy-reward-game',pk:'policy-reward-pk'};
-async function read(win){const u=new URL(win.location.href);if(u.origin!=='https://officialavora.github.io'||!['/funny-room-owner-panel/download/','/funny-room-owner-panel/download/index.html'].includes(u.pathname))return null;const r=await win.fetch(RPC,{method:'GET',headers:{Accept:'application/json',apikey:KEY},credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:win.AbortSignal?.timeout?.(8000)});if(!r.ok||r.redirected||(r.url&&r.url!==RPC))return null;return await r.json()}
+async function read(win){const u=new URL(win.location.href);if(!['https://officialavora.github.io','https://funnyroom.aquazal.com','https://funnyroom-aquazal-public.pages.dev','https://funnyroom-public-preview.pages.dev'].includes(u.origin)||!['/funny-room-owner-panel/download/','/funny-room-owner-panel/download/index.html'].includes(u.pathname))return null;const r=await win.fetch(RPC,{method:'GET',headers:{Accept:'application/json',apikey:KEY},credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:win.AbortSignal?.timeout?.(8000)});if(!r.ok||r.redirected||(r.url&&r.url!==RPC))return null;return await r.json()}
 export function mountRankPublication(doc,win,{readCurrent=read,now=Date.now}={}){
  const details={pk:doc.getElementById('pk-ranking-publication-status'),games:doc.getElementById('game-ranking-publication-status')};
  const root=doc.getElementById('rank-publication-current'),bd=doc.getElementById('bd-ranking-publication-status');if(!root||!bd)return false;let current=null,timer=null,serial=0,loading=false;

@@ -1,5 +1,5 @@
 // Public Monthly Recharge policy. Existing public Production project link; no Founder or user session.
-const PUBLIC_ORIGIN='https://officialavora.github.io';
+const PUBLIC_ORIGINS=['https://officialavora.github.io','https://funnyroom.aquazal.com','https://funnyroom-aquazal-public.pages.dev','https://funnyroom-public-preview.pages.dev'];
 const PUBLIC_PATHS=new Set(['/funny-room-owner-panel/download/','/funny-room-owner-panel/download/index.html']);
 export const MONTHLY_RECHARGE_PUBLIC_URL='https://zspcgyhchaqpiyujyxqp.supabase.co/rest/v1/rpc/read_monthly_recharge_public_policy_v1';
 const PRODUCTION_PUBLISHABLE_KEY='sb_publishable_eUygC1Ff8vNqZHcZIOUrPw_rZb6fjQZ';
@@ -36,7 +36,7 @@ export async function readMonthlyRechargePublicSnapshot(win,fetcher=win.fetch?.b
  if(typeof fetcher!=='function'||!win.location)return null;
  let page;
  try{page=new URL(win.location.href);}catch{return null;}
- if(page.origin!==PUBLIC_ORIGIN||!PUBLIC_PATHS.has(page.pathname)||page.username||page.password)return null;
+ if(!PUBLIC_ORIGINS.includes(page.origin)||!PUBLIC_PATHS.has(page.pathname)||page.username||page.password)return null;
  const href=MONTHLY_RECHARGE_PUBLIC_URL;
  let fallbackTimer=null;
  try{
